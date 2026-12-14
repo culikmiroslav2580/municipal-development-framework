@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:municipal-development-framework:municipality.schema:1",
+  "title": "Municipality analysis profile",
+  "description": "A municipality profile. Dated source and scenario inputs are selected explicitly.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "profile_id",
+    "focus",
+    "comparisons",
+    "periods",
+    "workspace",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "focus": {
+      "type": "object",
+      "required": [
+        "code",
+        "name",
+        "region_code"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "name": {
+          "type": "string"
+        },
+        "orp_code": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$",
+          "description": "\u010cS\u00da ORP code; omit when not verified."
+        },
+        "region_code": {
+          "type": "string",
+          "pattern": "^CZ0[0-9]{2}$"
+        },
+        "regional_centre": {
+          "$ref": "#/$defs/code"
+        },
+        "municipal_parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "code",
+              "name"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "orp_name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "orp_code"
+          ]
+        },
+        {
+          "required": [
+            "orp_name"
+          ]
+        }
+      ]
+    },
+    "comparisons": {
+      "type": "object",
+      "required": [
+        "size_band"
+      ],
+      "properties": {
+        "size_band": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[lower, upper] population bounds, lower < upper."
+        },
+        "named_groups": {
+          "type": "object",
+          "description": "Named comparison groups, e.g. regional_towns, suburban. Each must state why it was chosen.",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "codes",
+              "rationale"
+            ],
+            "properties": {
+              "codes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/code"
+                }
+              },
+              "rationale": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "case_study": {
+          "$ref": "#/$defs/code"
+        },
+        "unusual_percentile": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 50,
+          "default": 20
+        },
+        "sensitivity_percentiles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 50
+          },
+          "default": [
+            10,
+            25
+          ]
+        },
+        "hinterland": {
+          "type": "object",
+          "properties": {
+            "adjacency_min_shared_m": {
+              "type": "number"
+            },
+            "adjacency_buffer_m": {
+              "type": "number"
+            },
+            "catchment_share_pct": {
+              "type": "number"
+            },
+            "proximity_km": {
+              "type": "number"
+            },
+            "named_settlements": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/code"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "periods": {
+      "type": "object",
+      "required": [
+        "first_year",
+        "last_complete_year",
+        "comparison_windows"
+      ],
+      "properties": {
+        "first_year": {
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2100
+        },
+        "last_complete_year": {
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2100
+        },
+        "comparison_windows": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1990,
+              "maximum": 2100
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "finance_first_year": {
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2100
+        },
+        "price_base_year": {
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2100
+        },
+        "completions_last_comparable_year": {
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2100
+        }
+      },
+      "additionalProperties": false
+    },
+    "territorial_exceptions": {
+      "type": "array",
+      "description": "Until the shared break register exists (gap G-06).",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "kind",
+          "year",
+          "treatment"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/code"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "dissolved",
+              "created",
+              "merged",
+              "split",
+              "boundary_change",
+              "partial_series"
+            ]
+          },
+          "year": {
+            "type": "integer"
+          },
+          "treatment": {
+            "enum": [
+              "exclude",
+              "flag",
+              "start_series"
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "description": "Municipality-specific documents; national sources stay in config/*_sources.yaml.",
+      "properties": {
+        "spatial_plan": {
+          "$ref": "#/$defs/document"
+        },
+        "plan_format": {
+          "enum": [
+            "national_standard_archive",
+            "geopdf",
+            "shapefile",
+            "raster_only",
+            "unknown"
+          ]
+        },
+        "strategic_plan": {
+          "$ref": "#/$defs/document"
+        },
+        "budget_documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/document"
+          }
+        },
+        "resolutions_dataset": {
+          "$ref": "#/$defs/document"
+        },
+        "timetable_lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "JDF line identifiers serving the focus municipality."
+        }
+      },
+      "additionalProperties": false
+    },
+    "publication": {
+      "type": "object",
+      "properties": {
+        "title_cs": {
+          "type": "string"
+        },
+        "language": {
+          "const": "cs"
+        },
+        "edition_year": {
+          "type": "integer"
+        },
+        "ai_tools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "workspace": {
+      "type": "object",
+      "required": [
+        "layout",
+        "root"
+      ],
+      "additionalProperties": false,
+      "description": "Where this profile's outputs go. Shared national snapshots stay in data/raw/ and are append-only.",
+      "properties": {
+        "layout": {
+          "enum": [
+            "workspace",
+            "legacy_repository_root"
+          ]
+        },
+        "root": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative output directory under the caller workspace."
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "annual_panel",
+        "opening_stock",
+        "cohort_schedules"
+      ],
+      "properties": {
+        "annual_panel": {
+          "$ref": "#/$defs/input"
+        },
+        "opening_stock": {
+          "$ref": "#/$defs/input"
+        },
+        "cohort_schedules": {
+          "$ref": "#/$defs/input"
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "end_year",
+        "opening_method"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "end_year": {
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2100
+        },
+        "opening_method": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "code": {
+      "type": "string",
+      "pattern": "^[0-9]{6}$"
+    },
+    "document": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://\\S+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "status": {
+          "enum": [
+            "effective",
+            "draft",
+            "superseded",
+            "unknown"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256",
+        "source_url",
+        "definition"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

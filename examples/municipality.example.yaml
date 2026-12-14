@@ -1,0 +1,20 @@
+schema_version: 1.0.0
+profile_id: example-municipality
+focus:
+  code: "100001"
+  name: Modelová obec
+  region_code: CZ071
+  orp_name: Modelový správní obvod
+comparisons:
+  size_band: [5000, 15000]
+periods:
+  first_year: 2001
+  last_complete_year: 2025
+  comparison_windows: [[2016, 2025]]
+workspace:
+  layout: workspace
+  root: analysis
+sources: {}
+model:
+  opening_method: declared-example
+  end_year: 2040

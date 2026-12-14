@@ -1,0 +1,749 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:municipal-development-framework:project-state.schema:1",
+  "title": "Project state",
+  "description": "Proposal. Two document kinds: the integrated summary (project-state.json on the integration branch, written by the owner or the integrating agent) and task files (state/tasks/<task-id>.json, written only by the task's agent in its own worktree). No conversation content. Structural rules here; cross-references, uniqueness, transitions, overlaps and fingerprint completeness are checked by scripts/validate_prototypes.py. See workflow-recovery-design.md.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/summary"
+    },
+    {
+      "$ref": "#/$defs/task_file"
+    }
+  ],
+  "$defs": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date"
+    },
+    "datetime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "format": "date-time"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "repo_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[^*?\\[\\]]+$",
+      "description": "Repository-relative path; a trailing slash means a directory and everything below it. No globs, no absolute paths, no '..'."
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "in_progress",
+        "blocked",
+        "checkpointed",
+        "done",
+        "superseded"
+      ]
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Agent kind and session label, e.g. 'codex', 'claude-code', 'owner'."
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "kind",
+        "schema_version",
+        "generated_at",
+        "generated_by",
+        "repository",
+        "current_phase",
+        "tasks",
+        "validation",
+        "open_issues",
+        "next_action"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "summary"
+        },
+        "schema_version": {
+          "const": "2.0.0-proposal"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/datetime"
+        },
+        "generated_by": {
+          "$ref": "#/$defs/agent"
+        },
+        "paths_relative_to": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "repository": {
+          "type": "object",
+          "required": [
+            "integration_branch",
+            "head",
+            "last_known_good_commit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "integration_branch": {
+              "$ref": "#/$defs/text"
+            },
+            "head": {
+              "$ref": "#/$defs/commit",
+              "description": "Integration-branch commit this summary describes. A different HEAD makes the summary stale."
+            },
+            "last_known_good_commit": {
+              "description": "Latest commit whose full suite passed on a clean checkout with restored data; null if none.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "commit",
+                    "verified_at",
+                    "scope",
+                    "how"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "commit": {
+                      "$ref": "#/$defs/commit"
+                    },
+                    "verified_at": {
+                      "$ref": "#/$defs/datetime"
+                    },
+                    "scope": {
+                      "const": "clean_checkout_with_data"
+                    },
+                    "how": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "current_phase": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/task_id"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "status": {
+              "$ref": "#/$defs/status"
+            },
+            "spec": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/task_entry"
+          }
+        },
+        "snapshots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/snapshot"
+          }
+        },
+        "validation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/validation_record"
+          }
+        },
+        "open_issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "summary",
+              "where"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/task_id"
+              },
+              "summary": {
+                "$ref": "#/$defs/text"
+              },
+              "where": {
+                "$ref": "#/$defs/text"
+              },
+              "needs_owner": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "next_action": {
+          "type": "object",
+          "required": [
+            "task",
+            "action"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "task": {
+              "$ref": "#/$defs/task_id"
+            },
+            "action": {
+              "$ref": "#/$defs/text"
+            },
+            "who": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
+    },
+    "task_entry": {
+      "type": "object",
+      "description": "Summary view of a task. Progress detail lives in the task file.",
+      "required": [
+        "id",
+        "title",
+        "status",
+        "owner"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/task_id"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "spec": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirements": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}-[0-9]{3}$"
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "owner": {
+          "$ref": "#/$defs/agent"
+        },
+        "branch": {
+          "$ref": "#/$defs/text"
+        },
+        "task_file": {
+          "$ref": "#/$defs/repo_path"
+        },
+        "owned_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/repo_path"
+          }
+        },
+        "blocked_by": {
+          "$ref": "#/$defs/text"
+        },
+        "depends_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/task_id"
+          }
+        },
+        "commit": {
+          "$ref": "#/$defs/commit"
+        },
+        "last_reported": {
+          "$ref": "#/$defs/datetime"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "blocked"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "blocked_by"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "done"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "commit"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "in_progress",
+                  "checkpointed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "owned_paths",
+              "branch"
+            ],
+            "properties": {
+              "owned_paths": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "type": "object",
+      "required": [
+        "id",
+        "manifest",
+        "available_locally",
+        "archived"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "manifest": {
+          "$ref": "#/$defs/repo_path"
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "objects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "available_locally": {
+          "type": "boolean"
+        },
+        "archived": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Copy outside this machine verified; null when no archive exists."
+        }
+      }
+    },
+    "validation_record": {
+      "type": "object",
+      "required": [
+        "commit",
+        "scope",
+        "command",
+        "result",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "$ref": "#/$defs/commit"
+        },
+        "scope": {
+          "enum": [
+            "clean_checkout",
+            "clean_checkout_with_data",
+            "working_tree"
+          ]
+        },
+        "worktree_dirty_digest": {
+          "$ref": "#/$defs/sha256",
+          "description": "For working_tree runs: digest of the uncommitted changes tested."
+        },
+        "command": {
+          "$ref": "#/$defs/text"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "passed",
+            "failed",
+            "skipped"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "at": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/datetime"
+            },
+            {
+              "$ref": "#/$defs/date"
+            }
+          ]
+        }
+      }
+    },
+    "task_file": {
+      "type": "object",
+      "required": [
+        "kind",
+        "schema_version",
+        "task",
+        "owner",
+        "branch",
+        "base_commit",
+        "updated_at",
+        "status",
+        "owned_paths",
+        "status_history",
+        "checkpoints"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "task"
+        },
+        "schema_version": {
+          "const": "2.0.0-proposal"
+        },
+        "task": {
+          "$ref": "#/$defs/task_id"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "owner": {
+          "$ref": "#/$defs/agent"
+        },
+        "branch": {
+          "$ref": "#/$defs/text"
+        },
+        "worktree": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Informational only; never used to locate files on another machine."
+        },
+        "base_commit": {
+          "$ref": "#/$defs/commit"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/datetime"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "blocked_by": {
+          "$ref": "#/$defs/text"
+        },
+        "owned_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/repo_path"
+          }
+        },
+        "status_history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "status",
+              "at",
+              "by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "$ref": "#/$defs/status"
+              },
+              "at": {
+                "$ref": "#/$defs/datetime"
+              },
+              "by": {
+                "$ref": "#/$defs/agent"
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "checkpoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/checkpoint"
+          }
+        },
+        "validation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/validation_record"
+          }
+        },
+        "next_action": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "blocked"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "blocked_by"
+            ]
+          }
+        }
+      ]
+    },
+    "checkpoint": {
+      "type": "object",
+      "required": [
+        "step",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "$ref": "#/$defs/text"
+        },
+        "module": {
+          "type": "string",
+          "minLength": 1,
+          "description": "module-catalog.yaml id when the step is a module build."
+        },
+        "kind": {
+          "enum": [
+            "acquisition",
+            "build",
+            "review",
+            "documentation"
+          ]
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "in_progress",
+            "done",
+            "invalidated"
+          ]
+        },
+        "completed_at": {
+          "$ref": "#/$defs/datetime"
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/fingerprint"
+        },
+        "invalidated_by": {
+          "$ref": "#/$defs/text"
+        },
+        "note": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "done"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "completed_at",
+              "fingerprint",
+              "kind"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "invalidated"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "invalidated_by"
+            ]
+          }
+        }
+      ]
+    },
+    "digest_map": {
+      "type": "object",
+      "description": "Path or object id -> sha256 of the bytes actually used.",
+      "additionalProperties": {
+        "$ref": "#/$defs/sha256"
+      }
+    },
+    "component": {
+      "description": "A digest map, or an explicit statement that the component does not apply to this step.",
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/digest_map"
+            },
+            {
+              "minProperties": 1
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "not_applicable"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "not_applicable": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ]
+    },
+    "fingerprint": {
+      "type": "object",
+      "description": "Everything a completed step depends on. Reused only if every component recomputes to the same digests.",
+      "required": [
+        "sources",
+        "config",
+        "code",
+        "upstream",
+        "environment",
+        "outputs",
+        "validation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sources": {
+          "$ref": "#/$defs/component"
+        },
+        "config": {
+          "$ref": "#/$defs/component"
+        },
+        "code": {
+          "$ref": "#/$defs/component"
+        },
+        "upstream": {
+          "$ref": "#/$defs/component",
+          "description": "module id -> digest of that module's declared outputs"
+        },
+        "environment": {
+          "$ref": "#/$defs/component",
+          "description": "environment component -> digest, e.g. python, lockfile, gdal, geos, proj, freetype, fonts"
+        },
+        "outputs": {
+          "$ref": "#/$defs/component"
+        },
+        "validation": {
+          "type": "object",
+          "required": [
+            "command",
+            "passed",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "$ref": "#/$defs/text"
+            },
+            "passed": {
+              "const": true
+            },
+            "digest": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      }
+    }
+  }
+}

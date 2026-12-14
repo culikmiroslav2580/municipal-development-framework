@@ -1,0 +1,24 @@
+# macOS and local tooling
+.DS_Store
+/.serena/
+/.codex/
+/.aws/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Python environments, caches, and build artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Local municipal workspaces and source data
+workspaces/
+data/raw/

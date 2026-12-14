@@ -1,0 +1,736 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:municipal-development-framework:evidence.schema:1",
+  "title": "Municipal analysis evidence registry",
+  "description": "Evidence registry record shape. Applications additionally check stable identifier references, supersession, dated review history and human approval.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "registry",
+    "records"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-proposal"
+    },
+    "registry": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which registry this file is, e.g. central, publication-2026."
+    },
+    "frozen": {
+      "type": "boolean",
+      "description": "True for a published edition's registry: no record may change; corrections go to a later edition."
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date"
+    },
+    "datetime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "format": "date-time"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "id",
+        "revision",
+        "statement",
+        "claim_type",
+        "verification_status",
+        "causal_identification",
+        "reference_period",
+        "geographic_coverage",
+        "provenance",
+        "limitations",
+        "supporting_evidence",
+        "contradictory_evidence",
+        "unresolved_questions",
+        "history"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "Stable identifier. Existing F-, H-, P-, RH-, C- and SP- identifiers are kept unchanged and never reused."
+        },
+        "aliases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/alias"
+          },
+          "description": "Identifiers of the SAME claim elsewhere (same statement, estimand, geography and period). Related claims use related_records, not aliases."
+        },
+        "related_records": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Different claims that share a calculation or topic. Never merged automatically."
+        },
+        "superseded_by": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "statement": {
+          "$ref": "#/$defs/text"
+        },
+        "statement_cs": {
+          "$ref": "#/$defs/text"
+        },
+        "claim_type": {
+          "$ref": "#/$defs/claim_type"
+        },
+        "evidence_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence_source"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "analytical_methods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/analytical_method"
+          },
+          "uniqueItems": true
+        },
+        "verification_status": {
+          "$ref": "#/$defs/verification_status"
+        },
+        "hypothesis_assessment": {
+          "$ref": "#/$defs/hypothesis_assessment"
+        },
+        "causal_identification": {
+          "$ref": "#/$defs/causal_identification"
+        },
+        "estimand": {
+          "type": "object",
+          "required": [
+            "quantity",
+            "population",
+            "period"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "quantity": {
+              "$ref": "#/$defs/text"
+            },
+            "population": {
+              "$ref": "#/$defs/text"
+            },
+            "period": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "assessment_rules": {
+          "type": "object",
+          "required": [
+            "supports_if",
+            "contradicts_if",
+            "inconclusive_if"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "supports_if": {
+              "$ref": "#/$defs/text"
+            },
+            "contradicts_if": {
+              "$ref": "#/$defs/text"
+            },
+            "inconclusive_if": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "geographic_coverage": {
+          "$ref": "#/$defs/geography"
+        },
+        "reference_period": {
+          "$ref": "#/$defs/period"
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        },
+        "calculation_references": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "evidence_fingerprint": {
+          "$ref": "#/$defs/sha256",
+          "description": "Digest of the inputs and calculation outputs the current assessment rests on (see workflow-recovery-design.md). A change requires re-review."
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "supporting_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        },
+        "contradictory_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        },
+        "inconclusive_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        },
+        "alternative_explanations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "unresolved_questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "fields_state": {
+          "type": "object",
+          "description": "Why a field is empty: keyed by field name.",
+          "propertyNames": {
+            "enum": [
+              "estimand",
+              "assessment_rules",
+              "provenance",
+              "supporting_evidence",
+              "contradictory_evidence",
+              "calculation_references",
+              "geographic_coverage",
+              "reference_period",
+              "evidence_fingerprint"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/value_state"
+          }
+        },
+        "requirement_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}-[0-9]{3}$"
+          }
+        },
+        "published_in": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}\\.[0-9]+\\.[0-9]+$"
+          },
+          "description": "Edition versions whose frozen registry contains a copy of this record."
+        },
+        "review_required": {
+          "type": "boolean",
+          "description": "Set when evidence_fingerprint changed since the last history entry; cleared only by a new history entry."
+        },
+        "retired": {
+          "type": "boolean",
+          "description": "Retired records stay in the file; identifiers are never reused."
+        },
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/history_entry"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claim_type": {
+                "enum": [
+                  "descriptive_hypothesis",
+                  "causal_hypothesis",
+                  "mechanism_hypothesis"
+                ]
+              }
+            },
+            "required": [
+              "claim_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "hypothesis_assessment",
+              "estimand",
+              "assessment_rules"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim_type": {
+                "enum": [
+                  "observed_fact",
+                  "calculated_indicator",
+                  "descriptive_comparison"
+                ]
+              }
+            },
+            "required": [
+              "claim_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "causal_identification": {
+                "const": "not_applicable"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim_type": {
+                "enum": [
+                  "calculated_indicator",
+                  "descriptive_comparison"
+                ]
+              }
+            },
+            "required": [
+              "claim_type"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "calculation_references"
+                ],
+                "properties": {
+                  "calculation_references": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "fields_state"
+                ],
+                "properties": {
+                  "fields_state": {
+                    "required": [
+                      "calculation_references"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "superseded_by"
+            ]
+          },
+          "then": {
+            "properties": {
+              "retired": {
+                "const": true
+              }
+            },
+            "required": [
+              "retired"
+            ]
+          }
+        }
+      ]
+    },
+    "alias": {
+      "type": "object",
+      "required": [
+        "id",
+        "registry",
+        "relation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "registry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation": {
+          "enum": [
+            "same_claim",
+            "translation",
+            "published_copy"
+          ],
+          "description": "same_claim: identical statement, estimand, geography and period; translation: the same claim in Czech; published_copy: the frozen copy in an edition registry."
+        }
+      }
+    },
+    "history_entry": {
+      "type": "object",
+      "required": [
+        "revision",
+        "date",
+        "by",
+        "change",
+        "verification_status",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "by": {
+          "$ref": "#/$defs/text"
+        },
+        "change": {
+          "enum": [
+            "created",
+            "statement_edited",
+            "evidence_updated",
+            "re_reviewed",
+            "assessment_changed",
+            "retired",
+            "superseded"
+          ]
+        },
+        "verification_status": {
+          "$ref": "#/$defs/verification_status"
+        },
+        "hypothesis_assessment": {
+          "$ref": "#/$defs/hypothesis_assessment"
+        },
+        "evidence_fingerprint": {
+          "$ref": "#/$defs/sha256"
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
+        },
+        "review_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Review record, e.g. a reproduced-calculations id or a review file path."
+        }
+      }
+    },
+    "claim_type": {
+      "description": "What kind of statement this is.",
+      "enum": [
+        "observed_fact",
+        "calculated_indicator",
+        "descriptive_comparison",
+        "interpretation",
+        "descriptive_hypothesis",
+        "causal_hypothesis",
+        "mechanism_hypothesis",
+        "scenario_assumption",
+        "policy_proposal"
+      ]
+    },
+    "evidence_source": {
+      "description": "Who produced the underlying information.",
+      "enum": [
+        "official_statistics",
+        "official_register",
+        "official_planning_document",
+        "official_decision",
+        "municipal_document",
+        "peer_reviewed_research",
+        "certified_methodology",
+        "university_thesis",
+        "government_report",
+        "consultancy_report",
+        "project_calculation",
+        "field_observation",
+        "survey",
+        "interview",
+        "media"
+      ]
+    },
+    "analytical_method": {
+      "description": "How the project derived the claim.",
+      "enum": [
+        "direct_transcription",
+        "accounting_identity",
+        "rate_or_index",
+        "cohort_comparison",
+        "spatial_overlay",
+        "source_reconciliation",
+        "documentary_analysis",
+        "descriptive_association",
+        "quasi_experimental",
+        "synthetic_control",
+        "qualitative_analysis",
+        "scenario_model"
+      ]
+    },
+    "inferential_role": {
+      "description": "Literature evidence types A–E (MET-011): what the evidence can show. Not ranked.",
+      "enum": [
+        "accounting",
+        "descriptive_association",
+        "causal_effect_estimation",
+        "mechanism",
+        "documentary"
+      ]
+    },
+    "verification_status": {
+      "description": "Has the project re-derived the claim?",
+      "enum": [
+        "unverified",
+        "secondary_only",
+        "reproduced",
+        "reproduced_with_limitations",
+        "independently_reconciled",
+        "discrepancy_found",
+        "requires_specialist_review"
+      ]
+    },
+    "hypothesis_assessment": {
+      "description": "Weight of evidence for a hypothesis or an audited external claim. Insufficient evidence is not contradiction.",
+      "enum": [
+        "open",
+        "supported",
+        "partially_supported",
+        "mixed",
+        "inconclusive",
+        "insufficient_evidence",
+        "not_yet_verifiable",
+        "outdated_input",
+        "contradicted",
+        "not_applicable"
+      ]
+    },
+    "causal_identification": {
+      "description": "Strongest causal design behind the claim.",
+      "enum": [
+        "not_applicable",
+        "none",
+        "association_only",
+        "mechanism_only",
+        "quasi_experimental",
+        "synthetic_control",
+        "experimental"
+      ]
+    },
+    "value_state": {
+      "description": "Why a value is absent. 'known' is not allowed here: a known value is written in its field.",
+      "enum": [
+        "unknown",
+        "unavailable",
+        "unverified",
+        "contradicted",
+        "not_applicable"
+      ]
+    },
+    "geography": {
+      "type": "object",
+      "required": [
+        "level",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "municipal_part",
+            "cadastral_territory",
+            "municipality",
+            "municipality_group",
+            "orp",
+            "district",
+            "region",
+            "country",
+            "custom_area"
+          ]
+        },
+        "codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "period": {
+      "type": "object",
+      "required": [
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/date"
+        },
+        "end": {
+          "$ref": "#/$defs/date"
+        },
+        "as_of": {
+          "$ref": "#/$defs/date"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "start",
+            "end"
+          ]
+        },
+        {
+          "required": [
+            "as_of"
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "access"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://\\S+$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "manifest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Page, table, cell or row identifier."
+        },
+        "retrieved": {
+          "$ref": "#/$defs/datetime"
+        },
+        "access": {
+          "enum": [
+            "public",
+            "public_no_reuse_terms",
+            "licensed",
+            "manual_retrieval",
+            "copyright_restricted"
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "sha256"
+          ]
+        },
+        {
+          "required": [
+            "manifest"
+          ]
+        },
+        {
+          "required": [
+            "url",
+            "locator"
+          ]
+        }
+      ]
+    },
+    "evidence_item": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Record id, export path, test id or source id."
+        },
+        "inferential_role": {
+          "$ref": "#/$defs/inferential_role"
+        },
+        "evidence_source": {
+          "$ref": "#/$defs/evidence_source"
+        }
+      }
+    }
+  }
+}
