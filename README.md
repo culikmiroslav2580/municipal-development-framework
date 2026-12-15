@@ -46,12 +46,15 @@ You can also [install the agent skills in another project](docs/skills.md).
 | Task | How to use the framework | Result |
 | --- | --- | --- |
 | Analyse a municipality from its name or code | `municipal-framework demography` | Official source lookup, historical population analysis, optional projections and traceable evidence |
+| Analyse municipal finances from its name or code | `municipal-framework finance` | Official municipality and MONITOR entity resolution, historical revenue, expenditure, debt and investment indicators, descriptive peer comparisons, provenance and validation |
+| Calculate municipal tax-sharing (RUD) shares | `municipal-framework rud` | Versioned legal parameters, official published-share validation, statutory shares, statutory gross-revenue model versus observed revenue, marginal population effects and Czech report |
+| Assess conditional fiscal implications of demographic scenarios | `municipal-framework fiscal` | Verified dependency reuse, full RUD share recalculation per projected population, constant-population baseline, annual and cumulative differences, separated demographic/legislative/macroeconomic sensitivities and Czech report |
 | Reproduce an existing analysis | `municipal-framework analyse` | Pinned input profile, peer comparisons and conditional population projections |
 | Present an analysis for review | `municipal-framework publish-demography` or `publish` (prepared profile) | Local static site with a chart explorer, tables, a print page and downloadable evidence |
 | Review source documents | `municipal-framework audit-extract` or `audit-compare` | Statements or passage matches with source locations for independent verification |
 | Build a wider municipal study or strategy | Python modules and agent skills | Reusable calculations for housing, finance and spatial capacity, plus checks for strategy and implementation registers |
 
-Demography is the first fully autonomous analytical workflow. Strategy and document review can start independently. Wider municipal studies still require domain-specific preparation.
+Demography and historical municipal finance are autonomous analytical workflows. Strategy and document review can start independently. Wider municipal studies still require domain-specific preparation.
 
 ## Design principles
 
@@ -112,6 +115,9 @@ Use the [profile guide](docs/workflow.md) for exact reproduction of an existing 
 ## Documentation
 
 - [Autonomous demography](docs/autonomous-demography.md) — execution contract, validation and remaining limitations.
+- [Autonomous municipal finance](docs/autonomous-finance.md) — MONITOR-based execution contract, validation and remaining limitations.
+- [Autonomous RUD calculations](docs/autonomous-rud.md) — versioned legislative parameters, statutory shares, statutory gross-revenue model versus observed revenue, tax-base scope verification, marginal effects and validation.
+- [Conditional fiscal implications of demographic scenarios](docs/autonomous-fiscal.md) — dependency reuse, full RUD recalculation, assumptions, baseline, sensitivities, validation and limitations.
 - [Workflow guide](docs/workflow.md) — available commands, input formats, outputs and reproducibility.
 - [Project architecture](docs/architecture.md) — source tree, component architecture and verification procedures.
 - [Agent skills](docs/skills.md) — analytical procedures and installation for Codex or Claude Code.

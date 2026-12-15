@@ -10,7 +10,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
-YEAR_RANGE = range(2010, 2026)
 AMOUNTS = ("approved", "amended", "actual")
 XML_FIELDS = ("druhuj_id", "zuj_id", "ico", "csuis_ucjed_id", "start_date", "end_date")
 FIN_COLUMNS = {
@@ -25,8 +24,11 @@ FIN_COLUMNS = {
 BUDGET_COLUMNS = ("ZU_ROZSCH", "ZU_ROZPZM", "ZU_ROZKZ")
 
 
-def accounting_map(path, municipality_codes):
-    """Match the MF municipality record valid on the last day of each year."""
+def accounting_records(path, municipality_codes, years):
+    """Match the MF municipality record valid on the last day of each requested year."""
+    years = sorted(set(years))
+    if not years:
+        raise ValueError("At least one year is required for the MONITOR registry")
     result = {}
     events = ElementTree.iterparse(path, events=("start", "end"))
     _, root = next(events)
@@ -42,37 +44,63 @@ def accounting_map(path, municipality_codes):
             ):
                 raise ValueError(f"Invalid municipality identifiers in UCJED for {code}")
             first, last = date.fromisoformat(start), date.fromisoformat(end)
-            for year in range(
-                max(first.year, YEAR_RANGE.start), min(last.year + 1, YEAR_RANGE.stop)
-            ):
+            if last < first:
+                raise ValueError(f"Invalid UCJED validity interval for {code}")
+            name = (elem.findtext("nazev") or "").strip() or None
+            for year in years:
                 if not first <= date(year, 12, 31) <= last:
                     continue
                 key = year, code
-                record = (entity, ico)
-                if key in result and result[key] != record:
-                    raise ValueError(f"Ambiguous MONITOR municipality match for {key}")
-                result[key] = record
+                record = {
+                    "entity": entity,
+                    "ico": ico,
+                    "name": name,
+                }
+                if key in result:
+                    previous = result[key]
+                    if any(previous[field] != record[field] for field in ("entity", "ico")):
+                        raise ValueError(f"Ambiguous MONITOR municipality match for {key}")
+                    if previous["name"] is None and record["name"] is not None:
+                        previous["name"] = record["name"]
+                else:
+                    result[key] = record
         root.clear()
     return result, root.tag
 
 
-def functional_mapping(path, configuration):
+def accounting_map(path, municipality_codes, years):
+    """Return the (entity id, IČO) pair for each municipality year."""
+    records, schema = accounting_records(path, municipality_codes, years)
+    return {
+        key: (record["entity"], record["ico"]) for key, record in records.items()
+    }, schema
+
+
+def functional_mapping(path, configuration, years):
+    years = sorted(set(years))
+    if not years:
+        raise ValueError("At least one year is required for the paragraph codebook")
     catalog = defaultdict(dict)
     for row in ElementTree.parse(path).getroot().findall("row"):
         paragraph = row.findtext("paragraf")
         start = date.fromisoformat(row.findtext("start_date"))
         end = date.fromisoformat(row.findtext("end_date"))
-        label = row.findtext("nazev")
-        for year in YEAR_RANGE:
+        label = row.findtext("nazev") or ""
+        if not paragraph or not re.fullmatch(r"[0-9]{4}", paragraph):
+            raise ValueError(f"Invalid paragraph code in MONITOR codelist: {paragraph!r}")
+        for year in years:
             if not start <= date(year, 12, 31) <= end:
                 continue
             if paragraph in catalog[year] and catalog[year][paragraph] != label:
                 raise ValueError(f"Conflicting paragraph catalog: {year}, {paragraph}")
             catalog[year][paragraph] = label
     mapped, labels = {}, []
+    excluded = set(configuration.get("excluded_paragraphs", []))
     for year, codes in catalog.items():
         mapped[year] = {}
         for paragraph, label in codes.items():
+            if paragraph in excluded:
+                continue
             for function, rule in configuration["functions"].items():
                 if paragraph in rule.get("exclude", []):
                     continue
@@ -83,7 +111,7 @@ def functional_mapping(path, configuration):
                         raise ValueError(f"Overlapping functional groups for {paragraph}, {year}")
                     mapped[year][paragraph] = function
                     labels.append((year, paragraph, function, label))
-    if set(mapped) != set(YEAR_RANGE):
+    if set(mapped) != set(years):
         raise ValueError("Incomplete paragraph codebook validity")
     return mapped, labels
 
@@ -188,7 +216,10 @@ def load_archive(db, path, family, year):
             )
             code = "001" if family == "ROZV" else "051"
             if db.execute(
-                f"SELECT count(*) FROM {kind} WHERE fiscal_period != ? OR report != ?",
+                f"""
+                SELECT count(*) FROM {kind}
+                WHERE fiscal_period IS DISTINCT FROM ? OR report IS DISTINCT FROM ?
+                """,
                 [f"{year}012", code],
             ).fetchone()[0]:
                 raise ValueError(f"Unexpected reporting period/type in {year} {kind}")

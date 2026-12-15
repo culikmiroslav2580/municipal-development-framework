@@ -23,5 +23,90 @@ run, adding `--interpretation FILE --ai-tool NAME` for the separate AI narrative
 Use the actual AI tool name. Build and verify a local review candidate in the municipality
 workspace; external publication or deployment requires explicit authorization.
 
+When a user asks about the finances of a Czech municipality, read municipal-analysis
+and carry the analysis through to a local, source-linked result in the current turn.
+Run the CLI from a separate municipality workspace, including when you start the agent
+in the framework checkout. Translate the question into a municipality name or code, a
+complete-year observation window and a district when the name is ambiguous. Set up the
+Python environment if needed and use `municipal-framework finance` for standard public
+MONITOR, UCJED and ČSÚ data. Verify the resolved municipality and accounting entity,
+inspect the run validation, distinguish missing values from observed zeros, check
+reconciliation discrepancies and classification coverage, verify functional expenditure
+reconciliation, peer comparison coverage and debt completeness, and write a separate
+interpretation answering the question. Preserve available years when an optional or
+annual source is unavailable. Automatic peer selection defaults to the documented
+adaptive band around the focus baseline population (no fallback band when that population
+is unavailable) and excludes the focus municipality; explicit peers must be official
+municipalities. Audit every eligible peer-year, exclude invalid peer-years explicitly,
+distinguish invalid from absent and metric-missing data, and report coverage status and
+year gaps. Keep comparisons to identical years, indicator definitions, population
+exposure and CPI base year, and describe peers as descriptive context rather than causal
+controls.
+Keep approved, amended and actual budgets apart, exclude incomplete current years, keep
+financing operations out of revenue and expenditure, name the price index and base year
+for real values, use dated official population exposure rather than UCJED `pocob`, and
+describe selected-account debt as non-statutory. Do not implement fiscal projections,
+RUD scenarios, housing integration or web publication from a finance run; external
+publication requires explicit authorization. Report the workflows and checks actually
+executed.
+
+When a user asks about Czech municipal tax-sharing revenue (RUD), read municipal-analysis
+and carry the analysis through to a local, source-linked result in the current turn. Run
+the CLI from a separate municipality workspace and use `municipal-framework rud` for
+verified statutory periods and official sources. Translate the question into a
+municipality name or code, a requested year window, an as-of date where relevant and a
+district when the name is ambiguous. Verify the resolved municipality and source
+provenance, inspect validation, confirm that decree metadata, exact legal validity
+periods and termination/repeal sources, pinned Act provisions, all annex inputs and
+published official shares, ČSÚ opening-population and cadastral-area baselines match,
+and preserve unverified periods without extrapolation. Keep statutory allocation shares,
+tax-category-resolved modelled revenue and validated observed MONITOR revenue distinct;
+account for population-size (progressive and city) coefficients, the 10 ha per resident
+counted-area cap, raw cadastral area for cap-binding counterfactuals and school-related
+criteria. Treat raw-area-uncertain or bounded marginal scenarios as uncertain, not exact.
+Allow current 2026 statutory calculations as-of-date without treating incomplete-year
+financial observations as final. Explicitly document unavailable inputs, assumptions and
+legislative limitations. Do not apply current legislation or another period's parameters
+backwards, do not invent missing parameters, and do not implement long-term fiscal
+projections, RUD scenarios or web publication from a RUD run. Write a separate
+interpretation answering the question and report the workflows and checks actually
+executed. Keep municipality-specific findings and narratives in the municipality
+workspace.
+
+When a user asks about the conditional fiscal implications of Czech municipal
+demographic scenarios, read municipal-analysis and carry the analysis through to a
+local, source-linked result in the current turn. Run the CLI from a separate
+municipality workspace and use `municipal-framework fiscal` to combine validated
+autonomous demographic, finance and RUD runs. In an empty or incomplete workspace,
+bootstrap missing dependencies with the documented demography (`--to`), finance and
+statutory RUD commands, inspect their validation and run identity, and then select the
+compatible runs explicitly; do not ask the user to prepare files or run commands.
+Resolve analytical dependencies automatically when compatible runs exist (or accept
+explicit verified runs), reusing existing outputs and rejecting tampered,
+wrong-municipality, conflicting-state, failed-validation or incompatible-period runs.
+Prefer the latest compatible demographic opening year and requested `--to` horizon over
+longest projections or arbitrary fingerprints, and flag stale opening years explicitly.
+Require the selected tax-base year to be covered by the legacy-versus-statutory
+comparison; empty or partial comparison must never be reported as fully verified.
+Recalculate the RUD share and modelled revenue for every projected population and
+scenario from the full annex records and national denominators; do not extrapolate the
+marginal effect of one resident. Verify the statutory tax base against the official
+Financial Administration statutory gross-revenue dataset and document resolved
+scope differences (`tax_base_comparison.csv`). Keep demographic effects distinct from
+legislative and macroeconomic sensitivities, include a constant-population baseline,
+annual and cumulative differences, constant-real-tax-base assumptions and explicit
+sensitivity runs. Export actual alternative sensitivity inputs and unique deterministic
+evidence IDs. Preserve unavailable versus bounded coverage with separate annual and
+cumulative statuses, never substitute zero for unknown effects, and mark all findings
+rejected with a consumption contract on terminal validation failure. Document
+assumptions for national population, school criteria, employment, cadastral area and
+future tax bases. Treat future legislation as a conditional assumption, never a
+guaranteed future legal regime. Keep analytical artifacts normalized and execution
+provenance in `execution.json` with distinct analytical and artifact fingerprints. Write
+a separate interpretation answering the question. Do not implement web publication or
+expenditure forecasting from a fiscal scenario run. Report the workflows and checks
+actually executed. Keep municipality-specific findings and narratives in the
+municipality workspace.
+
 Keep municipality-specific sources, findings, legal decisions and narratives in the
 consuming municipality workspace. Report the workflows and checks actually executed.

@@ -102,6 +102,165 @@ def main(argv=None):
         action="store_true",
         help="Evaluate three-year forecasts from historical origins; requires --to",
     )
+    fin = commands.add_parser(
+        "finance", help="Acquire and analyse public Czech municipal finance data"
+    )
+    fin.add_argument("municipality", help="Official name or six-digit municipality code")
+    fin.add_argument("--district", help="Resolve equally named municipalities")
+    fin.add_argument(
+        "--from",
+        type=int,
+        default=2010,
+        dest="first",
+        help="First observation year (default: 2010)",
+    )
+    fin.add_argument(
+        "--through",
+        type=int,
+        default=date.today().year - 1,
+        dest="last",
+        help="Last complete observation year (default: last complete calendar year)",
+    )
+    fin.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/finance"),
+        help="Run workspace (default: runs/finance in current directory)",
+    )
+    fin.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-finance"),
+        help="Source cache (default: .municipal-cache/cz-finance in current directory)",
+    )
+    fin.add_argument(
+        "--classification",
+        type=Path,
+        help="Versioned functional classification YAML (default: packaged configuration)",
+    )
+    fin.add_argument(
+        "--peers",
+        default="auto",
+        help=(
+            "Peer selection: 'auto' adaptive size band (default), 'none', or "
+            "comma-separated municipality codes/names"
+        ),
+    )
+    fin.add_argument(
+        "--peer-min",
+        type=int,
+        help="Optional lower population bound for automatic peers (requires --peer-max)",
+    )
+    fin.add_argument(
+        "--peer-max",
+        type=int,
+        help="Optional upper population bound for automatic peers (requires --peer-min)",
+    )
+    fin_operation = fin.add_mutually_exclusive_group()
+    fin_operation.add_argument(
+        "--offline", action="store_true", help="Use verified cached objects only"
+    )
+    fin_operation.add_argument(
+        "--refresh", action="store_true", help="Fetch new MONITOR and ČSÚ vintages"
+    )
+    rud = commands.add_parser(
+        "rud",
+        help="Calculate municipal tax-sharing (RUD) shares from official decree parameters",
+    )
+    rud.add_argument("municipality", help="Official name or six-digit municipality code")
+    rud.add_argument("--district", help="Resolve equally named municipalities")
+    rud.add_argument(
+        "--from",
+        type=int,
+        default=2024,
+        dest="first",
+        help="First observation year (default: 2024)",
+    )
+    rud.add_argument(
+        "--through",
+        type=int,
+        default=date.today().year - 1,
+        dest="last",
+        help="Last complete calendar year (default: last complete calendar year)",
+    )
+    rud.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/rud"),
+        help="Run workspace (default: runs/rud in current directory)",
+    )
+    rud.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-finance"),
+        help="Shared source cache (default: .municipal-cache/cz-finance)",
+    )
+    rud.add_argument(
+        "--parameters",
+        type=Path,
+        help="Versioned RUD legislative parameters YAML (default: packaged configuration)",
+    )
+    rud.add_argument(
+        "--as-of",
+        type=date.fromisoformat,
+        help="As-of date YYYY-MM-DD for statutory calculations (default: today)",
+    )
+    rud_operation = rud.add_mutually_exclusive_group()
+    rud_operation.add_argument(
+        "--offline", action="store_true", help="Use verified cached objects only"
+    )
+    rud_operation.add_argument(
+        "--refresh", action="store_true", help="Fetch new official decree and pool vintages"
+    )
+    fiscal = commands.add_parser(
+        "fiscal",
+        help="Conditional fiscal implications of validated demographic scenarios",
+    )
+    fiscal.add_argument("municipality", help="Official name or six-digit municipality code")
+    fiscal.add_argument("--district", help="Resolve equally named municipalities")
+    fiscal.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root containing validated runs (default: runs)",
+    )
+    fiscal.add_argument("--demography-run", type=Path, help="Explicit validated demography run")
+    fiscal.add_argument("--finance-run", type=Path, help="Explicit validated finance run")
+    fiscal.add_argument("--rud-run", type=Path, help="Explicit validated RUD run")
+    fiscal.add_argument(
+        "--to",
+        type=int,
+        help=(
+            "Requested final fiscal/projection year; selects a compatible demography "
+            "run and clips its projection to this year"
+        ),
+    )
+    fiscal.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-finance"),
+        help="Shared verified source cache (default: .municipal-cache/cz-finance)",
+    )
+    fiscal.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/fiscal"),
+        help="Run workspace (default: runs/fiscal)",
+    )
+    fiscal.add_argument(
+        "--tax-base-growth",
+        type=float,
+        action="append",
+        help=(
+            "Hypothetical annual real national tax-base growth sensitivity in percent; "
+            "repeatable (default sensitivities: -1, +1; baseline 0 is always included)"
+        ),
+    )
+    fiscal.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use existing validated runs and verified cached source objects only",
+    )
     paper = commands.add_parser("publish")
     paper.add_argument("profile", type=Path)
     paper.add_argument("--analysis", type=Path, required=True)
@@ -153,6 +312,69 @@ def main(argv=None):
                 backtest=args.backtest,
             )
         except ValueError as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "finance":
+        from municipal_framework.finance import run as finance
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = finance(
+                args.municipality,
+                district=args.district,
+                first=args.first,
+                last=args.last,
+                out=args.out,
+                cache=args.cache,
+                offline=args.offline,
+                refresh=args.refresh,
+                classification=args.classification,
+                peers=args.peers,
+                peer_min=args.peer_min,
+                peer_max=args.peer_max,
+            )
+        except ValueError as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "rud":
+        from municipal_framework.rud import run as rud_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = rud_run(
+                args.municipality,
+                district=args.district,
+                first=args.first,
+                last=args.last,
+                out=args.out,
+                cache=args.cache,
+                offline=args.offline,
+                refresh=args.refresh,
+                parameters=args.parameters,
+                as_of=args.as_of,
+            )
+        except ValueError as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "fiscal":
+        from municipal_framework.fiscal_scenarios import run as fiscal_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = fiscal_run(
+                args.municipality,
+                district=args.district,
+                runs_root=args.runs_root,
+                out=args.out,
+                cache=args.cache,
+                demography_run=args.demography_run,
+                finance_run=args.finance_run,
+                rud_run=args.rud_run,
+                tax_base_growth=args.tax_base_growth,
+                offline=args.offline,
+                to=args.to,
+            )
+        except (ValueError, KeyError, OSError) as error:
             parser.exit(2, f"{error}\n")
         print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
     elif args.command == "publish":

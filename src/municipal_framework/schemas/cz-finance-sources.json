@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "sources": {
+    "municipal_territories": {
+      "provider": "Czech Statistical Office",
+      "url": "https://opendata.csu.gov.cz/soubory/od/od_mos01/mos_uzemi.csv",
+      "documentation": "https://csu.gov.cz/databaze-mos-otevrena-data-dokumentace",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Current and past municipal names and administrative assignments; may miss boundary adjustments."
+    },
+    "monitor_ucjed": {
+      "provider": "Ministry of Finance of the Czech Republic - MONITOR Státní pokladny",
+      "url": "https://monitor.statnipokladna.gov.cz/data/xml/ucjed.xml",
+      "documentation": "https://monitor.statnipokladna.gov.cz/datovy-katalog/ciselniky",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distributed codelist snapshot; exact bytes pinned on retrieval",
+      "limitations": "Accounting-unit codelist. Municipality records use druhuj_id=4 and zuj_id equal to the six-digit municipality code. Population in the pocob field is recorded in the registry and used as the exposure denominator."
+    },
+    "monitor_paragraf": {
+      "provider": "Ministry of Finance of the Czech Republic - MONITOR Státní pokladny",
+      "url": "https://monitor.statnipokladna.gov.cz/data/xml/paragraf.xml",
+      "documentation": "https://monitor.statnipokladna.gov.cz/datovy-katalog/ciselniky",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distributed codelist snapshot; exact bytes pinned on retrieval",
+      "limitations": "Paragraph codelist with validity dates for the budget classification; some labels are blank in the official source."
+    },
+    "csu_population": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/OBY02A/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/OBY02A",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Municipal population by sex at 1 January, 1 July and 31 December. The workflow uses the total-sex closing stock at 31 December (indicator 2406K2) as the explicit year-end exposure denominator; it does not use the UCJED pocob registry field as a historical series."
+    },
+    "csu_cpi": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/CEN0101H/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/CEN0101H",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Annual average consumer price inflation (indicator 6134J06). Used only to express nominal financial values in the prices of the latest requested year."
+    },
+    "monitor_finm_{year}": {
+      "provider": "Ministry of Finance of the Czech Republic - MONITOR Státní pokladny",
+      "url": "https://monitor.statnipokladna.gov.cz/data/extrakty/csv/FinM/{year}_12_Data_CSUIS_FINM.zip",
+      "documentation": "https://monitor.statnipokladna.gov.cz/datovy-katalog/transakcni-data",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Annual FIN 2-12 M extract for accounting units. The parser uses the complete December period and keeps approved, amended and actual columns separate."
+    },
+    "monitor_rozv_{year}": {
+      "provider": "Ministry of Finance of the Czech Republic - MONITOR Státní pokladny",
+      "url": "https://monitor.statnipokladna.gov.cz/data/extrakty/csv/Rozvaha/{year}_12_Data_CSUIS_ROZV.zip",
+      "documentation": "https://monitor.statnipokladna.gov.cz/datovy-katalog/transakcni-data",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Annual balance-sheet extract for accounting units. Debt and cash indicators are available for the actual stage only."
+    }
+  }
+}

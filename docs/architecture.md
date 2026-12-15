@@ -26,12 +26,27 @@ Package module paths below are relative to [`src/municipal_framework/`](../src/m
 | --- | --- | --- |
 | Command and input validation | `cli.py`, `profile.py`, `schemas/municipality.schema.json` | Route commands, validate the YAML profile and verify the paths and SHA-256 hashes of the analysis inputs |
 | Autonomous demography | `demography.py`, `cz/demography_sources.py`, `cz/demography_model.py`, `cz/demography_diagnostics.py`, `cz/demography_backtest.py` | Resolve a place, acquire public Czech sources, build the population balance, run cohort scenarios and check forecast sensitivities and historical errors |
+| Autonomous municipal finance | `finance.py`, `finance_peers.py`, `cz/finance_sources.py`, `cz/finance_ingest.py`, `finance_metrics.py`, `config/finance_classification.yaml` | Resolve a municipality and MONITOR accounting entity, acquire official MONITOR and ČSÚ sources, reconcile accounting data, calculate historical indicators and functional expenditure, compare automatically or explicitly selected peers, and write validated provenance outputs |
+| Autonomous RUD calculations | `rud.py`, `cz/rud_rules.py`, `cz/rud_sources.py`, `cz/rud_observed.py`, `schemas/cz-rud-sources.json`, `config/rud_parameters.yaml` | Acquire official e-Sbírka/MF decrees, pinned Act versions, Financial Administration statutory gross-revenue categories and ČSÚ cadastral areas; enforce legal periods and as-of dates; compare and resolve legacy versus statutory tax-base scope; validate annex inputs and termination; reconcile published shares; calculate bounded raw-area-aware marginal effects; validate observed MONITOR revenue through shared finance ingestion; write evidenced Czech outputs |
+| Conditional fiscal scenarios | `fiscal_scenarios.py` | Validate dependency inventories, identity, statuses and request contracts; apply documented horizon/vintage selection; recalculate RUD shares from full annex records for every projected population and scenario; produce constant-population baseline, annual/cumulative differences with separate uncertainty statuses, actual-input sensitivities, unique evidence IDs, normalized analytical artifacts and separate `execution.json` provenance with Czech report |
 | Prepared-profile analysis | `workflow.py`, `periods.py`, `cohort_model.py` | Read the annual panel with DuckDB, aggregate comparison periods, run annual age-by-sex transitions and write traceable results |
 | Upstream data and domain analysis | `ingest.py`, `analyze.py`, `validate.py`, `snapshot_store.py`, `cz/` | Provide normalization, panel building, source reconciliation, snapshot handling and adapters for Czech datasets and formats |
 | Additional models | `cohort_*.py`, `housing_*.py`, `fiscal_*.py`, `finance_metrics.py`, `spatial_*.py`, `flood_models.py`, `mobility_diagnostics.py` | Provide domain calculations used with data and assumptions supplied by the calling project |
 | Strategy | `strategic_framework.py`, `strategic_implementation.py`, `implementation_programme.py` | Check evidence and objective references and compile an implementation programme from local registers |
 | Evidence and document review | `document_text.py`, `claim_candidates.py`, `text_similarity.py`, `strategy_audit*.py` | Extract and match passages and support a separate review of an official strategy |
 | Publication | `publication.py`, `publication_demography.py`, `publication_edition*.py`, `assets/` | Build the standalone candidate and supply reusable static rendering, browser assets, distribution and release checks |
+
+`finance` runs from a separate municipality workspace and writes a checkpoint, annual
+and functional expenditure tables, evidence, validation, run identity and a Markdown
+briefing. It reuses `finance_ingest` and `finance_metrics`, parameterized by requested
+years and price base year, and does not publish a site or run fiscal forecasts. `rud`
+reuses the shared finance source cache, ingestion and rules, writes statutory share,
+tax-category modelled and validated observed revenue, marginal and validation outputs,
+and does not run long-term fiscal projections or publish a site. `fiscal` consumes
+verified demography, finance and RUD checkpoints, recomputes statutory shares for every
+projected population from complete annex records and writes conditional annual,
+baseline, sensitivity, effect, validation, evidence and Czech report outputs; it does
+not publish a site.
 
 `analyse` calls `workflow.run` on a prepared Parquet file. The upstream module
 `analyze.py` builds panels from an observations database and is used by callers that

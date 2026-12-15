@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sources": {
+    "csu_cadastral_area": {
+      "provider": "Czech Statistical Office / Czech Office for Surveying, Mapping and Cadastre",
+      "url": "https://data.csu.gov.cz/opendata/sady/RSO03A/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/RSO03A",
+      "reference_period": "annual closing state; year Y is state to 31 December Y",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "RSO03A municipal arable/land structure dataset in long CSV form, indicator 4582 Výměra území (ha), type 0 Celková výměra. Used for raw cadastral-area baseline validation and cap-binding counterfactuals; depends on ČÚZK/ISKN data and can reflect later revisions than a decree's publication vintage."
+    },
+    "fa_tax_collections": {
+      "provider": "Financial Administration of the Czech Republic",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-danova-statistika/Inkasa_dani_1993-2025_grafy.xls",
+      "documentation": "https://financnisprava.gov.cz/cs/dane/analyzy-a-statistiky/udaje-z-vyberu-dani",
+      "reference_period": "1993-2025 calendar years, national totals",
+      "revision_status": "Official annual national tax collection workbook; exact bytes pinned on retrieval",
+      "limitations": "National gross tax and levy collection totals in million CZK by revenue category, not municipality-level and not monthly. Used to construct statutory main and employment RUD tax bases by applying Act 243/2000 rates; service data ends with 2025."
+    },
+    "fa_statutory_gross_revenue": {
+      "provider": "Financial Administration of the Czech Republic",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-kraje-a-obce/GRAFY-INKASA_2022-2026.xlsx",
+      "documentation": "https://financnisprava.gov.cz/cs/dane/kraje-a-obce/danove-prijmy-kraju-a-obci/vyvoj-celostatnich-hrubych-vynosu-dani",
+      "reference_period": "2022-2026 monthly cumulative statutory gross revenues, national totals",
+      "revision_status": "Official statutory gross-revenue workbook; exact bytes pinned on retrieval",
+      "limitations": "National monthly cumulative statutory gross revenues of income taxes, VAT and hazard taxes by transfer deadline, in CZK. Used as authoritative category-resolved base for RUD scenario modelling; 2026 is incomplete until year-end and is not treated as a complete annual base."
+    }
+  }
+}

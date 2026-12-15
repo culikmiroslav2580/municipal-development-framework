@@ -1,0 +1,108 @@
+# Versioned functional classification for Czech municipal budget expenditure.
+# Paragraph codes and their validity periods come from the official MONITOR
+# paragraph codelist (https://monitor.statnipokladna.gov.cz/data/xml/paragraf.xml).
+# Rules group official oddily (sections) by their leading paragraph digits.
+# A change to any rule requires a new version and a separate code change.
+version: "1.1.0"
+effective_from: "2010-01-01"
+legal_basis:
+  - decree: "323/2002 Sb."
+    title: "Vyhláška č. 323/2002 Sb., o rozpočtové skladbě"
+    valid_from: "2010-01-01"
+    valid_to: "2021-12-31"
+    amendments: "ve znění pozdějších předpisů účinných přede dnem 1. 1. 2022"
+  - decree: "412/2021 Sb."
+    title: "Vyhláška č. 412/2021 Sb., o rozpočtové skladbě"
+    valid_from: "2022-01-01"
+    valid_to: null
+    amendments:
+      - "402/2022 Sb. (účinnost 1. 1. 2023)"
+      - "348/2023 Sb. (účinnost 1. 1. 2024)"
+      - "385/2024 Sb. (účinnost 1. 1. 2025)"
+      - "105/2025 Sb. (účinnost 1. 7. 2025)"
+    note: >-
+      412/2021 Sb. zrušila vyhlášku č. 323/2002 Sb. a její novely s účinností
+      od 1. 1. 2022; přechodné ustanovení § 32 se vztahuje na příjmy a výdaje
+      uskutečněné do 31. 12. 2021.
+mapping_note: >-
+  Široké analytické skupiny v tomto souboru jsou mapováním frameworku na
+  oficiální oddíly odvětvového třídění (paragrafy) podle jejich platnosti
+  v codelistu MONITOR. Nejde o oficiální členění právního předpisu.
+source: "https://monitor.statnipokladna.gov.cz/data/xml/paragraf.xml"
+source_documentation: "https://monitor.statnipokladna.gov.cz/datovy-katalog/ciselniky"
+legal_source: "https://mf.gov.cz/cs/legislativa/legislativni-dokumenty/2021/vyhlaska-c-412-2021-sb-43882"
+excluded_paragraphs:
+  - "0000" # technical revenue record, not functional expenditure
+functions:
+  agriculture_forestry_fishing:
+    label: "Zemědělství, lesnictví a rybářství"
+    prefixes: ["10"]
+  industry_construction_trade_services:
+    label: "Průmysl, stavebnictví, obchod a služby"
+    prefixes: ["21"]
+  transport:
+    label: "Doprava"
+    prefixes: ["22"]
+  water_management:
+    label: "Vodní hospodářství"
+    prefixes: ["23"]
+  communications:
+    label: "Spoje"
+    prefixes: ["24"]
+  general_economic_affairs:
+    label: "Všeobecné hospodářské záležitosti a ostatní ekonomické funkce"
+    prefixes: ["25"]
+  education:
+    label: "Vzdělávání a školské služby"
+    prefixes: ["31", "32"]
+  culture:
+    label: "Kultura, církve a sdělovací prostředky"
+    prefixes: ["33"]
+  sport_and_leisure:
+    label: "Tělovýchova a zájmová činnost"
+    prefixes: ["34"]
+  health:
+    label: "Zdravotnictví"
+    prefixes: ["35"]
+  housing_and_community_services:
+    label: "Bydlení, komunální služby a územní rozvoj"
+    prefixes: ["36"]
+  environmental_protection:
+    label: "Ochrana životního prostředí"
+    prefixes: ["37"]
+  research_and_development:
+    label: "Ostatní výzkum a vývoj"
+    prefixes: ["38"]
+  other_community_services:
+    label: "Ostatní činnosti související se službami pro obyvatelstvo"
+    prefixes: ["39"]
+  social_protection_and_employment:
+    label: "Sociální věci a politika zaměstnanosti"
+    prefixes: ["4"]
+  defence:
+    label: "Obrana"
+    prefixes: ["51"]
+  civil_emergency:
+    label: "Civilní připravenost na krizové stavy"
+    prefixes: ["52"]
+  public_order_and_safety:
+    label: "Bezpečnost a veřejný pořádek"
+    prefixes: ["53"]
+  legal_protection:
+    label: "Právní ochrana"
+    prefixes: ["54"]
+  fire_protection_and_rescue:
+    label: "Požární ochrana a integrovaný záchranný systém"
+    prefixes: ["55"]
+  public_administration:
+    label: "Státní moc, státní správa, územní samospráva a politické strany"
+    prefixes: ["61"]
+  other_public_services:
+    label: "Jiné veřejné služby a činnosti"
+    prefixes: ["62"]
+  financial_operations:
+    label: "Finanční operace"
+    prefixes: ["63"]
+  other_activities:
+    label: "Ostatní činnosti"
+    prefixes: ["64"]

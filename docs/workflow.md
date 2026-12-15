@@ -6,10 +6,24 @@ municipality workspace. For public Czech demographic data, start with
 reproduction, local site generation, document review and strategy validation.
 
 `demography` starts with a municipality name or code, acquires and pins public sources,
-and writes a local report, evidence, validation and a checkpoint. The prepared-profile
-commands `analyse` and `publish` share a separate input and output contract.
-Use `publish-demography` with the autonomous run directory instead of converting its
-results to a prepared profile.
+and writes a local report, evidence, validation and a checkpoint. `finance` follows the
+same pattern for historical municipal finance: from a separate municipality workspace,
+run `municipal-framework finance <name-or-code> --out runs/NAME` (add `--district` when
+the name repeats; `--from` and `--through` select complete years; `--offline` replays
+verified cached bytes; `--peers auto|none|CODE,CODE` controls peer comparison and
+`--peer-min`/`--peer-max` set the automatic size band). See
+[autonomous municipal finance](autonomous-finance.md). `rud` calculates verified
+statutory tax-sharing periods from pinned legal and Financial Administration sources; see
+[autonomous RUD](autonomous-rud.md). `fiscal` consumes validated demography, finance and
+RUD checkpoints from `--runs-root runs` (or explicit `--demography-run`, `--finance-run`
+and `--rud-run`) and calculates conditional fiscal implications of demographic scenarios,
+including a constant-population baseline and separated demographic, legislative and
+macroeconomic sensitivities; `--to` requests/clips the final fiscal year. In a clean
+workspace create missing dependencies with the standard `demography --to`, `finance` and
+`rud` commands first; see [conditional fiscal scenarios](autonomous-fiscal.md). The
+prepared-profile commands `analyse` and `publish` share a separate input and output
+contract. Use `publish-demography` with the autonomous run directory instead of
+converting its results to a prepared profile.
 
 For source acquisition, a municipality project selects the required datasets and
 document versions. The team or an agent can obtain them, using
