@@ -2,86 +2,98 @@
 
 [English README](../README.md)
 
-Municipal Development Framework je sada nástrojů pro analytiky a týmy, které připravují
-rozvojové strategie českých měst a obcí. Pomáhá například zjistit, jakou část změny
-počtu obyvatel vysvětluje stěhování, jak si obec vede ve srovnání s podobnými obcemi
-a jak by se její věková struktura mohla vyvíjet při různých předpokladech.
+**Od otázky o obci k reprodukovatelné analýze podložené daty.**
 
-## Začněte názvem obce a otázkou
+Municipal Development Framework je otevřený analytický framework pro hodnocení rozvoje českých měst a obcí, navržený primárně pro práci s AI agenty. Kombinuje automatizované získávání veřejných dat, deterministické analytické metody, reprodukovatelné výpočty a interpretaci s využitím umělé inteligence.
 
-Otevřete Codex nebo Claude Code v adresáři naklonovaného frameworku a zadejte:
+Položte otázku o obci v přirozeném jazyce a nechte framework získat, ověřit a analyzovat potřebná data.
 
-> Analyzuj vývoj obyvatelstva Telče a vytvoř projekci do roku 2040.
-> Vysvětli předpoklady a dolož zdroje.
+## Začněte otázkou
 
-Agent vyhledá obec podle číselníku, získá veřejné údaje ČSÚ, spustí výpočet a
-vyloží výsledky s odkazy na evidenci. Přípravu profilu ani vstupních souborů
-uživatel nepotřebuje. Pro otázku jen o minulosti agent vynechá projekci.
-Při nejednoznačném názvu obce pomůže okres nebo kód obce.
+Naklonujte tento repozitář a v jeho adresáři spusťte Codex nebo Claude Code. Poté zadejte například:
 
-Stejný výpočet lze po [instalaci balíčku](../README.md#start-here-with-the-cli)
-spustit přímo z pracovní složky obce mimo checkout frameworku:
+> Analyzuj vývoj obyvatelstva Telče a vytvoř projekci do roku 2040. Vysvětli výsledky, dolož zdroje a popiš předpoklady.
+
+Agent by měl samostatně získat a ověřit potřebná veřejná data, provést analýzu, zkontrolovat podklady a předložit interpretaci s odkazy na zdroje.
+
+Autonomní demografická analýza nevyžaduje ruční přípravu profilu obce, datových souborů ani parametrů projekce.
+
+Metodické instrukce pro AI agenty lze také [nainstalovat do jiného projektu](skills.md).
+
+## Co framework umožňuje
+
+| Úloha | Nástroj | Výsledek |
+| --- | --- | --- |
+| Analyzovat obec podle názvu nebo kódu | `municipal-framework demography` | Vyhledání oficiálních zdrojů, analýza demografického vývoje, volitelné projekce a dohledatelné podklady |
+| Reprodukovat existující analýzu | `municipal-framework analyse` | Analýza z ověřených vstupů, srovnání obcí a podmíněné populační projekce |
+| Připravit analýzu k připomínkám | `municipal-framework publish` | Lokální statický web s grafy, tabulkami, tiskovou verzí a podklady ke stažení |
+| Prověřit zdrojové dokumenty | `municipal-framework audit-extract` nebo `audit-compare` | Extrahovaná tvrzení nebo shody textových pasáží s odkazy na jejich umístění v dokumentech |
+| Připravit širší analýzu rozvoje obce nebo strategii | Python moduly a metodické instrukce pro agenty | Výpočty v oblastech bydlení, veřejných financí a územních kapacit, kontrola strategií a jejich implementace |
+
+Demografie je první plně autonomní analytickou oblastí. Revizi strategií a dokumentů lze provádět samostatně. Širší analýzy rozvoje obcí zatím vyžadují přípravu specifických podkladů.
+
+## Principy frameworku
+
+- **Primárně pro AI agenty:** uživatel formuluje otázky namísto ručního sestavování analytických postupů.
+- **Deterministické výpočty:** kvantitativní výsledky vznikají pomocí testovatelného programového kódu, nikoliv generováním jazykovým modelem.
+- **Analýza podložená daty:** zdroje, předpoklady, omezení dat a metodická rizika jsou výslovně dokumentovány.
+- **Reprodukovatelnost:** kontrolní součty vstupů, ukládání zdrojových dat a možnost opakování výpočtů bez připojení k internetu umožňují nezávislé ověření výsledků.
+- **Interpretace s využitím AI:** agent vysvětluje výsledky a hodnotí podklady, ale nenahrazuje deterministické výpočty.
+- **Lidská kontrola:** výpočty, interpretace a schválení zveřejnění jsou samostatné kroky.
+- **Nezávislost na poskytovateli AI:** analytické jádro lze používat bez AI agenta nebo konkrétního jazykového modelu.
+
+## Použití z příkazové řádky
+
+Framework lze používat také přímo, bez AI agenta.
+
+Vyžaduje Python 3.12–3.14. Následující příkazy nainstalují framework do virtuálního prostředí v systémech macOS nebo Linux. Spusťte je z adresáře naklonovaného repozitáře.
 
 ```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+
+# Vytvoření samostatného pracovního adresáře obce.
+mkdir -p ~/municipal-analysis/telc
+cd ~/municipal-analysis/telc
+
 municipal-framework demography Telč --to 2040 --out runs/telc
 ```
 
-Checkpoint ukáže výstupní adresář s analýzou, ročními tabulkami, evidencí,
-zdroji, předpoklady a validací. Opakování použije ověřené podklady z cache.
-Při výpadku zdroje postup zachová dostupnou část a uvede, co chybí.
-Výpočet, interpretace agenta a schválení zveřejnění jsou samostatné kroky.
+Volitelné závislosti:
 
-## Odkud se berou data
-
-Pro běžnou demografii nabízí framework [katalog veřejných zdrojů ČSÚ](../src/municipal_framework/schemas/cz-demography-sources.json).
-Stažené soubory ukládá podle kontrolního součtu. Věková data a úmrtnostní tabulky jsou při
-prvním běhu větší, proto je vhodné cache ponechat pro další obce. Pro jiné domény a
-nestandardní místní zdroje zůstává získávání podkladů součástí konkrétního projektu.
-
-Příkaz `analyse` začíná až po přípravě vstupů a čte tři místní soubory.
-
-| Soubor | Obsah |
+| Rozšíření | Účel |
 | --- | --- |
-| Roční tabulka (Parquet) | Pozorované údaje za analyzovanou obec a případné srovnávací obce, například počet obyvatel, přistěhovalí a vystěhovalí |
-| Výchozí populace (CSV) | Rekonstruované počty obyvatel podle jednotlivých věků a pohlaví k poslednímu úplnému roku |
-| Parametry scénářů (JSON) | Předpoklady o porodnosti, úmrtnosti a stěhování pro jednotlivé varianty vývoje |
+| `".[audit]"` | Extrakce textu z PDF |
+| `".[economy]"` | Podpora starších formátů Excelu |
+| `".[spatial]"` | Nástroje pro analýzu prostorových dat |
 
-Profil `municipality.yaml` určuje obec, období, srovnávací skupiny a cesty k souborům.
-U každého vstupu obsahuje také odkaz na zdroj, definici a kontrolní otisk SHA-256.
-Program při běhu kontroluje otisky místních souborů a do `evidence.json` zapíše otisky
-vstupů i výstupů. Díky tomu lze dohledat, z jaké verze podkladů číslo vzniklo.
-Věcnou správnost a vhodnost zdroje posuzuje analytik.
-Vzorový profil obsahuje fiktivní hodnoty. Strukturu dat pro tento příkaz popisuje
-[technický průvodce](workflow.md#1-prepare-the-analysis).
+Rozšíření lze nainstalovat stejným příkazem `python -m pip install`. Základní instalace zahrnuje demografickou analýzu a generátor lokálního webu pro podporované výstupy.
 
-## K čemu slouží skills
+Analýzy spouštějte z pracovního adresáře obce, aby zdrojová data a výsledky zůstaly mimo repozitář frameworku.
 
-Skills jsou metodické návody pro agenta v Codexu nebo Claude Code. Říkají mu, jaké
-podklady si vyžádat, kdy použít výpočty frameworku, co ověřit a jak zdokumentovat
-výsledek. Když například dvě obce evidují stěhování podle různých definic, analytický
-skill vede agenta k prověření srovnatelnosti před interpretací výsledku.
+Framework zaznamenává stav zpracování a uchovává stažená data v lokální cache indexované podle kontrolních součtů. Při prvním spuštění může objem stažených dat dosahovat několika gigabajtů. Uložené podklady lze využívat při dalších analýzách.
 
-| Skill | Úloha |
-| --- | --- |
-| [`municipal-analysis`](../.agents/skills/municipal-analysis/SKILL.md) | Připravit analýzu, ověřit srovnatelnost dat, formulovat scénáře nebo sestavit návrh strategie z dostupných zjištění |
-| [`municipal-evidence-review`](../.agents/skills/municipal-evidence-review/SKILL.md) | Nezávisle prověřit tvrzení, dohledat podklady a protidůkazy, posoudit obecní strategii nebo porovnat dokumenty |
-| [`municipal-publication`](../.agents/skills/municipal-publication/SKILL.md) | Připravit a zkontrolovat zveřejňovanou verzi včetně zdrojů, dostupnosti výstupů a podmínek vydání |
+Další možnosti:
 
-Výpočty provádí Python podle zadaných dat a parametrů. Agent může pomocí skills
-podklady připravit, příkazy spustit a výsledek zkontrolovat. Stejné příkazy může
-analytik spustit přímo bez agenta. Skills se instalují zvlášť do projektu obce podle
-[návodu pro Codex a Claude Code](skills.md).
+- `--from 2016` – omezení historického období.
+- `--offline` – opakování analýzy z ověřených lokálně uložených dat.
+- `--backtest` – retrospektivní ověření populačních projekcí na historických datech.
 
-## Reprodukce existující analýzy a místní web
+Pro přesnou reprodukci existující analýzy použijte [průvodce pracovním postupem](workflow.md).
 
-1. [Nainstalujte framework](../README.md#start-here-with-the-cli) do prostředí s Pythonem 3.12–3.14.
-2. Zkopírujte [vzorový profil](../examples/municipality.example.yaml), upravte ho a
-   připravte vstupy podle [průvodce spuštěním](workflow.md).
-3. V adresáři projektu obce spusťte `municipal-framework analyse municipality.yaml`.
-   Pro místní web k připomínkám spusťte
-   `municipal-framework publish municipality.yaml --analysis analysis --out local-site`
-   a otevřete `local-site/index.html`. Tím vznikne lokální verze k připomínkám.
+## Dokumentace
 
-Další informace najdete v [mapě architektury](architecture.md),
-[přehledu ověřených součástí](extraction-status.md) a
-[licencích jednotlivých součástí](../LICENSES/COMPONENTS.md).
+- [Autonomní demografie](autonomous-demography.md) – průběh autonomní analýzy, validace a zbývající omezení.
+- [Průvodce pracovním postupem](workflow.md) – dostupné příkazy, vstupní formáty, výstupy a reprodukovatelnost.
+- [Architektura projektu](architecture.md) – struktura zdrojového kódu, jednotlivé komponenty a ověřování změn.
+- [Metodické instrukce pro AI agenty (skills)](skills.md) – analytické postupy a instalace pro Codex nebo Claude Code.
+- [Stav jednotlivých komponent](extraction-status.md) – převod z původního projektu Litovel v datech, ověření přenositelnosti a zbývající vývojové práce.
+
+## Licence
+
+Software je dostupný pod licencí AGPL-3.0-only. Původní dokumentace, metodika a textové instrukce pro AI agenty jsou dostupné pod licencí CC BY-SA 4.0.
+
+Závislosti třetích stran a nezávisle získaná vstupní data podléhají vlastním licenčním podmínkám.
+
+Viz [licence jednotlivých komponent](../LICENSES/COMPONENTS.md) a [informace o součástech třetích stran](../THIRD-PARTY-NOTICES.md).
