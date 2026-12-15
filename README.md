@@ -7,32 +7,33 @@ working on the development of Czech municipalities. It helps answer questions su
 how much of a town's population change came from migration, how that compares with
 similar towns, and how its age structure could evolve under different assumptions.
 
-A municipality project supplies its own prepared data, comparison groups and scenario
-assumptions. The framework runs shared calculations, records which inputs produced the
-results, and can build a Czech-language review site. The municipality project owns its
-source data, interpretation, planning decisions and approval for release.
+For standard demographic questions, give Codex or Claude Code a Czech municipality
+and a question. The agent can run source acquisition, analysis and a conditional cohort
+projection without a prepared profile. Keep the interpretation and approval for release
+in the municipality workspace.
 
 ## What you can do
 
 | Task | How to use the framework | Result |
 | --- | --- | --- |
-| Analyse population and migration | `municipal-framework analyse` | Annual data, peer comparisons, conditional population projections and a traceable evidence file |
+| Start with a municipality name or code | `municipal-framework demography` | Official source lookup, annual observations, optional projections and traceable evidence |
+| Reproduce an existing analysis | `municipal-framework analyse` | Pinned input profile, peer comparisons and existing conditional population projections |
 | Present an analysis for review | `municipal-framework publish` | Local static site with a chart explorer, tables, a print page and downloadable evidence |
 | Review source documents | `municipal-framework audit-extract` or `audit-compare` | Statements or passage matches with locations for a reviewer to verify |
 | Build a wider municipal study or strategy | Python modules and agent skills | Reusable calculations for domains such as housing, finance and spatial capacity, plus checks for strategy and implementation registers |
 
-The first two commands form a small demographic workflow. Strategy development and
-document review can start independently. A full municipal study uses those components
-alongside its own data acquisition, thematic analysis and editorial work.
+Strategy and document review can start independently. The first autonomous workflow
+covers demography. Wider studies still need domain-specific preparation.
 
 ## Start with a question
 
-In a municipality project with the [analysis skill installed](docs/skills.md#install-in-a-municipality-project),
-give the agent a municipality name and a question. For example, ask how the population
-of Mohelnice changed over the last ten complete years and how much of that change came
-from migration. Ask for the annual figures and their sources. The agent can locate and
-prepare available inputs, run the relevant calculations, and record the configuration
-when it uses the CLI. Local documents or restricted data may require your input.
+Open Codex or Claude Code from this checkout, then ask:
+
+> Analyse how the population of Telč has changed and project it to 2040.
+> Explain the results, cite the sources and describe the assumptions.
+
+The agent should run the workflow, review the evidence and deliver a source-linked
+interpretation. There is also a [procedure for installing skills in another project](docs/skills.md).
 
 ## Start here with the CLI
 
@@ -43,22 +44,26 @@ in a virtual environment on macOS or Linux.
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-municipal-framework --help
+# Choose a separate municipality workspace, then run from that directory.
+cd /path/to/municipality-workspace
+municipal-framework demography Telč --to 2040 --out runs/telc
 ```
 
 Install `".[audit]"` for PDF extraction, `".[economy]"` for legacy Excel support or
 `".[spatial]"` for optional geospatial tools, using the same `python -m pip install`
 command. The base install covers the demographic analysis and review site.
 
-For your own data, start with the [example profile](examples/municipality.example.yaml)
-and prepare the three input files described in the [workflow guide](docs/workflow.md).
-The example is a template with fictional values. Each municipality project acquires and
-prepares its own annual data, opening population and scenario parameters. Record the
-origin and SHA-256 digest of each local input in the profile.
+Run from the municipality workspace so the source cache and outputs stay outside the framework checkout.
+The run writes a checkpoint to the requested directory and retains the data in a
+local content-addressed cache. Add `--from 2016` for a shorter historical window,
+or `--offline` for a replay of verified cached inputs. Add `--backtest` to a projection
+run for held-out historical checks. Use the [profile guide](docs/workflow.md)
+for exact reproduction of an existing profile.
 
 ## Documentation
 
-- [Workflow guide](docs/workflow.md) covers the four commands, input formats, outputs
+- [Autonomous demography](docs/autonomous-demography.md) covers the testable execution contract and remaining gaps.
+- [Workflow guide](docs/workflow.md) covers the available commands, input formats, outputs
   and how to reproduce a run.
 - [Project architecture](docs/architecture.md) maps the source tree, explains how major
   components fit together and shows how to verify changes.

@@ -38,11 +38,17 @@ record the origins and file hashes of the reviewed extraction. The checkpoint de
 a local review candidate. Owner sign-off and external release are still pending in
 that record.
 
+## Autonomous demographic workflow
+
+[Gap analysis and execution guide](autonomous-demography.md) describes the extension
+from the prepared Mohelnice proof to official source acquisition for a Czech place name.
+The original extraction checkpoint continues to describe version 0.1.0.
+
 ## Remaining integration
 
 Downstream migration was deferred in the checkpoint. A municipality project can switch
 duplicated legacy functions to imports from a pinned wheel after validating its own
-production paths. Keep case-specific data acquisition, source catalogues, planning and
+production paths. Keep case-specific acquisition outside standard public demography, planning and
 audit decisions, and edition assembly in that project. Keep the approved release
 artifacts, source manifests, review records, dependency versions and wheel together
 so the municipality can reconstruct or roll back an edition.

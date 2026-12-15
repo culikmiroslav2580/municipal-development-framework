@@ -191,10 +191,12 @@ def numeric(raw, signed=False, fractional=False):
     return value, "observed"
 
 
-def mos_observations(path, year, territory, mapping):
+def mos_observations(path, year, territory, mapping, *, municipality=None):
     per_year = {code: entry for (code, period), entry in mapping.items() if period == year}
     for record, row in read_csv(path, MOS):
         code = row["koduzemi"]
+        if municipality is not None and code != municipality:
+            continue
         indicator_code = row["kodukaz"]
         if row["rok"] != str(year):
             raise ValueError(f"MOS {year}, record {record}: unexpected year {row['rok']}")

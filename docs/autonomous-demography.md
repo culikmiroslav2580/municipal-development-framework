@@ -1,0 +1,93 @@
+# Autonomous Czech municipal demography
+
+## Gap analysis
+
+| User requirement | Extracted 0.1.0 workflow | Autonomous workflow |
+| --- | --- | --- |
+| Start with a question and a place name | Needed a prepared profile and three inputs | Canonical agent instructions map the question to the place, requested dates and optional projection. The CLI resolves the official municipality code and records the district. |
+| Obtain reproducible public evidence | Reusable download function and parsers, with source selection in the Litovel project | A packaged ČSÚ catalogue selects the annual MOS tables, municipal age bands, ORP age profiles and supporting demographic schedules. Raw bytes, URLs, metadata and retrieval dates are pinned per source. |
+| Prepare and validate the municipality's own inputs | Required existing normalized data and previously calibrated parameters | Reuse MOS indicator lookup, population accounting, within-band reconstruction, local calibration and the existing cohort equations. No pre-authored municipality files. |
+| Recover when a step fails | Reuse primarily by replaying pinned inputs | Each successful download is checkpointed. Valid historical results survive missing projection inputs; optional series have explicit fallbacks. A complete run is reused only when sources, relevant code, runtime versions and all output hashes match. |
+| Explain the results | Evidence JSON and templated publication based on prepared inputs | The run produces a Czech factual briefing and a traceable evidence register. The agent answers the user's question and documents causal and comparative limitations separately. |
+| Keep approvals explicit | Private review builds with an approval gate | Publication remains a separate human decision. Demography does not deploy or assign approval. |
+
+## Ask a question
+
+> How has the population of Telč changed, and how much of the change is associated with
+> migration? Project its population to 2040 and explain the assumptions.
+
+An agent installs the package if needed and runs this command from a separate
+municipality workspace:
+
+`municipal-framework demography Telč --to 2040 --out runs/telc`. Read
+`runs/telc/checkpoint.json` for the result directory. Use `--from 2016` for a shorter
+observed series. Use a district or official code when the municipality name is ambiguous.
+The normal default requests annual MOS tables from 2000 through the last complete calendar year.
+An unpublished table is recorded as unavailable and the last usable observed year is reported.
+
+A first online run may download several gigabytes of shared national tables. Subsequent
+studies can share the content-addressed cache. Download pins survive an interruption and
+`--offline` replays from verified objects. A failed source can be retried on a normal online
+run. Use `--refresh` to request new source vintages. Copy the used bytes and source pins
+to your backup or approved reproduction bundle if the provider may revise them.
+The manifest alone cannot recover superseded bytes.
+
+## Analytical scope and assumptions
+
+- Historical MOS indicators are selected through the codebook. Coverage distinguishes
+  missing published values from accepted values, and includes derived columns. Housing
+  completions are the MOS series. The 2025 construction-method break is marked, and
+  late MOS coverage is reported without splicing differently sourced data.
+- The full closing-stock change is always broken down where both flow series cover the
+  interval. The residual is the stock change less both flows and may include census
+  rebasing. A changed administrative assignment or a reported area change of at least
+  one hectare flags a possible geographic comparability break. It does not prove a
+  population transfer. The evidence records the before-and-after values and source.
+- Municipal age/sex margins are distributed using the ORP single-age profile. Where the
+  2021 municipal census detail is available, a same-date census comparison uses the ORP
+  census minus the municipality and matches the local broad margins. This evaluates the
+  differences within those margins using usual residence. An optional census-aged stock
+  variant holds the annual margins and rates fixed. Its first-year flow jumps and horizon
+  age-group differences are reported. This variant assesses sensitivity rather than
+  replacing the observed registered-residence margins.
+- Base natural change uses national age-specific fertility and ORP mortality with
+  regularized local calibration over five years. Shorter-window sensitivities use the
+  latest three years of fertility reference and local births, or the latest three local
+  death years with the same ORP life table. Reported exclusions are data-window choices.
+  The first projected births and deaths are compared with the last year and the latest
+  five-year range. An out-of-range value or absolute difference greater than 10% is
+  flagged. A jump is an observed discrepancy against the preceding period.
+- Recent and long migration take separate gross-flow medians over five and up to twenty
+  years. The longer case requires at least ten paired observations. The zero case sets
+  both gross flows to zero. The same-year stress case uses the lowest recent observed
+  balance and preserves its paired gross flows. The combined-extrema sensitivity can
+  mix years. Its originating years and observed-range position are recorded. A trailing
+  five-year median and MAD screen flags candidate changes when the difference exceeds
+  the greatest of five events, 30% of the median or three scaled MADs. It assigns no
+  cause or probabilities. Age shares come from reconciled flows or an explicit proxy.
+- Data gaps can block individual scenarios. Cases with infeasible departures are
+  reported, with other usable scenarios and historical results preserved.
+- The calculation provides a local Markdown report, tables, evidence, validation and
+  input parameters. The agent writes its own interpretation separately. The existing
+  profile-driven site generator remains available for pinned editions.
+
+## Validation boundaries
+
+Unit tests cover name disambiguation, official source selection, cache reuse, damaged
+outputs, incomplete projection inputs, gross-migration verification, initial flow diagnostics and backtest cutoffs. Actual
+acquisition and projection must also be verified on a real Czech municipality in a new
+workspace. Record the natural-language prompt, input isolation and any intervention.
+The case result assesses execution and repeatability. It does not validate long-term
+forecast accuracy or establish generalization across every administrative situation.
+
+## Retrospective checks
+
+Add `--backtest` to a projection run. The defaults use origins 10, 6 and 3 years before
+the latest closing stock, and hold out the following three years. Forecasts use training
+observations through the origin. Fertility years, mortality-period ends and age/migration
+inputs are bounded by that same date. Historical ORP names must agree with the official
+crosswalk selection. The comparable validation excludes the 2021 census alternative
+at all origins. All available scenarios are reported alongside persistence and a
+median-stock-change comparator. Census and territory flags in evaluation periods remain
+visible. Extracted series use the source releases pinned now, so earlier revisions may
+be represented. This is a retrospective, not a reconstruction of past data vintages.

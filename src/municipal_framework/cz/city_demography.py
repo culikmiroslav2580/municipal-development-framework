@@ -5,8 +5,6 @@ from string import ascii_uppercase
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
-import xlrd
-
 NAMESPACE = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 
 
@@ -26,6 +24,8 @@ def xlsx_cells(payload, worksheet=1):
 
 
 def xls_cells(path):
+    import xlrd
+
     book = xlrd.open_workbook(path, on_demand=True)
     try:
         table = book.sheet_by_index(0)

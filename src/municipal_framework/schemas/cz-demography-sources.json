@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "sources": {
+    "mos_territories": {
+      "provider": "Czech Statistical Office",
+      "url": "https://opendata.csu.gov.cz/soubory/od/od_mos01/mos_uzemi.csv",
+      "documentation": "https://csu.gov.cz/databaze-mos-otevrena-data-dokumentace",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Current and past municipal names and administrative assignments; may miss boundary adjustments."
+    },
+    "mos_indicators": {
+      "provider": "Czech Statistical Office",
+      "url": "https://opendata.csu.gov.cz/soubory/od/od_mos01/mos_ukaz.csv",
+      "documentation": "https://csu.gov.cz/databaze-mos-otevrena-data-dokumentace",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Verify units, validity and official labels."
+    },
+    "mos_{year}": {
+      "provider": "Czech Statistical Office",
+      "url": "https://opendata.csu.gov.cz/soubory/od/od_mos01/mos_data_{year}.csv",
+      "documentation": "https://csu.gov.cz/databaze-mos-otevrena-data-dokumentace",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Calendar-year stocks and gross flows; geography as published."
+    },
+    "csu_municipality_orp": {
+      "provider": "Czech Statistical Office",
+      "url": "https://apl.czso.cz/iSMS/do_cis_export?kodcis=65&typdat=1&cisvaz=43_1182&cisjaz=203&format=2",
+      "documentation": "https://apl.czso.cz/iSMS/",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Current municipality-to-ORP relationship."
+    },
+    "OBY02E": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/OBY02E/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/OBY02E",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Municipal age-band stocks by sex; opening and closing stocks are distinct.",
+      "schema": "https://data.csu.gov.cz/opendata/sady/OBY02E/schema/csv"
+    },
+    "OBY02B": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/OBY02B/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/OBY02B",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Single-age stocks by sex are available for the ORP, not its individual municipalities.",
+      "schema": "https://data.csu.gov.cz/opendata/sady/OBY02B/schema/csv"
+    },
+    "OBY04BOR": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/OBY04BOR/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/OBY04BOR",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Five-year ORP life tables; not municipal life tables.",
+      "schema": "https://data.csu.gov.cz/opendata/sady/OBY04BOR/schema/csv"
+    },
+    "OBY04BCR": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/OBY04BCR/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/OBY04BCR",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "National life tables; use as a documented fallback.",
+      "schema": "https://data.csu.gov.cz/opendata/sady/OBY04BCR/schema/csv"
+    },
+    "OBY03DHVD": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/OBY03DHVD/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/OBY03DHVD",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "National single-age fertility rates are per 1,000 women.",
+      "schema": "https://data.csu.gov.cz/opendata/sady/OBY03DHVD/schema/csv"
+    },
+    "OBY03": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/OBY03/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/OBY03",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "National live births by sex are used to allocate newborns.",
+      "schema": "https://data.csu.gov.cz/opendata/sady/OBY03/schema/csv"
+    },
+    "OBY06A": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/OBY06A/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/datastat/info/SADA/OBY06A",
+      "reference_period": "provider coverage",
+      "revision_status": "Public distribution; exact bytes pinned on retrieval",
+      "limitations": "Combined municipal migration by age; no domestic/international split.",
+      "schema": "https://data.csu.gov.cz/opendata/sady/OBY06A/schema/csv"
+    },
+    "ql_csu_population_age": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/2a435746-ada6-36ff-88ab-0773089ddd27/sldb2021_vek1_pohlavi.csv?version=1.0",
+      "documentation": "https://scitani.gov.cz/csu-zverejnil-podrobnou-vekovou-strukturu-obyvatel-az-do-urovne-obci",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official published Census 2021 single-age distribution",
+      "limitations": "Usual residence at the census date; municipal detail subject to population coverage. Not the annual balance."
+    }
+  }
+}

@@ -1,8 +1,8 @@
 ---
 name: municipal-analysis
-description: Reproduce municipal diagnostics and conditional scenarios, or develop a strategy from validated evidence. Use for municipality profiles, source verification, deterministic models and the separate strategic planning workflow.
+description: Analyse Czech municipalities from a natural-language request, obtain and validate public demographic evidence, run conditional projections, reproduce pinned profiles, or develop a strategy from validated evidence.
 metadata:
-  version: "1.0.0"
+  version: "1.2.0"
 ---
 
 # Municipal analysis and strategic planning
@@ -11,12 +11,25 @@ Pick the task explicitly. Analysis builds the evidence. Strategy evaluates choic
 given evidence baseline; it can start without running analysis again. Neither requires an
 official-strategy audit or a publication.
 
-- Verify geographic codes, indicator definitions, reference dates and territorial breaks.
-  Pin exact source bytes. Never turn missing values into zeros or mix residential concepts.
-- Reuse the engine for accounting, comparison and modeling. Use the profile contract and
-  preserve validation, baseline lineage and provenance. Run
-  `municipal-framework analyse <municipality.yaml>` for the supplied representative workflow.
-  Document gaps where the municipality's own pipeline has additional inputs.
+## Execute the analysis
+
+1. Read the user’s question and the [autonomous demography procedure](references/autonomous-demography.md).
+   Use the official municipality name/code, any district context and the requested time horizon.
+2. From a separate municipality workspace, run `municipal-framework demography <name-or-code>`
+   for ordinary Czech demographic
+   questions. Include `--to YEAR` for a projection. Install the package in an isolated
+   environment if needed. Let the engine acquire, validate and pin inputs.
+3. Inspect the checkpoint, full stock-flow balance, data coverage, age reconstruction checks,
+   initial birth/death deviations and migration regimes. Distinguish forecast error from
+   deterministic replay and use the rolling-origin backtest when model accuracy is in scope.
+   Retry recoverable outages and preserve usable results. Ask the user only when genuine
+   ambiguity or a material unavailable private input requires them.
+4. Interpret the results separately from deterministic outputs. Cite evidence IDs,
+   explain reasonable competing interpretations and report the published source limits.
+
+For exact historical reproduction with prepared inputs, use the profile contract and
+`municipal-framework analyse <municipality.yaml>`.
+
 - Keep observed, calculated, reconstructed and conditional results distinct. Investigate
   competing mechanisms and counterevidence. Treat a null effect or a negative result fairly.
 - For strategy development use [the strategic-planning procedure](references/strategic-planning.md).

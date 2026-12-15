@@ -1,8 +1,14 @@
 # Running the framework
 
 [Install the package](../README.md#start-here-with-the-cli) and run the commands below from your
-municipality workspace. The analysis and local site share one profile. Document
-review and strategy validation have their own inputs.
+municipality workspace. For public Czech demographic data, start with
+[autonomous demography](autonomous-demography.md). This guide covers prepared-profile
+reproduction, local site generation, document review and strategy validation.
+
+`demography` starts with a municipality name or code, acquires and pins public sources,
+and writes a local report, evidence, validation and a checkpoint. The prepared-profile
+commands `analyse` and `publish` share a separate input and output contract.
+A `demography` results directory alone cannot serve as input to `publish`.
 
 For source acquisition, a municipality project selects the required datasets and
 document versions. The team or an agent can obtain them, using

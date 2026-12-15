@@ -93,9 +93,13 @@ def fertility_reference(vital, geography, years):
     return rate
 
 
-def fertility(code, years, exposure, vital, panel, reference, prior):
+def fertility(code, years, exposure, vital, panel, reference, prior, *, reference_schedule=None):
     area = reference
-    schedule = fertility_reference(vital, area, years)
+    schedule = (
+        reference_schedule
+        if reference_schedule is not None
+        else fertility_reference(vital, area, years)
+    )
     if schedule is None:
         area = "CZ"
         schedule = fertility_reference(vital, area, years)

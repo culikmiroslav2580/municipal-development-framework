@@ -9,7 +9,7 @@ skill installation are independent.
 
 | Skill | When to use it |
 | --- | --- |
-| [`municipal-analysis`](../.agents/skills/municipal-analysis/SKILL.md) | Reproduce an analysis, assess conditional scenarios or develop a strategy from existing evidence |
+| [`municipal-analysis`](../.agents/skills/municipal-analysis/SKILL.md) | Acquire and analyse public demographic data, reproduce a pinned analysis or develop a strategy from evidence |
 | [`municipal-evidence-review`](../.agents/skills/municipal-evidence-review/SKILL.md) | Independently check evidence, audit an official strategy or compare source documents |
 | [`municipal-publication`](../.agents/skills/municipal-publication/SKILL.md) | Assemble or review an edition, including its scope, data presentation, rights and release checks |
 
@@ -44,3 +44,11 @@ On Windows the environment must support directory symlinks. When moving the repo
 preserve their relative layout or reinstall the links. Record the framework revision,
 skill metadata versions and hashes. To roll back, restore the previous checkout pin
 and verify the links against that checkout.
+
+## Start an agent in this checkout
+
+Codex has the canonical project skills under `.agents/skills`. Claude Code uses the
+relative `.claude/skills` link to that same tree and imports `AGENTS.md` from `CLAUDE.md`.
+On a Windows checkout that cannot materialize symlinks, use the same local setup in WSL
+or another symlink-capable environment. The two providers follow the same workflow and
+neither needs provider-specific analytical code.

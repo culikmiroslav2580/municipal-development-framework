@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 import polars as pl
-import xlrd
 
 from municipal_framework.cz.city_demography import yearbook_count
 from municipal_framework.cz.demographic_sources import (
@@ -96,6 +95,8 @@ def census2021(path, codes):
 
 
 def census2011(path, municipality):
+    import xlrd
+
     book = xlrd.open_workbook(path, on_demand=True)
     try:
         table = book.sheet_by_index(0)

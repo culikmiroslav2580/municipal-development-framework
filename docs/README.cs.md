@@ -7,38 +7,36 @@ rozvojové strategie českých měst a obcí. Pomáhá například zjistit, jako
 počtu obyvatel vysvětluje stěhování, jak si obec vede ve srovnání s podobnými obcemi
 a jak by se její věková struktura mohla vyvíjet při různých předpokladech.
 
-Z připravených vstupů program vytvoří tabulky, podmíněné populační scénáře a přehled,
-ze kterého lze dohledat vstupy a konkrétní hodnoty ve výstupech. Umí z nich sestavit
-český web k připomínkám. Pro širší studie nabízí také výpočty pro bydlení, obecní
-finance a územní analýzy nebo kontrolu vazeb mezi zjištěními, cíli a opatřeními.
-Rozhodnutí o strategii a zveřejnění patří obci nebo odpovědnému týmu.
-
 ## Začněte názvem obce a otázkou
 
-V projektu s nainstalovaným skillem [`municipal-analysis`](skills.md#install-in-a-municipality-project)
-můžete agentovi zadat například tento úkol.
+Otevřete Codex nebo Claude Code v adresáři naklonovaného frameworku a zadejte:
 
-> Podívej se, jak se v Mohelnici za posledních deset úplných let měnil počet obyvatel
-> a kolik z toho připadá na stěhování. Uveď zdroje a přilož tabulku po letech.
+> Analyzuj vývoj obyvatelstva Telče a vytvoř projekci do roku 2040.
+> Vysvětli předpoklady a dolož zdroje.
 
-Agent může dohledat dostupné zdroje, ověřit obec a období, připravit tabulky a předat
-výsledek se zdroji. Pokud použije příkaz `analyse`, může za vás připravit i vstupy
-a profil `municipality.yaml`. Profil pak slouží jako záznam nastavení pro opakování
-výpočtu. U místních nebo neveřejných podkladů může agent potřebovat soubor či přístup
-od vás. Pokud data pro část zadání chybějí, může zpracovat dostupnou část a popsat
-mezery. Pro otázku o minulém vývoji stačí pozorované údaje. Zadání výhledu navíc
-vyžaduje předpoklady scénářů.
+Agent vyhledá obec podle číselníku, získá veřejné údaje ČSÚ, spustí výpočet a
+vyloží výsledky s odkazy na evidenci. Přípravu profilu ani vstupních souborů
+uživatel nepotřebuje. Pro otázku jen o minulosti agent vynechá projekci.
+Při nejednoznačném názvu obce pomůže okres nebo kód obce.
+
+Stejný výpočet lze po [instalaci balíčku](../README.md#start-here-with-the-cli)
+spustit přímo z pracovní složky obce mimo checkout frameworku:
+
+```sh
+municipal-framework demography Telč --to 2040 --out runs/telc
+```
+
+Checkpoint ukáže výstupní adresář s analýzou, ročními tabulkami, evidencí,
+zdroji, předpoklady a validací. Opakování použije ověřené podklady z cache.
+Při výpadku zdroje postup zachová dostupnou část a uvede, co chybí.
+Výpočet, interpretace agenta a schválení zveřejnění jsou samostatné kroky.
 
 ## Odkud se berou data
 
-Repozitář frameworku obsahuje kód, metodiku a vzor profilu. Datové soubory si vede
-každý projekt obce. Typickými podklady jsou statistiky ČSÚ nebo místní dokumenty,
-například rozpočty a územní plány. Podle zadání může analytik nebo agent zdroje
-dohledat, získat a připravit. Skill `municipal-analysis` vede agenta k ověření
-definic, období a územní srovnatelnosti a k uložení přesné verze podkladů.
-Pro stahování z předem určených adres nabízí knihovna funkci
-[`ingest.download`](../src/municipal_framework/ingest.py). Výběr zdrojů a jejich
-konfigurace jsou součástí konkrétního projektu obce.
+Pro běžnou demografii nabízí framework [katalog veřejných zdrojů ČSÚ](../src/municipal_framework/schemas/cz-demography-sources.json).
+Stažené soubory ukládá podle kontrolního součtu. Věková data a úmrtnostní tabulky jsou při
+prvním běhu větší, proto je vhodné cache ponechat pro další obce. Pro jiné domény a
+nestandardní místní zdroje zůstává získávání podkladů součástí konkrétního projektu.
 
 Příkaz `analyse` začíná až po přípravě vstupů a čte tři místní soubory.
 
@@ -74,7 +72,7 @@ podklady připravit, příkazy spustit a výsledek zkontrolovat. Stejné příka
 analytik spustit přímo bez agenta. Skills se instalují zvlášť do projektu obce podle
 [návodu pro Codex a Claude Code](skills.md).
 
-## Přímé spuštění z příkazové řádky
+## Reprodukce existující analýzy a místní web
 
 1. [Nainstalujte framework](../README.md#start-here-with-the-cli) do prostředí s Pythonem 3.12–3.14.
 2. Zkopírujte [vzorový profil](../examples/municipality.example.yaml), upravte ho a

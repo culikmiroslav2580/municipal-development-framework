@@ -11,8 +11,8 @@
 
 ## Migration
 
-- Always show both gross flows next to net migration, each against a peer distribution;
-  low in-migration and high out-migration are different findings.
+- Show both gross flows next to net migration. For peer-relative claims compare each gross
+  flow against a justified peer distribution. A place-only study can describe absolute flows.
 - Keep apart: domestic flows (ČSÚ mobility origin–destination), the derived international
   remainder, citizenship, commuting and registered residence.
 - Counts are registered moving events, not persons. Flows do not reveal motives.

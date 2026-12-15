@@ -1,13 +1,16 @@
 # Project architecture
 
-The framework has two entry points. The installed Python package executes calculations
-on files or data supplied by a caller. The agent skills in the source checkout explain
+The framework has two entry points. The installed Python package acquires Czech public demographic data and runs calculations, including
+workflows that use prepared inputs. The agent skills in the source checkout explain
 how to plan, review and document municipal work. A municipality project can use either
 entry point independently and keeps its own data, narratives and approval records.
 
 ```mermaid
 flowchart LR
-    Profile["Municipality profile and prepared inputs"] --> Analysis["Analysis command"]
+    Question["Municipality name or code and years"] --> Auto["demography"]
+    Sources["Public Czech sources and pinned cache"] --> Auto
+    Auto --> Case["Report, coverage, scenarios and optional backtest"]
+    Profile["Municipality profile and prepared inputs"] --> Analysis["analyse"]
     Analysis --> Evidence["CSV outputs and evidence.json"]
     Evidence --> Site["Local review site"]
     Profile --> Site
@@ -22,7 +25,8 @@ Package module paths below are relative to [`src/municipal_framework/`](../src/m
 | Area | Where to start | Responsibility |
 | --- | --- | --- |
 | Command and input validation | `cli.py`, `profile.py`, `schemas/municipality.schema.json` | Route commands, validate the YAML profile and verify the paths and SHA-256 hashes of the analysis inputs |
-| Standalone analysis | `workflow.py`, `periods.py`, `cohort_model.py` | Read the annual panel with DuckDB, aggregate comparison periods, run annual age-by-sex transitions and write traceable results |
+| Autonomous demography | `demography.py`, `cz/demography_sources.py`, `cz/demography_model.py`, `cz/demography_diagnostics.py`, `cz/demography_backtest.py` | Resolve a place, acquire public Czech sources, build the population balance, run cohort scenarios and check forecast sensitivities and historical errors |
+| Prepared-profile analysis | `workflow.py`, `periods.py`, `cohort_model.py` | Read the annual panel with DuckDB, aggregate comparison periods, run annual age-by-sex transitions and write traceable results |
 | Upstream data and domain analysis | `ingest.py`, `analyze.py`, `validate.py`, `snapshot_store.py`, `cz/` | Provide normalization, panel building, source reconciliation, snapshot handling and adapters for Czech datasets and formats |
 | Additional models | `cohort_*.py`, `housing_*.py`, `fiscal_*.py`, `finance_metrics.py`, `spatial_*.py`, `flood_models.py`, `mobility_diagnostics.py` | Provide domain calculations used with data and assumptions supplied by the calling project |
 | Strategy | `strategic_framework.py`, `strategic_implementation.py`, `implementation_programme.py` | Check evidence and objective references and compile an implementation programme from local registers |
@@ -35,7 +39,7 @@ assemble their own inputs. Likewise, the `publish` command calls
 `publication.publish`. The separate `publish.py` module provides a DuckDB-based
 publication function for callers with their own assembly workflow.
 
-The three schemas ship with the package. The municipality profile schema is applied by
+The schemas and Czech source catalogue ship with the package. The municipality profile schema is applied by
 `profile.load`. The evidence and project-state schemas describe proposed formats.
 The CLI writes its own simpler `evidence.json` contract, and the extraction checkpoint
 has its own format.
@@ -53,7 +57,7 @@ has its own format.
 
 The wheel contains the Python modules, schemas, browser assets and licence files. Use a
 source checkout to install the agent skills. Municipality workspaces use the installed
-package and supply their own files through a profile.
+package with their own source cache or a prepared profile, depending on the workflow.
 
 ## Verify a change
 
@@ -71,7 +75,7 @@ strategy and action references, and the distinction between review and approval.
 The all-module import test skips when GeoPandas is absent.
 
 For changes that affect analytical or publication outputs, install a fresh wheel in a
-separate environment and replay the relevant command with the same profile and input
-hashes. Compare the output tables, evidence selectors and publication files. Record the
+separate environment and replay the relevant command with the same options and pinned
+sources or with the same prepared profile and input hashes. Compare the output tables, evidence selectors and publication files. Record the
 tested workflows, environment and differences in the applicable checkpoint. The
 [component status](extraction-status.md) describes the scope of the historical replay.

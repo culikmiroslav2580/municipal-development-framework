@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import logging
+from datetime import date
 from pathlib import Path
 
 from municipal_framework.claim_candidates import candidates
@@ -58,6 +60,48 @@ def main(argv=None):
     run = commands.add_parser("analyse")
     run.add_argument("profile", type=Path)
     run.add_argument("--out", type=Path)
+    demo = commands.add_parser(
+        "demography", help="Acquire and analyse public Czech population data"
+    )
+    demo.add_argument("municipality", help="Official name or six-digit municipality code")
+    demo.add_argument("--district", help="Resolve equally named municipalities")
+    demo.add_argument(
+        "--from",
+        type=int,
+        default=2000,
+        dest="first",
+        help="First observation year (default: 2000)",
+    )
+    demo.add_argument(
+        "--through",
+        type=int,
+        default=date.today().year - 1,
+        dest="last",
+        help="Last requested observation (default: last complete calendar year)",
+    )
+    demo.add_argument("--to", type=int, help="Optional projection endpoint year")
+    demo.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/demography"),
+        help="Run workspace (default: runs/demography in current directory)",
+    )
+    demo.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-demography"),
+        help="Source cache (default: .municipal-cache/cz-demography in current directory)",
+    )
+    operation = demo.add_mutually_exclusive_group()
+    operation.add_argument(
+        "--offline", action="store_true", help="Use verified cached objects only"
+    )
+    operation.add_argument("--refresh", action="store_true", help="Fetch a new vintage from ČSÚ")
+    demo.add_argument(
+        "--backtest",
+        action="store_true",
+        help="Evaluate three-year forecasts from historical origins; requires --to",
+    )
     paper = commands.add_parser("publish")
     paper.add_argument("profile", type=Path)
     paper.add_argument("--analysis", type=Path, required=True)
@@ -78,6 +122,28 @@ def main(argv=None):
         from municipal_framework.workflow import run as analyse
 
         print(analyse(args.profile, args.out))
+    elif args.command == "demography":
+        from municipal_framework.demography import run as demography
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        if args.backtest and args.to is None:
+            parser.error("--backtest requires --to")
+        try:
+            result, reused = demography(
+                args.municipality,
+                district=args.district,
+                first=args.first,
+                last=args.last,
+                horizon=args.to,
+                out=args.out,
+                cache=args.cache,
+                offline=args.offline,
+                refresh=args.refresh,
+                backtest=args.backtest,
+            )
+        except ValueError as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
     elif args.command == "publish":
         from municipal_framework.publication import publish
 

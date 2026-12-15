@@ -22,3 +22,5 @@ dist/
 # Local municipal workspaces and source data
 workspaces/
 data/raw/
+/.municipal-cache/
+/runs/
