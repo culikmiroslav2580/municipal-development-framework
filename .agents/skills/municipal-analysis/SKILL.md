@@ -2,7 +2,7 @@
 name: municipal-analysis
 description: Analyse Czech municipalities from a natural-language request, obtain and validate public demographic evidence, run conditional projections, reproduce pinned profiles, or develop a strategy from validated evidence.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Municipal analysis and strategic planning
@@ -26,6 +26,8 @@ official-strategy audit or a publication.
    ambiguity or a material unavailable private input requires them.
 4. Interpret the results separately from deterministic outputs. Cite evidence IDs,
    explain reasonable competing interpretations and report the published source limits.
+5. If a web presentation is requested, follow municipal-publication and build a local
+   review site directly from the autonomous run. Do not deploy or approve it.
 
 For exact historical reproduction with prepared inputs, use the profile contract and
 `municipal-framework analyse <municipality.yaml>`.

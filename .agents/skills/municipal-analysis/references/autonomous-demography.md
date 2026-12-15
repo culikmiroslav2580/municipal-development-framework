@@ -33,4 +33,7 @@ Write an interpretation in the user's language outside the engine-owned result d
 Cite evidence IDs and selectors for exact figures, distinguish observed, reconstructed,
 conditional and interpretative statements, and state what could change the conclusion.
 Record the issuing agent, any human interventions and publication approval state.
+If the user requests a web presentation, use the municipal-publication skill and
+`municipal-framework publish-demography RUN --out SITE --interpretation FILE --ai-tool NAME`
+with the actual run directory, separate narrative and agent name. Verify the candidate.
 Human approval and any external publication remain separate steps.

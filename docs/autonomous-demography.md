@@ -69,7 +69,9 @@ The manifest alone cannot recover superseded bytes.
   reported, with other usable scenarios and historical results preserved.
 - The calculation provides a local Markdown report, tables, evidence, validation and
   input parameters. The agent writes its own interpretation separately. The existing
-  profile-driven site generator remains available for pinned editions.
+  profile-driven site generator remains available for pinned editions. For autonomous
+  results use `municipal-framework publish-demography RUN --out SITE`; see the
+  [local review site procedure](workflow.md#build-a-site-from-autonomous-demography).
 
 ## Validation boundaries
 

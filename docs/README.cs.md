@@ -47,7 +47,7 @@ Metodické instrukce pro AI agenty lze také [nainstalovat do jiného projektu](
 | --- | --- | --- |
 | Analyzovat obec podle názvu nebo kódu | `municipal-framework demography` | Vyhledání oficiálních zdrojů, analýza demografického vývoje, volitelné projekce a dohledatelné podklady |
 | Reprodukovat existující analýzu | `municipal-framework analyse` | Analýza z ověřených vstupů, srovnání obcí a podmíněné populační projekce |
-| Připravit analýzu k připomínkám | `municipal-framework publish` | Lokální statický web s grafy, tabulkami, tiskovou verzí a podklady ke stažení |
+| Připravit analýzu k připomínkám | `municipal-framework publish-demography` nebo `publish` (připravený profil) | Lokální statický web s grafy, tabulkami, tiskovou verzí a podklady ke stažení |
 | Prověřit zdrojové dokumenty | `municipal-framework audit-extract` nebo `audit-compare` | Extrahovaná tvrzení nebo shody textových pasáží s odkazy na jejich umístění v dokumentech |
 | Připravit širší analýzu rozvoje obce nebo strategii | Python moduly a metodické instrukce pro agenty | Výpočty v oblastech bydlení, veřejných financí a územních kapacit, kontrola strategií a jejich implementace |
 
@@ -79,7 +79,13 @@ mkdir -p ~/municipal-analysis/telc
 cd ~/municipal-analysis/telc
 
 municipal-framework demography Telč --to 2040 --out runs/telc
+municipal-framework publish-demography runs/telc --out site/telc
 ```
+
+Otevřete `site/telc/index.html` pro lokální web v češtině. Generování webu
+nevyžaduje připravený profil ani přístup k síti. Agent může zahrnout i svou samostatnou
+interpretaci; viz [postup publikace](workflow.md#build-a-site-from-autonomous-demography).
+Veřejné vydání nadále vyžaduje lidské schválení.
 
 Volitelné závislosti:
 

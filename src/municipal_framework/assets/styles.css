@@ -169,3 +169,13 @@ main{max-width:none;padding:0}h2{break-after:avoid}figure,table,.verdict,.caveat
 .match .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 .audit-filters { padding-block: .5rem; }
 .audit-item { margin-block: .5rem; }
+
+/* Autonomous demographic review: long evidence identifiers and source URLs wrap. */
+.demography-publication main { overflow-wrap: anywhere; }
+.demography-publication .table-wrap th { white-space: normal; }
+@media print {
+  .demography-publication .table-wrap { overflow: visible; }
+  .demography-publication table { table-layout: fixed; break-inside: auto; font-size: .82rem; }
+  .demography-publication th, .demography-publication td { white-space: normal; }
+  .demography-publication tr { break-inside: avoid; }
+}

@@ -2,12 +2,18 @@
 name: municipal-publication
 description: Assemble or verify an evidence-first municipal publication from validated inputs. Use for public scope profiles, reproducible static editions, interactive data, rights, accessibility, AI disclosure and release gates.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Evidence-first municipal publication
 
-Start from authoritative outputs and an explicit publication profile. Analysis can be
+Start from authoritative outputs and an explicit publication scope. For an autonomous
+demographic run, use `municipal-framework publish-demography RUN --out SITE`, with
+`--interpretation FILE --ai-tool NAME` if an AI narrative is in scope. Use the actual
+agent name and an empty directory outside RUN. Check the manifest, links, rendered
+values and the print page. Do not copy private review records into the site. For a
+prepared profile use `municipal-framework publish PROFILE --analysis ANALYSIS --out SITE`.
+Analysis can be
 published independently of an optional proposed strategy or audit. Apply scope during
 generation and packaging to pages, links, downloads, print, software and attribution.
 
