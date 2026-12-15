@@ -2,11 +2,32 @@
 
 [České README](docs/README.cs.md)
 
-**From a question about a municipality to a reproducible, evidence-based analysis.**
+**Municipal analysis should be accessible to everyone.**
 
-Municipal Development Framework is an open-source, agent-first analytical framework for Czech municipalities. It combines autonomous public data acquisition, deterministic analytical methods, reproducible evidence and AI-assisted interpretation.
+Municipal Development Framework is an open-source, agent-first analytical framework for Czech municipalities.
+
+It enables citizens, elected representatives, journalists, researchers and municipal authorities to conduct their own evidence-based analyses using public data, transparent methodology and reproducible calculations.
 
 Ask a question about a municipality in natural language and let the framework acquire, validate and analyse the relevant data.
+
+## Why this project exists
+
+Understanding municipal development should not require access to proprietary analytical platforms or expensive consultancy services.
+
+Public data should enable public scrutiny. Analytical results should be independently verifiable, methodological assumptions should be transparent, and alternative development scenarios should be accessible to everyone.
+
+Municipal Development Framework aims to make this possible by combining:
+
+- Open-source analytical software.
+- Open and documented methodology.
+- Autonomous public data acquisition.
+- Deterministic and reproducible calculations.
+- AI-assisted analysis and interpretation.
+- Independence from specific AI providers.
+
+The first autonomous analytical workflow covers demography. The framework is being extended towards housing, municipal finance, spatial development and integrated municipal analysis.
+
+The framework itself is free and open-source. Using an external AI agent may require a separate subscription or incur usage costs.
 
 ## Start with a question
 
