@@ -2,7 +2,7 @@
 name: municipal-evidence-review
 description: Independently challenge analytical evidence, audit an official municipal strategy, or compare pinned source documents. Use for definitions, temporal comparability, counterevidence, intervention logic and approval boundaries.
 metadata:
-  version: "1.5.1"
+  version: "1.6.0"
 ---
 
 # Independent evidence review and strategy audit

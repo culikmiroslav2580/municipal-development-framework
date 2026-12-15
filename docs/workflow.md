@@ -27,7 +27,26 @@ boundary-clipped building stock and
 configurable objective residential density structure with validated GeoParquet/GeoJSON
 layers, field-level temporal metadata, evidence and Czech report; install optional
 `".[spatial]"` extras when needed; see
-[autonomous spatial structure](autonomous-spatial.md). `compose` (alias `cross-domain`) composes any meaningful subset or all of the
+[autonomous spatial structure](autonomous-spatial.md). `spatial-planning` (aliases `spatial-plans`, `spatial-constraints`) reuses a validated
+phase 8A `spatial` run (supported contract `1.2.0`) and adds NGÚP plan-document
+metadata with official-priority conflict/supersession/amendment resolution,
+documented local GeoJSON/GeoPackage plan and constraint adapters and JSON/CSV
+regulations adapters, official VÚV/TGM declared flood zones, active flood zones and
+water-protection layers, AOPK ČR protected areas/Natura 2000/ÚSES, RÚIAN BPEJ with
+validated per-feature validity and date-applicable official protection-class
+classification, and forest land category 10 from phase 8A. It clips/rejects local
+plan geometry against the municipality boundary, links exact plan/area regulations
+with date-interval/conflict checks, separates legal status, designation status and
+construction effect from advisory/analytical/potentially limiting overlays, applies a
+fail-closed unavailable/partial/verified-absence policy with unique descriptor identity
+and hard-failure gating, reports gross plan areas, occupied footprints, individual
+constraint intersections and dissolved combined coverage without double counting, and
+writes GeoParquet/GeoJSON layers, validation,
+evidence and Czech report. Restrictive forest protection-zone and unified national
+infrastructure datasets are reported unavailable unless a documented local adapter
+supplies verified geometry. See [autonomous planning](autonomous-planning.md).
+
+`compose` (alias `cross-domain`) composes any meaningful subset or all of the
 `demography`, `finance`, `rud`, `housing`, `fiscal` and `housing-demand` domains, adding
 required analytical dependencies automatically, acquiring missing compatible runs through
 the standard workflows with shared verified source caches, excluding nested internal

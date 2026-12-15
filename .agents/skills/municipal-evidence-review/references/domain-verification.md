@@ -264,6 +264,66 @@ and scope restrictions: no plan acquisition, development-area inventory, constra
 overlays, available-land estimate, capacity/demand comparison, strategic recommendation
 or web publication from a spatial run.
 
+## Spatial planning and development constraints (phase 8B)
+
+Verify `municipal-framework spatial-planning` (aliases `spatial-plans`,
+`spatial-constraints`) consumes a validated phase 8A `spatial` run: checkpoint
+inventory/analytical hashes/fingerprint, municipality identity, supported contract
+`1.2.0` (unknown fails closed) and field-level source dates; reject tampered,
+wrong-municipality or failed-validation upstream runs. Inspect NGÚP plan-document
+metadata as preferred identity/status/date and verify explicit official/local conflicts
+are flagged and excluded, only independently validated effective applicable documents
+can supersede another plan (draft, future, expired, repealed, rejected or conflicting
+documents cannot invalidate an effective plan), supersedes/amendment resolution does
+not treat unmerged fragments as consolidated plans, document metadata is consistent
+across all associated plan features with conflicting records quarantined and inventory
+limitations propagated (no document-level promotion of draft features), and effective
+versus draft, future and superseded versions remain correct. Verify accepted geometry is clipped to the selected
+municipality with original/clipped areas recorded, entirely outside/wrong-municipality
+areas rejected, cross-layer duplicate `(plan_id, area_id)` detected before quarantine,
+and partial adapter inventory never labelled validated/complete. Verify machine-readable
+plan geometry/regulations come only from documented local adapters or verified official
+sources: no geometry fabricated from ambiguous PDFs/raster plans, original identifiers/
+regulations/source references/source properties preserved, local input SHA-256 hashes
+in analytical identity and paths only in execution metadata. Check regulation linkage
+uses exact plan/area identity (no cross-plan area-only fallback), effective/validity
+dates distinguish missing/malformed/inverted from open-ended intervals, future/expired/
+orphan/rejected rules are excluded, and definitive residential eligibility requires
+applicable validated regulations (declared assertions preserved but conflicts/unknown
+not exposed as definitive). Verify local constraint coverage defaults to unverified
+(`local_adapter_unverified_coverage`; complete local absence requires explicit verified
+semantics and documented scope), unique descriptor identity includes source/layer/legal/
+subgroup, pagination counts/IDs reconcile and truncated/duplicate pages are incomplete.
+Verify independent constraints: VÚV TGM ISVS declared flood/active zones (active zone
+legally binding; Q5–Q500 descriptive return-period layers `potentially_limiting`) and
+water-protection layers, RÚIAN BPEJ with validated per-feature validity as-of date and
+official protection-class table applicable on the requested date (pre-table historical
+legal class unavailable; classes I–II not automatically unbuildable; missing BPEJ not
+non-agricultural land), AOPK ČR protected areas/Natura 2000/ÚSES with legal status,
+designation status and construction effect separated from advisory/analytical/
+potentially limiting overlays, forest land category 10 from phase 8A, and explicit
+unavailable reporting of restricted forest protection-zone and unified national
+infrastructure datasets unless a verified local adapter is supplied. Confirm one
+fail-closed policy across rows, combined/category summaries, geospatial exports and
+evidence: unavailable/rejected/all-unknown constraint coverage is null and never zero or
+counted available; verified absence is explicit zero only with complete verified
+semantics/date and absence semantics; partial/unverified inventories are labelled lower
+bounds without authoritative absence; undated present-day snapshots are not historical
+coverage. Verify individual descriptor intersections against each own union and
+combined/category unions against independent recomputation; material identity/union/
+arithmetic/absence/evidence-reference failures produce `validation_failed`, gate all
+findings/values, return nonzero and are never reused, while ordinary missing sources
+remain explicit limited partial runs. Verify gross plan areas, independently validated
+building point counts and occupied mapped footprints (missing footprints leave occupied
+area null, not zero), parcel/building intersections, regulation/eligibility fields,
+source dates/temporal compatibility, exact split evidence source references and partial
+count labels, analytical/execution identity separation, checkpoint reuse/tamper
+detection, exact analytical inventory and deterministic offline/wheel reproduction.
+Confirm scope limits: no residential capacity, housing-demand comparison, ownership/
+title, construction readiness/feasibility, strategic recommendation, composition or web
+publication claims; designated development land or constraint intersections are not
+legally available or feasible construction capacity.
+
 ## Composed cross-domain analyses
 
 Verify `municipal-framework compose` (alias `cross-domain`) outputs as a separate layer

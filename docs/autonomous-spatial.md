@@ -198,6 +198,10 @@ wheel replay is verified with the spatial extras.
 
 ## Scope and interpretation boundaries
 
+For land-use plan metadata, designated areas, regulations and spatial development
+constraints use the separate phase 8B `spatial-planning` workflow
+([documentation](autonomous-planning.md)), which reuses this validated output.
+
 The workflow measures existing registered and geometric structure only. It does not
 acquire or interpret a municipal land-use plan, legally designated development areas,
 flood/soil/other constraint overlays, ownership/title, available development land or

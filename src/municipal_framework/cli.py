@@ -351,6 +351,73 @@ def main(argv=None):
         action="store_true",
         help="Refresh source discovery and archives",
     )
+    planning = commands.add_parser(
+        "spatial-planning",
+        aliases=["spatial-plans", "spatial-constraints"],
+        help=(
+            "Autonomous land-use plan metadata, documented local plan/regulation "
+            "adapters and official spatial constraint intersection analysis"
+        ),
+    )
+    planning.add_argument(
+        "municipality", help="Official name or six-digit municipality code"
+    )
+    planning.add_argument("--district", help="Resolve equally named municipalities")
+    planning.add_argument(
+        "--as-of",
+        dest="as_of",
+        help="As-of date YYYY-MM-DD for effective plan versions and BPEJ validity (default: today)",
+    )
+    planning.add_argument(
+        "--spatial-run",
+        type=Path,
+        help="Explicit validated phase 8A spatial run workspace (containing checkpoint.json)",
+    )
+    planning.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root for discovering/acquiring a validated phase 8A spatial run",
+    )
+    planning.add_argument(
+        "--plan-data",
+        type=Path,
+        help="Documented local plan adapter GeoJSON/GeoPackage with explicit effective geometry",
+    )
+    planning.add_argument(
+        "--regulations",
+        type=Path,
+        help="Optional documented local regulations adapter JSON or CSV",
+    )
+    planning.add_argument(
+        "--constraint-data",
+        type=Path,
+        action="append",
+        help="Optional documented local constraint adapter GeoJSON or GeoPackage; repeatable",
+    )
+    planning.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/spatial-planning"),
+        help="Run workspace (default: runs/spatial-planning)",
+    )
+    planning.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-spatial"),
+        help="Shared spatial source cache (default: .municipal-cache/cz-spatial)",
+    )
+    planning_operation = planning.add_mutually_exclusive_group()
+    planning_operation.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use verified cached objects and discovery pins only",
+    )
+    planning_operation.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Refresh planning and constraint source queries",
+    )
     housing_demand = commands.add_parser(
         "housing-demand",
         help="Conditional housing demand and residential development scenarios",
@@ -683,6 +750,30 @@ def main(argv=None):
         except (ValueError, KeyError, OSError) as error:
             parser.exit(2, f"{error}\n")
         print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command in {"spatial-planning", "spatial-plans", "spatial-constraints"}:
+        from municipal_framework.spatial_planning import run as spatial_planning_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = spatial_planning_run(
+                args.municipality,
+                district=args.district,
+                as_of=args.as_of,
+                spatial_run=args.spatial_run,
+                runs_root=args.runs_root,
+                out=args.out,
+                cache=args.cache,
+                plan_data=args.plan_data,
+                regulations=args.regulations,
+                constraint_data=args.constraint_data,
+                offline=args.offline,
+                refresh=args.refresh,
+            )
+        except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+        if result.get("state") == "validation_failed":
+            parser.exit(1, "spatial-planning validation_failed: hard validation checks failed\n")
     elif args.command == "housing-demand":
         from municipal_framework.housing_demand import run as housing_demand_run
 

@@ -35,6 +35,7 @@ Package module paths below are relative to [`src/municipal_framework/`](../src/m
 | Conditional housing demand | `housing_demand.py`; reuses `housing_model.py`, `housing_scenarios.py`, `housing.py`, `demography.py`, shared dependency validation/evidence/identity patterns | Discover validated demography-projection and housing runs; construct modelled opening stock and household anchor; simulate conditional population, household/occupancy, construction, replacement/activation, migration-capacity and population-target scenarios with sensitivities, stock-flow validation, evidence and Czech report |
 | Conditional fiscal scenarios | `fiscal_scenarios.py` | Validate dependency inventories, identity, statuses and request contracts; apply documented horizon/vintage selection; recalculate RUD shares from full annex records for every projected population and scenario; produce constant-population baseline, annual/cumulative differences with separate uncertainty statuses, actual-input sensitivities, unique evidence IDs, normalized analytical artifacts and separate `execution.json` provenance with Czech report |
 | Autonomous spatial structure | `spatial.py`, `cz/spatial_sources.py`, `schemas/cz-spatial-sources.json`; reuses `spatial_layers.py`, `spatial_capacity.py`, `housing_quality.py` VFR parsers and `ingest.py` cache pins | Discover and pin RÚIAN/cadastral/VFR/ÚHDP official archives, Atom metadata and SC_D_POZEMKU codebook; validate geometry/CRS/repairs/duplicates/overlaps/coverage/attributes; calculate existing territory, settlement, parcel, registered land-category, building-stock and objective density indicators with GeoParquet/GeoJSON layers, evidence, Czech report and analytical/execution identity separation |
+| Autonomous spatial planning and constraints | `spatial_planning.py`, `cz/spatial_planning_sources.py`, `schemas/cz-spatial-planning-sources.json`, `schemas/cz-bpej-protection-classes.json`; reuses `spatial.py`, `spatial_layers.py`, `ingest` cache pins | Reuse validated phase 8A run (contract 1.2.0); discover NGÚP plan metadata with conflict/supersession/amendment resolution and boundary-clipped documented local adapters, acquire VÚV flood/water, AOPK nature/ÚSES and RÚIAN BPEJ layers with validated as-of validity and dated protection-class table, reuse phase 8A forest land, enforce exact plan/area regulation linkage and date intervals, apply fail-closed descriptor coverage/absence policy with independent union and arithmetic audits and terminal hard-failure gating, intersect parcels/buildings/constraints with dissolved combined coverage, write GeoParquet/GeoJSON, validation, evidence, Czech report and analytical/execution identity |
 | Shared dependency contracts and composition | `dependencies.py`, `composition.py` | Centralize domain contract metadata, run detection, checkpoint/analytical-inventory verification, safe independent-run discovery excluding nested internal runs, dependency graph/cycle helpers and deterministic selection; compose arbitrary validated domain subsets or all domains with automatic missing-dependency acquisition through standard workflows, explicit cross-domain consistency requested-vs-actual scope coverage and fail-closed consumer gating, consolidated manifest/evidence/source lineage/Czech report, normalized partial-failure identity and history-only demography vs projection-required contracts, analytical identity independent of workspace, execution mode and upstream execution metadata |
 | Prepared-profile analysis | `workflow.py`, `periods.py`, `cohort_model.py` | Read the annual panel with DuckDB, aggregate comparison periods, run annual age-by-sex transitions and write traceable results |
 | Upstream data and domain analysis | `ingest.py`, `analyze.py`, `validate.py`, `snapshot_store.py`, `cz/` | Provide normalization, panel building, source reconciliation, snapshot handling and adapters for Czech datasets and formats |
@@ -54,6 +55,18 @@ verified demography, finance and RUD checkpoints, recomputes statutory shares fo
 projected population from complete annex records and writes conditional annual,
 baseline, sensitivity, effect, validation, evidence and Czech report outputs; it does
 not publish a site.
+
+`spatial-planning` (aliases `spatial-plans`, `spatial-constraints`) consumes a
+validated phase 8A `spatial` run (supported contract `1.2.0`) and adds NGÚP
+plan-document metadata with official-priority conflict/supersession/amendment
+resolution, documented local plan/regulation/constraint adapters with municipal
+boundary clipping and exact plan/area regulation linkage, official VÚV flood/water,
+AOPK nature/ÚSES, RÚIAN BPEJ dated protection-class and phase 8A forest-land overlays
+with separate legal/designation/construction-effect axes, fail-closed descriptor-level
+unavailable/partial/verified-absence coverage with pagination reconciliation,
+independent union/arithmetic checks and terminal hard-failure gating, parcel/building/
+constraint intersections and dissolved combined coverage; it does not estimate
+residential capacity, compare housing demand, compose domains or publish a site.
 
 `compose` (alias `cross-domain`) composes validated outputs from `demography`, `finance`,
 `rud`, `housing`, `fiscal` and `housing-demand` without reimplementing their analytics.

@@ -2,7 +2,7 @@
 name: municipal-analysis
 description: Analyse Czech municipalities from a natural-language request, obtain and validate public demographic, finance, RUD, housing, spatial structure and composed cross-domain evidence, run conditional projections and scenarios, reproduce pinned profiles, or develop a strategy from validated evidence.
 metadata:
-  version: "1.15.1"
+  version: "1.16.0"
 ---
 
 # Municipal analysis and strategic planning
@@ -41,7 +41,10 @@ official-strategy audit or a publication.
    conditional fiscal implications of validated demographic scenarios, and
    `municipal-framework housing <name-or-code>` for historical housing analysis, or
    `municipal-framework housing-demand <name-or-code>` for conditional housing demand
-   scenarios, or `municipal-framework compose <name-or-code> --domains ...` (alias
+   scenarios, and `municipal-framework spatial-planning <name-or-code>` (aliases
+   `spatial-plans`, `spatial-constraints`) for land-use plan metadata, documented local
+   plan/regulation adapters and official spatial constraint intersections reusing a
+   validated phase 8A `spatial` run, or `municipal-framework compose <name-or-code> --domains ...` (alias
    `cross-domain`) for a composed subset/all of those domains. Include `--to YEAR` for
    a requested horizon/projection endpoint. For composition, required analytical
    dependencies are added automatically and missing compatible domain runs are acquired
@@ -138,7 +141,36 @@ official-strategy audit or a publication.
    in identity and edge-cell boundary share, field-level source dates/temporal
    compatibility (mixed conditional, unknown not match), rejected/unavailable evidence
    consumption, analytical identity versus execution metadata, checkpoint
-   reuse/tamper detection and offline reproduction.
+   reuse/tamper detection and offline reproduction. For spatial planning inspect
+   validated phase 8A contract `1.2.0` and dependency identity/hashes (fail closed on
+   unknown versions), NGÚP preferred identity/effective dates with explicit conflict
+   exclusion, supersession limited to independently validated effective applicable
+   documents (draft/future/expired/repealed/rejected/conflicting documents cannot
+   invalidate effective plans), consistent document metadata across all associated
+   features with conflicting records quarantined and inventory limitations propagated
+   (no document-level promotion of draft features), supersedes/amendment resolution
+   (no unmerged amendment treated as a consolidated plan), effective/draft/
+   superseded/not-yet-effective plan versions with
+   dates and territorial coverage, municipality-boundary clipping/rejection and
+   cross-layer duplicate/partial-adapter propagation, documented local plan/regulation/
+   constraint adapter inputs and explicit geometry/regulation availability (no PDF
+   geometry fabrication), exact plan/area regulation linkage and date interval
+   applicability with conflict handling and no definitive eligibility without verified
+   applicable rules, legal/designation/construction-effect separation
+   (legally_binding/advisory/analytical/potentially_limiting/unknown), official
+   flood/water/BPEJ/nature/forest-land sources including BPEJ validity/classification
+   table dates and historical snapshot restrictions, fail-closed unavailable versus
+   partial lower bound versus verified-absent constraint coverage with documented
+   verified local coverage scope, unique descriptor identity and per-descriptor/combined
+   union reconciliation, pagination completeness, duplicate/missing-ID quarantine and
+   documented geometry repair/exclusion, partial source inventory propagation,
+   independent building point/footprint coverage, gross plan area/occupied footprint/
+   parcel and individual constraint intersections, dissolved combined constraint coverage
+   without double counting, source-date/temporal compatibility, exact evidence source
+   references and terminal hard-failure gating (`validation_failed`, nonzero CLI, no
+   reuse), unique evidence IDs, exact output inventory and analytical/execution identity
+   separation, checkpoint reuse/tamper detection and offline/wheel reproduction; reject
+   capacity, housing-demand, feasibility, ownership, composition or publication claims.
    Distinguish forecast error from deterministic
    replay and use the rolling-origin backtest when model accuracy is in scope. Retry
    recoverable outages and preserve usable results. Ask the user only when genuine

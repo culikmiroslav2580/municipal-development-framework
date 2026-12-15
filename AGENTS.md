@@ -223,6 +223,76 @@ from a spatial run. Spatial domain composition is deferred to phase 8D; report t
 workflows and checks actually executed and keep municipality-specific findings and
 narratives in the municipality workspace.
 
+When a user asks about existing municipal land-use plans, development, redevelopment
+or stabilized areas, planning regulations or spatial development constraints, read
+municipal-analysis and carry the analysis through to a local, source-linked result in
+the current turn. Run `municipal-framework spatial-planning` (aliases
+`spatial-plans`, `spatial-constraints`) from a separate municipality workspace,
+reusing a validated phase 8A `spatial` run (discovering it under `--runs-root` or
+acquiring it online when needed) and the shared content-addressed spatial cache;
+enforce the supported phase 8A contract `1.2.0` and fail closed on unknown versions.
+Use official NGÚP planning-document metadata as the preferred identity/status/effective
+date; flag explicit status/date conflicts with a local adapter and exclude the
+unresolved version rather than promoting it. Only independently validated, effective
+and applicable documents may supersede another plan; draft, proposed, future, expired,
+repealed, rejected or conflicting documents must not invalidate an effective plan.
+Validate consistent document metadata across all associated plan features, never
+promote draft/inconsistent features to effective through document-level resolution, and
+quarantine conflicting records with inventory limitations propagated. Resolve
+`supersedes_plan_id` and same-family version relations; do not treat unmerged amendment
+fragments as a complete consolidated plan. Restrict accepted plan geometry to the
+selected validated municipality boundary
+(record original/clipped areas and reject entirely outside or wrong-municipality areas),
+detect cross-layer duplicate `(plan_id, area_id)` before quarantine and propagate partial
+adapter inventory status; preserve rejected/draft/expired metadata without using it in
+effective metrics. Never fabricate geometry from ambiguous PDFs or raster plans. Support
+the documented local GeoJSON/GeoPackage plan, JSON/CSV regulation and GeoJSON/GeoPackage
+constraint adapters when standardized machine-readable data are unavailable, preserving
+original identifiers, regulation texts, source references and exact input SHA-256
+values. Link regulations only to the exact effective `plan_id`/`area_id` (no area-only
+fallback across documents), validate effective/validity date intervals (missing,
+malformed and inverted dates are not open-ended applicability), exclude future/expired/
+orphan/rejected rules from eligibility, preserve declared assertions but do not expose
+definitive residential eligibility without verified applicable linked regulation(s),
+and report area/regulation conflicts. Acquire verified official spatial constraints:
+VÚV TGM ISVS declared flood zones and active flood zones, VÚV water-protection layers,
+RÚIAN BPEJ polygons with validated per-feature validity as of the requested date and the
+packaged official vyhláška č. 48/2011 Sb. (as amended) protection-class table only
+where applicable on that date (historical class unavailable before table effectiveness;
+dated geometry may remain a separately labelled observation), AOPK ČR protected-area/
+Natura 2000/ÚSES layers, and registered forest land category 10 reused from phase 8A;
+explicitly report non-public/restricted forest protection-zone and unified national
+infrastructure layers as unavailable unless a documented local adapter supplies verified
+data. Separate legally binding restrictions, designation status and construction effect
+from advisory, analytical and potentially limiting overlays; distinguish unavailable/
+rejected/all-unknown constraint coverage (null, never zero, not counted available) from
+verified absence (explicit zero with complete verified semantics/date and absence
+semantics) and from partial/unverified lower bounds; local coverage defaults to
+`local_adapter_unverified_coverage` and complete absence requires documented verified
+scope semantics. Use one fail-closed policy across rows, combined/category summaries,
+geospatial exports and evidence, with unique descriptor identity (source/layer/legal/
+subgroup), pagination count/ID reconciliation and incomplete-source handling. Inspect
+CRS/coordinate/geometry validation with documented repairs/exclusions and duplicate/
+missing-ID quarantine, partial-source propagation, effective/draft/superseded and
+missing-regulation handling, intersections with independently validated 8A parcels,
+building points and mapped footprints (missing footprints leave occupied area null, not
+zero), gross plan areas, occupied footprints, individual descriptor intersections,
+dissolved combined constraint coverage without double-counting overlapping layers,
+source dates and temporal compatibility (undated present-day snapshots are not
+historical coverage), provenance, uncertainty, exact direct/derived evidence source IDs,
+evidence/status consistency and analytical/execution identity separation with checkpoint
+reuse and offline reproducibility. Hard identity/union/arithmetic/absence/evidence
+failures must yield `validation_failed`, gate all consumer findings/values, return
+nonzero and never be reused. Do not equate designated development land, unbuilt land,
+forest or agricultural parcels, or constraint intersections with legally available land,
+feasible construction capacity, a standalone legal prohibition or permit eligibility.
+Write a separate interpretation answering the question. Do not implement residential
+capacity estimates, housing-demand comparisons, ownership/title analysis, readiness or
+feasibility determinations, strategic recommendations, cross-domain composition or web
+publication from a spatial-planning run. Report the workflows and checks actually
+executed and keep municipality-specific findings and narratives in the municipality
+workspace.
+
 When a user asks for a composed cross-domain municipal analysis, or a question spans
 population, municipal finance, RUD, historical housing and conditional fiscal or housing
 scenarios, read municipal-analysis and carry the analysis through to a local,
