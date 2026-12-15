@@ -2,7 +2,7 @@
 name: municipal-analysis
 description: Analyse Czech municipalities from a natural-language request, obtain and validate public demographic or municipal finance evidence, run conditional projections, reproduce pinned profiles, or develop a strategy from validated evidence.
 metadata:
-  version: "1.10.1"
+  version: "1.11.0"
 ---
 
 # Municipal analysis and strategic planning
@@ -22,17 +22,23 @@ official-strategy audit or a publication.
    [autonomous fiscal-scenario procedure](references/autonomous-fiscal.md) for conditional
    fiscal implications of validated demographic scenarios, or the
    [autonomous housing procedure](references/autonomous-housing.md) for historical
-   housing and residential development. Use the official municipality
-   name/code, any district context and the requested year window or horizon.
+   housing and residential development, or the
+   [autonomous housing-demand procedure](references/autonomous-housing-demand.md) for
+   conditional housing demand and residential development scenarios. Use the official
+   municipality name/code, any district context and the requested year window or horizon.
 2. From a separate municipality workspace, run `municipal-framework demography <name-or-code>`
    for ordinary Czech demographic questions, `municipal-framework finance <name-or-code>`
    for municipal finance questions, `municipal-framework rud <name-or-code>` for
    municipal tax-sharing revenue, and `municipal-framework fiscal <name-or-code>` for
    conditional fiscal implications of validated demographic scenarios, and
-   `municipal-framework housing <name-or-code>` for historical housing analysis. Include `--to YEAR`
-   for a requested horizon/projection endpoint. For fiscal, bootstrap missing dependencies
-   in an empty workspace using the standard demography, finance and RUD commands before
-   running fiscal; do not ask the user to prepare inputs or run commands.
+   `municipal-framework housing <name-or-code>` for historical housing analysis, or
+   `municipal-framework housing-demand <name-or-code>` for conditional housing demand
+   scenarios. Include `--to YEAR` for a requested horizon/projection endpoint. For fiscal,
+   bootstrap missing dependencies in an empty workspace using the standard demography,
+   finance and RUD commands before running fiscal; for housing-demand, acquire/validate
+   the demography projection with `demography --to YEAR` and the autonomous housing run
+   with `housing` before running housing-demand (or pass explicit validated dependency
+   overrides); do not ask the user to prepare inputs or run commands.
    Install the package in an isolated environment if needed. Let the engine acquire,
    validate and pin inputs.
 3. Inspect the checkpoint and domain validation before using results. For demography check
@@ -67,12 +73,30 @@ official-strategy audit or a publication.
    2011→2021 comparisons, normalized metrics and peer coverage including zero cohorts,
    non-exhaustive source limitations, direct evidence source provenance / referential
    integrity (including RSO06 selection and BVZ period/peer sources), and exact
-   analytical inventory / `execution.json` identity with offline wheel replay. Distinguish forecast error from deterministic
+   analytical inventory / `execution.json` identity with offline wheel replay. For
+   housing-demand check dependency discovery/selection and explicit overrides, demography
+   horizon/opening-year and housing Census 2021-through-opening compatibility, checkpoint
+   hashes and states, distinct residents/households/occupied dwellings, reconstructed
+   modelled opening stock and explicit zero replacement/activation assumptions, flat
+   singleton-rate policy (no unsupported age-specific formation rates), constant
+   population and constant occupancy-density baselines, all validated demographic
+   scenarios, household/occupancy profiles, stock loss/conversion/activation scenarios,
+   construction requirements and historical intensity comparison, aggregate-only
+   migration turnover marked non-additive/no split, population targets, independent
+   sensitivity inputs with recomputable effective options (not confidence intervals),
+   stock-flow/cumulative identities, impossible-assumption rejection, unavailable input
+   propagation, source referential integrity, terminal rejected evidence handling,
+   analytical identity versus `execution.json`, checkpoint integrity and offline/wheel
+   reproducibility. Distinguish forecast error from deterministic
    replay and use the rolling-origin backtest when model accuracy is in scope. Retry
    recoverable outages and preserve usable results. Ask the user only when genuine
    ambiguity or a material unavailable private input requires them.
 4. Interpret the results separately from deterministic outputs. Cite evidence IDs,
    explain reasonable competing interpretations and report the published source limits.
+   For housing-demand keep observed census statistics, reconstructed baseline, conditional
+   scenarios and unsupported conclusions separate; never describe conditional housing
+   requirements as market demand, financially feasible construction or legally available
+   development capacity.
 5. If a web presentation is requested, follow municipal-publication and build a local
    review site directly from a supported autonomous run. Do not deploy or approve it.
 

@@ -148,3 +148,61 @@ technical condition, census infrastructure is not current capacity, and
 construction-migration correlations are not causal. Do not accept future housing demand,
 household projections, replacement forecasts, affordability, prices, spatial capacity,
 land availability or web publication claims from a housing run.
+
+
+## Conditional housing demand runs
+
+Verify selected demography projection and housing dependencies: checkpoint inventory and
+output hashes, state/validation-status agreement, municipality identity, demography
+opening/horizon contract and opening-stock reconciliation, housing coverage of Census 2021
+through the opening year, vintage/selection decisions and explicit override compatibility.
+Check baseline units: residents, households, occupied dwellings, unoccupied/total
+dwellings and household members are distinct; one household is not equated with one
+dwelling. Confirm Census 2021 values have their reference date, reconstructed opening
+stock is explicitly labelled modelled from census plus accepted completions and explicit
+boundary/other-net assumptions, and unavailable demolition/conversion/occupancy-change
+observations are not zero. Verify the flat singleton baseline share policy is used
+because verified local age-specific household formation rates are unavailable, and that
+no unsupported age-specific headship rates are applied. Confirm historical construction
+intensity excludes rejected/incomplete years and the 2025 RÚIAN method break, while
+building age is contextual only and not used to infer technical condition, renovation,
+demolition or lifetime. Audit all demographic scenarios and constant-population baseline;
+check constant occupancy-density baselines, declining household-size and alternative
+formation/sharing profiles, replacement/loss/conversion/reuse and partial activation
+scenarios with configured activation capped by census unoccupied stock and zero
+replacement/activation marked explicit assumptions. Verify annual and cumulative
+stock-flow identities (`closing = opening + constructed + conversions - losses`),
+additional occupied requirement versus gross new construction, required average intensity
+against observed historical intensity, specified construction scenario surplus/deficit and
+conditional accommodation capacity (not predicted migration). Confirm demand scenarios
+already include migration; aggregate-only turnover is marked illustrative, non-additive
+and has no fabricated domestic/international split; migration comparison differences are
+not double-counted. Check user population targets are labelled conditional scaled
+requirements. Audit sensitivity variants for household size/occupancy density, replacement
+rates, activation, future construction intensity/capacity and opening-stock uncertainty:
+exported overrides, base values and effective options must reproduce actual outputs;
+unavailable values propagate as unavailable; ranges are conditional contrasts, not
+confidence intervals. Verify validation parameter bounds and impossible-assumption
+rejection, scenario isolation, evidence unique IDs and source referential integrity
+against dependency manifests, terminal validation failure with rejected evidence values
+cleared, analytical identity separate from `execution.json`, checkpoint reuse/tamper/extra
+file handling and installed-wheel offline reproduction. For D1–D5 acceptance also verify: horizon opening household counts and household change
+use scenario-specific formation at progress 0 (including one-year horizons) rather than
+the first projected year; fixed construction supply maintains occupied, reusable and
+other-unoccupied buckets, applies released_units_reusable_share, uses gap-limited
+conversions, reports unmet occupancy requirements and does not count other/unused stock as
+available; same-date annual population overlaps between housing and demography are
+reconciled (with territorial-break years excluded and March census not equated to
+December annual stock), required bridge completion years drive candidate rejection and
+identity is checked across parameters/validation/evidence/run-identity manifests;
+downstream analytical fingerprints and file hashes exclude upstream execution.json while
+full dependency artifact inventories remain verified and recorded only in execution.json
+(legacy contracts explicit); historical construction uses a contiguous window, validates
+population_exposure_status, preserves absolute completions when exposure denominators are
+unavailable, discloses all bridge territorial/method-break years with conditional bounds,
+includes denominator dependency source IDs, labels historical versus projected intensity
+denominator bases separately, and keeps census total population versus residents in
+dwellings distinct. Do not accept spatial capacity, development-area assessment, land
+availability, affordability, real-estate prices, web publication or claims that
+conditional requirements are market demand, financially feasible construction or legally
+available development capacity.

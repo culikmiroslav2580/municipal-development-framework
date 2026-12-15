@@ -3,7 +3,7 @@
   "workflow": "housing",
   "scope": "historical residential construction, census 2011/2021 housing/buildings/households/age/infrastructure, official 2025 BVZ completions, historical census comparisons and municipal peers",
   "validation": {
-    "pytest": "123 passed, 1 skipped",
+    "pytest": "148 passed, 1 skipped",
     "ruff": "passed",
     "git_diff_check": "passed",
     "installed_wheel_offline_replay": "passed",

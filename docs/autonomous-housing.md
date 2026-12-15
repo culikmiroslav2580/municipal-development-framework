@@ -179,3 +179,7 @@ not provide non-occupancy reasons or detailed technical qualities beyond its pub
 fields. Registered-building VFR geometry/attributes were not integrated. Future demand,
 household projections, replacement forecasts, affordability, prices, spatial capacity,
 land availability and web publication are out of scope.
+
+Conditional demand and residential development scenarios built on this evidence are
+provided by `municipal-framework housing-demand`; see
+[conditional housing demand](autonomous-housing-demand.md).

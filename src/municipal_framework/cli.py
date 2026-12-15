@@ -288,6 +288,57 @@ def main(argv=None):
                          help="Use verified cached objects only")
     housing.add_argument("--refresh", action="store_true",
                          help="Fetch new source vintages")
+    housing_demand = commands.add_parser(
+        "housing-demand",
+        help="Conditional housing demand and residential development scenarios",
+    )
+    housing_demand.add_argument(
+        "municipality", help="Official name or six-digit municipality code"
+    )
+    housing_demand.add_argument("--district", help="Resolve equally named municipalities")
+    housing_demand.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root containing validated demography and housing runs (default: runs)",
+    )
+    housing_demand.add_argument(
+        "--demography-run", type=Path, help="Explicit validated demography projection run"
+    )
+    housing_demand.add_argument(
+        "--housing-run", type=Path, help="Explicit validated autonomous housing run"
+    )
+    housing_demand.add_argument(
+        "--to",
+        type=int,
+        help=(
+            "Requested final projection year; selects compatible demography run "
+            "and clips projection"
+        ),
+    )
+    housing_demand.add_argument(
+        "--assumptions",
+        type=Path,
+        help="Optional JSON file with assumptions, profiles, stock scenarios and sensitivities",
+    )
+    housing_demand.add_argument(
+        "--population-target",
+        type=float,
+        action="append",
+        dest="population_targets",
+        help="Optional user-defined population target at horizon; repeatable",
+    )
+    housing_demand.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/housing-demand"),
+        help="Run workspace (default: runs/housing-demand)",
+    )
+    housing_demand.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use existing validated runs and verified local sources only",
+    )
     paper = commands.add_parser("publish")
     paper.add_argument("profile", type=Path)
     paper.add_argument("--analysis", type=Path, required=True)
@@ -423,6 +474,32 @@ def main(argv=None):
                 periods=args.periods,
                 offline=args.offline,
                 refresh=args.refresh,
+            )
+        except (ValueError, KeyError, OSError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "housing-demand":
+        from municipal_framework.housing_demand import run as housing_demand_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        assumptions = None
+        if args.assumptions is not None:
+            try:
+                assumptions = json.loads(args.assumptions.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as error:
+                parser.exit(2, f"Cannot read assumptions JSON: {error}\n")
+        try:
+            result, reused = housing_demand_run(
+                args.municipality,
+                district=args.district,
+                runs_root=args.runs_root,
+                out=args.out,
+                demography_run=args.demography_run,
+                housing_run=args.housing_run,
+                to=args.to,
+                assumptions=assumptions,
+                population_targets=args.population_targets,
+                offline=args.offline,
             )
         except (ValueError, KeyError, OSError) as error:
             parser.exit(2, f"{error}\n")

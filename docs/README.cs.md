@@ -50,6 +50,7 @@ Metodické instrukce pro AI agenty lze také [nainstalovat do jiného projektu](
 | Vypočítat podíl obce na rozpočtovém určení daní (RUD) | `municipal-framework rud` | Verzované legislativní parametry, ověření proti zveřejněným podílům vyhlášky, zákonné podíly, modelový výnos ze statutárních hrubých výnosů a pozorovaný výnos a marginální efekt změny obyvatel |
 | Posoudit podmíněné fiskální důsledky demografických scénářů | `municipal-framework fiscal` | Využití ověřených vstupních běhů, plný přepočet RUD podílu pro každou projektovanou populaci, baseline s konstantní populací, roční a kumulativní rozdíly a oddělené demografické, legislativní a makroekonomické citlivosti |
 | Analyzovat historickou bytovou výstavbu a bydlení | `municipal-framework housing` | Bytová výstavba MOS/BVZ, sčítání 2021 a SLDB 2011, domácnosti, stáří domů, technická vybavenost, harmonizovaná historická srovnání a normalizované srovnání s obcemi |
+| Modelovat podmíněnou potřebu bydlení a rozvojové scénáře | `municipal-framework housing-demand` | Podmíněné scénáře domácností a obydlených bytů, požadavky na výstavbu, náhrady/aktivace, migrační kapacitní diagnostika, populační cíle a citlivosti z ověřených demografických a bytových běhů |
 | Reprodukovat existující analýzu | `municipal-framework analyse` | Analýza z ověřených vstupů, srovnání obcí a podmíněné populační projekce |
 | Připravit analýzu k připomínkám | `municipal-framework publish-demography` nebo `publish` (připravený profil) | Lokální statický web s grafy, tabulkami, tiskovou verzí a podklady ke stažení |
 | Prověřit zdrojové dokumenty | `municipal-framework audit-extract` nebo `audit-compare` | Extrahovaná tvrzení nebo shody textových pasáží s odkazy na jejich umístění v dokumentech |
@@ -119,6 +120,7 @@ Pro přesnou reprodukci existující analýzy použijte [průvodce pracovním po
 - [Autonomní obecní finance](autonomous-finance.md) – průběh analýzy hospodaření obce nad daty MONITOR, validace a zbývající omezení.
 - [Autonomní RUD](autonomous-rud.md) – verzované legislativní parametry, zákonné podíly, modelový výnos ze statutárních hrubých výnosů versus pozorovaný výnos, ověření vymezení daňového základu, marginální efekty a validace.
 - [Autonomní historické bydlení](autonomous-housing.md) – bytová výstavba, sčítací údaje 2021 a SLDB 2011 o bydlení a domech, oficiální dokončené byty 2025, historická srovnání, normalizované srovnání s obcemi a validační záruky.
+- [Podmíněná potřeba bydlení](autonomous-housing-demand.md) – scénáře domácností a bytů z ověřeného základu, požadavky na výstavbu, náhrady a aktivace, migrační kapacitní diagnostika, populační cíle, citlivosti a validační záruky.
 - [Podmíněné fiskální důsledky demografických scénářů](autonomous-fiscal.md) – využití ověřených vstupů, plný přepočet RUD, předpoklady, baseline, citlivosti, validace a omezení.
 - [Průvodce pracovním postupem](workflow.md) – dostupné příkazy, vstupní formáty, výstupy a reprodukovatelnost.
 - [Architektura projektu](architecture.md) – struktura zdrojového kódu, jednotlivé komponenty a ověřování změn.

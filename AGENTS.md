@@ -134,8 +134,36 @@ under validated original-territory/definition compatibility and compare harmoniz
 categories only; flag census definition changes and non-exhaustive categories; verify
 analytical versus execution identity and exact checkpoint inventory. Do not implement
 future housing demand, household projections, replacement forecasts, affordability,
-prices, spatial capacity or web publication. Report the workflows and checks actually
-executed.
+prices, spatial capacity or web publication from a housing run. Report the workflows and
+checks actually executed.
+
+When a user asks about conditional housing demand or residential development scenarios,
+read municipal-analysis and carry the analysis through to a local, source-linked result
+in the current turn. Run `municipal-framework housing-demand` from a separate municipality
+workspace. In a clean workspace first acquire/validate the autonomous demography projection
+(`municipal-framework demography <municipality> --to YEAR`) and autonomous housing
+(`municipal-framework housing ...`) dependencies, or pass explicit validated
+`--demography-run`/`--housing-run` overrides; do not ask the user to prepare inputs. Reuse
+the Litovel-extracted household-anchor and dwelling-year accounting model, validated
+demographic scenarios, Census 2021 households/dwellings/residents, historical construction
+intensity and building-age context. Keep households, occupied dwellings and residents
+distinct; label reconstructed opening stock explicitly as modelled; distinguish observed
+statistics, reconstructed baseline, conditional scenarios and unsupported conclusions;
+isolate rejected/unavailable inputs and never substitute zero; validate dependency
+identity/hashes/horizon compatibility and same-date annual population overlap (without
+equating March census to December annual stock), opening-bridge break bounds, historical
+contiguous-window/exposure-status coverage and absolute completion retention, assumptions
+and stock-flow identities including released-dwelling policy and explicit unmet supply
+requirements, unique evidence IDs and source referential integrity; separate analytical
+identity from upstream/downstream `execution.json` (dependency analytical-file hashes
+only); verify checkpoint reuse/tamper detection and offline replay. Reuse the
+aggregate migration diagnostics without fabricating domestic/international splits or
+double-counting migration already in demographic scenarios. Do not infer demolition,
+condition, renovation or lifetime from building age; do not treat unoccupied dwellings as
+automatically available; do not present conditional requirements as market demand,
+financially feasible construction or legally available capacity; do not implement spatial
+capacity, development-area assessment, land availability, housing affordability,
+real-estate prices or web publication. Report the workflows and checks actually executed.
 
 Keep municipality-specific sources, findings, legal decisions and narratives in the
 consuming municipality workspace. Report the workflows and checks actually executed.
