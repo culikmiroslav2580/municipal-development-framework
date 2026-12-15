@@ -99,6 +99,8 @@ def page(
     subtitle: str,
     edition_label: str,
     municipality: str,
+    method_label: str = "oddíl 10",
+    body_class: str = "",
 ) -> str:
     items = []
     for slug, number, label, proposal in nav:
@@ -107,6 +109,7 @@ def page(
         prefix = f"{number}. " if number is not None else ""
         items.append(f'<li{cls}><a href="{slug}.html"{cur}>{prefix}{html.escape(label)}</a></li>')
     tags = "".join(f'\n<script src="{src}" defer></script>' for src in scripts)
+    body_attr = f' class="{html.escape(body_class)}"' if body_class else ""
     return f"""<!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -115,7 +118,7 @@ def page(
 <title>{html.escape(title)} – {html.escape(publication_title)}</title>
 <link rel="stylesheet" href="styles.css">{tags}
 </head>
-<body>
+<body{body_attr}>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header class="site"><a class="name" href="index.html">{html.escape(publication_title)}</a>
 <p>{html.escape(subtitle)}. {html.escape(edition_label)}.</p>
@@ -125,7 +128,7 @@ def page(
 {body}
 </main>
 <footer><p>{identity}</p><p>Zdroje, podmínky užití a postup ověření:
-<a href="zdroje-metodika-a-omezeni.html">oddíl 10</a>.
+<a href="zdroje-metodika-a-omezeni.html">{html.escape(method_label)}</a>.
 Vydání nevydává obec {html.escape(municipality)} a není jeho oficiálním dokumentem.</p></footer>
 </body>
 </html>

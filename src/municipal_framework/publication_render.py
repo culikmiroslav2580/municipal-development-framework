@@ -122,8 +122,8 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", base).strip("-")
 
 
-def markdown_to_html(markdown: str, title: str) -> str:
-    """Convert the restricted Markdown used by the publication to standalone HTML."""
+def markdown_body(markdown: str, inline_renderer=_inline) -> str:
+    """Render restricted Markdown using the supplied inline renderer."""
     out: list[str] = []
     lines = markdown.splitlines()
     i = 0
@@ -131,7 +131,7 @@ def markdown_to_html(markdown: str, title: str) -> str:
 
     def flush():
         if paragraph:
-            out.append(f"<p>{_inline(' '.join(paragraph))}</p>")
+            out.append(f"<p>{inline_renderer(' '.join(paragraph))}</p>")
             paragraph.clear()
 
     while i < len(lines):
@@ -146,7 +146,7 @@ def markdown_to_html(markdown: str, title: str) -> str:
             flush()
             level = len(heading.group(1))
             text = heading.group(2)
-            out.append(f'<h{level} id="{_slug(text)}">{_inline(text)}</h{level}>')
+            out.append(f'<h{level} id="{_slug(text)}">{inline_renderer(text)}</h{level}>')
             i += 1
             continue
         if (
@@ -167,14 +167,16 @@ def markdown_to_html(markdown: str, title: str) -> str:
                 i += 1
             parts = ["<table><thead><tr>"]
             parts += [
-                f'<th style="text-align:{a}">{_inline(h)}</th>' for h, a in zip(header, aligns)
+                f'<th style="text-align:{a}">{inline_renderer(h)}</th>'
+                for h, a in zip(header, aligns)
             ]
             parts.append("</tr></thead><tbody>")
             for row in body:
                 parts.append(
                     "<tr>"
                     + "".join(
-                        f'<td style="text-align:{a}">{_inline(c)}</td>' for c, a in zip(row, aligns)
+                        f'<td style="text-align:{a}">{inline_renderer(c)}</td>'
+                        for c, a in zip(row, aligns)
                     )
                     + "</tr>"
                 )
@@ -189,7 +191,9 @@ def markdown_to_html(markdown: str, title: str) -> str:
             while i < len(lines) and (re.match(r"^\s*([-*]|\d+\.)\s+", lines[i])):
                 items.append(re.sub(r"^\s*([-*]|\d+\.)\s+", "", lines[i]))
                 i += 1
-            out.append(f"<{tag}>" + "".join(f"<li>{_inline(x)}</li>" for x in items) + f"</{tag}>")
+            out.append(
+                f"<{tag}>" + "".join(f"<li>{inline_renderer(x)}</li>" for x in items) + f"</{tag}>"
+            )
             continue
         if stripped.startswith(">"):
             flush()
@@ -197,17 +201,22 @@ def markdown_to_html(markdown: str, title: str) -> str:
             while i < len(lines) and lines[i].strip().startswith(">"):
                 quote.append(lines[i].strip()[1:].strip())
                 i += 1
-            out.append(f"<blockquote><p>{_inline(' '.join(quote))}</p></blockquote>")
+            out.append(f"<blockquote><p>{inline_renderer(' '.join(quote))}</p></blockquote>")
             continue
         if stripped.startswith("!["):
             flush()
-            out.append(_inline(stripped))
+            out.append(inline_renderer(stripped))
             i += 1
             continue
         paragraph.append(stripped)
         i += 1
     flush()
-    body = "\n".join(out)
+    return "\n".join(out)
+
+
+def markdown_to_html(markdown: str, title: str) -> str:
+    """Convert the restricted Markdown used by the publication to standalone HTML."""
+    body = markdown_body(markdown)
     return f"""<!DOCTYPE html>
 <html lang="cs">
 <head>

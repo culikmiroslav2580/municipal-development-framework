@@ -19,6 +19,44 @@ def read_rows(path: Path):
         return list(csv.DictReader(stream))
 
 
+def copy_publication_assets(out: Path):
+    assets = files("municipal_framework").joinpath("assets")
+    for name, target in (
+        ("lvd.js", "assets/lvd.js"),
+        ("styles.css", "styles.css"),
+        ("lvd.js", "software-source/lvd.js"),
+        ("styles.css", "software-source/styles.css"),
+    ):
+        path = out / target
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(assets.joinpath(name).read_bytes())
+    licence_dir = out / "LICENSES"
+    licence_dir.mkdir(exist_ok=True)
+    metadata = distribution("municipal-development-framework")
+    for licence in ("AGPL-3.0-only.txt", "CC-BY-SA-4.0.txt"):
+        member = next(p for p in metadata.files or () if p.name == licence)
+        copyfile(metadata.locate_file(member), licence_dir / licence)
+    (out / "software-source/README.md").write_text(
+        "Editable JavaScript and CSS correspond to the assets served by this edition. "
+        "Original software uses AGPL-3.0-only. Source datasets retain their applicable terms.\n",
+        encoding="utf-8",
+    )
+
+
+def review_manifest(out: Path, **metadata):
+    inventory = {
+        p.relative_to(out).as_posix(): {"sha256": sha256(p), "bytes": p.stat().st_size}
+        for p in sorted(out.rglob("*"))
+        if p.is_file()
+    }
+    manifest = {
+        **metadata, "status": "review_candidate", "publisher_authorized": False,
+        "files": inventory,
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    return manifest
+
+
 def publish(profile_path: Path, analysis: Path, out: Path) -> dict:
     cfg = load(profile_path)
     evidence = json.loads((analysis / "evidence.json").read_text(encoding="utf-8"))
@@ -78,27 +116,7 @@ def publish(profile_path: Path, analysis: Path, out: Path) -> dict:
         },
     }
     write(out, {"demografie": dataset})
-    assets = files("municipal_framework").joinpath("assets")
-    for name, target in (
-        ("lvd.js", "assets/lvd.js"),
-        ("styles.css", "styles.css"),
-        ("lvd.js", "software-source/lvd.js"),
-        ("styles.css", "software-source/styles.css"),
-    ):
-        path = out / target
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(assets.joinpath(name).read_bytes())
-    licence_dir = out / "LICENSES"
-    licence_dir.mkdir(exist_ok=True)
-    metadata = distribution("municipal-development-framework")
-    for licence in ("AGPL-3.0-only.txt", "CC-BY-SA-4.0.txt"):
-        member = next(p for p in metadata.files or () if p.name == licence)
-        copyfile(metadata.locate_file(member), licence_dir / licence)
-    (out / "software-source/README.md").write_text(
-        "Editable JavaScript and CSS correspond to the assets served by this edition. "
-        "Original software uses AGPL-3.0-only. Source datasets retain their applicable terms.\n",
-        encoding="utf-8",
-    )
+    copy_publication_assets(out)
     for name in ("evidence.json", "comparison.csv", "projection.csv"):
         copyfile(analysis / name, out / name)
 
@@ -177,11 +195,4 @@ def publish(profile_path: Path, analysis: Path, out: Path) -> dict:
             page(nav, slug, title, body, "Deterministická analytická ukázka", scripts, **common),
             encoding="utf-8",
         )
-    inventory = {
-        p.relative_to(out).as_posix(): {"sha256": sha256(p), "bytes": p.stat().st_size}
-        for p in sorted(out.rglob("*"))
-        if p.is_file()
-    }
-    manifest = {"status": "review_candidate", "publisher_authorized": False, "files": inventory}
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
-    return manifest
+    return review_manifest(out)

@@ -31,12 +31,15 @@ Package module paths below are relative to [`src/municipal_framework/`](../src/m
 | Additional models | `cohort_*.py`, `housing_*.py`, `fiscal_*.py`, `finance_metrics.py`, `spatial_*.py`, `flood_models.py`, `mobility_diagnostics.py` | Provide domain calculations used with data and assumptions supplied by the calling project |
 | Strategy | `strategic_framework.py`, `strategic_implementation.py`, `implementation_programme.py` | Check evidence and objective references and compile an implementation programme from local registers |
 | Evidence and document review | `document_text.py`, `claim_candidates.py`, `text_similarity.py`, `strategy_audit*.py` | Extract and match passages and support a separate review of an official strategy |
-| Publication | `publication.py`, `publication_edition*.py`, `assets/` | Build the standalone candidate and supply reusable static rendering, browser assets, distribution and release checks |
+| Publication | `publication.py`, `publication_demography.py`, `publication_edition*.py`, `assets/` | Build the standalone candidate and supply reusable static rendering, browser assets, distribution and release checks |
 
 `analyse` calls `workflow.run` on a prepared Parquet file. The upstream module
 `analyze.py` builds panels from an observations database and is used by callers that
 assemble their own inputs. Likewise, the `publish` command calls
-`publication.publish`. The separate `publish.py` module provides a DuckDB-based
+`publication.publish` for prepared profiles. `publish-demography` calls
+`publication_demography.publish_demography` on a verified autonomous checkpoint and
+shares static assets and renderers without changing the model. The separate `publish.py`
+module provides a DuckDB-based
 publication function for callers with their own assembly workflow.
 
 The schemas and Czech source catalogue ship with the package. The municipality profile schema is applied by

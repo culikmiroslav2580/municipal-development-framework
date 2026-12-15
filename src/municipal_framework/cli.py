@@ -106,6 +106,17 @@ def main(argv=None):
     paper.add_argument("profile", type=Path)
     paper.add_argument("--analysis", type=Path, required=True)
     paper.add_argument("--out", type=Path, required=True)
+    demo_site = commands.add_parser(
+        "publish-demography", help="Build a local review site from a completed demographic run"
+    )
+    demo_site.add_argument("run", type=Path, help="Run directory containing checkpoint.json")
+    demo_site.add_argument("--out", type=Path, required=True, help="New or empty site directory")
+    demo_site.add_argument(
+        "--interpretation", type=Path, help="Separate AI Markdown interpretation"
+    )
+    demo_site.add_argument(
+        "--ai-tool", action="append", default=[], help="AI tool name; repeatable"
+    )
     review = commands.add_parser("audit-extract")
     review.add_argument("pdf", type=Path)
     review.add_argument("--document-id", required=True)
@@ -148,6 +159,14 @@ def main(argv=None):
         from municipal_framework.publication import publish
 
         print(json.dumps(publish(args.profile, args.analysis, args.out), ensure_ascii=False))
+    elif args.command == "publish-demography":
+        from municipal_framework.publication_demography import publish_demography
+
+        try:
+            manifest = publish_demography(args.run, args.out, args.interpretation, args.ai_tool)
+        except (ValueError, KeyError, OSError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps(manifest, ensure_ascii=False))
     elif args.command == "audit-extract":
         audit(args.pdf, args.document_id, args.sha256, args.out)
     else:

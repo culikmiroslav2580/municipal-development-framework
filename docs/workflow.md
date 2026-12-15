@@ -1,6 +1,6 @@
 # Running the framework
 
-[Install the package](../README.md#start-here-with-the-cli) and run the commands below from your
+[Install the package](../README.md#command-line-usage) and run the commands below from your
 municipality workspace. For public Czech demographic data, start with
 [autonomous demography](autonomous-demography.md). This guide covers prepared-profile
 reproduction, local site generation, document review and strategy validation.
@@ -8,7 +8,8 @@ reproduction, local site generation, document review and strategy validation.
 `demography` starts with a municipality name or code, acquires and pins public sources,
 and writes a local report, evidence, validation and a checkpoint. The prepared-profile
 commands `analyse` and `publish` share a separate input and output contract.
-A `demography` results directory alone cannot serve as input to `publish`.
+Use `publish-demography` with the autonomous run directory instead of converting its
+results to a prepared profile.
 
 For source acquisition, a municipality project selects the required datasets and
 document versions. The team or an agent can obtain them, using
@@ -153,6 +154,42 @@ The candidate's `manifest.json` records output hashes and the status
 the municipality project reviews the exact distribution, scope, source attribution and
 reuse rights and records the relevant human approvals. The [publication skill](../.agents/skills/municipal-publication/SKILL.md)
 describes that process.
+
+### Build a site from autonomous demography
+
+```sh
+municipal-framework publish-demography runs/telc --out site/telc
+```
+
+Pass the run directory containing `checkpoint.json`, not its fingerprinted result
+subdirectory. The builder checks the completed checkpoint and every recorded output
+hash. It uses the already calculated results, without fetching or recalibrating sources.
+Observation-only runs and runs with unavailable projections produce a historical site.
+Choose an empty directory outside the run.
+
+The Czech site contains historical and scenario explorers, a reconstructed opening age
+pyramid when available, numerical tables, the deterministic report, diagnostics,
+source references and downloadable evidence. `tisk.html` is readable without scripts.
+Only selected municipal outputs are copied, not the source cache or national tables.
+Displayed figures may be rounded; the original CSV files retain exact values.
+
+To include a separately written, reviewed-for-scope AI interpretation:
+
+```sh
+municipal-framework publish-demography runs/telc --out site/telc-with-comment \
+  --interpretation analysis/interpretation.md --ai-tool Codex
+```
+
+Use the actual agent name (repeat `--ai-tool` for multiple tools). Only pass material
+intended for the review site; private review notes, raw sources and approval records
+should remain outside it. Markdown rendering supports simple headings, tables, lists,
+emphasis and safe links, not embedded scripts or arbitrary HTML.
+
+The manifest pins the input fingerprint, copied analysis hashes, optional interpretation
+hash and all generated files. The same inputs produce the same site bytes. Both
+publication commands generate local review candidates only; they do not approve or deploy
+an edition. Review the exact candidate, rights, AI disclosure and publisher details before
+external distribution.
 
 ### Common setup errors
 

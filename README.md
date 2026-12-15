@@ -47,7 +47,7 @@ You can also [install the agent skills in another project](docs/skills.md).
 | --- | --- | --- |
 | Analyse a municipality from its name or code | `municipal-framework demography` | Official source lookup, historical population analysis, optional projections and traceable evidence |
 | Reproduce an existing analysis | `municipal-framework analyse` | Pinned input profile, peer comparisons and conditional population projections |
-| Present an analysis for review | `municipal-framework publish` | Local static site with a chart explorer, tables, a print page and downloadable evidence |
+| Present an analysis for review | `municipal-framework publish-demography` or `publish` (prepared profile) | Local static site with a chart explorer, tables, a print page and downloadable evidence |
 | Review source documents | `municipal-framework audit-extract` or `audit-compare` | Statements or passage matches with source locations for independent verification |
 | Build a wider municipal study or strategy | Python modules and agent skills | Reusable calculations for housing, finance and spatial capacity, plus checks for strategy and implementation registers |
 
@@ -79,7 +79,13 @@ mkdir -p ~/municipal-analysis/telc
 cd ~/municipal-analysis/telc
 
 municipal-framework demography Telč --to 2040 --out runs/telc
+municipal-framework publish-demography runs/telc --out site/telc
 ```
+
+Open `site/telc/index.html` for a local Czech review website. No prepared profile
+or network access is needed for publication. The agent can also include its separate
+AI interpretation; see the [publication workflow](docs/workflow.md#build-a-site-from-autonomous-demography).
+External release remains subject to human approval.
 
 Optional dependencies:
 

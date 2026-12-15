@@ -14,6 +14,7 @@ from polars.exceptions import PolarsError
 from municipal_framework.analyze import make_panel
 from municipal_framework.cz import normalize
 from municipal_framework.cz.demographic_sources import count, select, unique_map
+from municipal_framework.cz.demography_labels import SCENARIOS_CS
 from municipal_framework.cz.demography_model import calculate
 from municipal_framework.cz.demography_sources import acquire, catalogue, identify, write_json
 from municipal_framework.cz.projection_inputs import AGE_CODES, SEX_CODES
@@ -42,17 +43,6 @@ MOS_UNITS = {
     **{name: "dwellings" for name in INDICATORS if name.startswith("completed_")},
 }
 LOG = logging.getLogger(__name__)
-
-SCENARIOS_CS = {
-    "long": "Delší migrační zkušenost",
-    "joint_stress": "Opakování nejslabšího skutečného migračního roku",
-    "recent_fertility3": "Nedávná migrace a kratší kalibrace plodnosti",
-    "recent_mortality3": "Nedávná migrace a kratší kalibrace úmrtnosti",
-    "recent_census_shape": "Nedávná migrace a alternativa výchozí věkové struktury",
-    "recent": "Pokračování nedávné migrace",
-    "zero": "Bez přistěhování a vystěhování",
-    "stress": "Slabší příchody a silnější odchody",
-}
 
 
 def age_observations(path, code, years):
