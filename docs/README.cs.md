@@ -2,11 +2,32 @@
 
 [English README](../README.md)
 
-**Od otázky o obci k reprodukovatelné analýze podložené daty.**
+**Analýza rozvoje měst a obcí by měla být dostupná každému.**
 
-Municipal Development Framework je otevřený analytický framework pro hodnocení rozvoje českých měst a obcí, navržený primárně pro práci s AI agenty. Kombinuje automatizované získávání veřejných dat, deterministické analytické metody, reprodukovatelné výpočty a interpretaci s využitím umělé inteligence.
+Municipal Development Framework je otevřený analytický framework pro česká města a obce, navržený primárně pro práci s AI agenty.
+
+Umožňuje občanům, zastupitelům, novinářům, výzkumníkům i samosprávám vytvářet vlastní analýzy založené na veřejných datech, transparentní metodice a reprodukovatelných výpočtech.
 
 Položte otázku o obci v přirozeném jazyce a nechte framework získat, ověřit a analyzovat potřebná data.
+
+## Proč projekt vznikl
+
+Porozumění rozvoji měst a obcí by nemělo být podmíněno přístupem k proprietárním analytickým platformám nebo nákladným poradenským službám.
+
+Veřejná data mají umožňovat veřejnou kontrolu. Analytické výsledky mají být nezávisle ověřitelné, metodické předpoklady transparentní a alternativní scénáře rozvoje dostupné každému.
+
+Municipal Development Framework se toho snaží dosáhnout kombinací:
+
+- Otevřeného zdrojového kódu.
+- Otevřené a zdokumentované metodiky.
+- Automatizovaného získávání veřejných dat.
+- Deterministických a reprodukovatelných výpočtů.
+- Analýzy a interpretace s využitím umělé inteligence.
+- Nezávislosti na konkrétním poskytovateli AI.
+
+První autonomní analytickou oblastí je demografie. Framework je postupně rozšiřován o bydlení, veřejné finance, územní rozvoj a komplexní analýzu rozvoje obcí.
+
+Samotný framework je bezplatný a má otevřený zdrojový kód. Použití externího AI agenta může vyžadovat samostatné předplatné nebo být zpoplatněno podle využití.
 
 ## Začněte otázkou
 
