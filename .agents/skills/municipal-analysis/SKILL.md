@@ -1,8 +1,8 @@
 ---
 name: municipal-analysis
-description: Analyse Czech municipalities from a natural-language request, obtain and validate public demographic, finance, RUD, housing and composed cross-domain evidence, run conditional projections and scenarios, reproduce pinned profiles, or develop a strategy from validated evidence.
+description: Analyse Czech municipalities from a natural-language request, obtain and validate public demographic, finance, RUD, housing, spatial structure and composed cross-domain evidence, run conditional projections and scenarios, reproduce pinned profiles, or develop a strategy from validated evidence.
 metadata:
-  version: "1.13.0"
+  version: "1.15.1"
 ---
 
 # Municipal analysis and strategic planning
@@ -24,13 +24,16 @@ official-strategy audit or a publication.
    [autonomous housing procedure](references/autonomous-housing.md) for historical
    housing and residential development, or the
    [autonomous housing-demand procedure](references/autonomous-housing-demand.md) for
-   conditional housing demand and residential development scenarios, or the
-   [composable cross-domain procedure](references/autonomous-composition.md) when a
+   conditional housing demand and residential development scenarios, the
+   [autonomous spatial procedure](references/autonomous-spatial.md) for existing
+   municipal territory, cadastral parcels, registered land categories, settlement
+   structure, registered building stock and objectively defined residential density, or
+   the [composable cross-domain procedure](references/autonomous-composition.md) when a
    question spans several domains (for example demographic and financial development,
    or demographic scenarios with fiscal and housing implications). Any meaningful subset
    of demography, finance, rud, housing, fiscal and housing-demand can be composed; use
    the official municipality name/code, any district context and the requested year
-   window or horizon.
+   window or horizon. Spatial domain composition is deferred to phase 8D.
 2. From a separate municipality workspace, run `municipal-framework demography <name-or-code>`
    for ordinary Czech demographic questions, `municipal-framework finance <name-or-code>`
    for municipal finance questions, `municipal-framework rud <name-or-code>` for
@@ -112,7 +115,31 @@ official-strategy audit or a publication.
    all consumer outputs, normalized partial-failure identity/reuse, history-only
    demography versus required projection horizon for scenario-dependent subsets, and
    analytical identity independent of workspace/execution mode/upstream
-   `execution.json`. Distinguish forecast error from deterministic
+   `execution.json`. For spatial structure check official source discovery/snapshot
+   dates and mixed-vintage disclosure, VFR format/version/record/batch/type and
+   PlatnostDatK/ISUI validity versus distribution Datum, cached checksum/pin validation
+   and failure isolation, geometry CRS/validity with documented repairs/exclusions and
+   strict final postconditions, identity quarantine before geometry filtering,
+   multipart building single counting, parcel overlap above the sliver threshold and
+   boundary coverage/gaps/outside area, raw versus dissolved parcel area, cross-district
+   parcel identity decided from original source inventories before local
+   geometry/membership/duplicate quarantine, raw-versus-accepted inventory counts and
+   completeness propagation (partial inventories preserve accepted subtotals but withhold
+   complete denominators, shares, observed-absent categories and verified ÚHDP matches),
+   one-to-one attribute joins with post-quarantine audit reconciliation,
+   declared-versus-geometric and complete land-category denominator reconciliation with
+   expected/observed district coverage, missing-area versus observed-zero semantics and
+   partial-share/partial-domain ÚHDP gating, coordinate
+   plausibility before consumption/export, same-date ÚHDP comparison compatibility,
+   missing VFR attribute/footprint coverage (never zero), dissolved boundary-clipped
+   footprint coverage versus raw object sums (validated 0-100; unavailable when no mapped
+   footprint is known), official versus inferred municipality-part/ZSJ relations,
+   configurable gross-grid eligibility/coverage/core assumptions with effective settings
+   in identity and edge-cell boundary share, field-level source dates/temporal
+   compatibility (mixed conditional, unknown not match), rejected/unavailable evidence
+   consumption, analytical identity versus execution metadata, checkpoint
+   reuse/tamper detection and offline reproduction.
+   Distinguish forecast error from deterministic
    replay and use the rolling-origin backtest when model accuracy is in scope. Retry
    recoverable outages and preserve usable results. Ask the user only when genuine
    ambiguity or a material unavailable private input requires them.

@@ -2,7 +2,7 @@
 name: municipal-evidence-review
 description: Independently challenge analytical evidence, audit an official municipal strategy, or compare pinned source documents. Use for definitions, temporal comparability, counterevidence, intervention logic and approval boundaries.
 metadata:
-  version: "1.3.0"
+  version: "1.5.1"
 ---
 
 # Independent evidence review and strategy audit
@@ -17,7 +17,7 @@ municipality, adopted strategy, or publication is required.
   [causal limits](references/causal-limits.md), [similarity](references/document-similarity.md)
   and the [domain verification procedures](references/domain-verification.md) for municipal
   finance, peer comparisons, RUD, conditional fiscal scenarios, historical housing,
-  conditional housing demand and composed cross-domain analyses.
+  conditional housing demand, existing spatial structure and composed cross-domain analyses.
 - Extract atomic claims with exact quotes and page locations. Keep inventory coverage distinct
   from verification. Apply identical standards to the municipality's and the project's proposals.
 - Keep descriptive truth, contextual adequacy and causal validity separate. No support,

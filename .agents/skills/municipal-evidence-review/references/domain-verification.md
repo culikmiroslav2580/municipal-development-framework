@@ -207,6 +207,63 @@ availability, affordability, real-estate prices, web publication or claims that
 conditional requirements are market demand, financially feasible construction or legally
 available development capacity.
 
+## Autonomous spatial structure runs
+
+Verify RÚIAN/cadastral geometry, ZSJ and municipality-part identity and actual source
+reference dates (RÚIAN/cadastral Atom releases, VFR archive/header dates, ÚHDP date);
+confirm snapshot selection does not present current RÚIAN/cadastral snapshots as
+historical and that mixed vintages are disclosed. Check source pins/checksums, official
+VFR/SC_D_POZEMKU codebook validation, discovery actual endpoints and isolated source
+failures: a missing cadastral district or failed VFR/ÚHDP family must not delete
+independent families or turn unavailable overlap/area values into zero. Verify VFR
+supported version/record/batch/file-type/member/archive consistency and
+PlatnostDatK/ISUI validity date distinct from distribution Datum; reject/isolate unknown
+or mismatched validity and malformed XML/archives. Verify CRS EPSG:5514 for analysis and
+EPSG:4326 longitude/latitude for GeoJSON, plausible projected coordinates and transformed
+Czech geographic extent before consumption/export, strict final valid/non-empty/unique
+geometry and ID postconditions, documented `make_valid` repairs/exclusions with
+diagnostic original/repaired areas, identity quarantine decided before geometry
+filtering, original-inventory cross-district parcel geometry/attribute ID conflict
+detection before local geometry, membership or duplicate quarantine (a duplicate in one
+district must not let the same ID survive in another district), raw-versus-accepted
+inventory counts and inventory completeness propagation independent of availability
+(quarantined/excluded records preserve accepted subtotals with partial coverage but
+withhold complete land-category denominators, authoritative shares, `observed_absent`
+zeros and verified ÚHDP matches), duplicate parcel/building ID quarantine, one-to-one
+cadastral-code/ID attribute joins with post-quarantine audit recalculation, multipart
+footprints counted once per VFR building, pairwise parcel overlap above the `1 m²` sliver threshold,
+boundary gap/outside coverage, raw parcel area sum versus dissolved area, declared
+`PAR_VYMERA` versus geometric area reconciliation, finite/impossible numeric rejection
+and complete land-category denominator/share reconciliation with expected/observed
+district coverage, missing-area versus observed-zero semantics and partial-share/
+partial-domain ÚHDP withholding. Verify municipality parts (point
+representatives), cadastral districts and ZSJ are not equated; official cadastral codes
+versus address-point spatial inference carries explicit basis, and no single central
+settlement assumption is imposed. Keep cadastral registered land categories distinct from
+physical land cover/actual land use and available development land; do not accept owner
+personal data or ownership fragmentation claims. Confirm same-date ÚHDP comparison only
+when cadastral and ÚHDP dates match and mismatches null comparison values; missing VFR
+attributes and footprint exclusions remain missing with coverage counts, not zero.
+Check registered VFR dwellings are not occupied dwellings or population, completion year
+is not technical condition, and configured gross-grid eligibility/coverage, objective
+morphological core threshold (default 200 m, >=4 residential buildings, >=90% dwelling
+coverage, >=10 recorded dwellings/gross ha) with reported edge-cell boundary shares,
+dissolved boundary-clipped footprint coverage versus raw object/overlap/outside
+diagnostics (coverage validated in 0-100; no known mapped footprint is unavailable, not
+zero), and net residential parcel-proxy density (ambiguous/unmatched point joins and
+missing dwelling counts counted separately) are not conflated or described as planning
+zones/centres. Verify field-level source dates/source dependencies (including mixed
+vintage conditional or unavailable derived metrics; unknown dates not verified match)
+and missing optional source-family isolation. Inspect
+unique evidence IDs and source references, authoritative/rejected/unavailable consumption,
+terminal failure rejecting all findings/clearing values, exact analytical inventory with
+normalized sources/parameters/contract version, `execution.json` holding retrieval
+timestamps/resolved URLs/raw errors, analytical identity across workspace/offline/online
+modes, checkpoint tamper/reuse and offline wheel reproduction. Confirm Czech report values
+and scope restrictions: no plan acquisition, development-area inventory, constraint
+overlays, available-land estimate, capacity/demand comparison, strategic recommendation
+or web publication from a spatial run.
+
 ## Composed cross-domain analyses
 
 Verify `municipal-framework compose` (alias `cross-domain`) outputs as a separate layer

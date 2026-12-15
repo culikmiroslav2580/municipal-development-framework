@@ -25,7 +25,7 @@ Municipal Development Framework aims to make this possible by combining:
 - AI-assisted analysis and interpretation.
 - Independence from specific AI providers.
 
-The first autonomous analytical workflow covers demography. The framework is being extended towards housing, municipal finance, spatial development and integrated municipal analysis.
+The framework provides autonomous workflows for demography, municipal finance, RUD, housing, conditional fiscal/housing scenarios, existing spatial structure and cross-domain composition.
 
 The framework itself is free and open-source. Using an external AI agent may require a separate subscription or incur usage costs.
 
@@ -51,6 +51,7 @@ You can also [install the agent skills in another project](docs/skills.md).
 | Assess conditional fiscal implications of demographic scenarios | `municipal-framework fiscal` | Verified dependency reuse, full RUD share recalculation per projected population, constant-population baseline, annual and cumulative differences, separated demographic/legislative/macroeconomic sensitivities and Czech report |
 | Analyse historical housing and residential development | `municipal-framework housing` | MOS/BVZ residential construction, Census 2021 housing stock, households, building age, infrastructure, integrated SLDB 2011/RSO06 historical comparisons and normalized municipal peers |
 | Model conditional housing demand and development scenarios | `municipal-framework housing-demand` | Conditional household/occupied-dwelling scenarios, construction requirements, replacement/activation, migration-capacity diagnostics, population targets and sensitivities from validated demography and housing runs |
+| Analyse existing municipal land and settlement structure | `municipal-framework spatial` | Official RÚIAN, cadastral, VFR and ÚHDP acquisition; territory, cadastral districts, ZSJ/parts, parcels (original-inventory cross-district conflict quarantine, raw-versus-accepted completeness), registered land categories, building attributes/footprints and objective residential density with validated GeoParquet/GeoJSON layers, evidence, validation and Czech report |
 | Compose cross-domain municipal analysis | `municipal-framework compose` (alias `cross-domain`) | Any subset or all of demography, finance, RUD, housing, fiscal and housing-demand domains with automatic dependency acquisition/reuse, cross-domain consistency checks, consolidated evidence/source lineage, scenario linkage and Czech report |
 | Reproduce an existing analysis | `municipal-framework analyse` | Pinned input profile, peer comparisons and conditional population projections |
 | Present an analysis for review | `municipal-framework publish-demography` or `publish` (prepared profile) | Local static site with a chart explorer, tables, a print page and downloadable evidence |
@@ -99,7 +100,7 @@ Optional dependencies:
 | --- | --- |
 | `".[audit]"` | PDF extraction |
 | `".[economy]"` | Legacy Excel support |
-| `".[spatial]"` | Geospatial tools |
+| `".[spatial]"` | Geospatial tools and the autonomous `spatial` command |
 
 Install extras using the same `python -m pip install` command. The base installation covers demographic analysis and the review site.
 
@@ -121,6 +122,7 @@ Use the [profile guide](docs/workflow.md) for exact reproduction of an existing 
 - [Autonomous municipal finance](docs/autonomous-finance.md) — MONITOR-based execution contract, validation and remaining limitations.
 - [Autonomous RUD calculations](docs/autonomous-rud.md) — versioned legislative parameters, statutory shares, statutory gross-revenue model versus observed revenue, tax-base scope verification, marginal effects and validation.
 - [Autonomous historical housing](docs/autonomous-housing.md) — residential construction, Census 2021 and SLDB 2011 housing and building characteristics, official 2025 BVZ completions, historical comparisons, normalized peer benchmarks and validation safeguards.
+- [Autonomous spatial structure](docs/autonomous-spatial.md) — official RÚIAN/cadastral/VFR/ÚHDP discovery and caching, existing territory/settlement/parcel/land-category/building-structure analysis, geometry validation, density definitions, outputs and reproducibility.
 - [Conditional housing demand scenarios](docs/autonomous-housing-demand.md) — validated-baseline household/dwelling scenarios, construction requirements, replacement/activation, migration-capacity diagnostics, population targets, sensitivities and validation safeguards.
 - [Conditional fiscal implications of demographic scenarios](docs/autonomous-fiscal.md) — dependency reuse, full RUD recalculation, assumptions, baseline, sensitivities, validation and limitations.
 - [Composable cross-domain analysis](docs/autonomous-composition.md) — domain composition, dependency closure and overrides, nested-run exclusion, cross-domain consistency, partial failure, consolidated evidence/source lineage and reproducibility.

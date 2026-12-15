@@ -25,7 +25,7 @@ Municipal Development Framework se toho snaží dosáhnout kombinací:
 - Analýzy a interpretace s využitím umělé inteligence.
 - Nezávislosti na konkrétním poskytovateli AI.
 
-První autonomní analytickou oblastí je demografie. Framework je postupně rozšiřován o bydlení, veřejné finance, územní rozvoj a komplexní analýzu rozvoje obcí.
+Framework poskytuje autonomní postupy pro demografii, obecní finance, RUD, bydlení, podmíněné fiskální a bytové scénáře, stávající územní strukturu a mezidoménové skládání analýz.
 
 Samotný framework je bezplatný a má otevřený zdrojový kód. Použití externího AI agenta může vyžadovat samostatné předplatné nebo být zpoplatněno podle využití.
 
@@ -51,6 +51,7 @@ Metodické instrukce pro AI agenty lze také [nainstalovat do jiného projektu](
 | Posoudit podmíněné fiskální důsledky demografických scénářů | `municipal-framework fiscal` | Využití ověřených vstupních běhů, plný přepočet RUD podílu pro každou projektovanou populaci, baseline s konstantní populací, roční a kumulativní rozdíly a oddělené demografické, legislativní a makroekonomické citlivosti |
 | Analyzovat historickou bytovou výstavbu a bydlení | `municipal-framework housing` | Bytová výstavba MOS/BVZ, sčítání 2021 a SLDB 2011, domácnosti, stáří domů, technická vybavenost, harmonizovaná historická srovnání a normalizované srovnání s obcemi |
 | Modelovat podmíněnou potřebu bydlení a rozvojové scénáře | `municipal-framework housing-demand` | Podmíněné scénáře domácností a obydlených bytů, požadavky na výstavbu, náhrady/aktivace, migrační kapacitní diagnostika, populační cíle a citlivosti z ověřených demografických a bytových běhů |
+| Analyzovat stávající územní a sídelní strukturu obce | `municipal-framework spatial` | Autonomní získání RÚIAN, katastru, VFR a ÚHDP; území, katastrální území, ZSJ/části obce, parcely, registrované druhy pozemků, atributy a stopy staveb, objektivní hustota bydlení, validované GeoParquet/GeoJSON vrstvy, podklady, validace a česká zpráva |
 | Složit mezidoménovou analýzu obce | `municipal-framework compose` (alias `cross-domain`) | Libovolný výběr nebo všechny domény demografie, finance, RUD, bydlení, fiskální a bytové scénáře s automatickým doplněním a využitím závislostí, mezidoménovými kontrolami konzistence, konsolidovanými podklady a řetězci zdrojů, provázáním scénářů a českou zprávou |
 | Reprodukovat existující analýzu | `municipal-framework analyse` | Analýza z ověřených vstupů, srovnání obcí a podmíněné populační projekce |
 | Připravit analýzu k připomínkám | `municipal-framework publish-demography` nebo `publish` (připravený profil) | Lokální statický web s grafy, tabulkami, tiskovou verzí a podklady ke stažení |
@@ -99,7 +100,7 @@ Volitelné závislosti:
 | --- | --- |
 | `".[audit]"` | Extrakce textu z PDF |
 | `".[economy]"` | Podpora starších formátů Excelu |
-| `".[spatial]"` | Nástroje pro analýzu prostorových dat |
+| `".[spatial]"` | Nástroje pro analýzu prostorových dat a příkaz `spatial` |
 
 Rozšíření lze nainstalovat stejným příkazem `python -m pip install`. Základní instalace zahrnuje demografickou analýzu a generátor lokálního webu pro podporované výstupy.
 
@@ -121,6 +122,7 @@ Pro přesnou reprodukci existující analýzy použijte [průvodce pracovním po
 - [Autonomní obecní finance](autonomous-finance.md) – průběh analýzy hospodaření obce nad daty MONITOR, validace a zbývající omezení.
 - [Autonomní RUD](autonomous-rud.md) – verzované legislativní parametry, zákonné podíly, modelový výnos ze statutárních hrubých výnosů versus pozorovaný výnos, ověření vymezení daňového základu, marginální efekty a validace.
 - [Autonomní historické bydlení](autonomous-housing.md) – bytová výstavba, sčítací údaje 2021 a SLDB 2011 o bydlení a domech, oficiální dokončené byty 2025, historická srovnání, normalizované srovnání s obcemi a validační záruky.
+- [Autonomní územní struktura](autonomous-spatial.md) – oficiální zdroje RÚIAN, katastru, VFR (včetně ověření verze a data platnosti ISUI) a ÚHDP, stávající územní, sídelní, parcelní, kategoriální a stavební struktura, validace geometrie a souřadnic, mezidistriktní konflikty ID_2 rozhodované nad původními inventáři před lokální validací, párování parcelních atributů jedna-na-jednoho po karanténě, oddělené surové a přijaté inventáře s propagací částečné úplnosti, rozpouštěné oříznuté stopy, konfigurovatelné nastavení hustoty, časová kompatibilita po jednotlivých polích, výstupy a reprodukovatelnost.
 - [Podmíněná potřeba bydlení](autonomous-housing-demand.md) – scénáře domácností a bytů z ověřeného základu, požadavky na výstavbu, náhrady a aktivace, migrační kapacitní diagnostika, populační cíle, citlivosti a validační záruky.
 - [Složitelná mezidoménová analýza](autonomous-composition.md) – skládání domén, uzavření a přepisy závislostí, vyloučení vnořených interních běhů, mezidoménová konzistence, částečné selhání, konsolidované podklady a řetězce zdrojů a reprodukovatelnost.
 - [Podmíněné fiskální důsledky demografických scénářů](autonomous-fiscal.md) – využití ověřených vstupů, plný přepočet RUD, předpoklady, baseline, citlivosti, validace a omezení.

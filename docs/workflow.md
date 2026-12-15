@@ -17,7 +17,17 @@ statutory tax-sharing periods from pinned legal and Financial Administration sou
 [autonomous RUD](autonomous-rud.md). `housing` bootstraps/reuses the validated autonomous demography run, acquires official Census 2021, SLDB 2011, RSO06 and BVZ 2025 housing sources, and writes status-propagated construction, canonical census, harmonized historical comparison, normalized peer and evidence/report outputs; see [historical housing](autonomous-housing.md). `housing-demand` consumes validated autonomous demography-projection and housing runs to
 write conditional household, occupied-dwelling, construction-requirement,
 replacement/activation, migration-capacity, population-target and sensitivity scenarios
-with evidence, validation and Czech report; see [conditional housing demand](autonomous-housing-demand.md). `compose` (alias `cross-domain`) composes any meaningful subset or all of the
+with evidence, validation and Czech report; see [conditional housing demand](autonomous-housing-demand.md). `spatial` discovers and pins official RÚIAN, cadastral, VFR and ÚHDP archives plus
+Atom metadata and the SC_D_POZEMKU codebook, validates VFR header/validity contract,
+geometry repair/quarantine and coordinate plausibility, analyses existing territory,
+settlement, parcel (original-inventory cross-district ID conflict quarantine and
+one-to-one post-quarantine joins with raw-versus-accepted inventory completeness
+propagation), registered land-category denominators/coverage, registered/dissolved
+boundary-clipped building stock and
+configurable objective residential density structure with validated GeoParquet/GeoJSON
+layers, field-level temporal metadata, evidence and Czech report; install optional
+`".[spatial]"` extras when needed; see
+[autonomous spatial structure](autonomous-spatial.md). `compose` (alias `cross-domain`) composes any meaningful subset or all of the
 `demography`, `finance`, `rud`, `housing`, `fiscal` and `housing-demand` domains, adding
 required analytical dependencies automatically, acquiring missing compatible runs through
 the standard workflows with shared verified source caches, excluding nested internal

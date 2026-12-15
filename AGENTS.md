@@ -168,6 +168,61 @@ real-estate prices or web publication. Report the workflows and checks actually 
 Keep municipality-specific sources, findings, legal decisions and narratives in the
 consuming municipality workspace. Report the workflows and checks actually executed.
 
+When a user asks about the existing spatial structure, land parcels, registered land
+categories, settlement structure, building stock or residential density of a Czech
+municipality, read municipal-analysis and carry the analysis through to a local,
+source-linked result in the current turn. Run `municipal-framework spatial` from a
+separate municipality workspace, installing optional `".[spatial]"` extras when needed.
+Use the municipality name or code and district when ambiguous; resolve against the
+official ČSÚ territory register and use `--snapshot YYYY-MM-DD` only where official
+archives exist (VFR and ÚHDP), recording actual RÚIAN/cadastral/VFR/ÚHDP dates and
+disclosing mixed vintages without pretending current snapshots are historical. Verify
+VFR format contract (supported version, Platne record, Plna batch, file type, archive
+member/name/date consistency, distribution Datum versus validity PlatnostDatK/ISUI);
+unknown or mismatched validity dates reject/isolate the VFR family rather than become a
+verified match. The
+workflow autonomously discovers and pins RÚIAN municipality/cadastral archives and Atom
+metadata, VFR monthly building/codelist archives, the official SC_D_POZEMKU codebook and
+quarterly ÚHDP archives in a content-addressed cache, preserving independently usable
+families when a source fails. Inspect validation, documented geometry repairs/exclusions
+with strict final geometry/ID postconditions, identity quarantine before geometry
+filtering, original-inventory cross-district parcel geometry and attribute ID conflict
+quarantine before local geometry/membership/duplicate quarantine, raw-versus-accepted
+parcel inventory completeness propagation (quarantined or excluded records preserve
+accepted counts/area subtotals with explicit partial coverage but withhold complete
+land-category denominators, authoritative municipal shares, observed-absent categories
+and verified ÚHDP matches), duplicate quarantine, sliver/overlap and boundary-coverage
+tolerance, area and land-category denominators with explicit expected/observed district
+coverage, missing-area versus observed-zero semantics (withhold partial shares and
+partial-domain ÚHDP matches), one-to-one cadastral-code/ID attribute joins and
+post-quarantine audit recalculation, source-compatible ÚHDP comparison, VFR
+attribute/footprint coverage and registered building statistics; distinguish per-object footprint sum diagnostics from
+dissolved boundary-clipped municipal coverage (validated in 0–100, unavailable when no
+mapped footprint is known); reject implausible/non-finite coordinates before
+consumption/export and keep optional source-family failures isolated; keep municipality
+parts, cadastral districts and ZSJ
+distinct, and distinguish official administrative relations from point-based spatial
+inference. Keep buildings, dwellings, addresses, parcels and residents distinct; never
+equate cadastral registered land categories with physical land cover or actual land use,
+never treat unbuilt, garden or agricultural land as available development land, never
+treat missing attributes as zero, never equate registered VFR dwellings with occupied
+dwellings or population, and never infer technical condition from completion year. Use
+EPSG:5514 for metric operations and EPSG:4326 for web GeoJSON; document configurable grid
+size, cell eligibility, minimum sample/coverage and footprint/net density denominators
+and record effective settings in analytical identity; report gross-cell boundary edge
+share without silently changing the gross denominator; morphological core/peripheral
+grids are not legal/administrative centres. Report field-level source dates/temporal
+compatibility (mixed cross-vintage metrics conditional, unknown dates not matches) in
+rows, evidence and geospatial layer contracts; never substitute a RÚIAN date for VFR or
+parcel field dates. Write a separate
+interpretation answering the question. Do not implement municipal land-use plan
+acquisition or interpretation, legally designated development-area inventories, flood/
+soil/constraint overlays, available development land estimates, future residential
+capacity or housing-demand comparisons, strategic recommendations or web publication
+from a spatial run. Spatial domain composition is deferred to phase 8D; report the
+workflows and checks actually executed and keep municipality-specific findings and
+narratives in the municipality workspace.
+
 When a user asks for a composed cross-domain municipal analysis, or a question spans
 population, municipal finance, RUD, historical housing and conditional fiscal or housing
 scenarios, read municipal-analysis and carry the analysis through to a local,

@@ -10,28 +10,101 @@ from municipal_framework.housing_model import fraction
 from municipal_framework.spatial_layers import polygon_layer
 
 
-def density_context(buildings, focus, central):
+def density_cells(
+    values,
+    *,
+    cell_size=200,
+    min_buildings=4,
+    min_coverage=0.9,
+    family_threshold=0.8,
+):
+    """Classify eligible grid cells for existing residential stock.
+
+    The grid is a descriptive exposure grid, not a development parcel or a planning
+    designation.  A cell requires the documented minimum sample of residential
+    buildings with registered use and dwelling-attribute coverage.
+    """
+    cells = defaultdict(list)
+    for row in values:
+        point = row["point"]
+        if point is not None and row["residential_type"] is not None:
+            cells[floor(point.x / cell_size), floor(point.y / cell_size)].append(row)
+    result = {}
+    area_ha = cell_size * cell_size / 10_000
+    for (cx, cy), items in sorted(cells.items()):
+        present = [row for row in items if row["dwelling_count"] is not None]
+        if len(items) < min_buildings or len(present) / len(items) < min_coverage:
+            continue
+        family = sum(row["residential_type"] == "family" for row in present) / len(present)
+        label = "family_dominant" if family >= family_threshold else "mixed_or_apartment"
+        dwellings = sum(row["dwelling_count"] for row in present)
+        result[cx, cy] = {
+            "cell_x": cx,
+            "cell_y": cy,
+            "building_count": len(items),
+            "dwelling_attribute_count": len(present),
+            "dwelling_attribute_coverage": len(present) / len(items),
+            "recorded_dwellings": dwellings,
+            "recorded_dwellings_per_gross_grid_ha": dwellings / area_ha,
+            "family_share": family,
+            "composition": label,
+        }
+    return result
+
+
+def density_context(
+    buildings,
+    focus,
+    central=None,
+    *,
+    cell_zones=None,
+    cell_size=200,
+    min_buildings=4,
+    min_coverage=0.9,
+    family_threshold=0.8,
+):
     """Fixed 200 m grid. Cells describe existing stock and are not development parcels."""
     output = []
     for code, values in buildings.items():
-        cells = defaultdict(list)
-        for r in values:
-            point = r["point"]
-            if point is not None and r["residential_type"] is not None:
-                zone = (
-                    ("central" if r["part"] == central else "outer")
-                    if code == focus
-                    else "municipal"
-                )
-                cells[zone, floor(point.x / 200), floor(point.y / 200)].append(r)
         by_type = defaultdict(list)
-        for (zone, _, _), items in cells.items():
-            present = [r for r in items if r["dwelling_count"] is not None]
-            if len(items) < 4 or len(present) / len(items) < 0.9:
-                continue
-            family = sum(r["residential_type"] == "family" for r in present) / len(present)
-            label = "family_dominant" if family >= 0.8 else "mixed_or_apartment"
-            by_type[zone, label].append(sum(r["dwelling_count"] for r in present) / 4)
+        if cell_zones is not None:
+            eligible = density_cells(
+                values,
+                cell_size=cell_size,
+                min_buildings=min_buildings,
+                min_coverage=min_coverage,
+                family_threshold=family_threshold,
+            )
+            for (cx, cy), cell in eligible.items():
+                zone = cell_zones.get((code, cx, cy), "unclassified")
+                by_type[zone, cell["composition"]].append(
+                    cell["recorded_dwellings_per_gross_grid_ha"]
+                )
+        else:
+            cells = defaultdict(list)
+            for r in values:
+                point = r["point"]
+                if point is not None and r["residential_type"] is not None:
+                    zone = (
+                        ("central" if r["part"] == central else "outer")
+                        if code == focus
+                        else "municipal"
+                    )
+                    cells[zone, floor(point.x / cell_size), floor(point.y / cell_size)].append(r)
+            area_ha = cell_size * cell_size / 10_000
+            for (zone, _, _), items in cells.items():
+                present = [r for r in items if r["dwelling_count"] is not None]
+                if len(items) < min_buildings or len(present) / len(items) < min_coverage:
+                    continue
+                family = sum(r["residential_type"] == "family" for r in present) / len(
+                    present
+                )
+                label = (
+                    "family_dominant" if family >= family_threshold else "mixed_or_apartment"
+                )
+                by_type[zone, label].append(
+                    sum(r["dwelling_count"] for r in present) / area_ha
+                )
         for (zone, label), values in sorted(by_type.items()):
             q = np.quantile(values, [0.25, 0.5, 0.75])
             output.append(

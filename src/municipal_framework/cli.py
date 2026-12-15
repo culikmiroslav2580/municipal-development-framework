@@ -288,6 +288,69 @@ def main(argv=None):
                          help="Use verified cached objects only")
     housing.add_argument("--refresh", action="store_true",
                          help="Fetch new source vintages")
+    spatial = commands.add_parser(
+        "spatial",
+        help="Autonomous spatial analysis of existing municipal land and settlement structure",
+    )
+    spatial.add_argument("municipality", help="Official name or six-digit municipality code")
+    spatial.add_argument("--district", help="Resolve equally named municipalities")
+    spatial.add_argument(
+        "--snapshot",
+        help="Optional spatial reference date YYYY-MM-DD for archived VFR/ÚHDP selection",
+    )
+    spatial.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/spatial"),
+        help="Run workspace (default: runs/spatial)",
+    )
+    spatial.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-spatial"),
+        help="Spatial source cache (default: .municipal-cache/cz-spatial)",
+    )
+    spatial.add_argument(
+        "--grid-size-m",
+        type=float,
+        help="Gross density grid cell size in metres (default: 200)",
+    )
+    spatial.add_argument(
+        "--grid-min-buildings",
+        type=int,
+        help="Minimum residential buildings per eligible grid cell (default: 4)",
+    )
+    spatial.add_argument(
+        "--grid-min-dwelling-coverage",
+        type=float,
+        help="Minimum observed dwelling-attribute coverage in eligible cell, 0-1 (default: 0.9)",
+    )
+    spatial.add_argument(
+        "--grid-family-threshold",
+        type=float,
+        help="Family-dominant cell share threshold, 0-1 (default: 0.8)",
+    )
+    spatial.add_argument(
+        "--core-density-threshold",
+        type=float,
+        help="Morphological core recorded dwellings per gross grid hectare (default: 10)",
+    )
+    spatial.add_argument(
+        "--dominant-settlement-share",
+        type=float,
+        help="Dominant municipality-part share threshold, 0-1 (default: 0.6)",
+    )
+    spatial_operation = spatial.add_mutually_exclusive_group()
+    spatial_operation.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use verified cached objects and discovery indexes only",
+    )
+    spatial_operation.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Refresh source discovery and archives",
+    )
     housing_demand = commands.add_parser(
         "housing-demand",
         help="Conditional housing demand and residential development scenarios",
@@ -593,6 +656,29 @@ def main(argv=None):
                 periods=args.periods,
                 offline=args.offline,
                 refresh=args.refresh,
+            )
+        except (ValueError, KeyError, OSError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "spatial":
+        from municipal_framework.spatial import run as spatial_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = spatial_run(
+                args.municipality,
+                district=args.district,
+                snapshot=args.snapshot,
+                out=args.out,
+                cache=args.cache,
+                offline=args.offline,
+                refresh=args.refresh,
+                grid_size_m=args.grid_size_m,
+                grid_min_buildings=args.grid_min_buildings,
+                grid_min_dwelling_coverage=args.grid_min_dwelling_coverage,
+                grid_family_threshold=args.grid_family_threshold,
+                core_density_threshold=args.core_density_threshold,
+                dominant_settlement_share=args.dominant_settlement_share,
             )
         except (ValueError, KeyError, OSError) as error:
             parser.exit(2, f"{error}\n")

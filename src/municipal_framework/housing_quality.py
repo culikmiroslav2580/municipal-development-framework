@@ -392,6 +392,8 @@ def xml_root(path):
 
 def vfr_codes(path):
     data = xml_root(path).find("./{*}Data")
+    if data is None:
+        raise ValueError("Missing VFR Data container in codelist archive")
     output = {}
     for field, collection in CODELISTS.items():
         rows = data.find(f"{{*}}{collection}")
@@ -408,7 +410,30 @@ def coordinates(text):
     return list(zip(values[::2], values[1::2], strict=True))
 
 
-def vfr_geometry(element):
+def _repair_footprint(poly):
+    from shapely import make_valid
+
+    repaired = make_valid(poly)
+    if repaired is None or repaired.is_empty or not repaired.is_valid:
+        return None
+    if repaired.geom_type in {"Polygon", "MultiPolygon"}:
+        return repaired
+    if repaired.geom_type == "GeometryCollection":
+        polygons = [
+            part for part in repaired.geoms if part.geom_type in {"Polygon", "MultiPolygon"}
+        ]
+        if not polygons:
+            return None
+        from shapely import union_all
+
+        merged = union_all(polygons)
+        if merged.geom_type in {"Polygon", "MultiPolygon"} and merged.is_valid:
+            return merged
+        return None
+    return None
+
+
+def vfr_geometry(element, *, repair=False):
     from shapely import Point, Polygon, union_all
 
     geom = element.find("{*}Geometrie")
@@ -425,6 +450,7 @@ def vfr_geometry(element):
     if surface.find(".//{*}ArcString") is not None:
         return position, None, "curved_footprint_excluded"
     polygons = []
+    repaired = False
     for poly in surface.findall(".//{*}Polygon"):
         outside = poly.findtext("./{*}exterior/{*}LinearRing/{*}posList")
         if outside is None or poly.find(".//{*}Ring") is not None:
@@ -434,23 +460,47 @@ def vfr_geometry(element):
         ]
         p = Polygon(coordinates(outside), holes)
         if not p.is_valid:
-            return position, None, "invalid_footprint_excluded"
-        polygons.append(p)
-    return (
-        position,
-        union_all(polygons) if polygons else None,
-        ("verified_polygon" if polygons else "footprint_missing"),
+            if not repair:
+                return position, None, "invalid_footprint_excluded"
+            fixed = _repair_footprint(p)
+            if fixed is None:
+                return position, None, "invalid_footprint_excluded"
+            polygons.append(fixed)
+            repaired = True
+        else:
+            polygons.append(p)
+    status = (
+        "repaired_footprint"
+        if repaired and polygons
+        else "verified_polygon"
+        if polygons
+        else "footprint_missing"
     )
+    return position, union_all(polygons) if polygons else None, status
 
 
-def vfr_buildings(path, codes, geometry=False):
+def vfr_buildings(path, codes, geometry=False, *, repair=False, quarantine=False, issues=None):
     data = xml_root(path).find("./{*}Data/{*}StavebniObjekty")
+    if data is None:
+        raise ValueError("Missing VFR StavebniObjekty data container")
     buildings = []
     seen = set()
+    duplicates = set()
+    duplicate_skips = 0
+    missing_ids = 0
     for element in data:
         identifier = element.findtext("{*}Kod")
-        if not identifier or identifier in seen:
-            raise ValueError("Missing or repeated VFR building identifier")
+        if not identifier:
+            if not quarantine:
+                raise ValueError("Missing or repeated VFR building identifier")
+            missing_ids += 1
+            continue
+        if identifier in seen:
+            if not quarantine:
+                raise ValueError("Missing or repeated VFR building identifier")
+            duplicates.add(identifier)
+            duplicate_skips += 1
+            continue
         seen.add(identifier)
         fields = {}
         for attribute, definitions in codes.items():
@@ -460,7 +510,7 @@ def vfr_buildings(path, codes, geometry=False):
             name = definitions.get(raw)
             fields[attribute] = None if name and name.casefold().startswith("nezji") else name
         point, footprint, geometry_status = (
-            vfr_geometry(element) if geometry else (None, None, "not_loaded")
+            vfr_geometry(element, repair=repair) if geometry else (None, None, "not_loaded")
         )
         buildings.append(
             dict(
@@ -479,6 +529,32 @@ def vfr_buildings(path, codes, geometry=False):
                 **fields,
             )
         )
+    if quarantine and (duplicates or missing_ids):
+        before = len(buildings)
+        buildings = [item for item in buildings if item["id"] not in duplicates]
+        removed_duplicates = before - len(buildings)
+        if issues is not None:
+            if duplicates:
+                issues.append(
+                    {
+                        "check": "duplicate_building_id_quarantined",
+                        "layer": "vfr_buildings",
+                        "status": "rejected",
+                        "affected_count": removed_duplicates + duplicate_skips,
+                        "distinct_keys": len(duplicates),
+                        "detail": "VFR buildings with repeated Kod quarantined",
+                    }
+                )
+            if missing_ids:
+                issues.append(
+                    {
+                        "check": "missing_building_id_excluded",
+                        "layer": "vfr_buildings",
+                        "status": "rejected",
+                        "affected_count": missing_ids,
+                        "detail": "VFR buildings without Kod excluded",
+                    }
+                )
     return buildings
 
 
