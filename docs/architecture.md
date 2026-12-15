@@ -9,6 +9,9 @@ entry point independently and keeps its own data, narratives and approval record
 flowchart LR
     Question["Municipality name or code and years"] --> Auto["demography"]
     Sources["Public Czech sources and pinned cache"] --> Auto
+    Auto --> Domains["Validated analytical domains"]
+    Domains --> Compose["compose / cross-domain"]
+    Compose --> CrossReport["Consolidated manifest, evidence, consistency and Czech report"]
     Auto --> Case["Report, coverage, scenarios and optional backtest"]
     Profile["Municipality profile and prepared inputs"] --> Analysis["analyse"]
     Analysis --> Evidence["CSV outputs and evidence.json"]
@@ -31,6 +34,7 @@ Package module paths below are relative to [`src/municipal_framework/`](../src/m
 | Autonomous housing | `housing.py`, `cz/housing_sources.py`, `schemas/cz-housing-sources.json`; reuses `demography.py`, `normalize.py`, `analyze.py`, `finance_peers.py`, `housing_history.py`, `housing_quality.py` | Acquire official MOS/demography, Census 2021, SLDB 2011, RSO06 and BVZ 2025 housing data; validate canonical codes, totals, hierarchies, denominators, duplicates, statuses and source isolation; calculate construction, census stock, households, age, infrastructure, harmonized historical comparisons, normalized peer metrics, evidence and Czech report with analytical/execution identity separation |
 | Conditional housing demand | `housing_demand.py`; reuses `housing_model.py`, `housing_scenarios.py`, `housing.py`, `demography.py`, shared dependency validation/evidence/identity patterns | Discover validated demography-projection and housing runs; construct modelled opening stock and household anchor; simulate conditional population, household/occupancy, construction, replacement/activation, migration-capacity and population-target scenarios with sensitivities, stock-flow validation, evidence and Czech report |
 | Conditional fiscal scenarios | `fiscal_scenarios.py` | Validate dependency inventories, identity, statuses and request contracts; apply documented horizon/vintage selection; recalculate RUD shares from full annex records for every projected population and scenario; produce constant-population baseline, annual/cumulative differences with separate uncertainty statuses, actual-input sensitivities, unique evidence IDs, normalized analytical artifacts and separate `execution.json` provenance with Czech report |
+| Shared dependency contracts and composition | `dependencies.py`, `composition.py` | Centralize domain contract metadata, run detection, checkpoint/analytical-inventory verification, safe independent-run discovery excluding nested internal runs, dependency graph/cycle helpers and deterministic selection; compose arbitrary validated domain subsets or all domains with automatic missing-dependency acquisition through standard workflows, explicit cross-domain consistency requested-vs-actual scope coverage and fail-closed consumer gating, consolidated manifest/evidence/source lineage/Czech report, normalized partial-failure identity and history-only demography vs projection-required contracts, analytical identity independent of workspace, execution mode and upstream execution metadata |
 | Prepared-profile analysis | `workflow.py`, `periods.py`, `cohort_model.py` | Read the annual panel with DuckDB, aggregate comparison periods, run annual age-by-sex transitions and write traceable results |
 | Upstream data and domain analysis | `ingest.py`, `analyze.py`, `validate.py`, `snapshot_store.py`, `cz/` | Provide normalization, panel building, source reconciliation, snapshot handling and adapters for Czech datasets and formats |
 | Additional models | `cohort_*.py`, `housing_*.py`, `fiscal_*.py`, `finance_metrics.py`, `spatial_*.py`, `flood_models.py`, `mobility_diagnostics.py` | Provide domain calculations used with data and assumptions supplied by the calling project |
@@ -49,6 +53,16 @@ verified demography, finance and RUD checkpoints, recomputes statutory shares fo
 projected population from complete annex records and writes conditional annual,
 baseline, sensitivity, effect, validation, evidence and Czech report outputs; it does
 not publish a site.
+
+`compose` (alias `cross-domain`) composes validated outputs from `demography`, `finance`,
+`rud`, `housing`, `fiscal` and `housing-demand` without reimplementing their analytics.
+It resolves the dependency closure automatically, reuses or acquires missing compatible
+runs through the standard domain workflows with shared verified source caches, excludes
+internal nested workflow runs from independent discovery, checks same-date population and
+scenario/horizon consistency while separating contradictions from legitimate
+methodological differences, and writes a consolidated analytical manifest, namespaced
+evidence, deduplicated source lineage, consistency table, conditional scenario linkage
+and Czech report. See [composable cross-domain analysis](autonomous-composition.md).
 
 `analyse` calls `workflow.run` on a prepared Parquet file. The upstream module
 `analyze.py` builds panels from an observations database and is used by callers that

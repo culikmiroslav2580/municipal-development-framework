@@ -339,6 +339,125 @@ def main(argv=None):
         action="store_true",
         help="Use existing validated runs and verified local sources only",
     )
+    compose = commands.add_parser(
+        "compose",
+        aliases=["cross-domain"],
+        help=(
+            "Compose validated autonomous municipal analysis domains with "
+            "explicit consistency checks"
+        ),
+    )
+    compose.add_argument("municipality", help="Official name or six-digit municipality code")
+    compose.add_argument("--district", help="Resolve equally named municipalities")
+    compose.add_argument(
+        "--domains",
+        default=None,
+        help=(
+            "Comma-separated domains: demography,finance,rud,housing,fiscal,housing-demand "
+            "or all (default: all). Required dependencies are added automatically."
+        ),
+    )
+    compose.add_argument(
+        "--domain",
+        action="append",
+        dest="domain",
+        help="Single domain to compose; repeatable. Combined with --domains when both are used.",
+    )
+    compose.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root containing validated domain runs (default: runs)",
+    )
+    compose.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/composition"),
+        help="Composition run workspace (default: runs/composition)",
+    )
+    compose.add_argument(
+        "--to",
+        type=int,
+        help=(
+            "Requested final effective horizon; required for fiscal/housing-demand "
+            "composition in a clean workspace when no projection run exists"
+        ),
+    )
+    compose.add_argument(
+        "--from",
+        dest="first",
+        type=int,
+        help="Requested first observation year; actual coverage omissions are disclosed",
+    )
+    compose.add_argument(
+        "--through",
+        type=int,
+        help="Requested last observation year; actual coverage omissions are disclosed",
+    )
+    compose.add_argument(
+        "--as-of", dest="as_of", help="As-of date YYYY-MM-DD for statutory RUD acquisition"
+    )
+    compose.add_argument(
+        "--offline",
+        action="store_true",
+        help=(
+            "Reuse existing validated runs and verified local sources only; "
+            "do not acquire missing domains"
+        ),
+    )
+    compose.add_argument(
+        "--refresh", action="store_true", help="Refresh sources for newly acquired domains"
+    )
+    compose.add_argument(
+        "--no-execute-missing",
+        action="store_false",
+        dest="execute_missing",
+        default=True,
+        help="Disable automatic execution of missing compatible domain runs",
+    )
+    compose.add_argument(
+        "--assumptions",
+        type=Path,
+        help="Optional JSON assumptions file forwarded to housing-demand",
+    )
+    compose.add_argument(
+        "--population-target",
+        type=float,
+        action="append",
+        dest="population_targets",
+        help="Optional housing-demand population target at horizon; repeatable",
+    )
+    compose.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache"),
+        help="Shared cache root (default: .municipal-cache)",
+    )
+    compose.add_argument("--demography-cache", type=Path, help="Demography source cache override")
+    compose.add_argument("--finance-cache", type=Path, help="Finance/RUD source cache override")
+    compose.add_argument("--housing-cache", type=Path, help="Housing source cache override")
+    compose.add_argument(
+        "--peers",
+        default="auto",
+        help=(
+            "Finance peer selection for an automatically acquired finance run: "
+            "'auto' adaptive band (default), 'none', or comma-separated codes/names"
+        ),
+    )
+    compose.add_argument(
+        "--peer-min", type=int, help="Lower population bound for automatic finance peers"
+    )
+    compose.add_argument(
+        "--peer-max", type=int, help="Upper population bound for automatic finance peers"
+    )
+    compose.add_argument("--demography-run", type=Path, help="Explicit validated demography run")
+    compose.add_argument("--finance-run", type=Path, help="Explicit validated finance run")
+    compose.add_argument("--rud-run", type=Path, help="Explicit validated RUD run")
+    compose.add_argument("--housing-run", type=Path, help="Explicit validated housing run")
+    compose.add_argument("--fiscal-run", type=Path, help="Explicit validated fiscal scenario run")
+    compose.add_argument(
+        "--housing-demand-run", type=Path, help="Explicit validated housing-demand run"
+    )
     paper = commands.add_parser("publish")
     paper.add_argument("profile", type=Path)
     paper.add_argument("--analysis", type=Path, required=True)
@@ -502,6 +621,57 @@ def main(argv=None):
                 offline=args.offline,
             )
         except (ValueError, KeyError, OSError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command in {"compose", "cross-domain"}:
+        from municipal_framework.composition import run as compose_run
+
+        assumptions = None
+        if args.assumptions is not None:
+            try:
+                assumptions = json.loads(args.assumptions.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as error:
+                parser.exit(2, f"Cannot read assumptions JSON: {error}\n")
+        domain_parts = []
+        if args.domains:
+            domain_parts.append(args.domains)
+        if args.domain:
+            domain_parts.extend(args.domain)
+        domain_request = domain_parts or "all"
+        overrides = {
+            "demography": args.demography_run,
+            "finance": args.finance_run,
+            "rud": args.rud_run,
+            "housing": args.housing_run,
+            "fiscal": args.fiscal_run,
+            "housing-demand": args.housing_demand_run,
+        }
+        try:
+            result, reused = compose_run(
+                args.municipality,
+                district=args.district,
+                domains=domain_request,
+                runs_root=args.runs_root,
+                out=args.out,
+                to=args.to,
+                first=args.first,
+                through=args.through,
+                overrides=overrides,
+                offline=args.offline,
+                refresh=args.refresh,
+                execute_missing=args.execute_missing,
+                assumptions=assumptions,
+                population_targets=args.population_targets,
+                as_of=args.as_of,
+                cache=args.cache,
+                demography_cache=args.demography_cache,
+                finance_cache=args.finance_cache,
+                housing_cache=args.housing_cache,
+                peers=args.peers,
+                peer_min=args.peer_min,
+                peer_max=args.peer_max,
+            )
+        except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
             parser.exit(2, f"{error}\n")
         print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
     elif args.command == "publish":

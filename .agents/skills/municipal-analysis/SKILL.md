@@ -1,8 +1,8 @@
 ---
 name: municipal-analysis
-description: Analyse Czech municipalities from a natural-language request, obtain and validate public demographic or municipal finance evidence, run conditional projections, reproduce pinned profiles, or develop a strategy from validated evidence.
+description: Analyse Czech municipalities from a natural-language request, obtain and validate public demographic, finance, RUD, housing and composed cross-domain evidence, run conditional projections and scenarios, reproduce pinned profiles, or develop a strategy from validated evidence.
 metadata:
-  version: "1.11.0"
+  version: "1.13.0"
 ---
 
 # Municipal analysis and strategic planning
@@ -24,8 +24,13 @@ official-strategy audit or a publication.
    [autonomous housing procedure](references/autonomous-housing.md) for historical
    housing and residential development, or the
    [autonomous housing-demand procedure](references/autonomous-housing-demand.md) for
-   conditional housing demand and residential development scenarios. Use the official
-   municipality name/code, any district context and the requested year window or horizon.
+   conditional housing demand and residential development scenarios, or the
+   [composable cross-domain procedure](references/autonomous-composition.md) when a
+   question spans several domains (for example demographic and financial development,
+   or demographic scenarios with fiscal and housing implications). Any meaningful subset
+   of demography, finance, rud, housing, fiscal and housing-demand can be composed; use
+   the official municipality name/code, any district context and the requested year
+   window or horizon.
 2. From a separate municipality workspace, run `municipal-framework demography <name-or-code>`
    for ordinary Czech demographic questions, `municipal-framework finance <name-or-code>`
    for municipal finance questions, `municipal-framework rud <name-or-code>` for
@@ -33,7 +38,13 @@ official-strategy audit or a publication.
    conditional fiscal implications of validated demographic scenarios, and
    `municipal-framework housing <name-or-code>` for historical housing analysis, or
    `municipal-framework housing-demand <name-or-code>` for conditional housing demand
-   scenarios. Include `--to YEAR` for a requested horizon/projection endpoint. For fiscal,
+   scenarios, or `municipal-framework compose <name-or-code> --domains ...` (alias
+   `cross-domain`) for a composed subset/all of those domains. Include `--to YEAR` for
+   a requested horizon/projection endpoint. For composition, required analytical
+   dependencies are added automatically and missing compatible domain runs are acquired
+   through the standard workflows with shared verified source caches; offline mode
+   reuses only existing validated runs, and nested internal workflow runs are excluded
+   from independent discovery. For fiscal,
    bootstrap missing dependencies in an empty workspace using the standard demography,
    finance and RUD commands before running fiscal; for housing-demand, acquire/validate
    the demography projection with `demography --to YEAR` and the autonomous housing run
@@ -87,7 +98,21 @@ official-strategy audit or a publication.
    stock-flow/cumulative identities, impossible-assumption rejection, unavailable input
    propagation, source referential integrity, terminal rejected evidence handling,
    analytical identity versus `execution.json`, checkpoint integrity and offline/wheel
-   reproducibility. Distinguish forecast error from deterministic
+   reproducibility. For composed cross-domain analysis check requested/subset scope
+   closure and cycles, missing-dependency acquisition or explicit partial_failure,
+   exact validated checkpoints/fingerprints/inventories, explicit override rejection,
+   nested internal-run exclusion, same-date population and scenario/horizon consistency,
+   unit/denominator and census-versus-annual distinctions, price-base and legislative
+   assumptions, missing/rejected/limited propagation, unique namespaced evidence IDs,
+   deduplicated source objects with complete dependency chains, cross-domain conditional
+   scenario linkage without causality or net-benefit/market-demand conflation,
+   requested-vs-actual scope coverage (historical bounds, peer settings, statutory
+   as-of, population targets, effective horizon and finance baseline-vs-full-history
+   distinction), fail-closed propagation of rejected/unavailable/unknown statuses into
+   all consumer outputs, normalized partial-failure identity/reuse, history-only
+   demography versus required projection horizon for scenario-dependent subsets, and
+   analytical identity independent of workspace/execution mode/upstream
+   `execution.json`. Distinguish forecast error from deterministic
    replay and use the rolling-origin backtest when model accuracy is in scope. Retry
    recoverable outages and preserve usable results. Ask the user only when genuine
    ambiguity or a material unavailable private input requires them.

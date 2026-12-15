@@ -9,8 +9,8 @@ skill installation are independent.
 
 | Skill | When to use it |
 | --- | --- |
-| [`municipal-analysis`](../.agents/skills/municipal-analysis/SKILL.md) | Acquire and analyse public demographic, municipal finance and municipal tax-sharing data, assess conditional fiscal implications of validated demographic scenarios, reproduce a pinned analysis or develop a strategy from evidence |
-| [`municipal-evidence-review`](../.agents/skills/municipal-evidence-review/SKILL.md) | Independently check evidence (including finance, peer comparison, RUD and fiscal-scenario verification procedures), audit an official strategy or compare source documents |
+| [`municipal-analysis`](../.agents/skills/municipal-analysis/SKILL.md) | Acquire and analyse public demographic, municipal finance, municipal tax-sharing, housing and housing-demand data, compose arbitrary cross-domain subsets, assess conditional fiscal or housing scenarios, reproduce a pinned analysis or develop a strategy from evidence |
+| [`municipal-evidence-review`](../.agents/skills/municipal-evidence-review/SKILL.md) | Independently check evidence (including finance, peer comparison, RUD, fiscal-scenario, housing, housing-demand and composed cross-domain verification procedures), audit an official strategy or compare source documents |
 | [`municipal-publication`](../.agents/skills/municipal-publication/SKILL.md) | Assemble or review an edition, including its scope, data presentation, rights and release checks |
 
 Analysis, strategy development and official-strategy audit can start independently.

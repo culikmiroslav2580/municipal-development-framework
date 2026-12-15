@@ -799,34 +799,56 @@ def resolve_dependencies(
 ):
     runs_root = Path(runs_root)
     explicit = {"demography": demography_run, "housing": housing_run}
-    scanned = set()
-    if runs_root.is_dir():
-        scanned.update(path.parent.resolve() for path in runs_root.rglob("checkpoint.json"))
-    for path in explicit.values():
-        if path is not None:
-            scanned.add(Path(path).resolve())
+    scanned, _nested = fiscal_scenarios.dependencies.discover_run_directories(
+        runs_root, [path for path in explicit.values() if path is not None]
+    )
     candidates, rejected = [], []
+    relevant_kinds = {"demography", "housing", None}
     for run_dir in sorted(scanned, key=lambda item: item.as_posix()):
         label = _run_label(run_dir, runs_root)
         try:
-            preview = _read_json(run_dir / "checkpoint.json")
-            preview_result = run_dir / str(preview.get("result_directory", ""))
-            if (preview_result / "demand_scenarios_annual.csv").is_file() and (
-                preview_result / "baseline_stock.csv"
-            ).is_file():
+            preview_kind = fiscal_scenarios.dependencies.preview_kind(run_dir)
+        except (ValueError, KeyError, OSError, json.JSONDecodeError):
+            preview_kind = None
+        if preview_kind not in relevant_kinds:
+            continue
+        try:
+            files_preview = _read_json(run_dir / "checkpoint.json").get("files") or {}
+            preview_checkpoint = _read_json(run_dir / "checkpoint.json")
+            preview_result = run_dir / str(preview_checkpoint.get("result_directory") or "")
+            if (
+                preview_kind == "demography"
+                and preview_result.is_dir()
+                and fiscal_scenarios.dependencies.demography_contract_mode(preview_result)
+                == "history_only"
+            ):
+                rejected.append(
+                    _reject_record(
+                        run_dir,
+                        runs_root,
+                        "history-only demography run lacks cohort projection required by housing-demand scenarios",
+                        fingerprint=preview_checkpoint.get("fingerprint"),
+                        kind="demography",
+                    )
+                )
                 continue
         except (ValueError, KeyError, OSError, json.JSONDecodeError):
-            pass
+            files_preview = {}
         candidate = None
         kind = None
         try:
-            files_preview = _read_json(run_dir / "checkpoint.json").get("files") or {}
-            if "annual_construction.csv" in files_preview:
+            if present_kind := preview_kind:
+                kind = present_kind
+            elif "annual_construction.csv" in files_preview:
                 kind = "housing"
-                candidate = _validate_housing_candidate(run_dir, runs_root)
             else:
                 kind = "demography"
+            if kind == "housing":
+                candidate = _validate_housing_candidate(run_dir, runs_root)
+            elif kind == "demography":
                 candidate = _validate_demography_candidate(run_dir, runs_root)
+            else:
+                candidate = fiscal_scenarios.dependencies.validate_candidate(run_dir, runs_root)
         except (ValueError, KeyError, json.JSONDecodeError, OSError) as error:
             rejected.append(
                 _reject_record(

@@ -11,6 +11,7 @@ from decimal import Decimal, InvalidOperation
 from importlib.metadata import version
 from pathlib import Path
 
+from municipal_framework import dependencies
 from municipal_framework.cz import rud_rules, rud_sources
 from municipal_framework.cz.demography_sources import write_json
 from municipal_framework.diagnostics import write_csv
@@ -245,6 +246,16 @@ def _municipality_consistency(kind, result_dir, identity_request):
 
 def _validate_candidate(run_dir, runs_root=None):
     checkpoint, result_dir = _checkpoint_result(run_dir)
+    if (
+        dependencies.demography_contract_mode(result_dir) == "history_only"
+        and (result_dir / "run_identity.json").is_file()
+    ):
+        identity = _read_json(result_dir / "run_identity.json")
+        request = identity.get("request") if isinstance(identity, dict) else {}
+        if isinstance(request, dict) and request.get("horizon") is None:
+            raise ValueError(
+                "History-only demography run lacks cohort projection required by this workflow"
+            )
     kind = _detect_kind(result_dir)
     if kind is None:
         raise ValueError(f"Run is not a supported analytical dependency: {run_dir}")
@@ -669,30 +680,45 @@ def resolve_dependencies(
         "finance": finance_run,
         "rud": rud_run,
     }
-    scanned_run_dirs = set()
-    if runs_root.is_dir():
-        scanned_run_dirs.update(
-            path.parent.resolve() for path in runs_root.rglob("checkpoint.json")
-        )
-    for path in explicit.values():
-        if path is not None:
-            scanned_run_dirs.add(Path(path).resolve())
+    scanned_run_dirs, _nested = dependencies.discover_run_directories(
+        runs_root, [path for path in explicit.values() if path is not None]
+    )
     candidates, rejected = [], []
+    relevant_kinds = {"demography", "finance", "rud", None}
     for run_dir in sorted(scanned_run_dirs, key=lambda item: item.as_posix()):
-        # Fiscal scenario outputs may live below the runs root; they are results,
-        # not analytical dependencies, and must not perturb provenance or hashes.
+        # Other analytical outputs and composite results may live below the runs
+        # root; they are results, not fiscal dependencies, and must not perturb
+        # provenance or hashes. Internal nested workflow runs were already
+        # excluded by shared discovery.
         try:
-            checkpoint_preview = _read_json(run_dir / "checkpoint.json")
-            preview_result = run_dir / checkpoint_preview.get("result_directory", "")
+            preview_kind = dependencies.preview_kind(run_dir)
+        except (ValueError, KeyError, OSError, json.JSONDecodeError):
+            preview_kind = None
+        if preview_kind not in relevant_kinds:
+            continue
+        label = _run_label(run_dir, runs_root)
+        try:
+            preview_checkpoint = _read_json(run_dir / "checkpoint.json")
+            preview_result = run_dir / str(preview_checkpoint.get("result_directory") or "")
             if (
-                (preview_result / "effects_summary.csv").is_file()
-                and (preview_result / "sensitivity.csv").is_file()
-                and (preview_result / "tax_base_comparison.csv").is_file()
+                preview_kind == "demography"
+                and preview_result.is_dir()
+                and dependencies.demography_contract_mode(preview_result)
+                == "history_only"
             ):
+                rejected.append(
+                    _reject_record(
+                        run_dir,
+                        runs_root,
+                        "history-only demography run lacks cohort projection required by "
+                        "fiscal scenarios",
+                        fingerprint=preview_checkpoint.get("fingerprint"),
+                        kind="demography",
+                    )
+                )
                 continue
         except (ValueError, KeyError, OSError, json.JSONDecodeError):
             pass
-        label = _run_label(run_dir, runs_root)
         try:
             candidate = _validate_candidate(run_dir, runs_root)
         except (ValueError, KeyError, json.JSONDecodeError, OSError) as error:

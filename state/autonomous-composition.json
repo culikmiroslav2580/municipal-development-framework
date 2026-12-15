@@ -1,0 +1,381 @@
+{
+  "status": "verified_clean_workspace_acceptance_after_C1-C5_remediation",
+  "issue": "GitHub issue #7 - Support composable cross-domain municipal analysis",
+  "review_remediation": {
+    "document": "mdf-issue-7-composition-review.md",
+    "findings_addressed": [
+      "C1 requested versus actual scope and semantic options",
+      "C2 fail-closed rejected/unknown/bounded evidence propagation across all consumer outputs",
+      "C3 single effective scenario horizon including longer-upstream clipping",
+      "C4 normalized partial-failure identity and deterministic checkpoint reuse",
+      "C5 history-only demography contract and scenario-dependent horizon requirements"
+    ],
+    "preserved_architecture": "independent domain runners, shared dependency registry, topological closure, normalized identity, source consolidation and nested-run filtering"
+  },
+  "workflow": "compose",
+  "scope": "compose arbitrary subsets or all of demography, finance, rud, housing, fiscal and housing-demand with explicit dependency closure, requested-vs-actual semantic scope and coverage, automatic missing-dependency acquisition through standard domain workflows, cross-domain consistency, fail-closed consumer gating, effective-horizon clipping, normalized partial-failure identity, consolidated manifest/evidence/source lineage/Czech report and history-only demography support",
+  "reused_architecture": {
+    "standard_domain_runners": [
+      "demography.py",
+      "finance.py",
+      "rud.py",
+      "housing.py",
+      "fiscal_scenarios.py",
+      "housing_demand.py"
+    ],
+    "shared_contract_layer": [
+      "dependencies.py: DOMAIN_CONTRACTS contract versions, projection/history-only demography detection and validation, run detection, checkpoint/analytical-inventory verification, nested-run-safe discovery, graph/cycle helpers, candidate normalization",
+      "composition.py: requested semantic scope and coverage evaluation, dependency selection/ranking, explicit overrides, automatic acquisition via standard runners with shared caches, fail-closed status gating, horizon clipping, cross-domain consistency, consolidated evidence/source deduplication, scenario linkage, Czech report, analytical/execution identity"
+    ],
+    "domain_resolver_changes": [
+      "fiscal_scenarios.resolve_dependencies and housing_demand.resolve_dependencies use shared discovery, skip nested internal runs/unrelated kinds and explicitly reject history-only demography without cohort projection",
+      "finance audit/validation requirements were not weakened"
+    ],
+    "no_parallel_numerical_engine": true
+  },
+  "cli": {
+    "command": "municipal-framework compose",
+    "alias": "cross-domain",
+    "key_options": [
+      "--domains comma-separated or all / repeatable --domain",
+      "--to (required for fiscal/housing-demand clean-workspace composition without projection), --from, --through, --as-of",
+      "--runs-root, --out, --offline, --refresh, --no-execute-missing",
+      "--cache, --demography-cache, --finance-cache, --housing-cache",
+      "--peers, --peer-min, --peer-max",
+      "--demography-run, --finance-run, --rud-run, --housing-run, --fiscal-run, --housing-demand-run"
+    ]
+  },
+  "contracts": {
+    "composition_contract_version": "1.0.0",
+    "domain_analytical_contract_versions": {
+      "demography": "1.0.0",
+      "finance": "1.0.0",
+      "rud": "1.0.0",
+      "housing": "1.0.0",
+      "fiscal": "1.0.0",
+      "housing-demand": "1.0.0"
+    },
+    "dependency_graph": {
+      "demography": [],
+      "finance": [],
+      "rud": [],
+      "housing": ["demography"],
+      "fiscal": ["demography", "finance", "rud"],
+      "housing-demand": ["demography", "housing"]
+    },
+    "demography_modes": {
+      "projection": "projection.csv/opening_stock.csv/projection_groups.csv/scenario_parameters.json",
+      "history_only": "annual.csv/validation/evidence/run_identity/sources with horizon=null and projection_available=false; supported for historical subsets, rejected for fiscal/housing-demand projection dependencies"
+    }
+  },
+  "validation": {
+    "pytest": "179 passed, 1 skipped",
+    "composition_tests": 31,
+    "housing_demand_tests_preserved": "25 passed (D1-D5 preserved)",
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "targeted_tests": [
+      "dependency closure, topological order and cycle detection",
+      "arbitrary domain subsets and deterministic manifest/consistency output",
+      "missing dependency automatic execution and partial_failure preservation",
+      "explicit override rejection for incompatible, tampered, wrong-municipality and unsupported contract versions",
+      "C1 requested finance windows and omitted/unsupported years; peer auto/none/band; finance ranking preference",
+      "C1 RUD exact statutory as-of rejection and earliest-supported-regime coverage limit",
+      "C1 housing-demand population-target compatibility and identity",
+      "C1 complete requested historical finance versus dependency-only fiscal baseline distinction",
+      "C2 rejected/unavailable/unknown status gating in evidence, manifest highlights, integrated indicators and report",
+      "C2 bounded conditional status preservation",
+      "C2 terminal contradiction gating across all consumer artifacts",
+      "C3 single effective horizon for demography-only and multi-domain runs; clipped longer upstream fiscal/housing-demand horizons; missing endpoints never substituted by later years; one-year horizon",
+      "C4 offline no-run vs online source failure normalized identity; different error text/path equivalence; same-out fresh consistency; recovery changing identity",
+      "C5 history-only demography composability; historical housing support; scenario-dependent clean-workspace --to requirement; rejection as projection dependency",
+      "nested internal demography run exclusion and source/evidence referential integrity",
+      "offline replay and checkpoint reuse/tamper/extra-file recovery",
+      "analytical identity independent of workspace path, execution mode, explicit/auto/reused selection and upstream execution.json"
+    ],
+    "acceptance_scripts": [
+      "validate_composition_acceptance_v2.py: exact inventory/hash, artifact fingerprint, scope coverage, consistency/evidence/source integrity",
+      "verify_composition_values.py: manifest highlights and scenario linkage against underlying domain tables",
+      "compare_composition_runs.py: online/offline analytical fingerprint and 11 analytical files byte comparison",
+      "verify_real_partial_identity.py: real accepted runs partial failure identity equivalence/recovery"
+    ]
+  },
+  "acceptance": {
+    "Mohelnice": {
+      "municipality_code": "540471",
+      "district": "Šumperk",
+      "workspace": "/Users/honza/municipal-analysis/mohelnice-composition-acceptance",
+      "command": "municipal-framework compose Mohelnice --district Šumperk --domains all --from 2010 --through 2025 --to 2040 --runs-root runs --out runs/composition --cache /Users/honza/municipal-analysis/mohelnice-finance/.municipal-cache",
+      "status": "complete_with_limitations",
+      "analytical_fingerprint": "e9ac3b2e1b1b1e6044c566405e636695879f6dec3ddc7f17c434f2b559719030",
+      "artifact_fingerprint_online": "bee5197b4f61e8e290f02b4adcc9d7838ad7a31f2218950d55b38a5c58c6e351",
+      "artifact_fingerprint_offline": "167dc40d9e40a726a885db83627e666a1b80a4be945540a62aadebfbe37739ce",
+      "domain_fingerprints": {
+        "demography": "1da7b3d44fffa50bc6388f611eb0a4ab70bb41d9202621711090032e63622f65",
+        "finance": "634cd1f7f83192f4818b707edc88498a6e391abd0daaefeba9a71d553a14ee3d",
+        "rud": "e77f52d59fc9b91d382ae9bde71351ed9b6f9b3256789c7b82bdce5c7e96f19e",
+        "housing": "0ded262f7e2c554e950aeda0ef4ca4fdbf4ca0a119883049dd91f7b0387fc025",
+        "fiscal": "b0e2a92ae7522a0ff115f8575a1e66f1faef6db3f87fbdc4c53d90a676321607",
+        "housing-demand": "c9311c9f8173cda30ab029b95fa8effb82d78c6069a9886e1fb595d26235d19f"
+      },
+      "domain_statuses": {
+        "demography": "complete_with_projection_limitations",
+        "finance": "complete_with_limitations",
+        "rud": "complete_with_limitations",
+        "housing": "complete_with_limitations",
+        "fiscal": "complete_with_limitations",
+        "housing-demand": "complete_with_limitations"
+      },
+      "requested_scope": {
+        "global": {
+          "first": 2010,
+          "through": 2025,
+          "to": 2040,
+          "as_of": null,
+          "peers": {
+            "mode": "auto"
+          },
+          "population_targets": null
+        },
+        "finance_requested": "2010-2025",
+        "finance_actual_years": "2010-2025",
+        "finance_omitted_requested_years": [],
+        "finance_peers": "requested auto satisfied by actual adaptive automatic peers (selection_status=ok, 352 rows, latest 2025, fixed cohort 193 observed peers)",
+        "financial_scope_kind": "complete_historical_finance_for_requested_scope",
+        "dependency_minimum_scope": {
+          "finance": "satisfied",
+          "demography": "satisfied",
+          "housing": "satisfied",
+          "rud": "satisfied"
+        },
+        "rud": {
+          "requested_years": "2010-2025",
+          "unsupported_requested_years": [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022],
+          "omitted_requested_years": [2023],
+          "earliest_supported_year": 2023,
+          "actual_coverage": "2024-2026; 2024-2025 fully covered, 2026 incomplete-by-as-of",
+          "reason": "earliest configured statutory regime limit; no earlier data invented"
+        },
+        "effective_horizon": 2040,
+        "upstream_projection_end_year": 2040,
+        "horizon_clipped": false
+      },
+      "consistency": {
+        "checks": 20,
+        "contradictions": [],
+        "limited_checks": {
+          "domain_scope_completeness": "limited due explicit RUD earliest-regime/requested-year coverage",
+          "domain_scope_coverage": "limited due explicit RUD earliest-regime/requested-year coverage",
+          "population_demography_housing_same_date": "limited; 0 mismatches; 14 comparable years; territorial breaks 2013, 2022 skipped",
+          "population_finance_exposure_same_reference_date": "limited; 0 mismatches; 14 comparable years; territorial breaks 2013, 2022 skipped",
+          "historical_breaks_and_methodology": "limited; breaks and opening-bridge bounds disclosed",
+          "missing_rejected_limited_observations": "limited; upstream rejected/unavailable findings remain unusable"
+        },
+        "legitimate_methodological_differences": {
+          "census_vs_annual_reference_dates": "Census 2021-03-26 9104 vs annual 2021-12-31 9103; not forced equal"
+        }
+      },
+      "evidence": {
+        "findings": 2300,
+        "unique_ids": 2300,
+        "usable": 2297,
+        "rejected": 2,
+        "unavailable": 1,
+        "conditional": 923,
+        "unclassified": [],
+        "unresolved_source_references": 0
+      },
+      "sources": {
+        "physical_objects": 108,
+        "aliases": 109,
+        "dependency_references": 5,
+        "unique_sha256_objects": 108,
+        "source_integrity": "passed"
+      },
+      "nested_runs_excluded": ["runs/housing/demography"],
+      "rejected_candidates": 0,
+      "highlights": {
+        "demography": "2010-2025 population 9563 -> 9886 (+323); 2040 scenario range stress 7042.0 to recent 12636.5",
+        "finance": "latest actual 2025; total revenue 455546185.13 CZK; expenditure 448928668.53 CZK; operating balance 106223877.95 CZK; debt 15006688.64 CZK; descriptive peer comparison available",
+        "housing": "Census 2021 total 4597 dwellings (4070 occupied, 527 unoccupied), 1752 houses; 2025 annual completions 35",
+        "housing_demand": "Census 2021 baseline 4307 households, 4070 occupied dwellings, 8911 residents in dwellings; opening modelled stock 4850.75 reference (4749.75 lower)",
+        "fiscal_recent_2040": "conditional cumulative demographic effect +454812657.05 CZK (RUD-only, not net municipal benefit)",
+        "housing_demand_recent_2040": "1229.65 additional occupied dwellings, 81.98 gross new dwellings/year under reference assumptions (conditional, not market demand)"
+      },
+      "offline_replay": {
+        "fresh_output_analytical_fingerprint_equal": true,
+        "analytical_files_byte_identical": 11,
+        "execution_differs": true,
+        "artifact_fingerprint_differs": true,
+        "checkpoint_reuse_same_out": true,
+        "selection_modes_isolated_to_execution": true,
+        "analytical_outputs_contain_workspace_paths_or_selection_labels": false
+      }
+    },
+    "Zábřeh": {
+      "municipality_code": "541354",
+      "district": "Šumperk",
+      "workspace": "/Users/honza/municipal-analysis/zabreh-composition-acceptance",
+      "documented_bootstrap_command": "municipal-framework finance Zábřeh --district Šumperk --from 2025 --through 2025 --peers none --out runs/finance-2025 --cache /Users/honza/municipal-analysis/mohelnice-finance/.municipal-cache/cz-finance --offline",
+      "command": "municipal-framework compose Zábřeh --district Šumperk --domains all --from 2010 --through 2025 --to 2040 --runs-root runs --out runs/composition --finance-run runs/finance-2025 --cache /Users/honza/municipal-analysis/mohelnice-finance/.municipal-cache",
+      "intervention": "General 2010-2025 finance peer run failed existing finance audit/functional validation; documented baseline finance 2025 peers none run selected explicitly. Finance audits not weakened.",
+      "status": "complete_with_limitations",
+      "analytical_fingerprint": "9a1f3f61ea8cb66d0bc7d9230d00f2737329e1bb6cece6b31ef3f32c5358fe91",
+      "artifact_fingerprint_online": "e493044c1dbd75bafca3c73c5b6f9c67be9e3e583f5a474da48bd58c42f11d0c",
+      "artifact_fingerprint_offline": "fcd5af9b189a4023e43ba26e761968368c0fe6f510a6a2798d6647c5af1cae80",
+      "domain_fingerprints": {
+        "demography": "25e40dcf977486a9c83eb4deb368776b982911502226ae08cb81257b6e5474eb",
+        "finance": "e53d3366bbd5221528eaf3be7a44b6a9c3fb7ec5e880a81c937c3dc94c6b29f0",
+        "rud": "f826ef939f79dbcb1c3f8e3153c6b52ce13171ebf5f4cd45148f4f2ecbc23bae",
+        "housing": "90cc8af18c129a44835960266165d8ae5019dc74d09248d88dbccbc02e3f3e29",
+        "fiscal": "cfee5a5d4a99323a52bdf790b8a37bc121913d6b7ce28c88f98673361b6af8eb",
+        "housing-demand": "ad1f6e96e56dc34e30e7446f5165f292176ce0899b616f935c6afdbaeb0e2b17"
+      },
+      "domain_statuses": {
+        "demography": "complete_with_projection_limitations",
+        "finance": "complete",
+        "rud": "complete_with_limitations",
+        "housing": "complete_with_limitations",
+        "fiscal": "complete_with_limitations",
+        "housing-demand": "complete_with_limitations"
+      },
+      "requested_scope": {
+        "global": {
+          "first": 2010,
+          "through": 2025,
+          "to": 2040,
+          "as_of": null,
+          "peers": {
+            "mode": "auto"
+          },
+          "population_targets": null
+        },
+        "finance_requested": "2010-2025",
+        "finance_actual_years": "2025 only",
+        "finance_omitted_requested_years": [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+        "finance_peers": "requested auto unavailable; actual mode none (documented baseline --peers none); omitted requested peer coverage explicit",
+        "financial_scope_kind": "limited_historical_finance_fallback",
+        "dependency_minimum_scope": {
+          "finance": "satisfied",
+          "demography": "satisfied",
+          "housing": "satisfied",
+          "rud": "satisfied",
+          "finance_purpose": "fiscal_scenario_baseline"
+        },
+        "financial_distinction": "limited financial baseline sufficient for fiscal scenarios, not a complete requested historical finance analysis",
+        "rud": {
+          "requested_years": "2010-2025",
+          "unsupported_requested_years": [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022],
+          "omitted_requested_years": [2023],
+          "earliest_supported_year": 2023,
+          "actual_coverage": "2024-2026; 2024-2025 fully covered, 2026 incomplete-by-as-of",
+          "reason": "earliest configured statutory regime limit; no earlier data invented"
+        },
+        "effective_horizon": 2040,
+        "upstream_projection_end_year": 2040,
+        "horizon_clipped": false
+      },
+      "consistency": {
+        "checks": 20,
+        "contradictions": [],
+        "limited_checks": {
+          "domain_scope_completeness": "limited due finance fallback coverage/peer omission and RUD earliest-regime/requested-year coverage",
+          "domain_scope_coverage": "limited for same explicit scope reasons",
+          "population_demography_housing_same_date": "limited; 0 mismatches; 15 comparable years; territorial break 2014 skipped",
+          "historical_breaks_and_methodology": "limited; 2025 RÚIAN/BVZ opening-bridge method break and other breaks disclosed",
+          "missing_rejected_limited_observations": "limited; upstream rejected/unavailable findings remain unusable"
+        },
+        "consistent_checks": [
+          "municipality_identity",
+          "dependency_graph_and_contracts",
+          "population_finance_exposure_same_reference_date",
+          "population_fiscal_demography_scenarios",
+          "population_housing_demand_demography_scenarios",
+          "population_fiscal_housing_demand_scenario_inputs",
+          "scenario_identities_demography_fiscal",
+          "scenario_identities_demography_housing_demand",
+          "scenario_horizons",
+          "scenario_population_baseline",
+          "statistical_units_and_denominators",
+          "monetary_price_base_assumptions",
+          "legislative_and_future_law_assumptions",
+          "dependency_identity_compatibility"
+        ],
+        "legitimate_methodological_differences": {
+          "census_vs_annual_reference_dates": "Census 2021-03-26 13344 vs annual 2021-12-31 13281; not forced equal"
+        }
+      },
+      "evidence": {
+        "findings": 2003,
+        "unique_ids": 2003,
+        "usable": 2000,
+        "rejected": 2,
+        "unavailable": 1,
+        "conditional": 923,
+        "unclassified": [],
+        "unresolved_source_references": 0
+      },
+      "sources": {
+        "physical_objects": 79,
+        "aliases": 80,
+        "dependency_references": 5,
+        "unique_sha256_objects": 79,
+        "source_integrity": "passed"
+      },
+      "nested_runs_excluded": ["runs/housing/demography"],
+      "rejected_candidates": 0,
+      "highlights": {
+        "demography": "2010-2025 population 14004 -> 13157 (-847); 2040 scenario range stress 9489.2 to recent mortality3 12326.4 (recent 12212.1)",
+        "finance": "2025 baseline only (explicit, no peers); revenue 428841297.58 CZK; expenditure 514520735.89 CZK; operating balance 145805486.91 CZK; debt 0 CZK; functional reconciliation 9/9 reconciled",
+        "housing": "Census 2021 total 6944 dwellings (5812 occupied, 1132 unoccupied); 2025 annual completions 5 with method-break disclosure",
+        "housing_demand": "Census 2021 baseline 6261 households, 5812 occupied dwellings, 12762 residents in dwellings; opening modelled stock 7014 reference (7009 lower)",
+        "fiscal_recent_2040": "conditional cumulative demographic effect -178292274.06 CZK (RUD-only, not net municipal benefit)",
+        "housing_demand_recent_2040": "-411.57 additional occupied dwellings net decline under reference assumptions; conditional, not market demand"
+      },
+      "offline_replay": {
+        "fresh_output_analytical_fingerprint_equal": true,
+        "analytical_files_byte_identical": 11,
+        "execution_differs": true,
+        "artifact_fingerprint_differs": true,
+        "explicit_vs_auto_finance_selection_analytical_identity_equal": true,
+        "checkpoint_reuse_same_out": true,
+        "selection_modes_isolated_to_execution": true,
+        "analytical_outputs_contain_workspace_paths_or_selection_labels": false
+      }
+    },
+    "real_partial_failure_identity": {
+      "source_runs": "accepted Mohelnice demography/finance runs in temporary partial runs root",
+      "offline_no_compatible_finance_fingerprint": "551d124039cb5ab4e654915467e83aac635a6a4b438727be71898d59737672eb",
+      "online_source_failure_fingerprint": "6fd820f9f06168f00719ed3c0eb4b6f0f5c9d8898feb9a24110faa6a86f36593",
+      "different_error_text_same_fingerprint_and_files": true,
+      "identical_analytical_files_across_fresh_errors": 11,
+      "manifest_hashes_identical_across_fresh_errors": "1b249c182e",
+      "raw_error_paths_only_in_execution_json": true,
+      "recovery_fingerprint_after_finance_available": "75f327b2d9d5a2befc858760766487bc4888943823a8c7f0642894f51b6aa01f",
+      "recovery_selected_domains": ["demography", "finance"],
+      "recovery_failed_domains": {}
+    }
+  },
+  "verified_properties": [
+    "requested semantic scope and actual coverage recorded separately from dependency minimum scope in manifest/validation/domain_summary/report and included in analytical identity",
+    "explicit historical bounds, finance peer settings, RUD exact as-of, housing-demand assumptions/population targets and effective horizon honored",
+    "complete requested historical finance distinguished from limited dependency-only financial baseline; finance audits unchanged",
+    "RUD earliest supported legal regime treated as disclosure limit without inventing earlier data",
+    "fail-closed consumption policy gates evidence, highlights, scenario linkage, integrated indicators, manifest and report; unknown statuses unavailable/flagged; bounded preserved; terminal failures reject all consumer values",
+    "single effective horizon including clipping longer fiscal/housing-demand and demography upstream runs; missing endpoints marked unavailable; upstream beyond-horizon evidence excluded as labelled diagnostic",
+    "history-only demography typed projection_available=false, supported for historical subsets, rejected for fiscal/housing-demand; clean scenario-dependent composition requires --to",
+    "normalized failure outcomes in identity; offline no-run vs online source failure differ; equivalent error categories reproduce identical analytical files; recovery changes identity",
+    "nested internal workflow runs excluded without rejected-candidate noise",
+    "duplicate physical source objects deduplicated with aliases and complete lineage chains",
+    "offline replay byte-identical analytical outputs and checkpoint reuse/tamper handling",
+    "Czech consolidated report, manifest, consistency table, scenario linkage and integrated indicators exported"
+  ],
+  "limitations": [
+    "composition does not recalculate domain analytics or replace domain validation",
+    "Zábřeh finance acceptance uses a documented single-year 2025 baseline without peers after general peer validation failure; requested-vs-actual omission and peer coverage limitation are explicit",
+    "RUD requested 2010-2025 reports unsupported pre-2023 years and omitted 2023 in the standard 2024-start RUD run rather than inventing early statutory data",
+    "additional RUD revenue is not net municipal fiscal benefit; conditional housing requirements are not market demand, feasible construction or legal capacity",
+    "no spatial capacity, land availability, new analytical domains or web publication",
+    "policy and business conclusions require separate human interpretation and approval"
+  ]
+}

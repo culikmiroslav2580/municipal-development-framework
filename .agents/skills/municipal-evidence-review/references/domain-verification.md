@@ -206,3 +206,103 @@ dwellings distinct. Do not accept spatial capacity, development-area assessment,
 availability, affordability, real-estate prices, web publication or claims that
 conditional requirements are market demand, financially feasible construction or legally
 available development capacity.
+
+## Composed cross-domain analyses
+
+Verify `municipal-framework compose` (alias `cross-domain`) outputs as a separate layer
+over independently validated domain runs; numerical results must come from the standard
+domain workflows, not a parallel calculation engine.
+
+- Confirm requested and required domain scope closure (`manifest.json`/`validation.json`):
+  every requested domain and recursive dependency is accounted for; arbitrary independent
+  subsets work; dependency graph is acyclic; no requested scope is silently reduced.
+  Check missing-domain acquisition through standard workflows with shared verified caches,
+  offline reuse-only behavior, explicit overrides checked for validity/municipality/scope,
+  and that failed, conflicting, tampered or incompatible runs are rejected with reasons.
+  Check `partial_failure`: successful independent domains remain traceable; failed or
+  unavailable domains/dependents are explicit unavailable areas, never zero-filled or
+  described as covered. Confirm internal nested workflow runs such as a housing run's
+  private observation-only `demography` child are excluded from independent dependency
+  discovery and do not appear as rejected dependency noise; an explicitly supplied path
+  is still validated deliberately.
+- Inspect `checkpoint.json`, `manifest.json`, `validation.json`, `evidence.json`,
+  `sources.json`, `parameters.json`, `run_identity.json`, `execution.json`,
+  `domain_summary.csv`, `cross_domain_consistency.csv`, `scenario_linkage.csv`,
+  `integrated_indicators.csv` and Czech `report.md`. Verify exact analytical inventory
+  and hashes, selected analytical fingerprints/contract versions, full upstream artifact
+  inventories only in execution metadata, checkpoint reuse/tamper/extra-file handling,
+  offline reproduction and byte-identical analytical files across workspace paths,
+  execution modes and upstream `execution.json` variation (artifact fingerprint may
+  differ through execution metadata only).
+- Audit cross-domain consistency and classify results correctly:
+  - official code/name/district identity and territorial validity; disclosed
+    territorial/census/housing-method breaks limit comparison rather than creating
+    contradictions;
+  - population values at identical reference dates (demography vs housing year-end
+    annual stock; dated finance closing-stock exposure vs demography same year-end or
+    legacy undated exposure vs prior year-end; fiscal scenario input vs demography
+    1 January opening/closing instant; housing-demand scenario population vs demography
+    closing population; fiscal vs housing-demand scenario inputs at matching dates);
+  - demographic scenario identity sets and opening/final horizons across demography,
+    fiscal and housing-demand; available vs explicitly unavailable scenario records;
+  - observed opening, projection opening and fiscal baseline populations;
+  - distinct resident/household/occupied-dwelling/total-dwelling units, additive
+    identities and stock-flow checks;
+  - Census 2021-03-26 versus annual 2021-12-31 recorded as a legitimate methodological
+    difference, never forced equal;
+  - nominal/real monetary price bases (finance CPI base, fiscal constant-real tax-base
+    year) and hypothetical future-law assumptions;
+  - fiscal selected regime existence in selected RUD periods;
+  - exact recorded upstream fingerprints for fiscal/housing-demand; housing's internal
+    observation-only demography reconciled by same-date accepted population overlap,
+    not falsely equated with a projection run;
+  - missing/rejected/limited observation propagation. Hard contradictions (same-date
+    population mismatch, incompatible horizon/identity, unresolved source reference,
+    duplicate evidence ID) must yield `validation_failed`, reject all emitted findings,
+    clear values and raise rather than remain usable.
+- Verify consolidated evidence: stable unique namespaced IDs (domain and cross-domain)
+  referencing original finding IDs/statuses, explicit consumption statuses and
+  `usable=false` for rejected/unavailable findings with values cleared; source references
+  resolve; identical physical source objects are stored once with aliases and
+  `direct_domains`/`used_by`; dependency references and complete source dependency chains
+  are traceable; cross-domain derived findings and scenario linkage are conditional
+  co-occurrence, not causal or strategic conclusions. Cross-check report/manifest
+  coverage of demographic trends/scenarios, financial position and descriptive peer
+  benchmarks, RUD/fiscal conditional effects, historical housing stock/construction,
+  conditional housing requirements, consistency, limitations and unavailable areas.
+- Verify requested versus actual scope in `manifest.request.scope_coverage` and each
+  domain's `requested_scope`/`actual_scope`/`coverage`/`dependency_minimum_scope`:
+  explicit historical `--from`/`--through` bounds and actual usable years (omitted and
+  domain-unsupported years listed separately, including RUD pre-earliest-regime limits);
+  normalized finance peer settings vs actual peer metadata (omitted peer coverage is
+  explicit, requested `none` suppresses peer usage); RUD explicit `--as-of` exact match
+  (no later information); housing-demand assumptions/population targets; effective
+  horizon vs labelled upstream projection end year. Distinguish a complete requested
+  historical finance analysis (`financial_scope_kind`) from a limited dependency-only
+  finance baseline sufficient for fiscal scenarios; never record a short fallback as
+  full history or weaken finance audit validation to make composition succeed.
+- Verify one effective scenario horizon is used consistently in highlights,
+  scenario linkage, integrated indicators and report while the longer upstream projection
+  is only labelled source scope; missing scenario endpoints are unavailable, not
+  silently replaced by later years, including one-year horizons. Verify history-only
+  demography is typed with `projection_available=false`, composes historical subsets
+  without scenario values, cannot satisfy fiscal/housing-demand projection dependencies,
+  and clean scenario-dependent composition requires `--to YEAR` (or existing validated
+  projection).
+- Verify fail-closed consumer gating: rejected/unavailable metrics never leak from raw
+  CSVs into highlights, integrated indicators, scenario linkage, manifest or report;
+  unknown upstream evidence statuses fail closed and are flagged; bounded findings stay
+  bounded; terminal validation failure gates all consumer values/diagnostics as
+  explicitly rejected and unusable. Verify normalized partial-failure outcomes/codes
+  and deterministic reasons enter analytical identity while raw error/path diagnostics
+  stay only in `execution.json`; differing errors of the same category reproduce
+  identical analytical files/fingerprint, same-fingerprint reuse cannot serve stale
+  diagnostics, and recovery changes identity.
+- Reject interpretations that equate additional RUD revenue or fiscal differences with
+  net municipal fiscal benefit, budget forecasts, legal entitlement or guaranteed future
+  legislation; equate conditional housing requirements with market demand, financially
+  feasible construction or legally available capacity; describe peers as causal
+  controls; present cross-domain linkage as causality; or use rejected/unavailable
+  findings. Confirm no spatial capacity, land availability, new analytical domain or
+  web publication claim arises from the composition run, and publication approval
+  remains pending.

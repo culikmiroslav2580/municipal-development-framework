@@ -17,7 +17,19 @@ statutory tax-sharing periods from pinned legal and Financial Administration sou
 [autonomous RUD](autonomous-rud.md). `housing` bootstraps/reuses the validated autonomous demography run, acquires official Census 2021, SLDB 2011, RSO06 and BVZ 2025 housing sources, and writes status-propagated construction, canonical census, harmonized historical comparison, normalized peer and evidence/report outputs; see [historical housing](autonomous-housing.md). `housing-demand` consumes validated autonomous demography-projection and housing runs to
 write conditional household, occupied-dwelling, construction-requirement,
 replacement/activation, migration-capacity, population-target and sensitivity scenarios
-with evidence, validation and Czech report; see [conditional housing demand](autonomous-housing-demand.md). `fiscal` consumes validated demography, finance and
+with evidence, validation and Czech report; see [conditional housing demand](autonomous-housing-demand.md). `compose` (alias `cross-domain`) composes any meaningful subset or all of the
+`demography`, `finance`, `rud`, `housing`, `fiscal` and `housing-demand` domains, adding
+required analytical dependencies automatically, acquiring missing compatible runs through
+the standard workflows with shared verified source caches, excluding nested internal
+runs, running cross-domain consistency checks and writing a consolidated manifest,
+evidence, provenance, consistency/scenario tables and Czech report; see
+[composable cross-domain analysis](autonomous-composition.md). Requested historical
+bounds, peer settings, RUD as-of, population targets and the single effective horizon are
+validated against actual coverage and recorded separately from dependency minimum scope;
+shorter fallbacks and omitted coverage are explicit, history-only demography is supported
+for historical subsets, and fiscal/housing-demand composition in a clean workspace
+requires `--to YEAR`. `fiscal` consumes
+validated demography, finance and
 RUD checkpoints from `--runs-root runs` (or explicit `--demography-run`, `--finance-run`
 and `--rud-run`) and calculates conditional fiscal implications of demographic scenarios,
 including a constant-population baseline and separated demographic, legislative and
