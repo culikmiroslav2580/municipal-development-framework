@@ -2,7 +2,7 @@
 name: municipal-analysis
 description: Analyse Czech municipalities from a natural-language request, obtain and validate public demographic or municipal finance evidence, run conditional projections, reproduce pinned profiles, or develop a strategy from validated evidence.
 metadata:
-  version: "1.8.0"
+  version: "1.10.1"
 ---
 
 # Municipal analysis and strategic planning
@@ -20,13 +20,16 @@ official-strategy audit or a publication.
    [autonomous RUD procedure](references/autonomous-rud.md) for tax-sharing revenue and
    legislative parameters, or the
    [autonomous fiscal-scenario procedure](references/autonomous-fiscal.md) for conditional
-   fiscal implications of validated demographic scenarios. Use the official municipality
+   fiscal implications of validated demographic scenarios, or the
+   [autonomous housing procedure](references/autonomous-housing.md) for historical
+   housing and residential development. Use the official municipality
    name/code, any district context and the requested year window or horizon.
 2. From a separate municipality workspace, run `municipal-framework demography <name-or-code>`
    for ordinary Czech demographic questions, `municipal-framework finance <name-or-code>`
    for municipal finance questions, `municipal-framework rud <name-or-code>` for
    municipal tax-sharing revenue, and `municipal-framework fiscal <name-or-code>` for
-   conditional fiscal implications of validated demographic scenarios. Include `--to YEAR`
+   conditional fiscal implications of validated demographic scenarios, and
+   `municipal-framework housing <name-or-code>` for historical housing analysis. Include `--to YEAR`
    for a requested horizon/projection endpoint. For fiscal, bootstrap missing dependencies
    in an empty workspace using the standard demography, finance and RUD commands before
    running fiscal; do not ask the user to prepare inputs or run commands.
@@ -52,10 +55,22 @@ official-strategy audit or a publication.
    unique evidence IDs, explicit assumptions, unavailable-versus-bounded coverage and
    bounds, rejected terminal evidence with consumption contract, hypothetical future
    legislation, normalized analytical artifacts versus execution metadata, and offline
-   reproducibility. Distinguish forecast error from deterministic replay and use the
-   rolling-origin backtest when model accuracy is in scope. Retry recoverable outages and preserve usable
-   results. Ask the user only when genuine ambiguity or a material unavailable private
-   input requires them.
+   reproducibility. For housing check demography dependency validation/identity and panel
+   reconciliation with dependency-chain isolation (population/exposure/completion/
+   migration mismatches clear affected fields and never mix panels or revive quarantined
+   inputs), per-metric status propagation (rejected excluded from benchmarks, periods,
+   associations, evidence values and report), official census codes and
+   category/hierarchy/occupancy/age-denominator totals, SLDB 2011 duplicate quarantine
+   and tenure/type denominator validation, household hierarchy rejection, missing/rejected
+   age-category handling without workflow failure, duplicate quarantine and source-failure
+   isolation, official SLDB 2011 and BVZ 2025 integration, limited original-territory
+   2011→2021 comparisons, normalized metrics and peer coverage including zero cohorts,
+   non-exhaustive source limitations, direct evidence source provenance / referential
+   integrity (including RSO06 selection and BVZ period/peer sources), and exact
+   analytical inventory / `execution.json` identity with offline wheel replay. Distinguish forecast error from deterministic
+   replay and use the rolling-origin backtest when model accuracy is in scope. Retry
+   recoverable outages and preserve usable results. Ask the user only when genuine
+   ambiguity or a material unavailable private input requires them.
 4. Interpret the results separately from deterministic outputs. Cite evidence IDs,
    explain reasonable competing interpretations and report the published source limits.
 5. If a web presentation is requested, follow municipal-publication and build a local

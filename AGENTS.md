@@ -108,5 +108,34 @@ expenditure forecasting from a fiscal scenario run. Report the workflows and che
 actually executed. Keep municipality-specific findings and narratives in the
 municipality workspace.
 
+When a user asks about Czech municipal historical housing and residential development,
+read municipal-analysis and carry the analysis through to a local, source-linked result
+in the current turn. Run `municipal-framework housing` from a separate municipality
+workspace; in an empty workspace let it bootstrap the autonomous demography dependency.
+Reuse autonomous demographic acquisition and validated population/migration indicators,
+MOS annual completed dwellings, official Census 2021 datasets, official SLDB 2011
+houses/dwellings and households archives, official RSO06 historical census series and
+the official ČSÚ BVZ 2025 municipal completions workbook (held separately with the 2025
+RÚIAN method break). Inspect demography state/identity consistency, validation issues and
+per-metric statuses; propagate rejected observations as excluded from benchmarks,
+periods, associations, evidence values and the report; keep buildings, dwellings,
+households and residents distinct; distinguish missing and unknown categories from
+observed zeros; validate official codes, totals, hierarchies, denominators, duplicate
+quarantine and source-failure isolation; isolate demographic reconciliation dependency
+chains without mixing panels or reviving quarantined values; keep rejected 2011 household
+hierarchy and invalid/duplicate observations excluded from calculated changes and label
+detailed original-territory 2011 comparisons as limited; handle missing/rejected age
+categories without crashing; verify direct evidence source provenance and referential
+integrity (including RSO06 cohort selection and BVZ sources); do not treat statistically unoccupied dwellings
+as immediately available; do not infer technical condition from building age; do not
+treat construction-migration correlations as causal; compare peers with the existing
+adaptive band or explicit lists and identical definitions; integrate 2011 data only
+under validated original-territory/definition compatibility and compare harmonized
+categories only; flag census definition changes and non-exhaustive categories; verify
+analytical versus execution identity and exact checkpoint inventory. Do not implement
+future housing demand, household projections, replacement forecasts, affordability,
+prices, spatial capacity or web publication. Report the workflows and checks actually
+executed.
+
 Keep municipality-specific sources, findings, legal decisions and narratives in the
 consuming municipality workspace. Report the workflows and checks actually executed.

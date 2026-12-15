@@ -5,6 +5,7 @@ import json
 import shutil
 import tempfile
 from datetime import UTC, datetime
+from http.client import HTTPException
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -45,14 +46,29 @@ def download(config, raw, previous=None):
         request = Request(spec["url"], headers={"User-Agent": "MunicipalDevelopmentFramework/0.1"})
         with tempfile.TemporaryDirectory(dir=raw) as tmp:
             candidate = Path(tmp) / "download"
-            try:
-                with urlopen(request, timeout=120) as response, candidate.open("wb") as target:
-                    if response.headers.get_content_type() == "text/html":
-                        raise ValueError(f"{name}: received HTML from {response.url}")
-                    resolved_url = response.url
-                    shutil.copyfileobj(response, target)
-            except OSError as error:
-                raise RuntimeError(f"{name}: could not download {spec['url']}: {error}") from error
+            last_error = None
+            for attempt in range(3):
+                candidate.unlink(missing_ok=True)
+                try:
+                    with urlopen(request, timeout=120) as response:
+                        if response.headers.get_content_type() == "text/html":
+                            raise ValueError(f"{name}: received HTML from {response.url}")
+                        resolved_url = response.url
+                        length = response.headers.get("Content-Length")
+                        with candidate.open("wb") as target:
+                            shutil.copyfileobj(response, target)
+                    if length and length.isdigit() and candidate.stat().st_size != int(length):
+                        raise HTTPException(
+                            f"incomplete response {candidate.stat().st_size}/{length} bytes"
+                        )
+                    last_error = None
+                    break
+                except (OSError, HTTPException) as error:
+                    last_error = error
+            if last_error is not None:
+                raise RuntimeError(
+                    f"{name}: could not download {spec['url']}: {last_error}"
+                ) from last_error
             if candidate.stat().st_size == 0:
                 raise ValueError(f"{name}: empty download")
             digest = checksum(candidate)

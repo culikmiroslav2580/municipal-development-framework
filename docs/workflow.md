@@ -14,7 +14,7 @@ verified cached bytes; `--peers auto|none|CODE,CODE` controls peer comparison an
 `--peer-min`/`--peer-max` set the automatic size band). See
 [autonomous municipal finance](autonomous-finance.md). `rud` calculates verified
 statutory tax-sharing periods from pinned legal and Financial Administration sources; see
-[autonomous RUD](autonomous-rud.md). `fiscal` consumes validated demography, finance and
+[autonomous RUD](autonomous-rud.md). `housing` bootstraps/reuses the validated autonomous demography run, acquires official Census 2021, SLDB 2011, RSO06 and BVZ 2025 housing sources, and writes status-propagated construction, canonical census, harmonized historical comparison, normalized peer and evidence/report outputs; see [historical housing](autonomous-housing.md). `fiscal` consumes validated demography, finance and
 RUD checkpoints from `--runs-root runs` (or explicit `--demography-run`, `--finance-run`
 and `--rud-run`) and calculates conditional fiscal implications of demographic scenarios,
 including a constant-population baseline and separated demographic, legislative and

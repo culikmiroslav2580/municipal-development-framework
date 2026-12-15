@@ -261,6 +261,33 @@ def main(argv=None):
         action="store_true",
         help="Use existing validated runs and verified cached source objects only",
     )
+    housing = commands.add_parser(
+        "housing",
+        help="Autonomous historical housing and residential development analysis",
+    )
+    housing.add_argument("municipality", help="Official name or six-digit municipality code")
+    housing.add_argument("--district", help="Resolve equally named municipalities")
+    housing.add_argument("--from", dest="first", type=int, default=2010,
+                         help="First analysis year (default: 2010)")
+    housing.add_argument("--through", type=int, default=None,
+                         help="Last complete observation year (default: latest complete year)")
+    housing.add_argument("--out", type=Path, default=Path("runs/housing"),
+                         help="Run workspace (default: runs/housing)")
+    housing.add_argument("--cache", type=Path, default=Path(".municipal-cache/cz-housing"),
+                         help="Housing source cache (default: .municipal-cache/cz-housing)")
+    housing.add_argument("--demography-cache", type=Path,
+                         default=Path(".municipal-cache/cz-demography"),
+                         help="Shared demography source cache")
+    housing.add_argument("--peers", default="auto",
+                         help="Peer selection: auto, none or comma-separated municipalities")
+    housing.add_argument("--peer-min", type=int, help="Lower population band")
+    housing.add_argument("--peer-max", type=int, help="Upper population band")
+    housing.add_argument("--period", action="append", dest="periods",
+                         help="Cumulative period START-END; repeatable")
+    housing.add_argument("--offline", action="store_true",
+                         help="Use verified cached objects only")
+    housing.add_argument("--refresh", action="store_true",
+                         help="Fetch new source vintages")
     paper = commands.add_parser("publish")
     paper.add_argument("profile", type=Path)
     paper.add_argument("--analysis", type=Path, required=True)
@@ -373,6 +400,29 @@ def main(argv=None):
                 tax_base_growth=args.tax_base_growth,
                 offline=args.offline,
                 to=args.to,
+            )
+        except (ValueError, KeyError, OSError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "housing":
+        from municipal_framework.housing import run as housing_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = housing_run(
+                args.municipality,
+                district=args.district,
+                first=args.first,
+                through=args.through,
+                out=args.out,
+                cache=args.cache,
+                demography_cache=args.demography_cache,
+                peers=args.peers,
+                peer_min=args.peer_min,
+                peer_max=args.peer_max,
+                periods=args.periods,
+                offline=args.offline,
+                refresh=args.refresh,
             )
         except (ValueError, KeyError, OSError) as error:
             parser.exit(2, f"{error}\n")

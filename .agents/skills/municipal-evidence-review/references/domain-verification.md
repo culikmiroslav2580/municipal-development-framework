@@ -105,3 +105,46 @@ claim or decision.
   replay should remain byte-identical. Confirm reuse refreshes execution metadata rather
   than preserving an obsolete request record. Do not accept publication approval or web
   publication claims from a fiscal run; approval remains pending.
+
+## Historical housing runs
+
+Verify municipality and demography dependency state/validation-status/identity and focus
+panel reconciliation; verify per-metric statuses and that rejected observations do not
+enter benchmarks, period totals, associations, evidence values or report values, and that
+periods use validated opening-year population and propagate rejected/unavailable/method/
+territory breaks. Check official source pins and reference dates (Census 2011-03-26 and
+2021-03-26), canonical census row schema and units, official category/building-type/period
+codes and hierarchy validation, finite nonnegative and integral counts, duplicate
+quarantine, occupancy/total/denominator and cross-source reconciliations, and explicit
+missing/unknown/non-exhaustive statuses; confirm officially non-exhaustive wall-material
+or dwelling-count categories are limited rather than rejected. Verify reconciliation of
+demographic panels isolates conflicting dependency chains without mixing fields or
+reviving quarantined values, propagates rejected statuses through periods, associations,
+peers and evidence, and preserves independent valid metrics. Verify SLDB 2011
+`SLDB_DOMYBYTY.CSV` header/row validation, duplicate-municipality quarantine, house/
+dwelling type additive identities, nonnegative exclusive category <= occupied denominator
+(non-exhaustive totals allowed), age residual rules, and household hierarchy rejection
+kept rejected rather than unavailable; confirm rejected historical observations never
+produce calculated changes and detailed original-territory 2011↔2021 comparisons are
+explicitly limited, not like-for-like. Verify missing or rejected age categories make
+harmonized bands unavailable/rejected (never zero) without crashing other families,
+years or municipalities. Verify MOS completed dwellings through 2024 and separate 2025
+BVZ/RÚIAN method-break handling with MOS overlap discrepancies disclosed rather than
+merged. Audit normalized peer metrics, adaptive band or explicit peers honoring min/max
+at 2021 census date, peer exclusion of focus, zero-eligible cohort rows and separate
+observed/missing/invalid/limited coverage. Inspect every evidence finding's source
+dependencies against `sources.json` and dependency manifests: concrete contributing
+source IDs only (no obsolete `sldb21_naren` or generic `mos`), RSO06 identified for dated
+census cohort selection, historical comparisons list opening/closing/denominator sources,
+BVZ 2025 sources included for 2025 peer/period findings, and missing source coverage not
+presented as verified peer comparison. Inspect source-failure isolation, core-focus
+failure marking all findings rejected, exact analytical output inventory, normalized
+sources/parameters, `execution.json` invocation metadata, checkpoint reuse/tampering
+rules, installed-wheel offline reproducibility and analytical identity across
+offline/online and workspace modes; artifacts differ only through execution metadata.
+Confirm substantive Czech report values, coverage and limitations, and that statistically
+unoccupied dwellings are not treated as immediately available, building age is not
+technical condition, census infrastructure is not current capacity, and
+construction-migration correlations are not causal. Do not accept future housing demand,
+household projections, replacement forecasts, affordability, prices, spatial capacity,
+land availability or web publication claims from a housing run.
