@@ -6,10 +6,86 @@ municipality workspace. For public Czech demographic data, start with
 reproduction, local site generation, document review and strategy validation.
 
 `demography` starts with a municipality name or code, acquires and pins public sources,
-and writes a local report, evidence, validation and a checkpoint. The prepared-profile
-commands `analyse` and `publish` share a separate input and output contract.
-Use `publish-demography` with the autonomous run directory instead of converting its
-results to a prepared profile.
+and writes a local report, evidence, validation and a checkpoint. `finance` follows the
+same pattern for historical municipal finance: from a separate municipality workspace,
+run `municipal-framework finance <name-or-code> --out runs/NAME` (add `--district` when
+the name repeats; `--from` and `--through` select complete years; `--offline` replays
+verified cached bytes; `--peers auto|none|CODE,CODE` controls peer comparison and
+`--peer-min`/`--peer-max` set the automatic size band). See
+[autonomous municipal finance](autonomous-finance.md). `rud` calculates verified
+statutory tax-sharing periods from pinned legal and Financial Administration sources; see
+[autonomous RUD](autonomous-rud.md). `housing` bootstraps/reuses the validated autonomous demography run, acquires official Census 2021, SLDB 2011, RSO06 and BVZ 2025 housing sources, and writes status-propagated construction, canonical census, harmonized historical comparison, normalized peer and evidence/report outputs; see [historical housing](autonomous-housing.md). `housing-demand` consumes validated autonomous demography-projection and housing runs to
+write conditional household, occupied-dwelling, construction-requirement,
+replacement/activation, migration-capacity, population-target and sensitivity scenarios
+with evidence, validation and Czech report; see [conditional housing demand](autonomous-housing-demand.md). `spatial` discovers and pins official RÚIAN, cadastral, VFR and ÚHDP archives plus
+Atom metadata and the SC_D_POZEMKU codebook, validates VFR header/validity contract,
+geometry repair/quarantine and coordinate plausibility, analyses existing territory,
+settlement, parcel (original-inventory cross-district ID conflict quarantine and
+one-to-one post-quarantine joins with raw-versus-accepted inventory completeness
+propagation), registered land-category denominators/coverage, registered/dissolved
+boundary-clipped building stock and
+configurable objective residential density structure with validated GeoParquet/GeoJSON
+layers, field-level temporal metadata, evidence and Czech report; install optional
+`".[spatial]"` extras when needed; see
+[autonomous spatial structure](autonomous-spatial.md). `spatial-capacity` consumes
+validated spatial, spatial-planning and optional housing-demand runs to preserve
+declared/upstream eligibility, classify effective-plan opportunities with
+area-specific coverage/conditionality, assign existing building IDs uniquely, perform
+explicit stock-flow capacity accounting with partial-stock bounds, reconcile
+opportunity coverage and compare compatible dwelling-unit demand using the validated
+remaining annual slice, prorated linear schedule and distinct gross/net/replacement/
+historical concepts; see
+[autonomous spatial capacity](autonomous-spatial-capacity.md). `spatial-planning` (aliases `spatial-plans`, `spatial-constraints`) reuses a validated
+phase 8A `spatial` run (supported contract `1.2.0`) and adds NGÚP plan-document
+metadata with official-priority conflict/supersession/amendment resolution,
+documented local GeoJSON/GeoPackage plan and constraint adapters and JSON/CSV
+regulations adapters, official VÚV/TGM declared flood zones, active flood zones and
+water-protection layers, AOPK ČR protected areas/Natura 2000/ÚSES, RÚIAN BPEJ with
+validated per-feature validity and date-applicable official protection-class
+classification, and forest land category 10 from phase 8A. It clips/rejects local
+plan geometry against the municipality boundary, links exact plan/area regulations
+with date-interval/conflict checks, separates legal status, designation status and
+construction effect from advisory/analytical/potentially limiting overlays, applies a
+fail-closed unavailable/partial/verified-absence policy with unique descriptor identity
+and hard-failure gating, reports gross plan areas, occupied footprints, individual
+constraint intersections and dissolved combined coverage without double counting, and
+writes GeoParquet/GeoJSON layers, validation,
+evidence and Czech report. Restrictive forest protection-zone and unified national
+infrastructure datasets are reported unavailable unless a documented local adapter
+supplies verified geometry. See [autonomous planning](autonomous-planning.md).
+
+`compose` (alias `cross-domain`) composes any meaningful subset or all of the
+`demography`, `finance`, `rud`, `housing`, `fiscal`, `housing-demand`, `spatial`,
+`spatial-planning` and `spatial-capacity` domains (spatial options and local adapters
+are passed through the CLI and standalone capacity composition does not require
+housing-demand; explicit adapter files must be readable and specified roles match exact
+normalized content identity/multiplicity while unspecified roles disclose reused
+adapters), adding required analytical dependencies automatically, acquiring missing compatible runs through
+the standard workflows with shared verified source caches, excluding nested internal
+runs, validating planning/capacity consumption contracts, hard failures and recorded
+dependency analytical inventories, running cross-domain consistency checks and writing
+a consolidated manifest, evidence, provenance, consistency/scenario tables and Czech
+report; see [composable cross-domain analysis](autonomous-composition.md). Spatial
+consumer values fail closed across nested highlights, land indicators, bounds, evidence
+and report; capacity-demand comparisons require a selected validated matching
+housing-demand dependency and exact scenario/opening/effective-horizon/units/overlap
+semantics, and longer upstream comparisons are withheld for shorter effective horizons
+without rescaling while static capacity remains usable. Requested historical
+bounds, peer settings, RUD as-of, population targets and the single effective horizon are
+validated against actual coverage and recorded separately from dependency minimum scope;
+shorter fallbacks and omitted coverage are explicit, history-only demography is supported
+for historical subsets, and fiscal/housing-demand composition in a clean workspace
+requires `--to YEAR`. `fiscal` consumes
+validated demography, finance and
+RUD checkpoints from `--runs-root runs` (or explicit `--demography-run`, `--finance-run`
+and `--rud-run`) and calculates conditional fiscal implications of demographic scenarios,
+including a constant-population baseline and separated demographic, legislative and
+macroeconomic sensitivities; `--to` requests/clips the final fiscal year. In a clean
+workspace create missing dependencies with the standard `demography --to`, `finance` and
+`rud` commands first; see [conditional fiscal scenarios](autonomous-fiscal.md). The
+prepared-profile commands `analyse` and `publish` share a separate input and output
+contract. Use `publish-demography` with the autonomous run directory instead of
+converting its results to a prepared profile.
 
 For source acquisition, a municipality project selects the required datasets and
 document versions. The team or an agent can obtain them, using

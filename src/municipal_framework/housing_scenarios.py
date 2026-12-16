@@ -144,7 +144,12 @@ def annual_path(
             opening_2025_occupied=opening_occupied,
             occupied_change_from_2025=stock.occupied - opening_occupied,
             **{f"cumulative_{k}": v for k, v in totals.items()},
-            **{k: cohort[k] for k in (*DIRECTIONS, "births", "deaths", "net_migration")},
+            **{
+                k: cohort[k]
+                for k in (*DIRECTIONS, "births", "deaths", "net_migration", "natural_change",
+                          "arrivals", "departures", "opening_population")
+                if k in cohort
+            },
         )
 
 

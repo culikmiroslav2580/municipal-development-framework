@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "reference_date": "2021-03-26",
+  "sources": {
+    "csu_census_history_rso06": {
+      "provider": "Czech Statistical Office",
+      "url": "https://data.csu.gov.cz/opendata/sady/RSO06/distribuce/csv",
+      "documentation": "https://data.csu.gov.cz/opendata/sady/RSO06",
+      "reference_period": "Census years 1869-2021",
+      "revision_status": "Official open-data municipal historical census series; exact bytes pinned on retrieval",
+      "limitations": "Municipal census counts of population and houses; historical census definitions and territorial boundaries differ. Population 2001 uses registered residence; 2011 and 2021 use usual residence. House counts do not separate occupied and unoccupied units."
+    },
+    "sldb21_byty_obydlenost": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/2a0f57cc-df70-e0c9-c4d8-837ed04c7e69/sldb2021_byty_obydlenost.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 total, usually occupied and usually unoccupied dwellings, municipal detail. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_byty_obydlenost_druhdomu": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/4569af72-7a85-5fcc-edc2-813ccdb71c79/sldb2021_byty_obydlenost_druhdomu.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 dwellings by occupancy and building type (occupied dwellings by family houses, apartment buildings and other buildings). Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_byty_plocha": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/9c6f108a-bdd3-0b09-4358-84238c8f9222/sldb2021_byty_plocha.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by total floor area category. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_byty_mistnosti": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/e560cc3e-2ea3-5ec3-c5bb-a5ffec189a07/sldb2021_byty_mistnosti.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by number of habitable rooms and mean habitable rooms per dwelling. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_byty_uzivani": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/32d06989-a151-aa00-aa99-30e7f3928d26/sldb2021_byty_uzivani.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by legal reason of use. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_byty_osoby": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/cd4228aa-2957-1e6a-3e30-7b03c3c8deb7/sldb2021_byty_osoby.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by number of residents, mean residents per dwelling and residents living in dwellings. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_byty_vodovod": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/9a341062-c6a2-4c8b-dd84-3717dbb85a5b/sldb2021_byty_vodovod.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by water supply connection. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_byty_plyn": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/dee0e096-8a32-91c0-4164-d4678c95819e/sldb2021_byty_plyn.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by gas supply. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_byty_vytapeni": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/d0e84fb3-8e98-0d05-0254-db4465ff8f65/sldb2021_byty_vytapeni.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by heating method. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_byty_energie": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/cf59a324-f403-7444-58c3-7b26bdbf01ec/sldb2021_byty_energie.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by primary energy source for heating. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obybyty_obdobi_druhdomu": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/0d8383df-85a6-7186-4697-7434bdb7f95b/sldb2021_obybyty_obdobi_druhdomu.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by construction or reconstruction period and building type. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obybyty_odpad_druhdomu": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/c50bfdab-ceda-ac8f-ad2b-ccc5383bff2e/sldb2021_obybyty_odpad_druhdomu.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied dwellings by sewerage connection and building type. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_druh_obdobi": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/0e8aaad9-ad6f-cbbc-101a-5ec4d7f8b242/sldb2021_obydomy_druh_obdobi.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by building type and construction or reconstruction period. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_stari": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/09a4eb57-246e-5739-17e9-86fddb4d0a9a/sldb2021_obydomy_stari.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 mean age of occupied houses. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_domy_obydlen_druh": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/4f3ca3a1-86ab-aaaa-424e-be47bc03729e/sldb2021_domy_obydlen_druh.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 houses by occupancy and building type. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_druh_vodovod": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/1487525f-bf20-1b13-54ab-0b2667c7e45e/sldb2021_obydomy_druh_vodovod.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by building type and water supply. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_druh_plyn": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/d49daf4e-ef99-26ca-83a8-e92ee4931fe3/sldb2021_obydomy_druh_plyn.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by building type and gas supply. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_druh_vytapeni": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/9936d577-1cb8-d45f-6bf3-d6f591a2aef8/sldb2021_obydomy_druh_vytapeni.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by building type and heating system. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_druh_zdi": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/bfa62e23-2995-589e-7f2d-95f0d4cdc3cb/sldb2021_obydomy_druh_zdi.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by building type and structural wall material. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_druh_byty": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/e8772437-3431-afa5-8259-dbf0629d9ac0/sldb2021_obydomy_druh_byty.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by building type and number of dwellings in the building. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_podlazi_druh": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/f02095dc-74b2-a25b-e246-26951ed35bda/sldb2021_obydomy_podlazi_druh.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by number of floors and building type. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_druh_vytah": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/8243747b-f918-d172-0c7f-ffa578b6043b/sldb2021_obydomy_druh_vytah.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by building type and elevator availability. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_druh_odpad": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/29cf26ef-509c-c8c1-4838-158e9bb89408/sldb2021_obydomy_druh_odpad.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by building type and sewerage/wastewater connection. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_obydomy_druh_vlastnik": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/b8d929ae-7717-574d-452a-a7da7c22ef45/sldb2021_obydomy_druh_vlastnik.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 occupied residential buildings by building type and ownership. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_domacnosti_typ_deti": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/a6cc0c16-4c4c-6af3-8cb9-5d9d298dc74a/sldb2021_domacnosti_typ_deti.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 housekeeping households by household type and dependent children. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_pocty_clenu_typ": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/c73bf1a8-cb24-43b1-2be8-c10b35f48b96/sldb2021_pocty_clenu_typ.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 household members by household type and size. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "sldb21_domacnosti_clenu_typ": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/05638b19-13ea-2ecf-f097-608a80e053eb/sldb2021_domacnosti_clenu_typ.csv?version=1.0",
+      "documentation": "https://csu.gov.cz/vysledky-scitani-2021-otevrena-data-dokumentace",
+      "product_url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data",
+      "reference_period": [
+        "2021-03-26",
+        "2021-03-26"
+      ],
+      "revision_status": "Official Census 2021 open-data CSV; exact bytes pinned on retrieval",
+      "limitations": "Census 2021 housekeeping households by type and number of members. Census reference date 2021-03-26; municipal detail; source rounding and suppression semantics preserved."
+    },
+    "csu_sldb_2011_domybyty": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107516/77817015-f657-9683-5a03-f2d9d64892fa/sldb_domybyty.zip",
+      "documentation": "https://csu.gov.cz/otevrena_data_pro_vysledky_scitani_lidu_domu_a_bytu_2011_sldb_2011",
+      "reference_period": [
+        "2011-03-26",
+        "2011-03-26"
+      ],
+      "revision_status": "Official SLDB 2011 open-data ZIP; exact bytes pinned on retrieval",
+      "limitations": "Census 2011 houses and dwellings at 2011-03-26, CP1250 CSV in ZIP, original 2011 territorial structure; residence basis usual residence, 2011 building/age/tenure categories differ from 2021."
+    },
+    "csu_sldb_2011_domacnosti": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107516/c922bcab-a1f1-e3c3-89e9-8d885ca24838/sldb_domacnosti.zip",
+      "documentation": "https://csu.gov.cz/otevrena_data_pro_vysledky_scitani_lidu_domu_a_bytu_2011_sldb_2011",
+      "reference_period": [
+        "2011-03-26",
+        "2011-03-26"
+      ],
+      "revision_status": "Official SLDB 2011 open-data ZIP; exact bytes pinned on retrieval",
+      "limitations": "Census 2011 households at 2011-03-26, CP1250 CSV in ZIP, original 2011 territorial structure; only documented vse10131 category parsed."
+    },
+    "csu_bvz_completions_2025": {
+      "provider": "Czech Statistical Office",
+      "url": "https://csu.gov.cz/docs/107508/55662731-02ca-a8f4-43bc-0b517c5bd00c/bvzcr090726_14.xlsx?version=1.0",
+      "documentation": "https://csu.gov.cz/produkty/bvz_cr",
+      "reference_period": [
+        "1997",
+        "2025"
+      ],
+      "revision_status": "Official BVZ table 14 completed dwellings in municipalities, product 200072-26, dated 2026-09-07; exact bytes pinned on retrieval",
+      "limitations": "Annual municipal completed dwellings 1997-2025 (total only, no family/apartment breakdown); 2025 follows the revised RÚIAN-based methodology and is kept separate from MOS. Dash means no completed dwelling reported in the table."
+    }
+  }
+}

@@ -309,29 +309,35 @@ def historical_rows(codes, panel, moves, windows):
                     )
 
 
-def lag_associations(codes, panel, moves):
+def lag_associations(codes, panel, moves, *, first_year=2011, last_year=2024):
     for code in codes:
-        for scope, first in (("combined", 2011), ("domestic", 2021)):
+        for scope, _default_first in (("combined", 2011), ("domestic", 2021)):
             for lag in (-1, 0, 1, 2):
                 for outcome in ("arrivals", "departures", "net"):
                     pairs = []
-                    for year in range(first, 2025):
+                    for year in range(first_year, last_year + 1):
+                        outcome_year = year + lag
                         then = panel.get((code, year), {})
-                        future = panel.get((code, year + lag), {})
+                        future = panel.get((code, outcome_year), {})
                         dwelling, base = (
                             then.get("completed_dwellings"),
                             then.get("population_midyear"),
                         )
                         exposure = future.get("population_midyear")
-                        observed = moves.get((code, year + lag, "total", scope), {})
+                        observed = moves.get((code, outcome_year, "total", scope), {})
                         if (
-                            not first <= year + lag <= 2024
+                            not first_year <= outcome_year <= last_year
                             or dwelling is None
-                            or not base
-                            or not exposure
+                            or base is None
+                            or base <= 0
+                            or exposure is None
+                            or exposure <= 0
                             or then.get("territorial_break")
                             or future.get("territorial_break")
-                            or not observed.get(outcome)
+                            or then.get("housing_method_break")
+                            or future.get("housing_method_break")
+                            or outcome not in observed
+                            or observed.get(outcome) is None
                         ):
                             continue
                         pairs.append(
@@ -353,6 +359,8 @@ def lag_associations(codes, panel, moves):
                         outcome=outcome,
                         migration_lag=lag,
                         n=len(pairs),
+                        period_first_year=first_year,
+                        period_last_year=last_year,
                         construction_years=";".join(str(r[0]) for r in pairs),
                         pearson=result,
                         status="descriptive" if result is not None else "insufficient_pairs",

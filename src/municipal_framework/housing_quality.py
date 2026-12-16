@@ -5,9 +5,7 @@ import re
 from collections import Counter, defaultdict
 from io import TextIOWrapper
 from xml.etree import ElementTree
-from zipfile import ZipFile
-
-from shapely import Point, Polygon, union_all
+from zipfile import BadZipFile, ZipFile
 
 
 def number(value):
@@ -34,42 +32,108 @@ def attribute_row(
     )
 
 
+CENSUS_2021_PERIODS = {
+    "3": "1920-1945",
+    "6": "1971-1980",
+    "7": "1981-1990",
+    "10": "1919 a dříve",
+    "11": "1991-2000",
+    "23": "2001-2010",
+    "24": "2011-2015",
+    "25": "2016 a později",
+    "55": "1946-1970",
+    "99": "Nezjištěno",
+}
+CENSUS_2021_BUILDING_TYPES = {
+    "": "all",
+    "4": "Bytové domy",
+    "51": "Rodinné domy",
+    "55": "Ostatní budovy (bez rodinných a bytových domů)",
+}
+
+
 def census_age_2021(path, codes, buildings=False):
-    totals = defaultdict(list)
+    totals = defaultdict(dict)
     source = "census_2021_building_age" if buildings else "census_2021_dwelling_age"
-    rule, type_field, unit = (
-        ("2409", "druh_txt", "occupied_building")
+    rule, type_field, type_code_field, unit = (
+        ("2409", "druh_txt", "druh_kod", "occupied_building")
         if buildings
-        else ("2607", "druhdomu_txt", "occupied_dwelling")
+        else ("2607", "druhdomu_txt", "druhdomu_kod", "occupied_dwelling")
     )
     geography = {("43", c) for c in codes} | {("97", "19")}
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        for row in csv.DictReader(stream):
+        reader = csv.DictReader(stream)
+        if not {
+            "uzemi_kod",
+            "uzemi_cis",
+            "ukaz_kod",
+            "sldb_datum",
+            type_field,
+            type_code_field,
+            "obdobi_kod",
+            "obdobi_txt",
+            "hodnota",
+            "idhod",
+        } <= set(reader.fieldnames or ()):
+            raise ValueError("Unsupported 2021 census age schema")
+        for row in reader:
             code = row["uzemi_kod"]
             if (row["uzemi_cis"], code) not in geography:
                 continue
             if row["ukaz_kod"] != rule or row["sldb_datum"] != "2021-03-26":
                 raise ValueError("Unexpected 2021 census housing indicator or vintage")
+            type_code = (row.get(type_code_field) or "").strip()
+            if type_code not in CENSUS_2021_BUILDING_TYPES:
+                raise ValueError(f"Unexpected 2021 census building type code {type_code!r}")
             group = row[type_field] or "all"
-            totals[code, group].append((row["obdobi_txt"], number(row["hodnota"])))
+            period_code = (row.get("obdobi_kod") or "").strip()
+            if (
+                period_code not in CENSUS_2021_PERIODS
+                or row["obdobi_txt"] != CENSUS_2021_PERIODS[period_code]
+            ):
+                raise ValueError(
+                    f"Unexpected 2021 census age period {period_code!r}/{row.get('obdobi_txt')!r}"
+                )
+            if period_code in totals[code, group]:
+                raise ValueError(
+                    f"Duplicate 2021 census age period for {code}/{group}/{period_code}"
+                )
+            totals[code, group][period_code] = (number(row["hodnota"]), row["idhod"])
     for (code, group), cells in sorted(totals.items()):
-        if len(cells) != 10 or len({band for band, _ in cells}) != 10:
+        if set(cells) != set(CENSUS_2021_PERIODS):
             raise ValueError(f"Incomplete 2021 census period dimensions for {code}/{group}")
-        counts = [n for _, n in cells if n is not None]
-        denominator = sum(counts) if len(counts) == len(cells) else None
-        for period, count in cells:
-            yield {
+        counts = [cells[code_period][0] for code_period in CENSUS_2021_PERIODS]
+        denominator = sum(counts) if all(value is not None for value in counts) else None
+        type_code = next(
+            (key for key, label in CENSUS_2021_BUILDING_TYPES.items() if label == group), ""
+        )
+        for period_code, period in CENSUS_2021_PERIODS.items():
+            count, record = cells[period_code]
+            row = {
                 **attribute_row(
                     code,
                     source,
                     unit,
-                    "construction_or_major_reconstruction_period",
+                    "construction_or_reconstruction_period",
                     period,
                     count,
                     denominator=denominator,
+                    status="limited" if count is None or denominator is None else "observed",
                 ),
                 "building_type": group,
+                "building_type_code": type_code,
+                "category": period,
+                "category_code": period_code,
+                "census_year": 2021,
+                "reference_date": "2021-03-26",
+                "level": unit,
+                "unit_value": unit,
+                "indicator_code": rule,
+                "indicator": rule,
+                "source_record": record,
+                "category_status": "unknown_or_unspecified" if period_code == "99" else "reported",
             }
+            yield row
 
 
 CENSUS_2011_AGE = {
@@ -100,61 +164,210 @@ CENSUS_2011_DWELLINGS = {
 }
 
 
-def census_houses_2011(path, codes):
+def census_houses_2011(path, codes, issues=None):
+    """Parse official SLDB 2011 house/dwelling archive with documented column assumptions.
+
+    Official dataset documentation (SLDB_BYTY.htm): uzcis 43 = municipalities, vse7111-4 =
+    all houses by type, vse7121-4 = occupied houses by type (all/family/apartment/other),
+    vse7171..vse71124 = occupied houses by construction/reconstruction period and type,
+    vse8111-4 = occupied dwellings by type, vse812-815 = tenure categories, vse816-8110 =
+    dwelling size categories.
+    """
     characteristics, ages = [], []
     source = "census_2011_houses_dwellings"
-    geography = {("43", c) for c in codes} | {("97", "19")}
+    geography = {("43", c) for c in codes}
+    suffixes = tuple(CENSUS_TYPES)
+    required = {"typuz_naz", "nazev", "uzcis", "uzkod"}
+    for suffix in suffixes:
+        required.add(f"vse712{suffix}")
+        required.update(f"vse{key}{suffix}" for key in CENSUS_2011_AGE)
+        required.update(f"vse{key}{suffix}" for key in CENSUS_2011_DWELLINGS)
+
+    def reject(line, code, reason, *, check="census_2011_row_rejected"):
+        if issues is not None:
+            issues.append(
+                {
+                    "check": check,
+                    "source_id": "csu_sldb_2011_domybyty",
+                    "municipality_code": code,
+                    "line": line,
+                    "reason": reason,
+                    "status": "rejected",
+                }
+            )
+
+    try:
+        archive = ZipFile(path)
+    except (BadZipFile, OSError) as error:
+        raise ValueError("Invalid SLDB 2011 houses/dwellings ZIP archive") from error
+    rows = []
     with (
-        ZipFile(path) as archive,
+        archive,
         TextIOWrapper(archive.open("SLDB_DOMYBYTY.CSV"), encoding="cp1250") as stream,
     ):
-        for row in csv.DictReader(stream):
-            code = row["uzkod"]
-            if (row["uzcis"], code) not in geography:
+        reader = csv.DictReader(stream)
+        if not required <= set(reader.fieldnames or ()):
+            raise ValueError("SLDB 2011 houses/dwellings archive lacks expected columns")
+        optional_total_houses = all(
+            f"vse711{suffix}" in (reader.fieldnames or ()) for suffix in suffixes
+        )
+        for line, row in enumerate(reader, 2):
+            code = row.get("uzkod", "")
+            if (row.get("uzcis"), code) not in geography:
                 continue
-            for suffix, building_type in CENSUS_TYPES.items():
-                occupied = number(row[f"vse712{suffix}"])
+            rows.append((line, code, row))
+    # Quarantine any municipality appearing more than once before emitting observations.
+    by_code = defaultdict(list)
+    for item in rows:
+        by_code[item[1]].append(item)
+    for code, items in by_code.items():
+        if len(items) > 1:
+            reject(
+                items[0][0],
+                code,
+                f"duplicate_municipality_rows:{len(items)}",
+                check="census_2011_duplicate_municipality",
+            )
+    for line, code, row in rows:
+        if len(by_code[code]) > 1:
+            continue
+        if not re.fullmatch(r"[0-9]{6}", code):
+            reject(line, code, "invalid_municipality_code")
+            continue
+        try:
+            values = {
+                name: number(row[name])
+                for name in required - {"typuz_naz", "nazev", "uzcis", "uzkod"}
+            }
+        except ValueError:
+            reject(line, code, "invalid_count_value")
+            continue
+        if optional_total_houses:
+            for suffix in suffixes:
+                values[f"vse711{suffix}"] = number(row[f"vse711{suffix}"])
+        invalid_reason = None
+        # Supported additive identities across exclusive building/dwelling types.
+        occupied_houses = values["vse7121"]
+        type_houses = [values[f"vse712{suffix}"] for suffix in ("2", "3", "4")]
+        if (
+            occupied_houses is not None
+            and all(value is not None for value in type_houses)
+            and occupied_houses != sum(type_houses)
+        ):
+            invalid_reason = "occupied_house_type_total_mismatch"
+        occupied_dwellings = values["vse8111"]
+        type_dwellings = [values[f"vse811{suffix}"] for suffix in ("2", "3", "4")]
+        if (
+            invalid_reason is None
+            and occupied_dwellings is not None
+            and all(value is not None for value in type_dwellings)
+            and occupied_dwellings != sum(type_dwellings)
+        ):
+            invalid_reason = "occupied_dwelling_type_total_mismatch"
+        if invalid_reason is None and optional_total_houses:
+            total_houses = values["vse7111"]
+            all_type_houses = [values[f"vse711{suffix}"] for suffix in ("2", "3", "4")]
+            if (
+                total_houses is not None
+                and all(value is not None for value in all_type_houses)
+                and total_houses != sum(all_type_houses)
+            ):
+                invalid_reason = "house_type_total_mismatch"
+            elif (
+                total_houses is not None
+                and occupied_houses is not None
+                and occupied_houses > total_houses
+            ):
+                invalid_reason = "occupied_houses_exceed_total_houses"
+            else:
+                for suffix in suffixes:
+                    total = values[f"vse711{suffix}"]
+                    occupied = values[f"vse712{suffix}"]
+                    if total is not None and occupied is not None and occupied > total:
+                        invalid_reason = "occupied_houses_exceed_total_houses"
+                        break
+        if invalid_reason is None:
+            for suffix in suffixes:
+                occupied = values[f"vse712{suffix}"]
                 bands = {
-                    period: number(row[f"vse{key}{suffix}"])
-                    for key, period in CENSUS_2011_AGE.items()
+                    period: values[f"vse{key}{suffix}"] for key, period in CENSUS_2011_AGE.items()
                 }
-                if occupied is not None and all(n is not None for n in bands.values()):
-                    residual = occupied - sum(bands.values())
-                    if residual < 0:
-                        raise ValueError(f"2011 building ages exceed occupied stock for {code}")
-                    bands["Nezjištěno – residual"] = residual
-                for period, count in bands.items():
-                    ages.append(
-                        {
-                            **attribute_row(
-                                code,
-                                source,
-                                "occupied_building",
-                                "construction_or_reconstruction_period",
-                                period,
-                                count,
-                                denominator=occupied,
-                                status="calculated" if "residual" in period else "observed",
-                            ),
-                            "building_type": building_type,
-                        }
-                    )
-                denominator = number(row[f"vse811{suffix}"])
-                for key, (metric, category) in CENSUS_2011_DWELLINGS.items():
-                    characteristics.append(
-                        {
-                            **attribute_row(
-                                code,
-                                source,
-                                "occupied_dwelling",
-                                metric,
-                                category,
-                                number(row[f"vse{key}{suffix}"]),
-                                denominator=denominator,
-                            ),
-                            "building_type": building_type,
-                        }
-                    )
+                if (
+                    occupied is not None
+                    and all(value is not None for value in bands.values())
+                    and sum(bands.values()) > occupied
+                ):
+                    invalid_reason = "building_age_bands_exceed_occupied_stock"
+                    break
+                denominator = values[f"vse811{suffix}"]
+                if denominator is not None:
+                    for keys, reason in (
+                        (("812", "813", "814", "815"), "tenure_category_exceeds_denominator"),
+                        (("816", "817", "818", "819", "8110"), "room_category_exceeds_denominator"),
+                    ):
+                        counts = [
+                            values[f"vse{key}{suffix}"]
+                            for key in keys
+                            if values[f"vse{key}{suffix}"] is not None
+                        ]
+                        if any(count > denominator for count in counts):
+                            invalid_reason = reason
+                            break
+                        if sum(counts) > denominator:
+                            invalid_reason = reason.replace(
+                                "exceeds_denominator", "sum_exceeds_denominator"
+                            )
+                            break
+                    if invalid_reason:
+                        break
+        if invalid_reason:
+            reject(line, code, invalid_reason)
+            continue
+        for suffix, building_type in CENSUS_TYPES.items():
+            occupied = values[f"vse712{suffix}"]
+            bands = {period: values[f"vse{key}{suffix}"] for key, period in CENSUS_2011_AGE.items()}
+            if occupied is not None and all(n is not None for n in bands.values()):
+                residual = occupied - sum(bands.values())
+                if residual < 0:
+                    reject(line, code, "building_age_bands_exceed_occupied_stock")
+                    ages[:] = [item for item in ages if item["municipality_code"] != code]
+                    characteristics[:] = [
+                        item for item in characteristics if item["municipality_code"] != code
+                    ]
+                    break
+                bands["Nezjištěno – residual"] = residual
+            for period, count in bands.items():
+                ages.append(
+                    {
+                        **attribute_row(
+                            code,
+                            source,
+                            "occupied_building",
+                            "construction_or_reconstruction_period",
+                            period,
+                            count,
+                            denominator=occupied,
+                            status="calculated" if "residual" in period else "observed",
+                        ),
+                        "building_type": building_type,
+                    }
+                )
+            denominator = values[f"vse811{suffix}"]
+            for key, (metric, category) in CENSUS_2011_DWELLINGS.items():
+                characteristics.append(
+                    {
+                        **attribute_row(
+                            code,
+                            source,
+                            "occupied_dwelling",
+                            metric,
+                            category,
+                            values[f"vse{key}{suffix}"],
+                            denominator=denominator,
+                        ),
+                        "building_type": building_type,
+                    }
+                )
     return characteristics, ages
 
 
@@ -179,6 +392,8 @@ def xml_root(path):
 
 def vfr_codes(path):
     data = xml_root(path).find("./{*}Data")
+    if data is None:
+        raise ValueError("Missing VFR Data container in codelist archive")
     output = {}
     for field, collection in CODELISTS.items():
         rows = data.find(f"{{*}}{collection}")
@@ -195,7 +410,32 @@ def coordinates(text):
     return list(zip(values[::2], values[1::2], strict=True))
 
 
-def vfr_geometry(element):
+def _repair_footprint(poly):
+    from shapely import make_valid
+
+    repaired = make_valid(poly)
+    if repaired is None or repaired.is_empty or not repaired.is_valid:
+        return None
+    if repaired.geom_type in {"Polygon", "MultiPolygon"}:
+        return repaired
+    if repaired.geom_type == "GeometryCollection":
+        polygons = [
+            part for part in repaired.geoms if part.geom_type in {"Polygon", "MultiPolygon"}
+        ]
+        if not polygons:
+            return None
+        from shapely import union_all
+
+        merged = union_all(polygons)
+        if merged.geom_type in {"Polygon", "MultiPolygon"} and merged.is_valid:
+            return merged
+        return None
+    return None
+
+
+def vfr_geometry(element, *, repair=False):
+    from shapely import Point, Polygon, union_all
+
     geom = element.find("{*}Geometrie")
     if geom is None:
         return None, None, "footprint_missing"
@@ -210,6 +450,7 @@ def vfr_geometry(element):
     if surface.find(".//{*}ArcString") is not None:
         return position, None, "curved_footprint_excluded"
     polygons = []
+    repaired = False
     for poly in surface.findall(".//{*}Polygon"):
         outside = poly.findtext("./{*}exterior/{*}LinearRing/{*}posList")
         if outside is None or poly.find(".//{*}Ring") is not None:
@@ -219,23 +460,47 @@ def vfr_geometry(element):
         ]
         p = Polygon(coordinates(outside), holes)
         if not p.is_valid:
-            return position, None, "invalid_footprint_excluded"
-        polygons.append(p)
-    return (
-        position,
-        union_all(polygons) if polygons else None,
-        ("verified_polygon" if polygons else "footprint_missing"),
+            if not repair:
+                return position, None, "invalid_footprint_excluded"
+            fixed = _repair_footprint(p)
+            if fixed is None:
+                return position, None, "invalid_footprint_excluded"
+            polygons.append(fixed)
+            repaired = True
+        else:
+            polygons.append(p)
+    status = (
+        "repaired_footprint"
+        if repaired and polygons
+        else "verified_polygon"
+        if polygons
+        else "footprint_missing"
     )
+    return position, union_all(polygons) if polygons else None, status
 
 
-def vfr_buildings(path, codes, geometry=False):
+def vfr_buildings(path, codes, geometry=False, *, repair=False, quarantine=False, issues=None):
     data = xml_root(path).find("./{*}Data/{*}StavebniObjekty")
+    if data is None:
+        raise ValueError("Missing VFR StavebniObjekty data container")
     buildings = []
     seen = set()
+    duplicates = set()
+    duplicate_skips = 0
+    missing_ids = 0
     for element in data:
         identifier = element.findtext("{*}Kod")
-        if not identifier or identifier in seen:
-            raise ValueError("Missing or repeated VFR building identifier")
+        if not identifier:
+            if not quarantine:
+                raise ValueError("Missing or repeated VFR building identifier")
+            missing_ids += 1
+            continue
+        if identifier in seen:
+            if not quarantine:
+                raise ValueError("Missing or repeated VFR building identifier")
+            duplicates.add(identifier)
+            duplicate_skips += 1
+            continue
         seen.add(identifier)
         fields = {}
         for attribute, definitions in codes.items():
@@ -245,7 +510,7 @@ def vfr_buildings(path, codes, geometry=False):
             name = definitions.get(raw)
             fields[attribute] = None if name and name.casefold().startswith("nezji") else name
         point, footprint, geometry_status = (
-            vfr_geometry(element) if geometry else (None, None, "not_loaded")
+            vfr_geometry(element, repair=repair) if geometry else (None, None, "not_loaded")
         )
         buildings.append(
             dict(
@@ -264,6 +529,32 @@ def vfr_buildings(path, codes, geometry=False):
                 **fields,
             )
         )
+    if quarantine and (duplicates or missing_ids):
+        before = len(buildings)
+        buildings = [item for item in buildings if item["id"] not in duplicates]
+        removed_duplicates = before - len(buildings)
+        if issues is not None:
+            if duplicates:
+                issues.append(
+                    {
+                        "check": "duplicate_building_id_quarantined",
+                        "layer": "vfr_buildings",
+                        "status": "rejected",
+                        "affected_count": removed_duplicates + duplicate_skips,
+                        "distinct_keys": len(duplicates),
+                        "detail": "VFR buildings with repeated Kod quarantined",
+                    }
+                )
+            if missing_ids:
+                issues.append(
+                    {
+                        "check": "missing_building_id_excluded",
+                        "layer": "vfr_buildings",
+                        "status": "rejected",
+                        "affected_count": missing_ids,
+                        "detail": "VFR buildings without Kod excluded",
+                    }
+                )
     return buildings
 
 

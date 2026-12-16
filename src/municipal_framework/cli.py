@@ -102,6 +102,626 @@ def main(argv=None):
         action="store_true",
         help="Evaluate three-year forecasts from historical origins; requires --to",
     )
+    fin = commands.add_parser(
+        "finance", help="Acquire and analyse public Czech municipal finance data"
+    )
+    fin.add_argument("municipality", help="Official name or six-digit municipality code")
+    fin.add_argument("--district", help="Resolve equally named municipalities")
+    fin.add_argument(
+        "--from",
+        type=int,
+        default=2010,
+        dest="first",
+        help="First observation year (default: 2010)",
+    )
+    fin.add_argument(
+        "--through",
+        type=int,
+        default=date.today().year - 1,
+        dest="last",
+        help="Last complete observation year (default: last complete calendar year)",
+    )
+    fin.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/finance"),
+        help="Run workspace (default: runs/finance in current directory)",
+    )
+    fin.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-finance"),
+        help="Source cache (default: .municipal-cache/cz-finance in current directory)",
+    )
+    fin.add_argument(
+        "--classification",
+        type=Path,
+        help="Versioned functional classification YAML (default: packaged configuration)",
+    )
+    fin.add_argument(
+        "--peers",
+        default="auto",
+        help=(
+            "Peer selection: 'auto' adaptive size band (default), 'none', or "
+            "comma-separated municipality codes/names"
+        ),
+    )
+    fin.add_argument(
+        "--peer-min",
+        type=int,
+        help="Optional lower population bound for automatic peers (requires --peer-max)",
+    )
+    fin.add_argument(
+        "--peer-max",
+        type=int,
+        help="Optional upper population bound for automatic peers (requires --peer-min)",
+    )
+    fin_operation = fin.add_mutually_exclusive_group()
+    fin_operation.add_argument(
+        "--offline", action="store_true", help="Use verified cached objects only"
+    )
+    fin_operation.add_argument(
+        "--refresh", action="store_true", help="Fetch new MONITOR and ČSÚ vintages"
+    )
+    rud = commands.add_parser(
+        "rud",
+        help="Calculate municipal tax-sharing (RUD) shares from official decree parameters",
+    )
+    rud.add_argument("municipality", help="Official name or six-digit municipality code")
+    rud.add_argument("--district", help="Resolve equally named municipalities")
+    rud.add_argument(
+        "--from",
+        type=int,
+        default=2024,
+        dest="first",
+        help="First observation year (default: 2024)",
+    )
+    rud.add_argument(
+        "--through",
+        type=int,
+        default=date.today().year - 1,
+        dest="last",
+        help="Last complete calendar year (default: last complete calendar year)",
+    )
+    rud.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/rud"),
+        help="Run workspace (default: runs/rud in current directory)",
+    )
+    rud.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-finance"),
+        help="Shared source cache (default: .municipal-cache/cz-finance)",
+    )
+    rud.add_argument(
+        "--parameters",
+        type=Path,
+        help="Versioned RUD legislative parameters YAML (default: packaged configuration)",
+    )
+    rud.add_argument(
+        "--as-of",
+        type=date.fromisoformat,
+        help="As-of date YYYY-MM-DD for statutory calculations (default: today)",
+    )
+    rud_operation = rud.add_mutually_exclusive_group()
+    rud_operation.add_argument(
+        "--offline", action="store_true", help="Use verified cached objects only"
+    )
+    rud_operation.add_argument(
+        "--refresh", action="store_true", help="Fetch new official decree and pool vintages"
+    )
+    fiscal = commands.add_parser(
+        "fiscal",
+        help="Conditional fiscal implications of validated demographic scenarios",
+    )
+    fiscal.add_argument("municipality", help="Official name or six-digit municipality code")
+    fiscal.add_argument("--district", help="Resolve equally named municipalities")
+    fiscal.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root containing validated runs (default: runs)",
+    )
+    fiscal.add_argument("--demography-run", type=Path, help="Explicit validated demography run")
+    fiscal.add_argument("--finance-run", type=Path, help="Explicit validated finance run")
+    fiscal.add_argument("--rud-run", type=Path, help="Explicit validated RUD run")
+    fiscal.add_argument(
+        "--to",
+        type=int,
+        help=(
+            "Requested final fiscal/projection year; selects a compatible demography "
+            "run and clips its projection to this year"
+        ),
+    )
+    fiscal.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-finance"),
+        help="Shared verified source cache (default: .municipal-cache/cz-finance)",
+    )
+    fiscal.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/fiscal"),
+        help="Run workspace (default: runs/fiscal)",
+    )
+    fiscal.add_argument(
+        "--tax-base-growth",
+        type=float,
+        action="append",
+        help=(
+            "Hypothetical annual real national tax-base growth sensitivity in percent; "
+            "repeatable (default sensitivities: -1, +1; baseline 0 is always included)"
+        ),
+    )
+    fiscal.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use existing validated runs and verified cached source objects only",
+    )
+    housing = commands.add_parser(
+        "housing",
+        help="Autonomous historical housing and residential development analysis",
+    )
+    housing.add_argument("municipality", help="Official name or six-digit municipality code")
+    housing.add_argument("--district", help="Resolve equally named municipalities")
+    housing.add_argument("--from", dest="first", type=int, default=2010,
+                         help="First analysis year (default: 2010)")
+    housing.add_argument("--through", type=int, default=None,
+                         help="Last complete observation year (default: latest complete year)")
+    housing.add_argument("--out", type=Path, default=Path("runs/housing"),
+                         help="Run workspace (default: runs/housing)")
+    housing.add_argument("--cache", type=Path, default=Path(".municipal-cache/cz-housing"),
+                         help="Housing source cache (default: .municipal-cache/cz-housing)")
+    housing.add_argument("--demography-cache", type=Path,
+                         default=Path(".municipal-cache/cz-demography"),
+                         help="Shared demography source cache")
+    housing.add_argument("--peers", default="auto",
+                         help="Peer selection: auto, none or comma-separated municipalities")
+    housing.add_argument("--peer-min", type=int, help="Lower population band")
+    housing.add_argument("--peer-max", type=int, help="Upper population band")
+    housing.add_argument("--period", action="append", dest="periods",
+                         help="Cumulative period START-END; repeatable")
+    housing.add_argument("--offline", action="store_true",
+                         help="Use verified cached objects only")
+    housing.add_argument("--refresh", action="store_true",
+                         help="Fetch new source vintages")
+    spatial = commands.add_parser(
+        "spatial",
+        help="Autonomous spatial analysis of existing municipal land and settlement structure",
+    )
+    spatial.add_argument("municipality", help="Official name or six-digit municipality code")
+    spatial.add_argument("--district", help="Resolve equally named municipalities")
+    spatial.add_argument(
+        "--snapshot",
+        help="Optional spatial reference date YYYY-MM-DD for archived VFR/ÚHDP selection",
+    )
+    spatial.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/spatial"),
+        help="Run workspace (default: runs/spatial)",
+    )
+    spatial.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-spatial"),
+        help="Spatial source cache (default: .municipal-cache/cz-spatial)",
+    )
+    spatial.add_argument(
+        "--grid-size-m",
+        type=float,
+        help="Gross density grid cell size in metres (default: 200)",
+    )
+    spatial.add_argument(
+        "--grid-min-buildings",
+        type=int,
+        help="Minimum residential buildings per eligible grid cell (default: 4)",
+    )
+    spatial.add_argument(
+        "--grid-min-dwelling-coverage",
+        type=float,
+        help="Minimum observed dwelling-attribute coverage in eligible cell, 0-1 (default: 0.9)",
+    )
+    spatial.add_argument(
+        "--grid-family-threshold",
+        type=float,
+        help="Family-dominant cell share threshold, 0-1 (default: 0.8)",
+    )
+    spatial.add_argument(
+        "--core-density-threshold",
+        type=float,
+        help="Morphological core recorded dwellings per gross grid hectare (default: 10)",
+    )
+    spatial.add_argument(
+        "--dominant-settlement-share",
+        type=float,
+        help="Dominant municipality-part share threshold, 0-1 (default: 0.6)",
+    )
+    spatial_operation = spatial.add_mutually_exclusive_group()
+    spatial_operation.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use verified cached objects and discovery indexes only",
+    )
+    spatial_operation.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Refresh source discovery and archives",
+    )
+    planning = commands.add_parser(
+        "spatial-planning",
+        aliases=["spatial-plans", "spatial-constraints"],
+        help=(
+            "Autonomous land-use plan metadata, documented local plan/regulation "
+            "adapters and official spatial constraint intersection analysis"
+        ),
+    )
+    planning.add_argument(
+        "municipality", help="Official name or six-digit municipality code"
+    )
+    planning.add_argument("--district", help="Resolve equally named municipalities")
+    planning.add_argument(
+        "--as-of",
+        dest="as_of",
+        help="As-of date YYYY-MM-DD for effective plan versions and BPEJ validity (default: today)",
+    )
+    planning.add_argument(
+        "--spatial-run",
+        type=Path,
+        help="Explicit validated phase 8A spatial run workspace (containing checkpoint.json)",
+    )
+    planning.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root for discovering/acquiring a validated phase 8A spatial run",
+    )
+    planning.add_argument(
+        "--plan-data",
+        type=Path,
+        help="Documented local plan adapter GeoJSON/GeoPackage with explicit effective geometry",
+    )
+    planning.add_argument(
+        "--regulations",
+        type=Path,
+        help="Optional documented local regulations adapter JSON or CSV",
+    )
+    planning.add_argument(
+        "--constraint-data",
+        type=Path,
+        action="append",
+        help="Optional documented local constraint adapter GeoJSON or GeoPackage; repeatable",
+    )
+    planning.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/spatial-planning"),
+        help="Run workspace (default: runs/spatial-planning)",
+    )
+    planning.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache/cz-spatial"),
+        help="Shared spatial source cache (default: .municipal-cache/cz-spatial)",
+    )
+    planning_operation = planning.add_mutually_exclusive_group()
+    planning_operation.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use verified cached objects and discovery pins only",
+    )
+    planning_operation.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Refresh planning and constraint source queries",
+    )
+    capacity = commands.add_parser(
+        "spatial-capacity",
+        help=(
+            "Autonomous residential development capacity analysis and comparison "
+            "with validated conditional housing-demand scenarios"
+        ),
+    )
+    capacity.add_argument(
+        "municipality", help="Official name or six-digit municipality code"
+    )
+    capacity.add_argument("--district", help="Resolve equally named municipalities")
+    capacity.add_argument(
+        "--spatial-run",
+        type=Path,
+        help="Explicit validated phase 8A spatial run workspace",
+    )
+    capacity.add_argument(
+        "--planning-run",
+        type=Path,
+        help="Explicit validated phase 8B spatial-planning run workspace",
+    )
+    capacity.add_argument(
+        "--housing-demand-run",
+        type=Path,
+        help=(
+            "Explicit validated housing-demand run workspace (optional for capacity; "
+            "comparison unavailable without it)"
+        ),
+    )
+    capacity.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root for discovering validated dependency runs (default: runs)",
+    )
+    capacity.add_argument(
+        "--assumptions",
+        type=Path,
+        help="Optional versioned capacity scenario assumptions JSON",
+    )
+    capacity.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/spatial-capacity"),
+        help="Run workspace (default: runs/spatial-capacity)",
+    )
+    capacity.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use validated local dependency runs without network acquisition",
+    )
+    housing_demand = commands.add_parser(
+        "housing-demand",
+        help="Conditional housing demand and residential development scenarios",
+    )
+    housing_demand.add_argument(
+        "municipality", help="Official name or six-digit municipality code"
+    )
+    housing_demand.add_argument("--district", help="Resolve equally named municipalities")
+    housing_demand.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root containing validated demography and housing runs (default: runs)",
+    )
+    housing_demand.add_argument(
+        "--demography-run", type=Path, help="Explicit validated demography projection run"
+    )
+    housing_demand.add_argument(
+        "--housing-run", type=Path, help="Explicit validated autonomous housing run"
+    )
+    housing_demand.add_argument(
+        "--to",
+        type=int,
+        help=(
+            "Requested final projection year; selects compatible demography run "
+            "and clips projection"
+        ),
+    )
+    housing_demand.add_argument(
+        "--assumptions",
+        type=Path,
+        help="Optional JSON file with assumptions, profiles, stock scenarios and sensitivities",
+    )
+    housing_demand.add_argument(
+        "--population-target",
+        type=float,
+        action="append",
+        dest="population_targets",
+        help="Optional user-defined population target at horizon; repeatable",
+    )
+    housing_demand.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/housing-demand"),
+        help="Run workspace (default: runs/housing-demand)",
+    )
+    housing_demand.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use existing validated runs and verified local sources only",
+    )
+    compose = commands.add_parser(
+        "compose",
+        aliases=["cross-domain"],
+        help=(
+            "Compose validated autonomous municipal analysis domains with "
+            "explicit consistency checks"
+        ),
+    )
+    compose.add_argument("municipality", help="Official name or six-digit municipality code")
+    compose.add_argument("--district", help="Resolve equally named municipalities")
+    compose.add_argument(
+        "--domains",
+        default=None,
+        help=(
+            "Comma-separated domains: demography,finance,rud,housing,fiscal,housing-demand,"
+            "spatial,spatial-planning,spatial-capacity or all (default: all). Required "
+            "dependencies are added automatically."
+        ),
+    )
+    compose.add_argument(
+        "--domain",
+        action="append",
+        dest="domain",
+        help="Single domain to compose; repeatable. Combined with --domains when both are used.",
+    )
+    compose.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root containing validated domain runs (default: runs)",
+    )
+    compose.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/composition"),
+        help="Composition run workspace (default: runs/composition)",
+    )
+    compose.add_argument(
+        "--to",
+        type=int,
+        help=(
+            "Requested final effective horizon; required for fiscal/housing-demand "
+            "composition in a clean workspace when no projection run exists"
+        ),
+    )
+    compose.add_argument(
+        "--from",
+        dest="first",
+        type=int,
+        help="Requested first observation year; actual coverage omissions are disclosed",
+    )
+    compose.add_argument(
+        "--through",
+        type=int,
+        help="Requested last observation year; actual coverage omissions are disclosed",
+    )
+    compose.add_argument(
+        "--as-of", dest="as_of", help="As-of date YYYY-MM-DD for statutory RUD acquisition"
+    )
+    compose.add_argument(
+        "--offline",
+        action="store_true",
+        help=(
+            "Reuse existing validated runs and verified local sources only; "
+            "do not acquire missing domains"
+        ),
+    )
+    compose.add_argument(
+        "--refresh", action="store_true", help="Refresh sources for newly acquired domains"
+    )
+    compose.add_argument(
+        "--no-execute-missing",
+        action="store_false",
+        dest="execute_missing",
+        default=True,
+        help="Disable automatic execution of missing compatible domain runs",
+    )
+    compose.add_argument(
+        "--assumptions",
+        type=Path,
+        help="Optional JSON assumptions file forwarded to housing-demand",
+    )
+    compose.add_argument(
+        "--population-target",
+        type=float,
+        action="append",
+        dest="population_targets",
+        help="Optional housing-demand population target at horizon; repeatable",
+    )
+    compose.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".municipal-cache"),
+        help="Shared cache root (default: .municipal-cache)",
+    )
+    compose.add_argument("--demography-cache", type=Path, help="Demography source cache override")
+    compose.add_argument("--finance-cache", type=Path, help="Finance/RUD source cache override")
+    compose.add_argument("--housing-cache", type=Path, help="Housing source cache override")
+    compose.add_argument(
+        "--spatial-cache",
+        type=Path,
+        help="Spatial source cache override (default: CACHE/cz-spatial)",
+    )
+    compose.add_argument(
+        "--snapshot",
+        help="Optional spatial reference date YYYY-MM-DD for archived VFR/ÚHDP selection",
+    )
+    compose.add_argument(
+        "--planning-as-of",
+        dest="planning_as_of",
+        help=(
+            "As-of date YYYY-MM-DD for effective plan versions and BPEJ validity "
+            "(default: --as-of or today)"
+        ),
+    )
+    compose.add_argument(
+        "--plan-data",
+        type=Path,
+        help="Documented local plan adapter GeoJSON/GeoPackage forwarded to spatial-planning",
+    )
+    compose.add_argument(
+        "--regulations",
+        type=Path,
+        help="Documented local planning regulations adapter JSON/CSV forwarded to spatial-planning",
+    )
+    compose.add_argument(
+        "--constraint-data",
+        type=Path,
+        action="append",
+        help=(
+            "Documented local constraint adapter GeoJSON/GeoPackage forwarded to "
+            "spatial-planning; repeatable"
+        ),
+    )
+    compose.add_argument(
+        "--capacity-assumptions",
+        type=Path,
+        help="Optional versioned capacity scenario assumptions JSON forwarded to spatial-capacity",
+    )
+    compose.add_argument(
+        "--capacity-demand-comparison",
+        action="store_true",
+        help=(
+            "Request capacity comparison against housing-demand and include its "
+            "dependency closure"
+        ),
+    )
+    compose.add_argument(
+        "--grid-size-m", type=float, help="Spatial gross density grid cell size in metres"
+    )
+    compose.add_argument(
+        "--grid-min-buildings", type=int, help="Spatial minimum residential buildings per cell"
+    )
+    compose.add_argument(
+        "--grid-min-dwelling-coverage",
+        type=float,
+        help="Spatial minimum observed dwelling-attribute coverage in cell",
+    )
+    compose.add_argument(
+        "--grid-family-threshold", type=float, help="Spatial family-dominant cell share threshold"
+    )
+    compose.add_argument(
+        "--core-density-threshold", type=float, help="Spatial morphological core density threshold"
+    )
+    compose.add_argument(
+        "--dominant-settlement-share",
+        type=float,
+        help="Spatial dominant municipality-part share threshold",
+    )
+    compose.add_argument(
+        "--peers",
+        default="auto",
+        help=(
+            "Finance peer selection for an automatically acquired finance run: "
+            "'auto' adaptive band (default), 'none', or comma-separated codes/names"
+        ),
+    )
+    compose.add_argument(
+        "--peer-min", type=int, help="Lower population bound for automatic finance peers"
+    )
+    compose.add_argument(
+        "--peer-max", type=int, help="Upper population bound for automatic finance peers"
+    )
+    compose.add_argument("--demography-run", type=Path, help="Explicit validated demography run")
+    compose.add_argument("--finance-run", type=Path, help="Explicit validated finance run")
+    compose.add_argument("--rud-run", type=Path, help="Explicit validated RUD run")
+    compose.add_argument("--housing-run", type=Path, help="Explicit validated housing run")
+    compose.add_argument("--fiscal-run", type=Path, help="Explicit validated fiscal scenario run")
+    compose.add_argument(
+        "--housing-demand-run", type=Path, help="Explicit validated housing-demand run"
+    )
+    compose.add_argument(
+        "--spatial-run", type=Path, help="Explicit validated phase 8A spatial run"
+    )
+    compose.add_argument(
+        "--spatial-planning-run",
+        type=Path,
+        help="Explicit validated phase 8B spatial-planning run",
+    )
+    compose.add_argument(
+        "--spatial-capacity-run", type=Path, help="Explicit validated phase 8C spatial-capacity run"
+    )
     paper = commands.add_parser("publish")
     paper.add_argument("profile", type=Path)
     paper.add_argument("--analysis", type=Path, required=True)
@@ -153,6 +773,254 @@ def main(argv=None):
                 backtest=args.backtest,
             )
         except ValueError as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "finance":
+        from municipal_framework.finance import run as finance
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = finance(
+                args.municipality,
+                district=args.district,
+                first=args.first,
+                last=args.last,
+                out=args.out,
+                cache=args.cache,
+                offline=args.offline,
+                refresh=args.refresh,
+                classification=args.classification,
+                peers=args.peers,
+                peer_min=args.peer_min,
+                peer_max=args.peer_max,
+            )
+        except ValueError as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "rud":
+        from municipal_framework.rud import run as rud_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = rud_run(
+                args.municipality,
+                district=args.district,
+                first=args.first,
+                last=args.last,
+                out=args.out,
+                cache=args.cache,
+                offline=args.offline,
+                refresh=args.refresh,
+                parameters=args.parameters,
+                as_of=args.as_of,
+            )
+        except ValueError as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "fiscal":
+        from municipal_framework.fiscal_scenarios import run as fiscal_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = fiscal_run(
+                args.municipality,
+                district=args.district,
+                runs_root=args.runs_root,
+                out=args.out,
+                cache=args.cache,
+                demography_run=args.demography_run,
+                finance_run=args.finance_run,
+                rud_run=args.rud_run,
+                tax_base_growth=args.tax_base_growth,
+                offline=args.offline,
+                to=args.to,
+            )
+        except (ValueError, KeyError, OSError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "housing":
+        from municipal_framework.housing import run as housing_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = housing_run(
+                args.municipality,
+                district=args.district,
+                first=args.first,
+                through=args.through,
+                out=args.out,
+                cache=args.cache,
+                demography_cache=args.demography_cache,
+                peers=args.peers,
+                peer_min=args.peer_min,
+                peer_max=args.peer_max,
+                periods=args.periods,
+                offline=args.offline,
+                refresh=args.refresh,
+            )
+        except (ValueError, KeyError, OSError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command == "spatial":
+        from municipal_framework.spatial import run as spatial_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = spatial_run(
+                args.municipality,
+                district=args.district,
+                snapshot=args.snapshot,
+                out=args.out,
+                cache=args.cache,
+                offline=args.offline,
+                refresh=args.refresh,
+                grid_size_m=args.grid_size_m,
+                grid_min_buildings=args.grid_min_buildings,
+                grid_min_dwelling_coverage=args.grid_min_dwelling_coverage,
+                grid_family_threshold=args.grid_family_threshold,
+                core_density_threshold=args.core_density_threshold,
+                dominant_settlement_share=args.dominant_settlement_share,
+            )
+        except (ValueError, KeyError, OSError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command in {"spatial-planning", "spatial-plans", "spatial-constraints"}:
+        from municipal_framework.spatial_planning import run as spatial_planning_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = spatial_planning_run(
+                args.municipality,
+                district=args.district,
+                as_of=args.as_of,
+                spatial_run=args.spatial_run,
+                runs_root=args.runs_root,
+                out=args.out,
+                cache=args.cache,
+                plan_data=args.plan_data,
+                regulations=args.regulations,
+                constraint_data=args.constraint_data,
+                offline=args.offline,
+                refresh=args.refresh,
+            )
+        except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+        if result.get("state") == "validation_failed":
+            parser.exit(1, "spatial-planning validation_failed: hard validation checks failed\n")
+    elif args.command == "spatial-capacity":
+        from municipal_framework.spatial_capacity_workflow import run as spatial_capacity_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = spatial_capacity_run(
+                args.municipality,
+                district=args.district,
+                runs_root=args.runs_root,
+                out=args.out,
+                spatial_run=args.spatial_run,
+                planning_run=args.planning_run,
+                housing_demand_run=args.housing_demand_run,
+                assumptions=args.assumptions,
+                offline=args.offline,
+            )
+        except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+        if result.get("state") == "validation_failed":
+            parser.exit(1, "spatial-capacity validation_failed: hard validation checks failed\n")
+    elif args.command == "housing-demand":
+        from municipal_framework.housing_demand import run as housing_demand_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        assumptions = None
+        if args.assumptions is not None:
+            try:
+                assumptions = json.loads(args.assumptions.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as error:
+                parser.exit(2, f"Cannot read assumptions JSON: {error}\n")
+        try:
+            result, reused = housing_demand_run(
+                args.municipality,
+                district=args.district,
+                runs_root=args.runs_root,
+                out=args.out,
+                demography_run=args.demography_run,
+                housing_run=args.housing_run,
+                to=args.to,
+                assumptions=assumptions,
+                population_targets=args.population_targets,
+                offline=args.offline,
+            )
+        except (ValueError, KeyError, OSError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+    elif args.command in {"compose", "cross-domain"}:
+        from municipal_framework.composition import run as compose_run
+
+        assumptions = None
+        if args.assumptions is not None:
+            try:
+                assumptions = json.loads(args.assumptions.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as error:
+                parser.exit(2, f"Cannot read assumptions JSON: {error}\n")
+        domain_parts = []
+        if args.domains:
+            domain_parts.append(args.domains)
+        if args.domain:
+            domain_parts.extend(args.domain)
+        domain_request = domain_parts or "all"
+        overrides = {
+            "demography": args.demography_run,
+            "finance": args.finance_run,
+            "rud": args.rud_run,
+            "housing": args.housing_run,
+            "fiscal": args.fiscal_run,
+            "housing-demand": args.housing_demand_run,
+            "spatial": args.spatial_run,
+            "spatial-planning": args.spatial_planning_run,
+            "spatial-capacity": args.spatial_capacity_run,
+        }
+        try:
+            result, reused = compose_run(
+                args.municipality,
+                district=args.district,
+                domains=domain_request,
+                runs_root=args.runs_root,
+                out=args.out,
+                to=args.to,
+                first=args.first,
+                through=args.through,
+                overrides=overrides,
+                offline=args.offline,
+                refresh=args.refresh,
+                execute_missing=args.execute_missing,
+                assumptions=assumptions,
+                population_targets=args.population_targets,
+                as_of=args.as_of,
+                cache=args.cache,
+                demography_cache=args.demography_cache,
+                finance_cache=args.finance_cache,
+                housing_cache=args.housing_cache,
+                peers=args.peers,
+                peer_min=args.peer_min,
+                peer_max=args.peer_max,
+                snapshot=args.snapshot,
+                planning_as_of=args.planning_as_of,
+                plan_data=args.plan_data,
+                regulations=args.regulations,
+                constraint_data=args.constraint_data,
+                capacity_assumptions=args.capacity_assumptions,
+                capacity_demand_comparison=args.capacity_demand_comparison,
+                spatial_cache=args.spatial_cache,
+                grid_size_m=args.grid_size_m,
+                grid_min_buildings=args.grid_min_buildings,
+                grid_min_dwelling_coverage=args.grid_min_dwelling_coverage,
+                grid_family_threshold=args.grid_family_threshold,
+                core_density_threshold=args.core_density_threshold,
+                dominant_settlement_share=args.dominant_settlement_share,
+            )
+        except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
             parser.exit(2, f"{error}\n")
         print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
     elif args.command == "publish":

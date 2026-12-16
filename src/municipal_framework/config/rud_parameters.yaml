@@ -1,0 +1,368 @@
+# Versioned legislative parameters for Czech municipal tax-sharing revenue (RUD).
+# Each regime records the implementing decree, its exact legal validity period,
+# the decree that terminates it and the coefficients/reference dates verified
+# against the official decree and the applicable version of Act 243/2000 Sb.
+# A change to any value requires a new version and a separate code/config change.
+# Do not apply a regime outside its legal validity period or extrapolate current
+# legislation backwards. The 2026 regimes are permitted for as-of-date statutory
+# calculations; incomplete current-year financial observations are not final.
+version: "1.1.0"
+effective_from: "2023-09-01"
+legal_framework:
+  act: "Zákon č. 243/2000 Sb."
+  title: >-
+    Zákon č. 243/2000 Sb., o rozpočtovém určení výnosů některých daní územním
+    samosprávným celkům a některým státním fondům (zákon o rozpočtovém určení daní),
+    ve znění pozdějších předpisů
+  allocation_basis: >-
+    Podíl obce na sdílených daních se stanoví z počtu obyvatel, započtené výměry
+    katastrálních území (nejvýše 10 ha na obyvatele), přepočteného počtu dětí, žáků
+    a studentů ve školách zřizovaných obcí nebo dobrovolným svazkem obcí a
+    postupných přechodů; vybrané statutární město používá zvláštní koeficient.
+    Hlavní sdílená část představuje zákonný procentní podíl na národním hrubém
+    výnosu daně z přidané hodnoty, daně z příjmů fyzických osob ze závislé činnosti,
+    daně z příjmů fyzických osob vybírané srážkou, daně z příjmů fyzických osob
+    z přiznání (včetně paušální daně řešené stejným procentem) a daně z příjmů
+    právnických osob podle § 4 odst. 1 písm. b) až f) a i) zákona. Zaměstnanecký
+    podíl podle § 4 odst. 1 písm. h) je samostatných 1,5 % z celostátního hrubého
+    výnosu daně z příjmů fyzických osob ze závislé činnosti.
+  property_tax_note: >-
+    Daň z nemovitých věcí podle § 4 odst. 1 písm. a) je vlastním příjmem obce a není
+    součástí sdíleného hlavního ani zaměstnaneckého podílu; do modelové částky se
+    nezahrnuje. Koeficient velikostní kategorie podle zákona č. 338/1992 Sb.
+    (property_size_coefficient v původním modulu) není koeficientem rozpočtového
+    určení daní a v tomto výpočtu se nepoužívá.
+  parameter_provenance: >-
+    Hmotnosti, koeficienty měst, progresivní stupně, sazby sdílených daní a
+    zákonné referenční dny jsou v této konfiguraci kurátorované hodnoty. Při běhu
+    se ověřují proti připnutému znění zákona č. 243/2000 Sb. (veřejný konsolidovaný
+    text Zákony pro lidi; oficiální odkazy e-Sbírka jsou uvedeny v metadatech) a
+    proti oficiálním přílohám vyhlášek. Sazby daní a hmotnosti se z připnutého
+    zákona extrahují a porovnávají s očekávanými hodnotami; rozdíl je validační chyba.
+  act_versions:
+    - id: "act_243_2000_2021"
+      act_version_date: "2021-01-01"
+      valid_from: "2021-01-01"
+      valid_to: "2023-12-31"
+      source_url: "https://www.zakonyprolidi.cz/print/cs/2000-243/zneni-20210101.htm?sil=1"
+      official_reference_url: "https://e-sbirka.gov.cz/sb/2000/243/2021-01-01"
+      expected_weights:
+        area: "0.03"
+        population: "0.10"
+        pupils: "0.09"
+        progressive: "0.78"
+      expected_main_tax_share_rate: "0.2584"
+      expected_employment_tax_share_rate: "0.015"
+      expected_cadastral_cap_ha_per_resident: "10"
+    - id: "act_243_2000_2024"
+      act_version_date: "2024-01-01"
+      valid_from: "2024-01-01"
+      valid_to: "2024-12-31"
+      source_url: "https://www.zakonyprolidi.cz/print/cs/2000-243/zneni-20240101.htm?sil=1"
+      official_reference_url: "https://e-sbirka.gov.cz/sb/2000/243/2024-01-01"
+      expected_weights:
+        area: "0.03"
+        population: "0.10"
+        pupils: "0.09"
+        progressive: "0.78"
+      expected_main_tax_share_rate: "0.2492"
+      expected_employment_tax_share_rate: "0.015"
+      expected_cadastral_cap_ha_per_resident: "10"
+    - id: "act_243_2000_2025"
+      act_version_date: "2025-01-01"
+      valid_from: "2025-01-01"
+      valid_to: "2025-12-31"
+      source_url: "https://www.zakonyprolidi.cz/print/cs/2000-243/zneni-20250101.htm?sil=1"
+      official_reference_url: "https://e-sbirka.gov.cz/sb/2000/243/2025-01-01"
+      expected_weights:
+        area: "0.03"
+        population: "0.10"
+        pupils: "0.09"
+        progressive: "0.78"
+      expected_main_tax_share_rate: "0.2416"
+      expected_employment_tax_share_rate: "0.015"
+      expected_cadastral_cap_ha_per_resident: "10"
+    - id: "act_243_2000_2026_01"
+      act_version_date: "2026-01-01"
+      valid_from: "2026-01-01"
+      valid_to: "2026-08-28"
+      source_url: "https://www.zakonyprolidi.cz/print/cs/2000-243/zneni-20260101.htm?sil=1"
+      official_reference_url: "https://e-sbirka.gov.cz/sb/2000/243/2026-01-01"
+      expected_weights:
+        area: "0.0280"
+        population: "0.0932"
+        pupils: "0.1515"
+        progressive: "0.7273"
+      expected_main_tax_share_rate: "0.2593"
+      expected_employment_tax_share_rate: "0.015"
+      expected_cadastral_cap_ha_per_resident: "10"
+      expected_transitional_first_decree_dates:
+        higher_education_pupils: "2024-10-31"
+        pupils: "2024-09-30"
+        employees: "2024-12-01"
+        other: "2025-01-01"
+    - id: "act_243_2000_2026_09"
+      act_version_date: "2026-08-29"
+      valid_from: "2026-08-29"
+      valid_to: null
+      source_url: "https://www.zakonyprolidi.cz/print/cs/2000-243/zneni-20260829.htm?sil=1"
+      official_reference_url: "https://e-sbirka.gov.cz/sb/2000/243/2026-08-29"
+      expected_weights:
+        area: "0.0280"
+        population: "0.0932"
+        pupils: "0.1515"
+        progressive: "0.7273"
+      expected_main_tax_share_rate: "0.2593"
+      expected_employment_tax_share_rate: "0.015"
+      expected_cadastral_cap_ha_per_resident: "10"
+tax_year_regimes:
+  - year: 2023
+    act_version_id: "act_243_2000_2021"
+  - year: 2024
+    act_version_id: "act_243_2000_2024"
+  - year: 2025
+    act_version_id: "act_243_2000_2025"
+  - year: 2026
+    act_version_id: "act_243_2000_2026_01"
+    note: >-
+      Pro rok 2026 platí sazby a hmotnosti z verze účinné od 1. 1. 2026 i od
+      29. 8. 2026; národní daňové inkaso za nedokončený rok 2026 není v použitém
+      oficiálním zdroji k dispozici, proto se modelová částka pro rok 2026 neuvádí.
+cadastral_area_source:
+  source_id: "csu_cadastral_area"
+  dataset: >-
+    ČSÚ RSO03A – Struktura pozemků v obcích, ukazatel 4582 Výměra území (ha),
+    typ plochy 0 Celková výměra; roční stav k 31. 12. sledovaného roku.
+  year_mapping_note: >-
+    Pro připnutí k 1. 1. běžného roku se používá ročník RSO03A o rok starší
+    (stav k 31. 12. předchozího roku). U vyhlášky 145/2026 oficiální příloha
+    vykazuje výměru shodnou s ročníkem 2024, nikoli s pozdějším ročníkem 2025;
+    tento rozdíl se validuje a vykazuje jako omezení, nikoli skrývá.
+calculation_policy:
+  legal_validity_periods: true
+  as_of_date_supported: true
+  no_backward_or_forward_extrapolation: true
+  unsupported_period_note: >-
+    Výpočet se provede pouze pro období, která spadají do zákonné doby platnosti
+    ověřeného režimu a mají ověřený oficiální dokument vyhlášky a připnuté znění
+    zákona. Vyhláška č. 264/2023 Sb. nabyla účinnosti 1. 9. 2023 a byla zrušena
+    vyhláškou č. 250/2024 Sb. k 1. 9. 2024; vyhláška 250/2024 Sb. platila
+    1. 9. 2024-31. 8. 2025; vyhláška 301/2025 Sb. 1. 9.-31. 12. 2025;
+    vyhláška 511/2025 Sb. 1. 1.-31. 8. 2026; vyhláška 145/2026 Sb. od 1. 9. 2026
+    do odvolání, přičemž k datu výpočtu se období ořezává datem as-of. Období před
+    1. 9. 2023 nemají ověřený režim a nevypočítávají se. Současná legislativa se
+    nepřenáší zpětně na starší období a budoucí období se nedopočítávají.
+assumptions:
+  - "Zákonný podíl se počítá z oficiálních vstupů a procentního podílu v příloze roční vyhlášky; všechny řádky přílohy se před výpočtem validují (konečná nezáporná čísla, celočíselný počet obyvatel a zaměstnanců, strop 10 ha na obyvatele)."
+  - "Hlavní modelový daňový výnos = podíl obce v % / 100 × příslušná zákonná sazba daně (25,84 % pro rok 2023, 24,92 % pro rok 2024, 24,16 % pro rok 2025, 25,93 % pro rok 2026) × součet národních hrubých výnosů za kategorie DPH, DPFO ze závislé činnosti, DPFO srážková, DPFO z přiznání (včetně paušální daně) a DPPO z přiznání z oficiálního přehledu Finanční správy; roční národní výnos se pro dílčí období rozkládá rovnoměrně podle kalendářních dnů, což je výslovně označená aproximace."
+  - "Zaměstnanecký modelový výnos = zaměstnanecký podíl obce v % / 100 × 1,5 % × národní hrubý výnos DPFO ze závislé činnosti; hlavní a zaměstnanecký výnos se sčítají jen do označeného celku a nepoužívají se jako právní nárok."
+  - "Z národního základu se vylučují daň z nemovitých věcí (vlastní příjem obce), daň z neočekávaných zisků (není uvedena v § 4 odst. 1 zákona), silniční daň, spotřební daně, hazardní a loterijní odvody, sankce, pokuty, příslušenství a ostatní převody; agregátní soubor převodů obcím se jako modelový základ nepoužívá."
+  - "Jednotky národního přehledu jsou miliony Kč a převádějí se na Kč; roční součty se nepřičítají k měsíčním nebo dílčím datům, takže nedochází k dvojímu výpočtu."
+  - "Marginální efekt změny počtu obyvatel je částečný konečný rozdíl při nezměněném počtu obyvatel všech ostatních obcí; pro cap-binding obec se použije oficiální hrubá výměra katastrálního území, a pokud není dostupná nebo je nejistá, výsledek se označí jako nejistý s mezemi, nikoli jako přesný."
+  - "Pozorované roční daňové příjmy obce z MONITOR se vykazují odděleně po validovaném načtení přes společné pravidlo financí a nepoužívají se k ověření zákonného podílu."
+limitations:
+  - "Školní a zaměstnanecké vstupy jsou převzaty z oficiální přílohy vyhlášky; nezávislý externí zdroj pro jejich křížovou kontrolu nebyl v tomto kroku získán."
+  - "Hrubá katastrální výměra se ověřuje proti příloze; u vyhlášky 264/2023 vykazuje ročník RSO03A 2022 drobné historické rozdíly a u vyhlášky 145/2026 příloha odpovídá ročníku 2024 místo deklarovaného data k 1. 1. 2026. Tyto rozdíly jsou ve validaci a omezují přesnost cap-binding counterfactualů."
+  - "Modelové rozdělení ročního národního daňového výnosu na dílčí období podle dnů je aproximace; skutečné měsíční inkaso se může lišit. Model není právní nárok ani závazný rozpočtový výpočet."
+  - "Národní daňové inkaso za rok 2026 není v použitém oficiálním souboru k dispozici; pro období roku 2026 se vypočte zákonný podíl, ale modelový výnos zůstává prázdný. Pozorované roční příjmy za nedokončený běžný rok se nepovažují za konečné."
+  - "Pozorované daňové příjmy MONITOR jsou dostupné jen pro roky a účetní jednotky, které lze ověřit v UCJED a v ročním výpisu FINM; roční pozorování nelze bez dalších dat přiřadit dílčímu období jedné vyhlášky."
+  - "Znění zákona je připnuto z veřejného konsolidovaného portálu Zákony pro lidi s uvedením oficiálního odkazu e-Sbírka; relevantní sazby, hmotnosti a data se z něj extrahují a porovnávají s kurátorovanou konfigurací a oficiálními vyhláškami."
+  - "Výsledky neobsahují dlouhodobé fiskální projekce, RUD scénáře ani veřejnou publikaci."
+regimes:
+  - id: "rud-264-2023"
+    allocation_year: 2023
+    calculation_enabled: true
+    decree_number: "264/2023 Sb."
+    sb_year: 2023
+    sb_number: 264
+    source_adapter: "mf_html_xlsx"
+    decree_url: "https://mf.gov.cz/assets/attachments/2023-09-01_Vyhlaska-c-264-2023-Sb.pdf"
+    annex_url: "https://mf.gov.cz/assets/attachments/2023-09-01_Priloha-k-vyhlasce-c-264-2023-Sb.xlsx"
+    decree_effective_from: "2023-09-01"
+    valid_from: "2023-09-01"
+    valid_to: "2024-08-31"
+    terminated_by: "250/2024 Sb."
+    act_version_id: "act_243_2000_2021"
+    cadastral_area_source_year: 2022
+    weights:
+      area: "0.03"
+      population: "0.10"
+      pupils: "0.09"
+      progressive: "0.78"
+    city_factors:
+      "554782": "4.0641"
+      "582786": "2.2961"
+      "554821": "2.2961"
+      "554791": "2.2961"
+    progressive_steps:
+      - {lower: "0", upper: "50", multiplier: "1"}
+      - {lower: "50", upper: "2000", multiplier: "1.07"}
+      - {lower: "2000", upper: "30000", multiplier: "1.1523"}
+      - {lower: "30000", upper: null, multiplier: "1.3663"}
+    employment_tax_share_rate: "0.015"
+    total_other_municipalities_share_pct: "53.466792"
+    progressive_denominator_note: "9714289.9421"
+    reference_dates:
+      population: "2023-01-01"
+      area: "2023-01-01"
+      pupils: "2022-09-30"
+      employees: "2022-12-01"
+  - id: "rud-250-2024"
+    allocation_year: 2024
+    calculation_enabled: true
+    decree_number: "250/2024 Sb."
+    sb_year: 2024
+    sb_number: 250
+    source_adapter: "esbirka"
+    decree_effective_from: "2024-09-01"
+    valid_from: "2024-09-01"
+    valid_to: "2025-08-31"
+    terminated_by: "301/2025 Sb."
+    act_version_id: "act_243_2000_2024"
+    cadastral_area_source_year: 2023
+    weights:
+      area: "0.03"
+      population: "0.10"
+      pupils: "0.09"
+      progressive: "0.78"
+    city_factors:
+      "554782": "4.0641"
+      "582786": "2.2961"
+      "554821": "2.2961"
+      "554791": "2.2961"
+    progressive_steps:
+      - {lower: "0", upper: "50", multiplier: "1"}
+      - {lower: "50", upper: "2000", multiplier: "1.07"}
+      - {lower: "2000", upper: "30000", multiplier: "1.1523"}
+      - {lower: "30000", upper: null, multiplier: "1.3663"}
+    employment_tax_share_rate: "0.015"
+    total_other_municipalities_share_pct: "53.126355"
+    progressive_denominator_note: "9755424.8761"
+    reference_dates:
+      population: "2024-01-01"
+      area: "2024-01-01"
+      pupils: "2023-09-30"
+      employees: "2023-12-01"
+  - id: "rud-301-2025"
+    allocation_year: 2025
+    calculation_enabled: true
+    decree_number: "301/2025 Sb."
+    sb_year: 2025
+    sb_number: 301
+    source_adapter: "esbirka"
+    decree_effective_from: "2025-09-01"
+    valid_from: "2025-09-01"
+    valid_to: "2025-12-31"
+    terminated_by: "511/2025 Sb."
+    act_version_id: "act_243_2000_2025"
+    cadastral_area_source_year: 2024
+    weights:
+      area: "0.03"
+      population: "0.10"
+      pupils: "0.09"
+      progressive: "0.78"
+    city_factors:
+      "554782": "4.0641"
+      "582786": "2.2961"
+      "554821": "2.2961"
+      "554791": "2.2961"
+    progressive_steps:
+      - {lower: "0", upper: "50", multiplier: "1"}
+      - {lower: "50", upper: "2000", multiplier: "1.07"}
+      - {lower: "2000", upper: "30000", multiplier: "1.1523"}
+      - {lower: "30000", upper: null, multiplier: "1.3663"}
+    employment_tax_share_rate: "0.015"
+    total_other_municipalities_share_pct: "52.910155"
+    progressive_denominator_note: "9746162.1004"
+    reference_dates:
+      population: "2025-01-01"
+      area: "2025-01-01"
+      pupils: "2024-09-30"
+      employees: "2024-12-01"
+  - id: "rud-511-2025"
+    allocation_year: 2026
+    calculation_enabled: true
+    decree_number: "511/2025 Sb."
+    sb_year: 2025
+    sb_number: 511
+    source_adapter: "esbirka"
+    decree_effective_from: "2026-01-01"
+    valid_from: "2026-01-01"
+    valid_to: "2026-08-31"
+    terminated_by: "145/2026 Sb."
+    act_version_id: "act_243_2000_2026_01"
+    cadastral_area_source_year: 2024
+    uses_transitional_first_decree_dates: true
+    reference_dates_source: >-
+      Čl. VI bod 3 zákona č. 267/2025 Sb. (první vyhláška podle § 3 odst. 6 a
+      § 4 odst. 12 zákona od 1. 1. 2026): školní údaje k 30. 9. 2024, zaměstnanci
+      k 1. 12. 2024, ostatní údaje k 1. 1. 2025; přepočtený počet dětí, žáků a
+      studentů se podle bodu 4 doplňuje podle nařízení vlády pro rok 2026.
+    weights:
+      area: "0.0280"
+      population: "0.0932"
+      pupils: "0.1515"
+      progressive: "0.7273"
+    city_factors:
+      "554782": "4.0641"
+      "582786": "2.2961"
+      "554821": "2.2961"
+      "554791": "2.2961"
+    progressive_steps:
+      - {lower: "0", upper: "50", multiplier: "1"}
+      - {lower: "50", upper: "2000", multiplier: "1.07"}
+      - {lower: "2000", upper: "30000", multiplier: "1.1523"}
+      - {lower: "30000", upper: null, multiplier: "1.3663"}
+    employment_tax_share_rate: "0.015"
+    total_other_municipalities_share_pct: "52.910155"
+    progressive_denominator_note: "9746162.1004"
+    reference_dates:
+      population: "2025-01-01"
+      area: "2025-01-01"
+      pupils: "2024-09-30"
+      employees: "2024-12-01"
+  - id: "rud-145-2026"
+    allocation_year: 2026
+    calculation_enabled: true
+    decree_number: "145/2026 Sb."
+    sb_year: 2026
+    sb_number: 145
+    source_adapter: "esbirka"
+    decree_effective_from: "2026-09-01"
+    valid_from: "2026-09-01"
+    valid_to: null
+    terminated_by: null
+    act_version_id: "act_243_2000_2026_09"
+    cadastral_area_source_year: 2024
+    cadastral_area_source_note: >-
+      Oficiální příloha 145/2026 Sb. vykazuje u neomezených obcí výměru shodnou
+      s ročníkem RSO03A 2024 (stav k 31. 12. 2024), nikoli s ročníkem 2025;
+      jako základ counterfactualů se proto používá ročník 2024 a rozdíl proti
+      deklarovanému datu 1. 1. 2026 se validuje jako omezení.
+    reference_dates_source: >-
+      § 4 odst. 6 až 8 a § 4 odst. 11 zákona č. 243/2000 Sb. ve znění účinném od
+      29. 8. 2026: obyvatelé a výměra k 1. 1. běžného roku, školní údaje k 30. 9.
+      předcházejícího roku, zaměstnanci k 1. 12. předcházejícího roku.
+    weights:
+      area: "0.0280"
+      population: "0.0932"
+      pupils: "0.1515"
+      progressive: "0.7273"
+    city_factors:
+      "554782": "4.0641"
+      "582786": "2.2961"
+      "554821": "2.2961"
+      "554791": "2.2961"
+    progressive_steps:
+      - {lower: "0", upper: "50", multiplier: "1"}
+      - {lower: "50", upper: "2000", multiplier: "1.07"}
+      - {lower: "2000", upper: "30000", multiplier: "1.1523"}
+      - {lower: "30000", upper: null, multiplier: "1.3663"}
+    employment_tax_share_rate: "0.015"
+    total_other_municipalities_share_pct: "52.789600"
+    progressive_denominator_note: "9742535.4487"
+    reference_dates:
+      population: "2026-01-01"
+      area: "2026-01-01"
+      pupils: "2025-09-30"
+      employees: "2025-12-01"
