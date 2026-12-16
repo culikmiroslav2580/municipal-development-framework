@@ -59,7 +59,22 @@
 - Plan documents differ by municipality: a national-standard archive can reuse
   an adapter for that format; a GeoPDF or raster plan needs documentary
   extraction. Transcribe operative-text conditions with page references.
+- Residential capacity (`spatial-capacity`, phase 8C) reuses validated phase 8A/8B
+  and optional housing-demand runs. Only effective, analysis-included plan areas are
+  considered; stabilized existing residential areas and reserves are not additional
+  development capacity; every residential polygon is not available development land.
+  Preserve plan area identifiers and distinguish general functional from area-specific
+  regulations (quarantine unresolved identifier discrepancies). Allocate overlapping
+  areas uniquely, dissolve constraints, count existing dwellings once and separate
+  theoretical, replacement/redevelopment and additional capacity using explicit
+  versioned low/central/high scenarios. Missing/partial inputs yield conditional or
+  unavailable/null results, never fabricated precision or zero. Compare with
+  housing demand only in compatible dwelling units with explicit conditional
+  realization/delivery assumptions; do not infer readiness, ownership, infrastructure
+  capacity, viability or demand satisfaction from geometry or excess capacity.
 - No personal data on private landowners. Phase 8A `spatial` does not acquire plans or
   overlay constraints; phase 8B `spatial-planning` reuses its validated outputs and does
   not implement available-land estimates, residential capacity, housing-demand
-  comparisons, composition or web publication.
+  comparisons, composition or web publication. Phase 8C `spatial-capacity` consumes
+  phase 8B and optional housing-demand outputs; phase 8D composition integration, web
+  publication, strategic recommendations and investment feasibility remain deferred.

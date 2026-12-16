@@ -324,6 +324,93 @@ title, construction readiness/feasibility, strategic recommendation, composition
 publication claims; designated development land or constraint intersections are not
 legally available or feasible construction capacity.
 
+## Residential development capacity and housing-demand comparison (phase 8C)
+
+Verify `municipal-framework spatial-capacity` validates and consumes exact compatible
+phase 8A spatial (`1.2.0`), phase 8B spatial-planning (`1.1.0`, matching upstream
+spatial fingerprint) and optional validated housing-demand (`1.0.0`) runs: checkpoint
+hashes/states/inventories, municipality identity, tamper rejection and no paths or
+execution metadata in analytical identity; capacity output/analytical contract
+`1.1.0` and exact 19-file analytical inventory including `opportunity_coverage.csv`.
+
+Inspect `residential_area_inventory.csv` and `area_capacity.csv`: only effective,
+analysis-included plan areas are capacity-relevant; existing stabilized residential
+areas, territorial reserves, unknown-stage mixed-use, conditional/unknown/
+non-residential areas and excluded draft/superseded/rejected plans carry no
+additional development capacity. Confirm original plan area identifiers, declared and
+upstream resolved eligibility preserved separately, no promotion of upstream conflict,
+rejection, limited-only regulation evidence or declared-versus-upstream conflict, and
+verified development/redevelopment designation required even for mixed-use. Check
+general functional versus area-specific regulation scope, exact plan/area linkage,
+quarantine of unresolved PDF/GIS identifier discrepancies without reassigning
+area-specific rules, and explicit conditionality when capacity rests on general
+permission while area-specific rules are unresolved, limited-evidence, unmodelled or
+not supplied; missing coverage is not verified absence and verified condition text is
+not satisfaction, compliance or numeric capacity translation. Inspect
+`opportunity_coverage.csv` for counts, known gross and unique allocated area and
+geometry status of modelled, non-modelled and unknown-eligibility opportunities;
+confirm missing effective geometry is distinguished from geometry fully allocated away
+by overlap and summary partial municipal status/limitations/evidence disclose
+non-modelled and partial coverage.
+
+Verify unique allocation of overlapping capacity areas and dissolved applicable
+constraint coverage: only legally binding and potentially limiting descriptors with
+valid numeric/absence coverage, complete inventory/spatial scope and known source dates
+may support deductions; advisory-only coverage is unavailable, not zero deduction;
+partial observed applicable layers are explicitly partial-input conditional scenarios,
+and missing necessary data is unavailable. Confirm physical mapped occupation, parcel
+structure, legal constraints and analytical assumptions remain distinct.
+
+Verify each registered building ID is assigned globally once to unique eligible
+geometry using deterministic strict-interior then lexicographic boundary tie-break,
+with independent union-ID/dwelling reconciliation and separate missing-attribute,
+missing-geometry and duplicate-ID counts. Available-only point coverage is a partial
+lower bound, never complete stock; exact replacement/additional/net metrics must be
+withheld and justified bounds published when partial existing stock blocks them,
+preserving area/gross metrics. Inspect explicit full-replacement redevelopment
+stock-flow accounting (not demolition prediction): gross new-build capacity, affected/
+removed old stock, replacement units, positive additions, unreplaced stock loss and
+signed net change; verify identities gross new-build minus removed = signed net =
+positive additions minus unreplaced loss, ordering/bounds, nonnegative positive
+additions distinct from signed portfolio net change, and conditional/bounded unknown
+retention or removal.
+
+Inspect versioned low/central/high scenario assumptions and bounds in
+`capacity_assumptions.csv`: illustrative 12/20/30 density defaults are not statutory
+limits; observed phase 8A density context uses non-equivalent gross-grid/footprint
+denominators and must expose calibration limits rather than pretend calibration;
+verify absence of invented legal density/height/floor-area/plot limits and
+stock-flow/summary arithmetic reconciliation. Check `development_conditions.csv`
+preserves verbatim regulatory/constraint conditions with condition scope, document and
+identifier separately from assumptions, reports area-specific verified/not-supplied/
+conflict coverage and remaining unverified IDs/conditions without inferring ownership,
+infrastructure capacity, economic viability, developer interest, construction
+readiness or arbitrary readiness scores.
+
+Verify `capacity_demand_comparison.csv` uses exact planning reference cutoff
+max(as-of, effective plan date), validated remaining demand slice from
+`construction_requirements.csv` after the cutoff with linear partial-year proration,
+consumable status allowlist and semantic validation (nonnegative gross/losses while
+signed occupied change is legitimate). Confirm plan snapshots outside demand horizons
+and inconsistent years are incompatible; 1- and 15-year horizons are not equated.
+Check explicit linear realization schedule prorated to actual remaining overlap,
+separate gross new-build capacity vs gross construction requirement under explicit
+redevelopment/removal accounting, contextual signed net stock change vs signed
+occupied requirement without occupancy/reserve/reuse satisfaction claims, replacement
+units vs modeled exogenous losses separately without double counting, historical gross
+completions vs gross annual equivalent under the same schedule, signed differences
+preserved, ratios withheld for zero/negative denominators, and incompatible/
+unavailable rows null rather than zero; excess capacity never proves satisfied demand
+or deliverable supply.
+
+Confirm stable evidence IDs/source references, exact validated JSON/GeoParquet/GeoJSON
+inventories and CRS, explicit consumption statuses and terminal validation failure
+gating (all findings/values rejected/cleared, nonzero CLI, no reuse) alongside normal
+unavailable/partial limited runs, plus checkpoint tamper/reuse and offline/wheel
+identical analytical artifacts. Confirm scope limits: no phase 8D composition
+integration, web publication, strategic recommendations, investment feasibility,
+legal land-availability or construction-readiness determination.
+
 ## Composed cross-domain analyses
 
 Verify `municipal-framework compose` (alias `cross-domain`) outputs as a separate layer

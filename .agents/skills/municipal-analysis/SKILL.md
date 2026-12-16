@@ -27,8 +27,10 @@ official-strategy audit or a publication.
    conditional housing demand and residential development scenarios, the
    [autonomous spatial procedure](references/autonomous-spatial.md) for existing
    municipal territory, cadastral parcels, registered land categories, settlement
-   structure, registered building stock and objectively defined residential density, or
-   the [composable cross-domain procedure](references/autonomous-composition.md) when a
+   structure, registered building stock and objectively defined residential density,
+   the [autonomous spatial capacity procedure](references/autonomous-spatial-capacity.md)
+   for residential development capacity and comparison with conditional housing demand,
+   or the [composable cross-domain procedure](references/autonomous-composition.md) when a
    question spans several domains (for example demographic and financial development,
    or demographic scenarios with fiscal and housing implications). Any meaningful subset
    of demography, finance, rud, housing, fiscal and housing-demand can be composed; use
@@ -44,7 +46,10 @@ official-strategy audit or a publication.
    scenarios, and `municipal-framework spatial-planning <name-or-code>` (aliases
    `spatial-plans`, `spatial-constraints`) for land-use plan metadata, documented local
    plan/regulation adapters and official spatial constraint intersections reusing a
-   validated phase 8A `spatial` run, or `municipal-framework compose <name-or-code> --domains ...` (alias
+   validated phase 8A `spatial` run, `municipal-framework spatial-capacity
+   <name-or-code>` for residential development capacity reusing validated spatial,
+   spatial-planning and optional housing-demand runs, or
+   `municipal-framework compose <name-or-code> --domains ...` (alias
    `cross-domain`) for a composed subset/all of those domains. Include `--to YEAR` for
    a requested horizon/projection endpoint. For composition, required analytical
    dependencies are added automatically and missing compatible domain runs are acquired
@@ -171,6 +176,53 @@ official-strategy audit or a publication.
    reuse), unique evidence IDs, exact output inventory and analytical/execution identity
    separation, checkpoint reuse/tamper detection and offline/wheel reproduction; reject
    capacity, housing-demand, feasibility, ownership, composition or publication claims.
+   For spatial capacity inspect validated spatial (`1.2.0`), spatial-planning (`1.1.0`)
+   and optional compatible housing-demand dependencies with exact fingerprints,
+   contracts and inventories; capacity output/analytical contract `1.1.0` and exact
+   19-file analytical inventory; effective-plan-only inclusion and exclusion of
+   draft/superseded/rejected/unknown areas; classification of stabilized, verified
+   designated development, redevelopment/transformation, mixed-use only with verified
+   development/redevelopment stage (unknown-stage mixed-use remains not modelled),
+   territorial reserves, conditional/unknown eligibility and non-residential areas;
+   preservation of upstream resolved and original declared eligibility with no
+   promotion of conflict/rejection/limited-only evidence; original area identifiers,
+   general-functional versus area-specific regulation scope, unresolved
+   identifier-discrepancy quarantine and explicit conditionality of capacity based on
+   general permission when area-specific rules are unresolved, limited, unmodelled or
+   not supplied (missing coverage is not verified absence; verified condition text is
+   not satisfaction or numeric compliance); opportunity coverage breakout of modelled
+   and non-modelled areas by area type/functional code/eligibility/geometry with
+   missing geometry distinguished from full overlap; applicable constraint descriptors
+   with advisory-only coverage unavailable rather than zero deduction and partial
+   observed layers explicitly labelled partial-input conditional scenarios; unique
+   global building-ID assignment (strict interior then deterministic boundary
+   tie-break), independent reconciliation, observed lower-bound handling when point
+   coverage is merely available, separate missing-attribute/geometry/duplicate counts
+   and no exact replacement/net metrics from partial stock; unique overlap allocation,
+   dissolved constraint coverage, physical occupation/registered parcel/legal
+   constraint/assumption separation, explicit full-replacement redevelopment stock-flow
+   with gross new-build, removed/affected stock, replacement, positive additions,
+   unreplaced loss, signed net change identities and justified partial-stock bounds;
+   versioned low/central/high scenario bounds and no invented statutory
+   density/height/floor-area/plot limits; illustrative 12/20/30 density defaults with
+   denominator-mismatch caveats against observed gross-grid/footprint context,
+   missing/partial/rejected inputs as bounded, conditional or unavailable/null (never
+   zero or fabricated precision); verified conditions separated from assumptions and no
+   geometry-derived ownership/infrastructure/viability/interest/readiness claims;
+   compatible demand comparison in dwelling units using explicit planning reference
+   cutoff, validated annual remaining-demand slice after cutoff with linear
+   partial-year proration, status allowlist and annual semantic checks, linear
+   realization schedule prorated to actual remaining overlap (1- and 15-year horizons
+   not equated), separate gross new-build vs gross requirement, contextual signed net
+   stock change vs signed occupied requirement, replacement vs modeled exogenous losses
+   and historical gross completions vs gross annual equivalent, no ratios with
+   zero/negative denominators while preserving signed differences, unavailable/
+   incompatible horizon/unit/status handling and no demand-satisfaction claim from
+   excess capacity; stable evidence IDs, exact source provenance, consumption
+   statuses, analytical/execution identity separation, checkpoint tamper/reuse,
+   terminal `validation_failed` consumption gating and nonzero CLI, and offline/wheel
+   reproducibility; reject phase 8D composition, web publication, strategic
+   recommendations or investment feasibility modelling.
    Distinguish forecast error from deterministic
    replay and use the rolling-origin backtest when model accuracy is in scope. Retry
    recoverable outages and preserve usable results. Ask the user only when genuine

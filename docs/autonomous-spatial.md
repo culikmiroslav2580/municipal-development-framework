@@ -201,6 +201,10 @@ wheel replay is verified with the spatial extras.
 For land-use plan metadata, designated areas, regulations and spatial development
 constraints use the separate phase 8B `spatial-planning` workflow
 ([documentation](autonomous-planning.md)), which reuses this validated output.
+Residential development capacity and conditional housing-demand comparison use the
+phase 8C `spatial-capacity` workflow
+([documentation](autonomous-spatial-capacity.md)), consuming validated phase 8A and
+8B runs and an optional compatible housing-demand run.
 
 The workflow measures existing registered and geometric structure only. It does not
 acquire or interpret a municipal land-use plan, legally designated development areas,

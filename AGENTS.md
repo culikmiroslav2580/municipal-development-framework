@@ -293,6 +293,88 @@ publication from a spatial-planning run. Report the workflows and checks actuall
 executed and keep municipality-specific findings and narratives in the municipality
 workspace.
 
+When a user asks about residential development capacity or a comparison with
+conditional housing demand, read municipal-analysis and carry the analysis through to a
+local, source-linked result in the current turn. Run
+`municipal-framework spatial-capacity` from a separate municipality workspace,
+reusing validated spatial (phase 8A, contract `1.2.0`), spatial-planning (phase 8B,
+output/analytical contract `1.1.0`) and optional compatible housing-demand runs via
+explicit paths or shared dependency discovery; capacity output/analytical contract is
+`1.1.0` with 19 analytical files including `opportunity_coverage.csv`. Only effective,
+analysis-included plan areas may contribute capacity. Preserve upstream resolved and
+original declared eligibility statuses/values; never promote upstream conflicts,
+rejections or limited-only evidence. Require verified development or redevelopment
+designation, including for mixed-use; unknown-stage mixed-use is not modelled as
+development. Distinguish existing stabilized residential areas, designated
+development, redevelopment/transformation areas, mixed-use areas with verified stage,
+territorial reserves, conditional/unknown residential eligibility and non-residential/
+excluded areas; never treat every residential functional polygon or parcel without
+mapped buildings as available development land. Preserve original plan area identifiers
+and distinguish general functional regulations from area-specific rules; exact
+plan/area linkage only; quarantine unresolved PDF/GIS identifier discrepancies and
+explicitly condition capacity based solely on general permission when area-specific
+rules are unresolved, limited, unmodelled or not supplied (missing coverage is not
+verified absence; verified condition text is not satisfaction, legal compliance or
+numeric capacity). Calculate gross designated area, existing mapped building occupation,
+relevant parcel structure, dissolved applicable constraint coverage, conditional net
+residential area, gross theoretical capacity, conditional gross new-build capacity,
+separate replacement/redevelopment potential, positive and additional dwellings,
+unreplaced stock loss, signed net stock change and resident capacity where supported.
+Distinguish physical occupation, registered land use, legal constraints and analytical
+assumptions; apply explicit versioned low/central/high scenarios for uncertain density,
+residential share, infrastructure/public-space deductions, constraint-overlay deduction,
+realization rate, delivery period and residents per dwelling; never invent statutory
+density, height, floor-area or plot-size limits; default densities 12/20/30 are
+illustrative assumptions and phase 8A observed density is contextual only with
+non-equivalent gross-grid/footprint denominators and exposed calibration limits.
+Assign each registered building ID globally once to unique eligible geometry using
+deterministic strict-interior then lexicographic boundary tie-break and reconcile
+assigned IDs and dwellings independently. Available-only point coverage, missing
+attributes/geometry and duplicate IDs are partial observables: publish observed lower
+bounds and justified bounds for replacement/additional/net metrics, preserve
+area/gross metrics, and never make exact replacement or net claims from partial stock.
+Use one explicit full-replacement redevelopment stock-flow scenario (not demolition
+prediction) with identities gross new-build minus removed/affected stock = signed net
+stock change = positive additions minus unreplaced loss; preserve nonnegative positive
+additions and signed portfolio net stock change distinctly, and keep unknown
+retention/removal conditional/bounded. Distinguish missing effective-plan geometry from
+fully overlap-allocated geometry; disclose modelled and non-modelled opportunity
+coverage by area type, functional code, eligibility reason, geometry status, counts,
+gross area and unique allocated area with partial municipal status. Derive applicable
+constraint coverage from legally binding and potentially limiting descriptors with
+valid numeric/absence status, completeness and temporal limitations; advisory-only
+coverage cannot establish zero deduction; missing necessary data is unavailable and
+partial observed applicable layers may support explicitly named partial-input
+conditional scenarios. Use globally unique building/dwelling accounting, dissolved
+overlays and unique area allocation without double counting; separate additional and
+replacement capacity. Missing/ambiguous/rejected required inputs must remain bounded,
+conditional or unavailable/null, never fabricated precise estimates or zero. Record
+verified regulatory and constraint conditions separately from assumptions, including
+area-specific verified condition ID/document/page/scope in versioned source-pinned local
+adapters without generic PDF parsing or fuzzy matching; do not infer ownership
+availability, infrastructure capacity, economic viability, developer interest or
+construction readiness from geometry or assign arbitrary readiness scores. Compare with
+compatible validated housing-demand scenarios in dwelling units only using exact
+planning reference cutoff max(as-of, effective plan date), validated remaining annual
+demand slice after cutoff with linear partial-year proration, status allowlist and
+semantic checks (nonnegative gross/loss; signed occupied change legitimate), explicit
+linear realization schedule prorated to remaining overlap (never equating 1- and
+15-year horizons), gross new-build capacity vs gross new construction requirement only
+under explicit compatible redevelopment/removal accounting, contextual signed net
+stock change vs signed occupied requirement with explicit occupancy/reserve/reuse
+caveats, separate replacement vs modeled exogenous losses without double counting, and
+historical gross completions vs gross annual equivalent under the same schedule.
+Withhold ratios for zero/negative denominators while preserving signed differences;
+report unavailable/incompatible comparisons explicitly and never treat excess capacity
+as satisfied demand or deliverable supply. Inspect dependency
+fingerprints/contracts/inventories, scenario bounds, stock-flow/summary reconciliation,
+evidence source references, explicit consumption statuses, analytical/execution
+identity separation, checkpoint tamper detection, terminal validation failure gating
+(blocking consumption, nonzero CLI, no reuse) and offline/wheel reproducibility. Do not
+implement phase 8D composition integration, web publication, strategic recommendations
+or investment feasibility modelling. Report the workflows and checks actually executed
+and keep municipality-specific findings and narratives in the municipality workspace.
+
 When a user asks for a composed cross-domain municipal analysis, or a question spans
 population, municipal finance, RUD, historical housing and conditional fiscal or housing
 scenarios, read municipal-analysis and carry the analysis through to a local,

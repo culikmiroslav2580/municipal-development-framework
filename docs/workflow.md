@@ -27,7 +27,15 @@ boundary-clipped building stock and
 configurable objective residential density structure with validated GeoParquet/GeoJSON
 layers, field-level temporal metadata, evidence and Czech report; install optional
 `".[spatial]"` extras when needed; see
-[autonomous spatial structure](autonomous-spatial.md). `spatial-planning` (aliases `spatial-plans`, `spatial-constraints`) reuses a validated
+[autonomous spatial structure](autonomous-spatial.md). `spatial-capacity` consumes
+validated spatial, spatial-planning and optional housing-demand runs to preserve
+declared/upstream eligibility, classify effective-plan opportunities with
+area-specific coverage/conditionality, assign existing building IDs uniquely, perform
+explicit stock-flow capacity accounting with partial-stock bounds, reconcile
+opportunity coverage and compare compatible dwelling-unit demand using the validated
+remaining annual slice, prorated linear schedule and distinct gross/net/replacement/
+historical concepts; see
+[autonomous spatial capacity](autonomous-spatial-capacity.md). `spatial-planning` (aliases `spatial-plans`, `spatial-constraints`) reuses a validated
 phase 8A `spatial` run (supported contract `1.2.0`) and adds NGÚP plan-document
 metadata with official-priority conflict/supersession/amendment resolution,
 documented local GeoJSON/GeoPackage plan and constraint adapters and JSON/CSV

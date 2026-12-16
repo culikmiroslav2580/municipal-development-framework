@@ -418,6 +418,57 @@ def main(argv=None):
         action="store_true",
         help="Refresh planning and constraint source queries",
     )
+    capacity = commands.add_parser(
+        "spatial-capacity",
+        help=(
+            "Autonomous residential development capacity analysis and comparison "
+            "with validated conditional housing-demand scenarios"
+        ),
+    )
+    capacity.add_argument(
+        "municipality", help="Official name or six-digit municipality code"
+    )
+    capacity.add_argument("--district", help="Resolve equally named municipalities")
+    capacity.add_argument(
+        "--spatial-run",
+        type=Path,
+        help="Explicit validated phase 8A spatial run workspace",
+    )
+    capacity.add_argument(
+        "--planning-run",
+        type=Path,
+        help="Explicit validated phase 8B spatial-planning run workspace",
+    )
+    capacity.add_argument(
+        "--housing-demand-run",
+        type=Path,
+        help=(
+            "Explicit validated housing-demand run workspace (optional for capacity; "
+            "comparison unavailable without it)"
+        ),
+    )
+    capacity.add_argument(
+        "--runs-root",
+        type=Path,
+        default=Path("runs"),
+        help="Workspace root for discovering validated dependency runs (default: runs)",
+    )
+    capacity.add_argument(
+        "--assumptions",
+        type=Path,
+        help="Optional versioned capacity scenario assumptions JSON",
+    )
+    capacity.add_argument(
+        "--out",
+        type=Path,
+        default=Path("runs/spatial-capacity"),
+        help="Run workspace (default: runs/spatial-capacity)",
+    )
+    capacity.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use validated local dependency runs without network acquisition",
+    )
     housing_demand = commands.add_parser(
         "housing-demand",
         help="Conditional housing demand and residential development scenarios",
@@ -774,6 +825,27 @@ def main(argv=None):
         print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
         if result.get("state") == "validation_failed":
             parser.exit(1, "spatial-planning validation_failed: hard validation checks failed\n")
+    elif args.command == "spatial-capacity":
+        from municipal_framework.spatial_capacity_workflow import run as spatial_capacity_run
+
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            result, reused = spatial_capacity_run(
+                args.municipality,
+                district=args.district,
+                runs_root=args.runs_root,
+                out=args.out,
+                spatial_run=args.spatial_run,
+                planning_run=args.planning_run,
+                housing_demand_run=args.housing_demand_run,
+                assumptions=args.assumptions,
+                offline=args.offline,
+            )
+        except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps({**result, "reused": reused}, ensure_ascii=False))
+        if result.get("state") == "validation_failed":
+            parser.exit(1, "spatial-capacity validation_failed: hard validation checks failed\n")
     elif args.command == "housing-demand":
         from municipal_framework.housing_demand import run as housing_demand_run
 
