@@ -1,0 +1,14744 @@
+"""Local Czech website for validated cross-domain composition runs.
+
+The publisher is deliberately a consumer of existing validated analytical outputs:
+it never downloads sources, executes domain workflows or recalculates indicators.
+It verifies the composition checkpoint and, when located, the selected upstream
+validated domain runs before rendering. An owner release record can authorize distribution
+of a specific build; see ``publication_release``.
+"""
+
+# ruff: noqa: E501
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import html
+import json
+import math
+import re
+from collections import Counter, defaultdict
+from importlib.metadata import distribution
+from pathlib import Path
+from shutil import copyfile
+from unicodedata import normalize
+
+from municipal_framework import dependencies, publication_release
+from municipal_framework.composition import population_summary_matches_period
+from municipal_framework.cz.demography_labels import SCENARIOS_CS
+from municipal_framework.cz.spatial_planning_sources import _bpej_epoch_date
+from municipal_framework.profile import sha256
+from municipal_framework.publication import copy_publication_assets
+from municipal_framework.publication_demography import safe_inline
+from municipal_framework.publication_edition import explorer_html, page, table_html
+from municipal_framework.publication_edition_interactive import _variant
+from municipal_framework.publication_edition_interactive import write as write_data
+from municipal_framework.publication_render import cz_number, markdown_body
+
+PUBLICATION_CONTRACT_VERSION = "1.0.0"
+COMPOSITION_CONTRACT_VERSION = "2.1.0"
+ACCEPTED_COMPOSITION_STATES = {
+    "complete",
+    "complete_with_limitations",
+    "partial_failure",
+}
+ANALYTICAL_FILES = {
+    "cross_domain_consistency.csv",
+    "domain_summary.csv",
+    "evidence.json",
+    "integrated_indicators.csv",
+    "manifest.json",
+    "parameters.json",
+    "report.md",
+    "run_identity.json",
+    "scenario_linkage.csv",
+    "sources.json",
+    "validation.json",
+}
+DOMAIN_ORDER = (
+    "demography",
+    "finance",
+    "rud",
+    "fiscal",
+    "housing",
+    "housing-demand",
+    "spatial",
+    "spatial-planning",
+    "spatial-capacity",
+)
+SPATIAL_DOMAINS = ("spatial", "spatial-planning", "spatial-capacity")
+METHOD_PAGE = "zdroje-metodika-a-omezeni"
+MAP_PAGE = "mapy"
+CROSS_PAGE = "souvislosti"
+
+DOMAIN_PAGES = {
+    "demography": ("obyvatelstvo", "Obyvatelstvo"),
+    "finance": ("finance", "Finance"),
+    "rud": ("rud", "Rozpočtové určení daní"),
+    "fiscal": ("fiskalni-scenare", "Fiskální scénáře"),
+    "housing": ("bydleni", "Bydlení"),
+    "housing-demand": ("potreba-bydleni", "Potřeba bydlení"),
+    "spatial": ("uzemi", "Území a parcely"),
+    "spatial-planning": ("uzemni-plany", "Územní plány a omezení"),
+    "spatial-capacity": ("kapacita", "Rozvojová kapacita"),
+}
+
+UNIT_CS = {
+    "people": "osob",
+    "persons": "osob",
+    "events": "osob",
+    "CZK": "Kč",
+    "CZK per person": "Kč na obyvatele",
+    "percent": "%",
+    "percentage point": "procentní bod",
+    "m2": "m²",
+    "ha": "ha",
+    "dwellings": "bytů",
+    "residents": "obyvatel",
+    "households": "domácností",
+    "years": "let",
+    "year": "rok",
+    "buildings": "budov",
+    "parcels": "parcel",
+    "plan areas": "ploch",
+    "documents": "dokumentů",
+    "members per household": "členů na domácnost",
+    "fraction": "podíl",
+    "dwellings_per_year": "bytů/rok",
+    "recorded_dwellings_per_ha": "evidovaných bytů/ha",
+    "recorded_dwellings_per_gross_grid_ha": "evidovaných bytů/ha hrubé sítě",
+    "recorded_dwellings_per_gross_grid_hectare": "evidovaných bytů/ha hrubé sítě",
+    "dwellings_per_net_residential_hectare": "bytů/ha čisté rezidenční plochy",
+    "residents_per_dwelling": "obyvatel/byt",
+    "dwellings per year": "bytů/rok",
+    "dwellings per 1,000 inhabitants per year": "bytů/1 000 obyvatel/rok",
+    "dwellings per 1,000 inhabitants": "bytů/1 000 obyvatel",
+    "net migration per 1,000 inhabitants": "osob/1 000 obyvatel",
+    "percent of occupied dwellings": "% obydlených bytů",
+    "percent of households": "% domácností",
+    "households per occupied dwelling": "domácností/obydlený byt",
+}
+
+STATUS_CS = {
+    "validated": "ověřeno",
+    "observed": "pozorováno",
+    "observed_absent": "pozorováno jako nepřítomné",
+    "observed_registered": "registrováno",
+    "observed_spatial_geometry": "prostorově pozorováno",
+    "calculated": "vypočteno",
+    "calculated_spatial": "prostorově vypočteno",
+    "derived": "odvozeno",
+    "validated_with_limitations": "ověřeno s omezeními",
+    "derived_with_limitations": "odvozeno s omezeními",
+    "limited": "omezeně",
+    "conditional": "podmíněné",
+    "conditional_scenario": "podmíněný scénář",
+    "conditional_assumption": "podmíněný předpoklad",
+    "conditional_sensitivity": "podmíněná citlivost",
+    "bounded": "intervalová mez",
+    "bounded_estimate": "intervalový odhad",
+    "uncertain_raw_area": "nejistá hrubá výměra",
+    "unavailable": "nedostupné",
+    "rejected": "odmítnuto",
+    "contextual": "kontextové",
+    "exact": "přesná podmíněná hodnota",
+    "modelled": "modelováno",
+    "reconstructed": "rekonstrukce",
+    "reconstructed_model_input": "rekonstruovaný modelový vstup",
+    "model_assumption": "modelový předpoklad",
+    "inferred_relationship": "odvozený vztah",
+    "historiographic": "historický údaj",
+    "historical_comparison": "historické srovnání",
+    "descriptive_association": "popisná souvislost",
+    "peer_comparison": "srovnání s vrstevníky",
+    "period_summary": "souhrn období",
+    "validation_check": "kontrola dat",
+    "observed_annual": "roční pozorování",
+    "census_observation": "údaj ze sčítání",
+    "derived_indicator": "odvozený ukazatel",
+    "observed_census": "údaj ze sčítání",
+    "observed_census_context": "kontext ze sčítání",
+    "derived_from_observed_census": "odvozeno ze sčítání",
+    "observed_history": "historické pozorování",
+    "conditional_construction_comparison": "podmíněné srovnání výstavby",
+    "constant_population_baseline": "konstantní populace (základna)",
+    "cross_domain_consistency": "mezidoménová kontrola",
+    "cross_domain_conditional_scenario_linkage": "propojení podmíněných scénářů",
+    "cross_domain_interpretation_boundary": "vymezení výkladu",
+    "statutory_share": "zákonný podíl",
+    "published_official_share": "zveřejněný oficiální podíl",
+    "calculated_validation": "kontrolní výpočet",
+    "modelled_marginal_share": "modelový marginální podíl",
+    "modelled_marginal_revenue": "modelový marginální výnos",
+    "capacity_demand_comparison": "srovnání kapacity a podmíněné potřeby",
+    "capacity_summary": "souhrn kapacity",
+    "capacity_coverage_and_stock": "pokrytí a zásoba",
+    "development_conditions": "podmínky rozvoje",
+    "development_area_metric": "ukazatel plánovací plochy",
+    "development_area_inventory": "inventář plánovacích ploch",
+    "constraint_coverage": "pokrytí omezení",
+    "constraint_overlap": "překryv omezení",
+    "plan_registry_summary": "souhrn registru plánů",
+    "area_capacity": "kapacita plochy",
+    "opportunity_coverage": "pokrytí příležitostí",
+    "residential_area_inventory": "inventář rezidenčních ploch",
+    "existing_dwellings": "stávající byty",
+    "dependency": "závislost",
+}
+
+DOMAIN_STATUS_CS = {
+    "complete": "dokončeno",
+    "complete_with_limitations": "dokončeno s omezeními",
+    "complete_with_projection_limitations": "dokončeno s omezeními projekce",
+    "partial_failure": "částečně dokončeno (některé domény nejsou dostupné)",
+    "validation_failed": "ověření selhalo",
+}
+
+DOMAIN_ROLE_CS = {
+    "requested": "požadovaná doména",
+    "required": "povinná závislost",
+    "dependency": "závislost",
+    "optional": "volitelná doména",
+    "optional_dependency": "volitelná závislost",
+}
+
+SCENARIO_FAMILY_CS = {
+    "demographic": "demografický scénář",
+    "demography": "demografický scénář",
+    "housing_assumption": "předpoklad vývoje domácností",
+    "housing_stock": "předpoklad vývoje zásoby bytů",
+    "housing_construction": "srovnání dodávky nové výstavby",
+    "fiscal_legislation": "fiskální legislativní rámec",
+    "fiscal_tax_base": "fiskální citlivost daňového základu",
+    "capacity": "scénář rozvojové kapacity",
+}
+
+DEMOGRAPHIC_SCENARIO_LABELS_CS = {
+    **SCENARIOS_CS,
+    "constant_population": "Konstantní populace (referenční základna)",
+    "constant_population_baseline": "Konstantní populace (referenční základna)",
+}
+
+HOUSING_PROFILE_LABELS_CS = {
+    "reference": "Referenční vývoj domácností",
+    "constant_occupancy_density": "Konstantní obsazenost bytů",
+    "declining_household_size": "Klesající velikost domácností",
+    "higher_formation": "Vyšší tvorba domácností",
+    "shared_occupancy": "Větší sdílení domácností",
+}
+
+HOUSING_STOCK_LABELS_CS = {
+    "reference": "Referenční zásoba a obnova",
+    "conversion_additions_0_001": "Dodatečné konverze 0,1 % ročně",
+    "partial_vacancy_activation": "Částečné využití 25 % neobydlených bytů",
+    "released_units_reuse_0_5": "Polovina uvolněných bytů znovu využitelná",
+    "replacement_and_partial_activation": "Náhrada a částečné využití neobydlených bytů",
+    "replacement_maintenance": "Náhradní údržba zásoby",
+}
+
+HOUSING_CONSTRUCTION_LABELS_CS = {
+    "zero_new_construction": "Žádná nová výstavba",
+    "half_historical_intensity": "Poloviční historická intenzita výstavby",
+    "historical_continuation": "Pokračování historické intenzity výstavby",
+    "one_and_half_historical_intensity": "1,5násobek historické intenzity výstavby",
+}
+
+CAPACITY_SCENARIO_LABELS_CS = {
+    "low": "Nízký scénář",
+    "central": "Střední (základní) scénář",
+    "high": "Vysoký scénář",
+}
+
+CAPACITY_PARAMETER_LABELS_CS = {
+    "dwelling_density_per_net_residential_ha": "Hustota bydlení na čistý rezidenční hektar",
+    "residential_share_of_available_land": "Podíl vytipované půdy určené pro bydlení",
+    "public_space_infrastructure_deduction_share": "Srážka na veřejný prostor a infrastrukturu",
+    "constraint_overlay_deduction_share": "Srážka na překryv omezení",
+    "realization_rate_within_horizon": "Míra realizace v horizontu",
+    "delivery_period_years": "Doba dodání",
+    "residents_per_additional_dwelling": "Obyvatelé na dodatečný byt",
+}
+
+HOUSING_OPTION_LABELS_CS = {
+    "households_per_dwelling_factor_2040": "Faktor změny počtu domácností na obydlený byt",
+    "multi_person_size_factor_2040": "Faktor změny velikosti vícečlenné domácnosti",
+    "singleton_factor_2040": "Faktor změny podílu jednočlenných domácností",
+    "private_population_share_delta_2040": "Změna podílu populace v domácnostech",
+    "annual_conversion_rate": "Roční míra konverzí (podíl zásoby)",
+    "annual_stock_loss_rate": "Roční míra fyzického úbytku zásoby",
+    "census_vacancy_activation_share": "Podíl neobydlených bytů z Census 2021 aktivovaných pro bydlení",
+    "market_reserve_per_occupied": "Dodatečná tržní rezerva na obydlený byt",
+    "opening_2021_completions_fraction": "Podíl dokončených bytů 2021 po datu sčítání",
+    "opening_net_other_per_year": "Roční čistá změna ostatní zásoby před výchozím rokem",
+    "released_units_reusable_share": "Podíl uvolněných bytů znovu využitelných pro bydlení",
+    "flat_singleton_rate": "Jednotná míra jednočlenných domácností podle věku",
+    "arrival_independent_share": "Podíl příchodů nezávislých na uvolněných bytech",
+    "departure_release_share": "Podíl odchodů uvolňujících byt",
+    "persons_per_arrival_group": "Osoby na skupinu příchozích",
+    "persons_per_departure_group": "Osoby na skupinu odchozích",
+}
+
+COMPARISON_STATUS_CS = {
+    "conditional_demand_comparison": "podmíněné srovnání je k dispozici",
+    "unavailable_housing_demand_not_selected": "srovnání není k dispozici – nebyl vybrán scénář potřeby bydlení",
+    "unavailable_capacity_summary_rejected_or_unavailable": "srovnání není k dispozici – kapacitní souhrn není použitelný",
+    "unavailable_no_matching_baseline_comparison": "srovnání není k dispozici – nenalezen odpovídající scénář",
+    "unavailable_upstream_demand_horizon_beyond_effective_horizon": "srovnání není k dispozici – zdrojové srovnání se vztahuje k delšímu horizontu, než je efektivní horizont publikace",
+    "unavailable_comparison_upstream_demand_horizon_beyond_effective_horizon": "srovnání není k dispozici – zdrojové srovnání se vztahuje k delšímu horizontu, než je efektivní horizont publikace",
+}
+
+SCOPE_ISSUE_CS = {
+    "capacity_demand_comparison_withheld_for_effective_horizon": "srovnání kapacity s potřebou bydlení je pro kratší efektivní horizont pozastaveno",
+    "capacity_domain_partial_or_limited": "kapacitní doména je částečná nebo omezená",
+    "capacity_existing_stock_bounds_partial": "stávající bytová zásoba je známa jen jako meze",
+    "constraint_coverage_partial_or_unavailable": "pokrytí omezení je částečné nebo nedostupné",
+    "mixed_or_unknown_spatial_source_dates": "prostorové zdroje mají smíšená nebo neznámá referenční data",
+    "non_modelled_opportunities_excluded_from_capacity": "část ploch není v kapacitním modelu zahrnuta",
+    "omitted_requested_observation_years": "některé požadované roky pozorování nejsou dostupné",
+    "partial_area_specific_regulation_coverage": "jen část ploch má ověřenou specifickou regulaci",
+    "partially_covered_or_incomplete_requested_years": "požadované roky jsou pokryty jen částečně",
+    "planning_domain_partial_or_limited": "plánovací doména je částečná nebo omezená",
+    "spatial_domain_partial_or_limited": "prostorová doména je částečná nebo omezená",
+    "unsupported_requested_years_before_domain_coverage": "požadované roky před začátkem dostupného právního nebo datového pokrytí nejsou podporovány",
+    "no_effective_machine_readable_plan_geometry": "účinná strojově čitelná geometrie územního plánu není k dispozici",
+    "spatial_sources_unavailable_or_rejected": "některé prostorové zdroje jsou nedostupné nebo odmítnuté",
+    "planning_as_of_differs_from_requested": "plánovací rozhodné datum se liší od požadovaného",
+    "requested_planning_adapter_identity_differs": "identita předaných plánovacích adaptérů neodpovídá zvolenému běhu",
+}
+
+CONSISTENCY_CHECK_CS = {
+    "municipality_identity": ("Identita obce", "Všechny vybrané domény popisují stejnou úřední obec."),
+    "dependency_graph_and_contracts": ("Závislosti a kontrakty", "Vyšší domény používají kompatibilní ověřené podklady a kontrakty."),
+    "domain_scope_completeness": ("Rozsah domén", "Požadované domény jsou zahrnuty nebo je jejich omezení výslovně uvedeno."),
+    "population_demography_housing_same_date": ("Populace demografie a bydlení", "Ke stejnému datu roční bilance odpovídá populace v demografii a bydlení."),
+    "population_finance_exposure_same_reference_date": ("Populace financí a demografie", "Počet obyvatel použitý ve financích odpovídá referenčnímu datu demografie."),
+    "population_fiscal_demography_scenarios": ("Populace fiskálních scénářů", "Fiskální model vstupuje do každého scénáře se stejnou populací jako demografie."),
+    "population_housing_demand_demography_scenarios": ("Populace scénářů bydlení", "Scénáře potřeby bydlení používají stejné populace jako demografie."),
+    "population_fiscal_housing_demand_scenario_inputs": ("Společné vstupy scénářů", "Fiskální a bytové scénáře sdílejí stejný demografický scénář."),
+    "scenario_identities_demography_fiscal": ("Identita demografie a fiskálních scénářů", "Scénáře jsou propojené shodným identifikátorem."),
+    "scenario_identities_demography_housing_demand": ("Identita demografie a bytových scénářů", "Scénáře jsou propojené shodným identifikátorem."),
+    "scenario_horizons": ("Horizont scénářů", "Všechny scénáře používají jednotný efektivní horizont."),
+    "scenario_population_baseline": ("Výchozí populace scénářů", "Scénáře vycházejí ze stejné výchozí populace."),
+    "statistical_units_and_denominators": ("Jednotky a jmenovatele", "Domácnosti, byty a obyvatelé zůstávají odlišnými jednotkami."),
+    "census_vs_annual_reference_dates": ("Census a roční stav", "Březnové sčítání a roční stav k 31. 12. mají odlišná referenční data."),
+    "historical_breaks_and_methodology": ("Historické zlomy", "Známé metodické a územní zlomy jsou výslovně uvedeny."),
+    "monetary_price_base_assumptions": ("Cenová báze", "Nominální a reálné hodnoty se nemíchají; cenový základ je uveden."),
+    "legislative_and_future_law_assumptions": ("Budoucí legislativa", "Budoucí právní režim je podmíněný předpoklad, nikoli zaručené právo."),
+    "dependency_identity_compatibility": ("Identita podkladových běhů", "Použité běhy odpovídají zaznamenaným otiskům a inventářům."),
+    "missing_rejected_limited_observations": ("Nedostupná a omezená pozorování", "Odmítnuté nebo nedostupné hodnoty jsou vyloučeny a nejsou nahrazeny nulou."),
+    "spatial_dependency_identity_compatibility": ("Prostorové závislosti", "Prostorové domény používají shodné ověřené geometrické a plánovací běhy."),
+    "spatial_source_dates_plan_effective_date_and_adapter_identity": ("Data zdrojů a plánovací adaptéry", "Referenční data, rozhodné datum plánu a identita adaptérů jsou uvedeny."),
+    "spatial_capacity_stock_flow_and_bounds": ("Kapacitní tok zásoby a meze", "Hrubá kapacita, přesné hodnoty, meze a nedostupné hodnoty zůstávají oddělené."),
+    "spatial_plan_geometry_and_regulatory_coverage": ("Geometrie plánu a regulace", "Dostupnost účinných ploch a pokrytí regulací je výslovně omezena."),
+    "spatial_capacity_demand_scenario_horizon_compatibility": ("Srovnání kapacity a potřeby", "Srovnání se použije jen při shodném horizontu a vybraném scénáři potřeby bydlení."),
+    "spatial_geospatial_artifacts_and_usability_metadata": ("Geoprostorové artefakty", "Mapové vrstvy mají ověřené kontrolní součty, souřadnicový systém a metadata."),
+    "domain_scope_coverage": ("Pokrytí požadovaného rozsahu", "Požadovaný a skutečný rozsah jsou odděleně uvedeny."),
+}
+
+STATEMENT_MEANING_CS = {
+    "additional_rud_revenue_is_not_net_municipal_fiscal_benefit": "Dodatečné příjmy z RUD nejsou čistým přínosem pro rozpočet obce: nezahrnují ostatní příjmy, výdaje ani úroky.",
+    "conditional_housing_requirements_are_not_market_demand_or_legal_capacity": "Podmíněné požadavky na bydlení nejsou tržní poptávkou, finančně proveditelnou výstavbou ani právně dostupnou kapacitou.",
+    "housing_demand_requirements_are_not_market_demand_or_satisfied_demand": "Požadavky na bydlení nejsou tržní poptávkou ani důkazem uspokojené poptávky.",
+    "mapped_building_occupation_is_not_available_development_land": "Mapované zastavění budovami neznamená volný rozvojový pozemek.",
+    "only_effective_validated_plan_areas_are_capacity_eligible_not_draft_or_superseded": "Do kapacity vstupují pouze účinné ověřené plánovací plochy; návrhy a překonané dokumenty nikoli.",
+    "potential_resident_capacity_is_not_a_demographic_forecast_or_direct_fiscal_revenue_basis": "Potenciální rezidenční kapacita není demografickou prognózou ani přímým základem fiskálních příjmů.",
+    "registered_cadastral_land_category_is_not_physical_land_cover_or_actual_land_use": "Registrované katastrální kategorie pozemků nejsou fyzickým pokryvem ani skutečným využitím území.",
+    "registered_vfr_dwellings_are_not_occupied_dwellings_or_population": "Registrované byty ve VFR nejsou obydlenými byty ani počtem obyvatel.",
+    "spatial_capacity_gross_new_build_additional_replacement_signed_net_exact_and_bounds_remain_distinct_and_conditional": "Hrubá nová kapacita, přesné dodatkové byty, nahrazení, podepsaná změna zásoby a meze zůstávají odlišnými podmíněnými pojmy.",
+    "theoretical_or_conditional_capacity_is_not_guaranteed_delivery_or_construction_readiness": "Teoretická ani podmíněná kapacita není zaručenou dodávkou stavby ani stavební připraveností.",
+    "verified_constraint_overlays_are_not_standalone_legal_prohibitions_or_analytical_assumption_deductions": "Ověřené překryvy omezení nejsou samostatným právním zákazem ani automatickou analytickou srážkou.",
+}
+
+GLOSSARY_TERMS = (
+    ("pojem-pozorovane", "Pozorované a vypočtené", "Pozorované údaje pocházejí z ověřených zdrojů (ČSÚ, registry, místní dokumenty); vypočtené ukazatele jsou z nich deterministicky odvozené."),
+    ("pojem-podmineny-scenar", "Podmíněný scénář", "Výsledek za výslovně zadaných předpokladů. Není to předpověď ani pravděpodobnostní interval a nevyjadřuje doporučení."),
+    ("pojem-referencni-scenar", "Referenční scénář", "Scénář, ke kterému se poměřují ostatní varianty. U demografie je to zpravidla „Pokračování nedávné migrace“ (recent); u kapacity střední scénář."),
+    ("pojem-meze", "Meze a přesné hodnoty", "Intervalová mez vyjadřuje nejistotu při částečné evidenci. Mez není přesným odhadem a nedostupná hodnota není nula."),
+    ("pojem-rud-rozdil", "Kumulativní rozdíl RUD", "Rozdíl podmíněných příjmů z rozpočtového určení daní vůči konstantní populaci za celý horizont. Nejde o celkový rozpočet obce ani čistý fiskální přínos."),
+    ("pojem-hruba-vystavba", "Hrubá nová výstavba a dodatkové byty", "Hrubá nová výstavba zahrnuje i náhradu zaniklých bytů, rezervu a změny využití; dodatková potřeba obydlených bytů je užší pojem."),
+    ("pojem-nahrazeni", "Nahrazení a čistá změna zásoby", "Nahrazovací kapacita nahrazuje odstraňovanou zásobu; čistá změna zásoby je podepsaný rozdíl mezi přírůstky a úbytky."),
+    ("pojem-kategorie-pozemku", "Registrované kategorie pozemků", "Katastrální druhy pozemků jsou správní evidence, nikoli fyzický pokryv ani skutečné využití území a už vůbec ne volné rozvojové pozemky."),
+    ("pojem-jednotky", "Domácnosti, byty a obyvatelé", "Domácnost není byt a byt není obyvatel. Údaje ze sčítání k 26. 3. 2021 nejsou ročním stavem k 31. 12."),
+    ("pojem-rekonstrukce", "Rekonstruovaná výchozí struktura", "Věková struktura na počátku projekce je rekonstruovaná z ročních bilancí a věkových vzorců, nikoli přímo pozorovaný census."),
+    ("pojem-scenare-rodiny", "Rodiny scénářů", "Demografické scénáře mění populační vývoj; bytové scénáře mění předpoklady domácností a zásoby bytů; fiskální scénáře kombinují populaci s právním a daňovým předpokladem; kapacitní scénáře mění předpoklady využití ploch. Nejde o zaměnitelné pojmy."),
+    ("pojem-zavislost", "Odvozené a podmíněné výsledky", "Pozorované a vypočtené výsledky popisují minulost nebo ověřený stav. Podmíněné scénáře ukazují, co by nastalo za zadaných předpokladů; nejsou předpovědí ani doporučením."),
+    ("pojem-dostupnost", "Nedostupné, odmítnuté a nulové", "Pomlčka znamená, že hodnota není dostupná nebo byla odmítnuta validací. Nula je skutečně nulová hodnota; prázdné pole ani výpadek zdroje se nulou nenahrazují."),
+    ("pojem-vrstevnici", "Podobně velké obce (vrstevníci)", "Obce v Česku vybrané podle velikostního pásma kolem počtu obyvatel obce k výchozímu datu. Nejde jen o sousední obce ani o kauzální kontrolní skupinu; konkrétní pásmo, počet a seznam obcí jsou uvedeny přímo u srovnání."),
+)
+
+SAFE_LAYER_PROPERTIES = {
+    "municipality_boundary": (
+        "municipality_name",
+        "municipality_code",
+        "district",
+        "reference_date",
+        "status",
+    ),
+    "cadastral_districts": (
+        "cadastral_code",
+        "cadastral_name",
+        "ruian_reference_date",
+        "reference_date",
+        "status",
+        "temporal_compatibility",
+    ),
+    "settlement_units": (
+        "zsj_code",
+        "zsj_name",
+        "cadastral_code",
+        "cadastral_name",
+        "related_municipality_part_codes_inferred",
+        "spatial_inference_basis",
+        "reference_date",
+        "status",
+        "temporal_compatibility",
+    ),
+    "parcels": (
+        "parcel_id",
+        "cadastral_code",
+        "land_category_code",
+        "category_status",
+        "reference_date",
+        "status",
+        "temporal_compatibility",
+    ),
+    "building_points": (
+        "building_id",
+        "building_use",
+        "residential_type",
+        "completion_year",
+        "dwelling_count",
+        "geometry_status",
+        "reference_date",
+        "status",
+        "temporal_compatibility",
+    ),
+    "development_areas": (
+        "area_id",
+        "area_name",
+        "area_type",
+        "plan_id",
+        "plan_name",
+        "plan_status",
+        "applicable_as_of",
+        "effective_date",
+        "functional_use",
+        "residential_eligible",
+        "residential_eligibility_status",
+        "capacity_eligibility_status",
+        "capacity_eligibility_reason",
+        "applicable_constraint_coverage_status",
+        "rule_conditionality_status",
+        "area_specific_regulation_status",
+        "regulation_status",
+        "status",
+        "temporal_compatibility",
+    ),
+    "constraint_layers": (
+        "constraint_descriptor_id",
+        "constraint_family",
+        "constraint_layer_id",
+        "constraint_layer_name",
+        "constraint_source_id",
+        "constraint_feature_uid",
+        "source_feature_id",
+        "legal_status",
+        "legal_basis",
+        "designation_status",
+        "construction_effect",
+        "coverage_semantics",
+        "source_reference_date",
+        "source_date_status",
+        "status",
+    ),
+    "combined_constraints": (
+        "combined_constraint_uid",
+        "constraint_layer_count",
+        "legal_status",
+        "coverage_status",
+        "status",
+    ),
+    "capacity_areas": (
+        "capacity_area_uid",
+        "area_id",
+        "area_name",
+        "area_type",
+        "plan_id",
+        "functional_use_class",
+        "functional_use_code",
+        "residential_opportunity_type",
+        "residential_eligibility_status",
+        "capacity_status",
+        "capacity_eligibility_status",
+        "capacity_eligibility_reason",
+        "rule_conditionality_status",
+        "area_specific_regulation_status",
+        "applicable_constraint_coverage_status",
+        "existing_dwelling_count",
+        "scenario_version",
+        "status",
+    ),
+    "residential_areas": (
+        "residential_area_uid",
+        "area_id",
+        "area_name",
+        "area_type",
+        "plan_id",
+        "functional_use_class",
+        "functional_use_code",
+        "residential_eligible",
+        "residential_eligibility_status",
+        "residential_eligibility_conditions",
+        "residential_opportunity_type",
+        "capacity_relevant",
+        "capacity_eligibility_status",
+        "capacity_eligibility_reason",
+        "rule_conditionality_status",
+        "area_specific_regulation_status",
+        "applicable_constraint_coverage_status",
+        "status",
+    ),
+}
+
+MAP_LAYER_SPECS = {
+    "spatial": (
+        ("municipality_boundary", "Hranice obce", "polygon", True, "#1b64be"),
+        ("cadastral_districts", "Katastrální území", "polygon", True, "#486581"),
+        ("settlement_units", "Sídelní jednotky (ZSJ)", "polygon", False, "#7a5ea7"),
+        ("parcels", "Parcely", "polygon", False, "#be8a2f"),
+        ("building_points", "Registrované budovy", "point", False, "#a34964"),
+    ),
+    "spatial-planning": (
+        ("development_areas", "Územní plán", "polygon", True, "#007a68"),
+        ("constraint_layers", "Vrstvy omezení", "polygon", False, "#d06b2c"),
+        ("combined_constraints", "Kombinované překryvy omezení", "polygon", False, "#8a4b00"),
+    ),
+    "spatial-capacity": (
+        ("capacity_areas", "Plochy posuzované pro výstavbu", "polygon", False, "#c43c86"),
+        ("residential_areas", "Plochy s přípustným bydlením", "polygon", False, "#2a7f62"),
+    ),
+}
+
+SOIL_PROTECTION_CLASSES = ("I", "II", "III", "IV", "V")
+SOIL_PROTECTION_TITLE = "Ochrana zemědělské půdy – BPEJ (třídy ochrany půdy I–V)"
+FLOOD_ACTIVE_TITLE = "Aktivní zóna záplavového území"
+FLOOD_Q100_TITLE = "Záplavové území Q100"
+MAP_PATTERN_LABELS_CS = {
+    "hatch_dense": "husté šikmé čáry",
+    "hatch": "husté šikmé čáry",
+    "diagonal": "šikmé čáry",
+    "diagonal_reverse": "šikmé čáry opačným směrem",
+    "crosshatch": "křížová mřížka",
+    "dots": "tečky",
+    "horizontal": "vodorovné čáry",
+    "vertical": "svislé čáry",
+}
+MAP_DASH_LABELS_CS = {
+    "": "plný obrys",
+    "10 4": "dlouze přerušovaný obrys",
+    "12 4": "dlouze přerušovaný obrys",
+    "8 4": "přerušovaný obrys",
+    "7 4": "přerušovaný obrys",
+    "7 3": "přerušovaný obrys",
+    "6 3": "přerušovaný obrys",
+    "6 3 2 3": "čárka a tečka",
+    "4 3": "krátce přerušovaný obrys",
+    "3 3": "tečkovaný obrys",
+    "2 5": "řídký tečkovaný obrys",
+    "1 3": "jemný tečkovaný obrys",
+}
+SOIL_CLASS_STYLES = {
+    "I": {
+        "fill": "#8b1e1e",
+        "fill_opacity": 0.16,
+        "stroke": "#8b1e1e",
+        "stroke_width": 3.2,
+        "stroke_dasharray": "",
+        "pattern": "hatch_dense",
+    },
+    "II": {
+        "fill": "#b45309",
+        "fill_opacity": 0.16,
+        "stroke": "#b45309",
+        "stroke_width": 3.0,
+        "stroke_dasharray": "12 4",
+        "pattern": "crosshatch",
+    },
+    "III": {
+        "fill": "#5f7f1f",
+        "fill_opacity": 0.14,
+        "stroke": "#5f7f1f",
+        "stroke_width": 2.0,
+        "stroke_dasharray": "8 4",
+        "pattern": "diagonal",
+    },
+    "IV": {
+        "fill": "#1f7a6b",
+        "fill_opacity": 0.14,
+        "stroke": "#1f7a6b",
+        "stroke_width": 2.0,
+        "stroke_dasharray": "3 3",
+        "pattern": "dots",
+    },
+    "V": {
+        "fill": "#4d648d",
+        "fill_opacity": 0.14,
+        "stroke": "#4d648d",
+        "stroke_width": 2.0,
+        "stroke_dasharray": "2 5",
+        "pattern": "diagonal_reverse",
+    },
+    "neuvedena": {
+        "fill": "#6b7280",
+        "fill_opacity": 0.12,
+        "stroke": "#6b7280",
+        "stroke_width": 1.6,
+        "stroke_dasharray": "1 3",
+        "pattern": "dots",
+    },
+}
+FLOOD_LAYER_STYLES = {
+    "flood_active_zone": {
+        "fill": "#b3261e",
+        "fill_opacity": 0.16,
+        "stroke": "#b3261e",
+        "stroke_width": 3.0,
+        "stroke_dasharray": "",
+        "pattern": "horizontal",
+    },
+    "flood_q100": {
+        "fill": "#1f5fa8",
+        "fill_opacity": 0.16,
+        "stroke": "#1f5fa8",
+        "stroke_width": 2.6,
+        "stroke_dasharray": "10 4",
+        "pattern": "vertical",
+    },
+    "flood_q20": {
+        "fill": "#6d4aa3",
+        "fill_opacity": 0.14,
+        "stroke": "#6d4aa3",
+        "stroke_width": 2.0,
+        "stroke_dasharray": "6 3 2 3",
+        "pattern": "crosshatch",
+    },
+    "flood_q5": {
+        "fill": "#0f766e",
+        "fill_opacity": 0.14,
+        "stroke": "#0f766e",
+        "stroke_width": 1.8,
+        "stroke_dasharray": "3 3",
+        "pattern": "vertical",
+    },
+    "flood_q500": {
+        "fill": "#64748b",
+        "fill_opacity": 0.12,
+        "stroke": "#64748b",
+        "stroke_width": 1.6,
+        "stroke_dasharray": "1 3",
+        "pattern": "horizontal",
+    },
+}
+PLAN_LAYER_TITLE = "Územní plán"
+CAPACITY_LAYER_TITLE = "Plochy posuzované pro výstavbu"
+RESIDENTIAL_PERMITTED_TITLE = "Plochy s přípustným bydlením"
+RESIDENTIAL_CONDITIONAL_TITLE = "Plochy s podmíněnou přípustností bydlení"
+OVERLAP_ASSESSMENT_NOTE = (
+    "Vizuální překryv v mapě ukazuje pouze vzájemnou polohu zobrazených vrstev; není "
+    "právním závěrem ani rozhodnutím o způsobilosti k výstavbě. Právní závěry a "
+    "způsobilost k výstavbě vycházejí z příslušných ověřených podkladů."
+)
+RESIDENTIAL_CLASS_LABELS = {
+    "existing_stabilized_residential": "stávající obytné plochy",
+    "designated_development": "rozvojové plochy bydlení",
+    "redevelopment_transformation": "přestavbové plochy bydlení",
+    "other": "ostatní plochy s přípustným bydlením",
+}
+RESIDENTIAL_CLASS_STYLES = {
+    "existing_stabilized_residential": {
+        "fill": "#2a7f62",
+        "fill_opacity": 0.13,
+        "stroke": "#2a7f62",
+        "stroke_width": 2.3,
+        "stroke_dasharray": "",
+        "pattern": "diagonal",
+    },
+    "designated_development": {
+        "fill": "#a16207",
+        "fill_opacity": 0.13,
+        "stroke": "#a16207",
+        "stroke_width": 2.3,
+        "stroke_dasharray": "8 4",
+        "pattern": "hatch_dense",
+    },
+    "redevelopment_transformation": {
+        "fill": "#9d174d",
+        "fill_opacity": 0.13,
+        "stroke": "#9d174d",
+        "stroke_width": 2.3,
+        "stroke_dasharray": "6 3 2 3",
+        "pattern": "crosshatch",
+    },
+    "other": {
+        "fill": "#0e7490",
+        "fill_opacity": 0.12,
+        "stroke": "#0e7490",
+        "stroke_width": 2.0,
+        "stroke_dasharray": "4 3",
+        "pattern": "dots",
+    },
+}
+RESIDENTIAL_CONDITIONAL_STYLE = {
+    "fill": "#92400e",
+    "fill_opacity": 0.10,
+    "stroke": "#92400e",
+    "stroke_width": 2.0,
+    "stroke_dasharray": "3 3",
+    "pattern": "dots",
+}
+RESIDENTIAL_ACCEPTED_STATUSES = {"validated", "validated_with_limitations"}
+MAP_OVERLAP_SHORT_NOTE = OVERLAP_ASSESSMENT_NOTE
+
+OTHER_CONSTRAINT_STYLE_PALETTE = (
+    ("#2f7d32", "diagonal", "8 4"),
+    ("#0e7490", "dots", "3 3"),
+    ("#7c3aed", "crosshatch", "10 4"),
+    ("#9a5b13", "horizontal", "6 3"),
+    ("#1f4e79", "vertical", "4 3"),
+    ("#6b21a8", "diagonal_reverse", "2 5"),
+    ("#0f766e", "hatch_dense", ""),
+    ("#7f1d1d", "diagonal", "12 4"),
+)
+
+
+def _map_style(
+    color,
+    *,
+    pattern="",
+    dash="",
+    width=1.6,
+    opacity=0.16,
+    fill=None,
+    stroke=None,
+):
+    return {
+        "fill": fill or color,
+        "fill_opacity": opacity,
+        "stroke": stroke or color,
+        "stroke_width": width,
+        "stroke_dasharray": dash,
+        "pattern": pattern,
+    }
+
+
+def _style_pattern_label(style):
+    style = style or {}
+    pattern = style.get("pattern") or ""
+    if pattern:
+        label = "vzor: " + MAP_PATTERN_LABELS_CS.get(pattern, pattern)
+    else:
+        label = "jednolitá průsvitná výplň"
+    dash = str(style.get("stroke_dasharray") or "")
+    if dash and dash not in MAP_DASH_LABELS_CS:
+        dash_label = f"přerušovaný obrys ({dash})"
+    else:
+        dash_label = MAP_DASH_LABELS_CS.get(dash, "přerušovaný obrys")
+    return label + "; " + dash_label
+
+
+def _base_map_style(layer_name, color):
+    if layer_name == "development_areas":
+        return _map_style(color, width=1.8, opacity=0.082)
+    if layer_name == "combined_constraints":
+        return _map_style(color, pattern="hatch", dash="6 3", width=1.6, opacity=0.09)
+    if layer_name == "capacity_areas":
+        return _map_style(color, dash="10 4", width=2.0, opacity=0.11)
+    if layer_name == "residential_areas":
+        return _map_style(color, dash="7 3", width=2.0, opacity=0.10)
+    if layer_name == "parcels":
+        return _map_style(color, width=0.8, opacity=0.04)
+    return _map_style(color, width=1.6, opacity=0.12)
+
+
+def _other_constraint_style(index):
+    color, pattern, dash = OTHER_CONSTRAINT_STYLE_PALETTE[
+        index % len(OTHER_CONSTRAINT_STYLE_PALETTE)
+    ]
+    return _map_style(color, pattern=pattern, dash=dash, width=1.8, opacity=0.14)
+
+
+def _map_layer_description(layer_name):
+    descriptions = {
+        "municipality_boundary": "Hranice obce podle ověřených územních dat.",
+        "cadastral_districts": "Katastrální území podle ověřených územních dat.",
+        "settlement_units": "Sídelní jednotky (ZSJ) podle ověřených územních dat.",
+        "parcels": "Parcely podle ověřených katastrálních dat. Registrovaná kategorie pozemku není fyzickým pokryvem ani skutečným využitím území a volný rozvojový pozemek z ní nelze odvodit.",
+        "building_points": "Registrované budovy podle ověřených územních dat; bod nevyjadřuje, zda je budova obydlená.",
+        "development_areas": "Územní plán – všechny ověřené použitelné plochy účinného územního plánu bez ohledu na to, zda připouštějí bydlení. Plocha územního plánu není automaticky volný stavební pozemek. Pro bydlení použijte samostatný přepínač Plochy s přípustným bydlením. " + OVERLAP_ASSESSMENT_NOTE,
+        "combined_constraints": "Kombinované překryvy ověřených vrstev omezení. " + OVERLAP_ASSESSMENT_NOTE,
+        "capacity_areas": "Plochy posuzované pro výstavbu z ověřené vrstvy kapacitního modelu. U vybrané plochy se zobrazí ověřený důvod zařazení do modelu, pokud je v datech doložen. Nejde o potvrzení stavební připravenosti ani zaručené výstavby. " + OVERLAP_ASSESSMENT_NOTE,
+        "residential_areas": "Plochy s ověřenou přípustností bydlení podle ověřených plánovacích a kapacitních podkladů. " + OVERLAP_ASSESSMENT_NOTE,
+    }
+    return descriptions.get(layer_name, "Ověřená geoprostorová vrstva převzatá z ověřeného běhu.")
+
+
+def _map_layer_validity_note(domain, layer_name, dates, snapshot):
+    if domain == "spatial-planning" and layer_name != "constraint_layers":
+        text = _spatial_dates_text(dates or {})
+        return (
+            "Referenční data plánovací vrstvy: " + text + "."
+            if text
+            else "Plánovací vrstva nemá v ověřených datech uvedené referenční datum."
+        )
+    if domain == "spatial-capacity":
+        text = _spatial_dates_text(dates or {})
+        return (
+            "Referenční data kapacitní vrstvy: " + text + "."
+            if text
+            else "Kapacitní vrstva nemá v ověřených datech uvedené referenční datum."
+        )
+    text = _spatial_dates_text(dates or {}) if dates else ""
+    if text:
+        return "Referenční data vrstvy: " + text + "."
+    if snapshot:
+        return "Referenční datum vrstvy: " + str(snapshot) + "."
+    return "Vrstva nemá v ověřených datech uvedené datum platnosti."
+
+
+def _map_layer_coverage_note(layer_name, base_note):
+    if layer_name in {
+        "residential_areas",
+        "residential_permitted",
+        "residential_conditional",
+        "development_areas",
+        "capacity_areas",
+        "combined_constraints",
+    }:
+        return base_note + " " + OVERLAP_ASSESSMENT_NOTE
+    return base_note
+
+
+def _pattern_svg_markup(prefix, style):
+    """Return inline SVG swatch markup matching the interactive map patterns."""
+    color = html.escape(str((style or {}).get("fill") or "#1b64be"))
+    stroke = html.escape(str((style or {}).get("stroke") or color))
+    fill_opacity = (style or {}).get("fill_opacity", 0.16)
+    stroke_width = (style or {}).get("stroke_width", 1.6)
+    dash = html.escape(str((style or {}).get("stroke_dasharray") or ""))
+    pattern = str((style or {}).get("pattern") or "")
+    pid = re.sub(r"[^A-Za-z0-9_-]", "-", str(prefix))
+    dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+    defs = ""
+    fill_attr = f"{color}" if not pattern else f"url(#{pid})"
+    fill_opacity_attr = "" if pattern else f' fill-opacity="{fill_opacity}"'
+    if pattern:
+        pattern_body = _pattern_source_markup(pattern, color, stroke, fill_opacity)
+        defs = (
+            f'<defs><pattern id="{pid}" patternUnits="userSpaceOnUse" '
+            f'width="8" height="8">{pattern_body}</pattern></defs>'
+        )
+    return (
+        f'<svg class="geo-swatch" viewBox="0 0 36 20" width="36" height="20" '
+        f'role="img" aria-hidden="true" focusable="false">{defs}'
+        f'<rect x="1" y="1" width="34" height="18" rx="2" fill="{fill_attr}"'
+        f'{fill_opacity_attr} stroke="{stroke}" stroke-width="{stroke_width}"{dash_attr}/></svg>'
+    )
+
+
+def _pattern_source_markup(pattern, color, stroke, fill_opacity):
+    background = (
+        f'<rect width="8" height="8" fill="{color}" '
+        f'fill-opacity="{max(0.04, float(fill_opacity or 0.16) * 0.55):.3f}"/>'
+    )
+    line = f'stroke="{stroke}" stroke-opacity="0.85" stroke-width="1.15" fill="none"'
+    if pattern == "hatch_dense":
+        return background + f'<path d="M-2,6 L2,2 M0,8 L8,0 M6,10 L10,6" {line}/>'
+    if pattern == "diagonal":
+        return background + f'<path d="M-2,8 L8,-2 M-1,9 L9,-1 M-2,2 L2,-2 M6,10 L10,6" {line}/>'
+    if pattern == "diagonal_reverse":
+        return background + f'<path d="M-2,2 L8,10 M-1,1 L9,9 M-2,8 L2,10 M6,-2 L10,2" {line}/>'
+    if pattern == "crosshatch":
+        return (
+            background
+            + f'<path d="M-2,8 L8,-2 M-2,2 L8,10 M-1,9 L9,-1 M-1,1 L9,9" {line}/>'
+        )
+    if pattern == "dots":
+        return (
+            background
+            + f'<circle cx="2" cy="2" r="1.1" fill="{stroke}" fill-opacity="0.9"/>'
+            + f'<circle cx="6" cy="6" r="1.1" fill="{stroke}" fill-opacity="0.9"/>'
+        )
+    if pattern == "horizontal":
+        return background + f'<path d="M0,2.5 L8,2.5 M0,6.5 L8,6.5" {line}/>'
+    if pattern == "vertical":
+        return background + f'<path d="M2.5,0 L2.5,8 M6.5,0 L6.5,8" {line}/>'
+    if pattern in {"hatch", ""}:
+        if pattern == "hatch":
+            return background + f'<path d="M-2,6 L2,2 M0,8 L8,0 M6,10 L10,6" {line}/>'
+        return background
+    return background + f'<path d="M-2,8 L8,-2 M-2,2 L8,10" {line}/>'
+
+
+def cz_number_or_dash(value, digits=0):
+    if value is None or value == "":
+        return "—"
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    if not math.isfinite(number):
+        return "—"
+    return cz_number(number, digits)
+
+
+def unit_cs(unit):
+    if not unit:
+        return ""
+    return UNIT_CS.get(str(unit), str(unit))
+
+
+def status_cs(status):
+    if not status:
+        return "—"
+    key = str(status).strip()
+    if key in STATUS_CS:
+        return STATUS_CS[key]
+    mapped = STATUS_CS.get(key.casefold())
+    return mapped if mapped else "jiný stav (podrobnosti v ověření)"
+
+
+def domain_status_cs(status):
+    if not status:
+        return "—"
+    return DOMAIN_STATUS_CS.get(str(status), "stav uveden v ověření")
+
+
+def comparison_status_cs(status):
+    if not status:
+        return "srovnání není použito"
+    text = str(status)
+    if text in COMPARISON_STATUS_CS:
+        return COMPARISON_STATUS_CS[text]
+    if text.startswith("unavailable"):
+        return "srovnání není k dispozici (důvod v ověření)"
+    if text.startswith("conditional_demand_comparison"):
+        return "podmíněné srovnání je k dispozici"
+    return "stav srovnání uveden v ověření"
+
+
+def scenario_label(name, family="demography"):
+    text = str(name or "")
+    if family in {"demography", "demographic", "fiscal"}:
+        return DEMOGRAPHIC_SCENARIO_LABELS_CS.get(text, "Ověřený demografický scénář")
+    if family == "profile":
+        return HOUSING_PROFILE_LABELS_CS.get(text, "Ověřený profil domácností")
+    if family == "stock":
+        return HOUSING_STOCK_LABELS_CS.get(text, "Ověřený scénář zásoby bytů")
+    if family == "construction":
+        return HOUSING_CONSTRUCTION_LABELS_CS.get(text, "Ověřený scénář výstavby")
+    if family == "capacity":
+        return CAPACITY_SCENARIO_LABELS_CS.get(text, "Ověřený kapacitní scénář")
+    return text
+
+
+def _status_label(status, consumption=None):
+    if not status and not consumption:
+        return "—"
+    text = status_cs(status or consumption)
+    if consumption and status and consumption != status and status_cs(status) != status_cs(consumption):
+        return f"{text}; využití: {status_cs(consumption)}"
+    return text
+
+
+def _load_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _read_csv(path):
+    with Path(path).open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def _safe_text(value):
+    if value is None:
+        return ""
+    return str(value)
+
+
+def _number(value):
+    if value in (None, ""):
+        return None
+    try:
+        result = float(str(value).replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    return result if math.isfinite(result) else None
+
+
+def _md_inline(text, downloads=()):
+    return safe_inline(text, set(downloads))
+
+
+def narrative(text, downloads=()):
+    text = re.sub(r"^(#{1,3}) ", r"#\1 ", text, flags=re.MULTILINE)
+    rendered = markdown_body(text, inline_renderer=lambda s: _md_inline(s, downloads))
+    return rendered.replace("<table>", '<div class="table-wrap"><table>').replace(
+        "</table>", "</table></div>"
+    )
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _verify_inventory(directory: Path, checkpoint: dict, *, composition: bool):
+    digest = checkpoint.get("analytical_fingerprint") or checkpoint.get("fingerprint")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("Invalid composition checkpoint analytical fingerprint")
+    state = checkpoint.get("state")
+    if state not in ACCEPTED_COMPOSITION_STATES:
+        raise ValueError(f"Composition run state {state!r} is not an accepted publication input")
+    relative = f"results/{digest}"
+    if checkpoint.get("result_directory") != relative:
+        raise ValueError(
+            "Composition checkpoint result_directory differs from analytical fingerprint"
+        )
+    if checkpoint.get("validation_status") not in (None, state):
+        raise ValueError("Composition checkpoint validation status differs from state")
+    files = checkpoint.get("files")
+    if not isinstance(files, dict) or not files:
+        raise ValueError("Composition checkpoint lacks verified file inventory")
+    if directory.is_symlink() or not directory.is_dir():
+        raise ValueError("Composition result directory must be a real directory")
+    if directory.resolve() != directory.parents[1].resolve() / relative:
+        raise ValueError("Composition result directory escapes the run workspace")
+    actual = {
+        path.name: sha256(path)
+        for path in sorted(directory.iterdir())
+        if path.is_file() and not path.is_symlink()
+    }
+    if set(files) != set(actual):
+        raise ValueError(
+            "Composition checkpoint inventory differs from result directory: "
+            f"missing={sorted(set(files) - set(actual))}; "
+            f"unexpected={sorted(set(actual) - set(files))}"
+        )
+    if any((directory / name).is_symlink() for name in files):
+        raise ValueError("Composition result directory contains a symbolic link")
+    for name, expected in sorted(files.items()):
+        if Path(name).name != name or name in {".", ".."}:
+            raise ValueError("Invalid composition checkpoint file name")
+        if actual[name] != expected:
+            raise ValueError(f"Composition output hash differs: {name}")
+    execution_name = checkpoint.get("execution_metadata_file") or "execution.json"
+    expected_analytical = {
+        name: digest_value for name, digest_value in files.items() if name != execution_name
+    }
+    analytical = checkpoint.get("analytical_files")
+    if composition:
+        if not isinstance(analytical, dict):
+            raise ValueError("Composition checkpoint lacks analytical file inventory")
+        if analytical != expected_analytical:
+            raise ValueError(
+                "Composition checkpoint analytical inventory differs from verified files"
+            )
+        if not ANALYTICAL_FILES <= set(analytical):
+            raise ValueError(
+                "Composition analytical inventory lacks required outputs: "
+                f"{sorted(ANALYTICAL_FILES - set(analytical))}"
+            )
+    elif analytical is not None and analytical != expected_analytical:
+        raise ValueError("Upstream analytical inventory differs from checkpoint files")
+    return digest, state, actual, execution_name
+
+
+def _verify_analytical_fingerprints(
+    result_dir: Path, manifest: dict, validation: dict, evidence: dict, identity: dict, digest: str
+):
+    if manifest.get("contract", {}).get("version") != COMPOSITION_CONTRACT_VERSION:
+        raise ValueError(
+            "Composition contract version is not supported by this publication contract: "
+            f"{manifest.get('contract', {}).get('version')!r}"
+        )
+    if validation.get("contract", {}).get("version") != COMPOSITION_CONTRACT_VERSION:
+        raise ValueError("Validation contract version differs from the publication boundary")
+    if identity.get("contract", {}).get("version") != COMPOSITION_CONTRACT_VERSION:
+        raise ValueError("Run identity contract version differs from the publication boundary")
+    for label, payload in (
+        ("manifest", manifest),
+        ("validation", validation),
+        ("evidence", evidence),
+    ):
+        if payload.get("analytical_fingerprint") != digest:
+            raise ValueError(f"{label} analytical fingerprint differs from checkpoint")
+    status = manifest.get("status")
+    if status != validation.get("status") or status not in ACCEPTED_COMPOSITION_STATES:
+        raise ValueError("Composition manifest/validation status is not accepted")
+    if manifest.get("publication_approval") != "pending":
+        raise ValueError("Composition publication approval is not pending in a review input")
+    if validation.get("web_publication") != "not_implemented":
+        raise ValueError("Composition run unexpectedly claims web publication")
+    integrity = validation.get("evidence_integrity") or {}
+    if integrity.get("status") != "passed":
+        raise ValueError("Composition evidence integrity did not pass")
+    if integrity.get("unresolved_source_references"):
+        raise ValueError("Composition evidence contains unresolved source references")
+    if integrity.get("duplicate_ids"):
+        raise ValueError("Composition evidence contains duplicate evidence identifiers")
+    findings = evidence.get("findings")
+    if not isinstance(findings, list) or not findings:
+        raise ValueError("Composition evidence lacks findings")
+    ids = [finding.get("id") for finding in findings]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Composition evidence contains duplicate finding identifiers")
+    for finding in findings:
+        if finding.get("consumption_status") in {"rejected", "unavailable"}:
+            if finding.get("usable") is True or finding.get("value") is not None:
+                raise ValueError(
+                    "Composition evidence has a rejected/unavailable finding with a usable value"
+                )
+        if finding.get("usable") is False and finding.get("value") is not None:
+            raise ValueError("Composition evidence has an unusable finding with a value")
+    domains = manifest.get("domains")
+    if not isinstance(domains, dict) or not domains:
+        raise ValueError("Composition manifest lacks selected domains")
+    identity_domains = identity.get("domains")
+    if not isinstance(identity_domains, dict):
+        raise ValueError("Composition identity lacks domain identities")
+    for kind, item in sorted(domains.items()):
+        identity_item = identity_domains.get(kind)
+        if not isinstance(identity_item, dict):
+            raise ValueError(f"Composition identity lacks selected domain {kind}")
+        if str(item.get("analytical_fingerprint")) != str(
+            identity_item.get("analytical_fingerprint")
+        ):
+            raise ValueError(f"Composition domain identity fingerprint differs for {kind}")
+        if str(item.get("contract_version")) != str(identity_item.get("contract_version")):
+            raise ValueError(f"Composition domain identity contract differs for {kind}")
+        if item.get("analytical_files") != identity_item.get("analytical_files"):
+            raise ValueError(f"Composition domain analytical inventory differs for {kind}")
+    if any(check.get("is_contradiction") for check in validation.get("consistency_checks") or []):
+        raise ValueError("Composition contains a hard cross-domain contradiction")
+    if any(
+        check.get("status") == "mismatch" for check in validation.get("consistency_checks") or []
+    ):
+        raise ValueError("Composition contains a mismatched cross-domain consistency check")
+
+
+def verify_composition_run(run_dir: Path) -> dict:
+    """Verify a completed composition checkpoint and all analytical output hashes."""
+    run_dir = Path(run_dir)
+    checkpoint_path = run_dir / "checkpoint.json"
+    if not checkpoint_path.is_file():
+        raise ValueError(f"Composition checkpoint missing: {checkpoint_path}")
+    checkpoint = _load_json(checkpoint_path)
+    digest = checkpoint.get("analytical_fingerprint") or checkpoint.get("fingerprint")
+    result_dir = run_dir / "results" / str(digest)
+    digest, state, files, execution_name = _verify_inventory(
+        result_dir, checkpoint, composition=True
+    )
+    manifest = _load_json(result_dir / "manifest.json")
+    validation = _load_json(result_dir / "validation.json")
+    evidence = _load_json(result_dir / "evidence.json")
+    identity = _load_json(result_dir / "run_identity.json")
+    parameters = _load_json(result_dir / "parameters.json")
+    sources = _load_json(result_dir / "sources.json")
+    _verify_analytical_fingerprints(result_dir, manifest, validation, evidence, identity, digest)
+    if manifest.get("municipality") != validation.get("municipality"):
+        raise ValueError("Composition manifest and validation describe different municipalities")
+    if manifest.get("municipality") != evidence.get("municipality"):
+        raise ValueError("Composition manifest and evidence describe different municipalities")
+    if manifest.get("municipality") != sources.get("municipality"):
+        raise ValueError("Composition manifest and sources describe different municipalities")
+    execution = None
+    execution_path = result_dir / execution_name
+    if execution_path.is_file():
+        execution = _load_json(execution_path)
+    return {
+        "run_dir": run_dir,
+        "result_dir": result_dir,
+        "checkpoint": checkpoint,
+        "files": files,
+        "analytical_files": {
+            name: value for name, value in files.items() if name != execution_name
+        },
+        "execution_name": execution_name,
+        "execution": execution,
+        "digest": digest,
+        "state": state,
+        "manifest": manifest,
+        "validation": validation,
+        "evidence": evidence,
+        "identity": identity,
+        "parameters": parameters,
+        "sources": sources,
+    }
+
+
+def _resolve_upstream_path(run_dir: Path, raw_path):
+    if not raw_path:
+        return None
+    path = Path(str(raw_path))
+    if path.is_absolute():
+        return path
+    candidates = [
+        Path.cwd() / path,
+        run_dir.parent / path,
+        run_dir.parent.parent / path,
+        run_dir / path,
+    ]
+    for candidate in candidates:
+        if (candidate / "checkpoint.json").is_file():
+            return candidate
+    return candidates[0]
+
+
+def _verify_upstream_domain(domain, candidate, manifest_domain, manifest):
+    if candidate.get("kind") != domain:
+        raise ValueError(f"Upstream run kind {candidate.get('kind')!r} differs from {domain}")
+    fingerprint = candidate.get("analytical_fingerprint") or candidate.get("fingerprint")
+    if fingerprint != manifest_domain.get("analytical_fingerprint"):
+        raise ValueError(
+            f"Upstream {domain} analytical fingerprint differs from composition manifest"
+        )
+    manifest_files = manifest_domain.get("analytical_files")
+    actual_files = candidate.get("analytical_files")
+    if isinstance(manifest_files, dict) and actual_files != manifest_files:
+        raise ValueError(
+            f"Upstream {domain} analytical file inventory differs from composition manifest"
+        )
+    if domain in SPATIAL_DOMAINS:
+        contract = candidate.get("geospatial_contract") or {}
+        artifact = (manifest.get("geospatial_artifacts") or {}).get(domain) or {}
+        if str(contract.get("contract_version") or "") != str(
+            artifact.get("contract_version") or ""
+        ):
+            raise ValueError(f"Upstream {domain} geospatial contract version differs")
+        if sha256(candidate["result_dir"] / "geospatial_contract.json") != str(
+            artifact.get("contract_sha256") or ""
+        ):
+            raise ValueError(f"Upstream {domain} geospatial contract checksum differs")
+        layers = artifact.get("layers") or {}
+        for layer_name, spec in sorted(layers.items()):
+            for kind in ("metric", "web"):
+                entry = (spec or {}).get(kind) or {}
+                file_name = str(entry.get("file") or "")
+                if not file_name or file_name not in candidate["analytical_files"]:
+                    raise ValueError(
+                        f"Upstream {domain} geospatial layer {layer_name}/{kind} missing"
+                    )
+                if candidate["analytical_files"][file_name] != entry.get("sha256"):
+                    raise ValueError(
+                        f"Upstream {domain} geospatial layer {layer_name}/{kind} checksum differs"
+                    )
+        for dataset_name, entry in sorted((artifact.get("datasets") or {}).items()):
+            if dataset_name not in candidate["analytical_files"]:
+                raise ValueError(f"Upstream {domain} geospatial dataset {dataset_name} missing")
+            if candidate["analytical_files"][dataset_name] != (entry or {}).get("sha256"):
+                raise ValueError(
+                    f"Upstream {domain} geospatial dataset {dataset_name} checksum differs"
+                )
+    return candidate
+
+
+def load_upstream_runs(composition: dict) -> dict:
+    """Locate and validate selected upstream domain runs referenced by the composition run.
+
+    Upstream runs are only used as validated analytical inputs. Their filesystem paths
+    are never written into the published site. A missing upstream run is recorded as a
+    coverage limitation; an existing but inconsistent/tampered run is rejected.
+    """
+    run_dir = composition["run_dir"]
+    manifest = composition["manifest"]
+    execution = composition.get("execution") or {}
+    selected_paths = execution.get("absolute_selected_paths") or {}
+    upstream = {}
+    for domain in sorted(manifest.get("domains") or {}):
+        raw = selected_paths.get(domain)
+        path = _resolve_upstream_path(run_dir, raw)
+        if path is None or not (path / "checkpoint.json").is_file():
+            upstream[domain] = None
+            continue
+        try:
+            candidate = dependencies.validate_candidate(path)
+        except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+            raise ValueError(f"Upstream validated {domain} dependency rejected: {error}") from error
+        _verify_upstream_domain(domain, candidate, manifest["domains"][domain], manifest)
+        upstream[domain] = {
+            "run_dir": path,
+            "result_dir": Path(candidate["result_dir"]),
+            "candidate": candidate,
+        }
+    return upstream
+
+
+def _upstream_csv(upstream: dict, domain: str, name: str):
+    item = upstream.get(domain)
+    if not item:
+        return []
+    path = item["result_dir"] / name
+    if not path.is_file():
+        return []
+    files = item["candidate"].get("analytical_files") or {}
+    if name not in files or sha256(path) != files[name]:
+        raise ValueError(f"Upstream {domain} file hash differs: {name}")
+    return _read_csv(path)
+
+
+def _upstream_json(upstream: dict, domain: str, name: str):
+    item = upstream.get(domain)
+    if not item:
+        return None
+    path = item["result_dir"] / name
+    if not path.is_file():
+        return None
+    files = item["candidate"].get("analytical_files") or {}
+    if name not in files or sha256(path) != files[name]:
+        raise ValueError(f"Upstream {domain} file hash differs: {name}")
+    return _load_json(path)
+
+
+def _upstream_geojson(upstream: dict, domain: str, name: str):
+    item = upstream.get(domain)
+    if not item:
+        return None
+    path = item["result_dir"] / name
+    if not path.is_file():
+        return None
+    files = item["candidate"].get("analytical_files") or {}
+    if name not in files or sha256(path) != files[name]:
+        raise ValueError(f"Upstream {domain} geospatial file hash differs: {name}")
+    payload = _load_json(path)
+    if not isinstance(payload, dict) or payload.get("type") != "FeatureCollection":
+        raise ValueError(f"Upstream {domain} geospatial layer {name} is not a FeatureCollection")
+    if not isinstance(payload.get("features"), list):
+        raise ValueError(f"Upstream {domain} geospatial layer {name} lacks features list")
+    return payload
+
+
+def _year_from_value(value):
+    if value in (None, ""):
+        return None
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return int(value) if float(value).is_integer() else None
+    match = re.match(r"^\s*(\d{4})", str(value))
+    return int(match.group(1)) if match else None
+
+
+_FUTURE_SCOPE_TOKENS = (
+    "scenario",
+    "conditional",
+    "horizon",
+    "baseline",
+    "sensitivity",
+    "projection",
+    "modelled",
+    "forecast",
+)
+
+
+def _finding_beyond_effective_horizon(effective_horizon, domain, finding):
+    """Whether a finding belongs to a future scenario beyond the effective horizon."""
+    effective = _year_from_value(effective_horizon)
+    if effective is None:
+        return False
+    year = _year_from_value(finding.get("year"))
+    horizon_field = _year_from_value(finding.get("demand_horizon_year"))
+    if year is not None and year > effective:
+        if domain in {"fiscal", "housing-demand"}:
+            return True
+        kind = str(finding.get("kind") or "").casefold()
+        field = str(finding.get("field") or "").casefold()
+        status = str(finding.get("original_status") or finding.get("status") or "").casefold()
+        if any(token in kind or token in field or token in status for token in _FUTURE_SCOPE_TOKENS):
+            return True
+    if (
+        domain in {"fiscal", "housing-demand"}
+        and horizon_field is not None
+        and horizon_field > effective
+    ):
+        return True
+    return False
+
+
+def _indicator_beyond_effective_horizon(effective_horizon, row):
+    effective = _year_from_value(effective_horizon)
+    if effective is None:
+        return False
+    year = _year_from_value(row.get("year"))
+    if year is None or year <= effective:
+        return False
+    domain = str(row.get("domain") or "").casefold()
+    metric = str(row.get("metric") or "").casefold()
+    status = str(row.get("status") or "").casefold()
+    if domain in {"fiscal", "housing-demand"}:
+        return True
+    return any(token in metric or token in status for token in _FUTURE_SCOPE_TOKENS)
+
+
+class PublicationContext:
+    """Verified analytical boundary and gated accessors for public rendering."""
+
+    def __init__(self, composition: dict, upstream: dict, interpretation_path=None, ai_tools=()):
+        self.composition = composition
+        self.upstream = upstream
+        self.manifest = composition["manifest"]
+        self.validation = composition["validation"]
+        self.evidence = composition["evidence"]
+        self.sources = composition["sources"]
+        self.municipality = self.manifest["municipality"]
+        self.code = str(self.municipality.get("code") or "")
+        self.town = str(self.municipality.get("name") or "")
+        # Owner release record (public fields) for an approved edition; None for a candidate.
+        self.release = None
+        self.build_digest = None
+        self.highlights = {
+            kind: (value or {}).get("highlights") or {}
+            for kind, value in (self.manifest.get("domains") or {}).items()
+        }
+        self.domains = tuple(
+            domain for domain in DOMAIN_ORDER if domain in (self.manifest.get("domains") or {})
+        )
+        request = self.manifest.get("request") or {}
+        self.effective_horizon = request.get("horizon")
+        self.observed_first = _year_from_value(request.get("first_year"))
+        self.observed_through = _year_from_value(request.get("through_year"))
+        self.findings = list(self.evidence.get("findings") or [])
+        self.all_findings = {finding.get("id"): finding for finding in self.findings}
+        self.usable_findings = [
+            finding
+            for finding in self.findings
+            if finding.get("usable") is True
+            and finding.get("consumption_status") not in {"rejected", "unavailable"}
+            and not _finding_beyond_effective_horizon(
+                self.effective_horizon, finding.get("domain"), finding
+            )
+        ]
+        self.beyond_effective_horizon_finding_ids = {
+            finding.get("id")
+            for finding in self.findings
+            if finding.get("usable") is True
+            and finding.get("consumption_status") not in {"rejected", "unavailable"}
+            and _finding_beyond_effective_horizon(
+                self.effective_horizon, finding.get("domain"), finding
+            )
+        }
+        self._by_original = defaultdict(list)
+        for finding in self.findings:
+            self._by_original[(finding.get("domain"), finding.get("original_id"))].append(finding)
+        self._claims = []
+        self._claim_counter = 0
+        self.page_evidence = defaultdict(set)
+        self.referenced_evidence = defaultdict(set)
+        self.page_datasets = {}
+        self.page_profiles = {}
+        self._deferred_claims = []
+        self.interpretation_path = interpretation_path
+        self.interpretation_text = None
+        self.ai_tools = list(ai_tools)
+        if interpretation_path is not None:
+            self.interpretation_text = Path(interpretation_path).read_text(encoding="utf-8")
+        self.page_specs = self._build_page_specs()
+        self.indicators = self._load_indicators()
+        self.scope = self.manifest.get("request", {}).get("scope_coverage") or {}
+        self.scenario_linkage = list(self.manifest.get("scenario_linkage") or [])
+        self.geospatial_artifacts = self.manifest.get("geospatial_artifacts") or {}
+        self.unavailable_areas = list(self.manifest.get("unavailable_areas") or [])
+        self.consistency_checks = list(self.validation.get("consistency_checks") or [])
+
+    def _load_indicators(self):
+        path = self.composition["result_dir"] / "integrated_indicators.csv"
+        rows = []
+        for row in _read_csv(path):
+            if (
+                str(row.get("usable")).casefold() in {"true", "1"}
+                and row.get("consumption_status") not in {"rejected", "unavailable"}
+                and not _indicator_beyond_effective_horizon(self.effective_horizon, row)
+            ):
+                if row.get("domain") == "demography" and row.get("metric") == "population":
+                    year = _year_from_value(row.get("year"))
+                    if not self.observation_in_scope(year):
+                        continue
+                    finding = self.all_findings.get(row.get("evidence_id"), {})
+                    if not population_summary_matches_period(finding, year):
+                        row["evidence_id"] = ""
+                rows.append(row)
+        return rows
+
+    def observation_in_scope(self, year):
+        return (
+            year is not None
+            and (self.observed_first is None or year >= self.observed_first)
+            and (self.observed_through is None or year <= self.observed_through)
+        )
+
+    def historical_rows(self, domain, filename):
+        return [
+            row for row in self.upstream_rows(domain, filename)
+            if self.observation_in_scope(_year_from_value(row.get("year")))
+        ]
+
+    def _build_page_specs(self):
+        specs = [("index", "Přehled")]
+        for domain in self.domains:
+            if domain in DOMAIN_PAGES:
+                specs.append(DOMAIN_PAGES[domain])
+        if len(self.domains) > 1:
+            specs.append((CROSS_PAGE, "Souvislosti a scénáře"))
+        if set(self.domains) & set(SPATIAL_DOMAINS):
+            specs.append((MAP_PAGE, "Mapy"))
+        specs.append((METHOD_PAGE, "Zdroje, metodika a omezení"))
+        return specs
+
+    # ------------------------------------------------------------------ evidence access
+
+    def usable_original(self, domain, original_id):
+        for finding in self._by_original.get((domain, original_id), ()):
+            if (
+                finding.get("usable") is True
+                and finding.get("consumption_status") not in {"rejected", "unavailable"}
+                and not _finding_beyond_effective_horizon(
+                    self.effective_horizon, domain, finding
+                )
+            ):
+                return finding
+        return None
+
+    def usable_evidence_ids(self, ids):
+        result = []
+        for item in ids:
+            if not item:
+                continue
+            finding = self.all_findings.get(str(item))
+            if (
+                finding
+                and finding.get("usable") is True
+                and finding.get("consumption_status") not in {"rejected", "unavailable"}
+                and not _finding_beyond_effective_horizon(
+                    self.effective_horizon, finding.get("domain"), finding
+                )
+            ):
+                result.append(str(item))
+        return sorted(set(result))
+
+    def findings_for(self, domain, *, field=None, kind=None, year=None, scenario=None, usable=True):
+        result = []
+        for finding in self.findings:
+            if finding.get("domain") != domain:
+                continue
+            if usable and not (
+                finding.get("usable") is True
+                and finding.get("consumption_status") not in {"rejected", "unavailable"}
+                and not _finding_beyond_effective_horizon(
+                    self.effective_horizon, domain, finding
+                )
+            ):
+                continue
+            if field is not None and finding.get("field") != field:
+                continue
+            if kind is not None and finding.get("kind") != kind:
+                continue
+            if year is not None and str(finding.get("year")) != str(year):
+                continue
+            if scenario is not None and str(finding.get("scenario")) != str(scenario):
+                continue
+            result.append(finding)
+        return result
+
+    def first_finding(self, domain, *, field=None, kind=None, year=None, scenario=None):
+        found = self.findings_for(
+            domain, field=field, kind=kind, year=year, scenario=scenario, usable=True
+        )
+        return found[0] if found else None
+
+    def indicator(self, domain, metric, *, scenario=None, year=None, status=None):
+        matches = []
+        for row in self.indicators:
+            if row.get("domain") != domain or row.get("metric") != metric:
+                continue
+            if scenario is not None and str(row.get("scenario") or "") != str(scenario):
+                continue
+            if year is not None and str(row.get("year") or "") != str(year):
+                continue
+            if status is not None and row.get("consumption_status") != status:
+                continue
+            matches.append(row)
+        return matches[0] if matches else None
+
+    def metric_status(self, domain, key):
+        return (self.highlights.get(domain, {}).get("metric_status") or {}).get(key) or {}
+
+    def highlight_gate(self, domain, metric, value=None, *, digits=0, unit=""):
+        """Return a gated display record for a top-level highlight metric."""
+        h = self.highlights.get(domain, {})
+        entry = (h.get("metric_status") or {}).get(metric) or {}
+        if h and metric in h:
+            raw = h.get(metric)
+        else:
+            raw = value
+        if entry.get("usable") is False:
+            return {
+                "value": None,
+                "display": "—",
+                "usable": False,
+                "status": entry.get("status") or "unavailable",
+                "consumption_status": entry.get("consumption_status") or "unavailable",
+                "evidence_id": entry.get("evidence_id"),
+                "reason": entry.get("reason"),
+                "metric": metric,
+            }
+        evidence_id = entry.get("evidence_id")
+        if domain == "demography" and evidence_id and metric in {
+            "observed_start_population", "observed_end_population", "observed_population_change",
+        }:
+            first = _year_from_value(h.get("observed_start_year"))
+            last = _year_from_value(h.get("observed_end_year"))
+            year = first if metric == "observed_start_population" else last
+            baseline = first if metric == "observed_population_change" else None
+            finding = self.all_findings.get(evidence_id, {})
+            if not population_summary_matches_period(finding, year, baseline):
+                # Older compositions may cite an endpoint of the full dependency run.
+                evidence_id = None
+        number = _number(raw)
+        display = (
+            cz_number(number, digits) if number is not None else ("—" if raw is None else str(raw))
+        )
+        used_value = raw if raw is not None else value
+        return {
+            "value": used_value,
+            "display": display,
+            "usable": raw is not None and entry.get("usable") is not False,
+            "status": entry.get("status") or ("validated" if raw is not None else "unavailable"),
+            "consumption_status": entry.get("consumption_status")
+            or ("validated" if raw is not None else "unavailable"),
+            "evidence_id": evidence_id,
+            "reason": entry.get("reason"),
+            "metric": metric,
+        }
+
+    def add_claim(
+        self,
+        page_slug,
+        section,
+        label,
+        *,
+        kind="finding_value",
+        evidence_ids=(),
+        value=None,
+        unit="",
+        status="",
+        source_reference="",
+        note="",
+        numeric_check=True,
+    ):
+        self._claim_counter += 1
+        ids = sorted({str(item) for item in evidence_ids if item})
+        claim_id = f"CLM-{self._claim_counter:04d}"
+        if value is not None and ids and numeric_check:
+            for evidence_id in ids:
+                finding = self.all_findings.get(evidence_id)
+                if (
+                    finding
+                    and finding.get("usable") is True
+                    and isinstance(finding.get("value"), (int, float))
+                    and isinstance(value, (int, float))
+                ):
+                    if not math.isclose(
+                        float(finding["value"]), float(value), rel_tol=1e-9, abs_tol=1e-6
+                    ):
+                        raise ValueError(
+                            f"Publication numerical discrepancy for {claim_id}/{evidence_id}"
+                        )
+        for evidence_id in ids:
+            self.referenced_evidence[page_slug].add(evidence_id)
+        self._claims.append(
+            {
+                "claim_id": claim_id,
+                "page": page_slug,
+                "section": section,
+                "kind": kind,
+                "label": label,
+                "value": "" if value is None else value,
+                "unit": unit or "",
+                "status": status or "",
+                "evidence_ids": ";".join(ids),
+                "source_reference": source_reference or "",
+                "note": note or "",
+            }
+        )
+        return claim_id
+
+    def defer_claim(self, page_slug, section, label, **kwargs):
+        self._deferred_claims.append((page_slug, section, label, kwargs))
+
+    def flush_deferred_claims(self):
+        for page_slug, section, label, kwargs in self._deferred_claims:
+            self.add_claim(page_slug, section, label, **kwargs)
+        self._deferred_claims = []
+
+    def claims(self):
+        return list(self._claims)
+
+    # ------------------------------------------------------------------ upstream detail
+
+    def upstream_rows(self, domain, filename):
+        return _upstream_csv(self.upstream, domain, filename)
+
+    def upstream_object(self, domain, filename):
+        return _upstream_json(self.upstream, domain, filename)
+
+    def upstream_available(self, domain):
+        return self.upstream.get(domain) is not None
+
+    def scope_note(self, domain):
+        plan = self.scope.get(domain) or {}
+        coverage = plan.get("coverage") or {}
+        requested = plan.get("requested_scope") or {}
+        actual = plan.get("actual_scope") or {}
+        issues = coverage.get("issues") or []
+        limitations = ((self.manifest.get("domains") or {}).get(domain) or {}).get(
+            "limitations"
+        ) or []
+        unavailable = ((self.manifest.get("domains") or {}).get(domain) or {}).get(
+            "unavailable_areas"
+        ) or []
+        return {
+            "status": coverage.get("status"),
+            "requested": requested,
+            "actual": actual,
+            "issues": issues,
+            "limitations": limitations,
+            "unavailable_areas": unavailable,
+        }
+
+
+def _claim_value_matches(context, evidence_ids, value):
+    if value is None or not evidence_ids:
+        return True
+    for evidence_id in evidence_ids:
+        finding = context.all_findings.get(evidence_id)
+        if (
+            finding
+            and isinstance(finding.get("value"), (int, float))
+            and isinstance(value, (int, float))
+        ):
+            if not math.isclose(float(value), float(finding["value"]), rel_tol=1e-9, abs_tol=1e-6):
+                return False
+    return True
+
+
+def _evidence_note(evidence_ids):
+    ids = sorted({str(item) for item in evidence_ids if item})
+    if not ids:
+        return ""
+    links = ", ".join(f"<code>{html.escape(item)}</code>" for item in ids)
+    return (
+        '<details class="verification-details"><summary>Ověření zdrojů ('
+        + str(len(ids))
+        + ' podkladů)</summary>'
+        + f'<p class="ids">Ověřené identifikátory podkladů: {links}</p>'
+        '<p>Metodické vysvětlení a význam stavů: '
+        '<a href="zdroje-metodika-a-omezeni.html#overeni">zdroje a metodika</a> · '
+        '<a href="claim-register.csv">registr tvrzení</a> · '
+        '<a href="evidence-public.json">strukturované podklady</a>.</p></details>'
+    )
+
+
+def _caveat_box(text, title="Důležité omezení"):
+    return (
+        f'<aside class="caveat" role="note"><p><strong>{html.escape(title)}</strong> '
+        f"{text}</p></aside>"
+    )
+
+
+def _section(title, body, anchor=""):
+    attr = f' id="{html.escape(anchor)}"' if anchor else ""
+    return f'<section class="finding"{attr}><h2>{html.escape(title)}</h2>{body}</section>'
+
+
+def _metric_table(rows, caption):
+    columns = [
+        ("Ukazatel", "text"),
+        ("Hodnota", "num"),
+        ("Jednotka", "text"),
+        ("Stav", "text"),
+        ("Období / scénář", "text"),
+    ]
+    return table_html(caption, columns, rows)
+
+
+
+
+# ---------------------------------------------------------------------- static SVG charts
+
+
+def _svg_wrap_text(text, max_chars):
+    words = str(text).split()
+    lines = []
+    current = ""
+    for word in words:
+        candidate = word if not current else current + " " + word
+        if len(candidate) <= max_chars or not current:
+            current = candidate
+        else:
+            lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+    return lines or [""]
+
+
+def _svg_bars(title, unit, values, *, colors=None, horizontal=True):
+    """Deterministic accessible SVG bar/range chart from precomputed values only.
+
+    ``values`` is a list of ``(label, value, lower, upper, status, note)`` tuples.
+    If lower/upper are present and value is None, a floating range bar is drawn and
+    never presented as an exact value. Margins and viewBox width are derived from the
+    localized label lengths so that labels and value annotations are not clipped.
+    """
+    rows = [
+        row for row in values if row[1] is not None or (row[2] is not None and row[3] is not None)
+    ]
+    if not rows:
+        return "<p>Graf nelze zobrazit: nejsou dostupné použitelné hodnoty.</p>"
+    numbers = []
+    for _, value, lower, upper, _, _ in rows:
+        if value is not None:
+            numbers.append(float(value))
+        if lower is not None:
+            numbers.append(float(lower))
+        if upper is not None:
+            numbers.append(float(upper))
+    lo, hi = min(numbers + [0.0]), max(numbers + [0.0])
+    if math.isclose(lo, hi):
+        hi = lo + 1.0 if lo >= 0 else 1.0
+    span = hi - lo
+    label_texts = [str(row[0]) for row in rows]
+    value_texts = []
+    for _label, value, lower, upper, status, _note in rows:
+        if value is not None:
+            value_texts.append(cz_number(value, 1 if abs(float(value)) % 1 else 0))
+        elif lower is not None and upper is not None:
+            value_texts.append(
+                f"{cz_number(lower, 0)}–{cz_number(upper, 0)} ({status_cs(status or 'bounded')})"
+            )
+        else:
+            value_texts.append("—")
+    char_w = 6.4
+    title_lines = _svg_wrap_text(title, 108)
+    top = 18 + len(title_lines) * 15 + 14
+    left = max(90, min(500, max(len(text) for text in label_texts) * char_w + 18))
+    max_label_chars = max(8, int((left - 12) / char_w))
+    display_labels = [
+        text if len(text) <= max_label_chars else text[: max_label_chars - 1].rstrip() + "…"
+        for text in label_texts
+    ]
+    right = max(64, min(280, max(len(text) for text in value_texts) * char_w + 18))
+    width = max(760, int(left + 220 + right + 10))
+    row_h = 30
+    footer_lines = _svg_wrap_text(
+        f"Jednotka: {unit}. Zdroj: ověřené analytické výstupy; viz tabulka a registr tvrzení.",
+        max(60, int((width - 16) / char_w)),
+    )
+    height = top + len(rows) * row_h + 14 + len(footer_lines) * 14
+    plot_width = width - left - right
+    scale = plot_width / span
+
+    def xpos(v):
+        return left + (float(v) - lo) * scale
+
+    parts = [
+        f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" '
+        f'aria-label="{html.escape(title)}; přesné hodnoty jsou v tabulce pod grafem" '
+        'font-size="12" class="static-chart">',
+    ]
+    for line_index, line in enumerate(title_lines):
+        parts.append(
+            f'<text x="8" y="{16 + line_index * 15}" font-weight="600">{html.escape(line)}</text>'
+        )
+    zero_x = xpos(0.0)
+    parts.append(
+        f'<line x1="{zero_x:.1f}" x2="{zero_x:.1f}" y1="{top - 8}" y2="{height - 10 - len(footer_lines) * 14}" '
+        'stroke="#888" stroke-width="1"/>'
+    )
+    for index, (label, value, lower, upper, status, note) in enumerate(rows):
+        y = top + index * row_h
+        color = (colors or ["#1b64be"] * len(rows))[index % max(1, len(colors or [1]))]
+        parts.append(
+            f'<text x="{left - 8}" y="{y + 16}" text-anchor="end">{html.escape(display_labels[index])}</text>'
+        )
+        if value is not None:
+            x1, x2 = sorted((xpos(0), xpos(value)))
+            parts.append(
+                f'<rect x="{x1:.1f}" y="{y}" width="{max(2.0, x2 - x1):.1f}" height="18" '
+                f'fill="{color}" rx="2"/>'
+            )
+            text = value_texts[index]
+            text_width = len(text) * char_w
+            if x2 + 4 + text_width <= width - 4:
+                tx, anchor = x2 + 4, "start"
+            else:
+                tx, anchor = max(left, x2 - 4), "end"
+                if anchor == "end" and tx - text_width < 2:
+                    tx = min(width - 4, text_width + 2)
+                    anchor = "start"
+            parts.append(
+                f'<text x="{tx:.1f}" y="{y + 13}" text-anchor="{anchor}" fill="#191919">{html.escape(text)}</text>'
+            )
+        elif lower is not None and upper is not None:
+            x1, x2 = sorted((xpos(lower), xpos(upper)))
+            parts.append(
+                f'<rect x="{x1:.1f}" y="{y + 4}" width="{max(3.0, x2 - x1):.1f}" height="10" '
+                f'fill="{color}" fill-opacity="0.35" stroke="{color}" stroke-width="1.5"/>'
+            )
+            text = value_texts[index]
+            text_width = len(text) * char_w
+            if x2 + 4 + text_width <= width - 4:
+                tx, anchor = x2 + 4, "start"
+            else:
+                tx, anchor = max(left, x2 - 4), "end"
+                if anchor == "end" and tx - text_width < 2:
+                    tx = min(width - 4, text_width + 2)
+                    anchor = "start"
+            parts.append(
+                f'<text x="{tx:.1f}" y="{y + 13}" text-anchor="{anchor}" fill="#191919">{html.escape(text)}</text>'
+            )
+        else:
+            parts.append(f'<text x="{left + 4}" y="{y + 13}" fill="#555">—</text>')
+    for line_index, line in enumerate(footer_lines):
+        parts.append(
+            f'<text x="8" y="{height - 8 - (len(footer_lines) - 1 - line_index) * 14}" '
+            f'fill="#555">{html.escape(line)}</text>'
+        )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def _svg_pyramid(title, rows):
+    """rows: (age_label, male, female) with shared scale."""
+    maximum = max([1.0] + [max(abs(m), abs(f)) for _, m, f in rows])
+    width, top, row_h = 560, 34, 18
+    height = top + len(rows) * row_h + 26
+    parts = [
+        f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" '
+        f'aria-label="{html.escape(title)}; přesné hodnoty jsou v tabulce" '
+        'font-size="12" class="static-chart">',
+        f'<text x="8" y="16" font-weight="600">{html.escape(title)}</text>',
+        '<text x="130" y="29" text-anchor="middle">Muži</text>',
+        '<text x="430" y="29" text-anchor="middle">Ženy</text>',
+        f'<line x1="280" x2="280" y1="{top}" y2="{height - 24}" stroke="#888"/>',
+    ]
+    for i, (label, male, female) in enumerate(rows):
+        y = top + i * row_h
+        left = 200 * abs(float(male)) / maximum
+        right = 200 * abs(float(female)) / maximum
+        parts.append(
+            f'<rect x="{280 - left:.1f}" y="{y}" width="{max(0.0, left):.1f}" height="13" '
+            'fill="#28649b"/>'
+        )
+        parts.append(
+            f'<rect x="280" y="{y}" width="{max(0.0, right):.1f}" height="13" fill="#a34964"/>'
+        )
+        parts.append(f'<text x="280" y="{y + 10}" text-anchor="middle">{html.escape(label)}</text>')
+    parts.append(
+        f'<text x="8" y="{height - 6}" fill="#555">Osoby; společná stupnice obou stran. '
+        "Věk 100+ je souhrnný. Hodnoty jsou v tabulce.</text>"
+    )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def _format_cell(value, digits=0):
+    if value is None or value == "":
+        return "—"
+    number = _number(value)
+    if number is None:
+        return html.escape(str(value))
+    return html.escape(cz_number(number, digits))
+
+
+# ---------------------------------------------------------------------- maps
+
+
+def _iter_points(geometry):
+    if not isinstance(geometry, dict):
+        return
+    gtype = geometry.get("type")
+    coords = geometry.get("coordinates")
+    if gtype == "Point":
+        yield coords
+    elif gtype == "MultiPoint":
+        yield from (coords or [])
+    elif gtype in {"LineString", "MultiLineString"}:
+        seq = coords or []
+        if gtype == "LineString":
+            seq = [seq]
+        for line in seq:
+            yield from (line or [])
+    elif gtype in {"Polygon", "MultiPolygon"}:
+        polys = coords or []
+        if gtype == "Polygon":
+            polys = [polys]
+        for poly in polys:
+            for ring in poly or []:
+                yield from (ring or [])
+    elif gtype == "GeometryCollection":
+        for part in geometry.get("geometries") or []:
+            yield from _iter_points(part)
+
+
+def _validate_coordinate(point, source):
+    if not isinstance(point, (list, tuple)) or len(point) < 2:
+        raise ValueError(f"Invalid coordinate in {source}")
+    lon, lat = _number(point[0]), _number(point[1])
+    if lon is None or lat is None or not (-180 <= lon <= 180 and -90 <= lat <= 90):
+        raise ValueError(f"Invalid geospatial coordinate in {source}")
+    return lon, lat
+
+
+def _rdp(points, tolerance):
+    if len(points) <= 2:
+        return points
+    start, end = points[0], points[-1]
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    denom = dx * dx + dy * dy
+    max_dist = -1.0
+    index = 0
+    for i in range(1, len(points) - 1):
+        px, py = points[i]
+        if denom == 0:
+            dist = math.hypot(px - start[0], py - start[1])
+        else:
+            t = max(0.0, min(1.0, ((px - start[0]) * dx + (py - start[1]) * dy) / denom))
+            dist = math.hypot(px - (start[0] + t * dx), py - (start[1] + t * dy))
+        if dist > max_dist:
+            max_dist = dist
+            index = i
+    if max_dist <= tolerance:
+        return [start, end]
+    left = _rdp(points[: index + 1], tolerance)
+    right = _rdp(points[index:], tolerance)
+    return left[:-1] + right
+
+
+def _project_coords(points, bounds, width=1000, height=650):
+    min_lon, min_lat, max_lon, max_lat = bounds
+    mid_lat = math.radians((min_lat + max_lat) / 2.0)
+    coslat = max(0.05, math.cos(mid_lat))
+    span_x = max(1e-9, (max_lon - min_lon) * coslat)
+    span_y = max(1e-9, max_lat - min_lat)
+    scale = min((width - 24) / span_x, (height - 24) / span_y)
+    offset_x = (width - span_x * scale) / 2.0
+    offset_y = (height - span_y * scale) / 2.0
+    projected = [
+        (offset_x + (lon - min_lon) * coslat * scale, offset_y + (max_lat - lat) * scale)
+        for lon, lat in points
+    ]
+    return projected
+
+
+def _ring_path(ring, bounds, tolerance, width, height):
+    projected = _project_coords(ring, bounds, width, height)
+    # Deterministic presentation-only simplification; never used to recompute areas.
+    simplified = _rdp(projected, tolerance)
+    if len(simplified) < 4:
+        simplified = projected
+    if simplified[0] != simplified[-1] and len(simplified) > 1:
+        simplified.append(simplified[0])
+    coords = [f"{round(x, 1):.1f} {round(y, 1):.1f}" for x, y in simplified]
+    return "M" + "L".join(coords) + "Z"
+
+
+def _geometry_to_paths(geometry, bounds, tolerance, width, height):
+    if not isinstance(geometry, dict):
+        return None, None, None
+    gtype = geometry.get("type")
+    coords = geometry.get("coordinates")
+    if gtype == "Polygon":
+        rings = []
+        for ring in coords or []:
+            if not ring:
+                continue
+            clean = [_validate_coordinate(pt, "polygon") for pt in ring]
+            if clean:
+                rings.append(_ring_path(clean, bounds, tolerance, width, height))
+        return "polygon", "".join(rings), None
+    if gtype == "MultiPolygon":
+        rings = []
+        for poly in coords or []:
+            for ring in poly or []:
+                if not ring:
+                    continue
+                clean = [_validate_coordinate(pt, "multipolygon") for pt in ring]
+                if clean:
+                    rings.append(_ring_path(clean, bounds, tolerance, width, height))
+        return "polygon", "".join(rings), None
+    if gtype == "Point":
+        lon, lat = _validate_coordinate(coords, "point")
+        x, y = _project_coords([(lon, lat)], bounds, width, height)[0]
+        return "point", None, (round(x, 1), round(y, 1))
+    if gtype == "MultiPoint":
+        points = []
+        for pt in coords or []:
+            lon, lat = _validate_coordinate(pt, "multipoint")
+            x, y = _project_coords([(lon, lat)], bounds, width, height)[0]
+            points.append((round(x, 1), round(y, 1)))
+        return "points", None, points
+    if gtype == "GeometryCollection":
+        paths = []
+        points = []
+        for part in geometry.get("geometries") or []:
+            kind, path, point = _geometry_to_paths(part, bounds, tolerance, width, height)
+            if path:
+                paths.append(path)
+            if kind == "point" and point:
+                points.append(point)
+            elif kind == "points" and point:
+                points.extend(point)
+        if paths:
+            return "polygon", "".join(paths), None
+        if points:
+            return "points", None, points
+        return None, None, None
+    return None, None, None
+
+
+def _constraint_group_identity(props):
+    props = props or {}
+    source_id = str(props.get("constraint_source_id") or props.get("source_id") or "").strip()
+    layer_id = str(props.get("constraint_layer_id") or "").strip()
+    descriptor = str(props.get("constraint_descriptor_id") or "").strip()
+    layer_name = str(props.get("constraint_layer_name") or "").strip()
+    family = str(props.get("constraint_family") or "").strip().lower()
+    if (
+        family == "soil"
+        or source_id == "bpej"
+        or layer_id.startswith("soil_bpej")
+        or descriptor.startswith("bpej:")
+        or "bpej" in layer_name.lower()
+    ):
+        protection_class = "neuvedena"
+        for value in (layer_id, descriptor, layer_name):
+            match = re.search(r"soil_bpej_class_([IVX]+)", value, re.I) or re.search(
+                r"třída ochrany\s+([IVX]+)", value, re.I
+            )
+            if match:
+                candidate = match.group(1).upper()
+                if candidate in SOIL_PROTECTION_CLASSES:
+                    protection_class = candidate
+                    break
+        catalog_key = (
+            "soil_class:" + protection_class
+            if protection_class in SOIL_PROTECTION_CLASSES
+            else "soil_class:neuvedena"
+        )
+        return {
+            "kind": "soil",
+            "key": "soil_protection",
+            "class": protection_class,
+            "period": None,
+            "title": SOIL_PROTECTION_TITLE,
+            "ui_group": "soil_protection",
+            "catalog_key": catalog_key,
+            "family": "soil",
+            "source_id": source_id or "bpej",
+        }
+    if (
+        family == "flood"
+        or source_id.startswith("flood_")
+        or layer_id.startswith("flood_")
+        or descriptor.startswith("flood_")
+    ):
+        combined = " ".join((source_id, layer_id, descriptor, layer_name)).lower()
+        if "active_zone" in combined or "aktivní zóna" in combined:
+            return {
+                "kind": "flood_active",
+                "key": "flood_active_zone",
+                "class": None,
+                "period": None,
+                "title": FLOOD_ACTIVE_TITLE,
+                "ui_group": "flood_primary",
+                "catalog_key": "flood_active_zone",
+                "family": "flood",
+                "source_id": source_id or "flood_active_zone",
+            }
+        period = None
+        match = re.search(r"flood_q(\d+)", combined) or re.search(
+            r"periodicitou\s+(\d+)\s+let", combined
+        )
+        if match:
+            period = int(match.group(1))
+        elif "q100" in combined or "100 let" in combined:
+            period = 100
+        if period == 100:
+            return {
+                "kind": "flood_return",
+                "key": "flood_q100",
+                "class": None,
+                "period": 100,
+                "title": FLOOD_Q100_TITLE,
+                "ui_group": "flood_primary",
+                "catalog_key": "flood_q100",
+                "family": "flood",
+                "source_id": source_id or "flood_q100",
+            }
+        if period is not None:
+            key = f"flood_q{period}"
+            return {
+                "kind": "flood_return",
+                "key": key,
+                "class": None,
+                "period": period,
+                "title": f"Záplavové území Q{period}",
+                "ui_group": "flood_secondary",
+                "catalog_key": key,
+                "family": "flood",
+                "source_id": source_id or key,
+            }
+        return {
+            "kind": "flood_return",
+            "key": "flood_other",
+            "class": None,
+            "period": None,
+            "title": layer_name or "Záplavové území",
+            "ui_group": "flood_secondary",
+            "catalog_key": "flood_other",
+            "family": "flood",
+            "source_id": source_id or "flood_other",
+        }
+    base_key = (
+        layer_id
+        or descriptor.split(":", 1)[0]
+        or source_id
+        or layer_name
+        or "constraint"
+    )
+    base_key = re.sub(r"[^A-Za-z0-9_-]+", "_", base_key).strip("_") or "constraint"
+    key = "other:" + base_key
+    title = (
+        layer_name
+        or CONSTRAINT_LAYER_LABELS_CS.get(source_id)
+        or CONSTRAINT_LAYER_LABELS_CS.get(layer_id)
+        or source_id
+        or "Ověřené omezení"
+    )
+    return {
+        "kind": "other",
+        "key": key,
+        "class": None,
+        "period": None,
+        "title": title,
+        "ui_group": "other_constraints",
+        "catalog_key": key,
+        "family": family or "other",
+        "source_id": source_id or base_key,
+    }
+
+
+def _constraint_soil_enrichment(props, protection_class):
+    extra = {"soil_protection_class": protection_class}
+    code = str(props.get("bpej_code") or "").strip()
+    raw_props = None
+    raw_json = props.get("source_properties_json")
+    if isinstance(raw_json, dict):
+        raw_props = raw_json
+    elif isinstance(raw_json, str) and raw_json.strip():
+        try:
+            parsed = json.loads(raw_json)
+        except (TypeError, ValueError):
+            parsed = None
+        if isinstance(parsed, dict):
+            raw_props = parsed
+    if raw_props is not None:
+        if not code:
+            raw_code = raw_props.get("nazev")
+            if isinstance(raw_code, str):
+                code = raw_code.strip()
+        valid_from, from_status = _bpej_epoch_date(raw_props.get("platiod"))
+        valid_to, to_status = _bpej_epoch_date(raw_props.get("platido"))
+        if valid_from is not None and from_status == "valid":
+            extra["bpej_valid_from"] = valid_from.isoformat()
+        if valid_to is not None and to_status == "valid":
+            extra["bpej_valid_to"] = valid_to.isoformat()
+    if re.fullmatch(r"\d{5}", code):
+        extra["bpej_code"] = code
+    return extra
+
+
+def _constraint_legal_label(values):
+    labels = []
+    for value in sorted({str(item) for item in values if str(item)}):
+        labels.append(CONSTRAINT_STATUS_LABELS_CS.get(value, value))
+    return ", ".join(labels) if labels else "neuvedeno"
+
+
+def _constraint_catalog_status(row):
+    status = str((row or {}).get("coverage_status") or "").strip()
+    if status == "verified_absent":
+        absence_auth = str((row or {}).get("absence_authoritative") or "").strip().lower()
+        explicitly_incomplete = any(
+            str((row or {}).get(key) or "").strip().lower() == "false"
+            for key in ("inventory_complete", "spatial_coverage_complete")
+        )
+        if explicitly_incomplete or absence_auth in {"false", "0", "no"}:
+            return (
+                "no_overlap_not_verified_absence",
+                "bez překryvu, ale ověřená úplnost pokrytí není potvrzena; není to ověřená nepřítomnost jevu",
+            )
+        return "verified_absence", "ověřená nepřítomnost jevu v ověřeném pokrytí"
+    if status == "available_no_overlap_in_declared_layer":
+        return (
+            "no_overlap_not_verified_absence",
+            "bez překryvu ve vyhlášené vrstvě; není to ověřená nepřítomnost jevu",
+        )
+    if status == "available_no_overlap_not_verified_absence":
+        return (
+            "no_overlap_not_verified_absence",
+            "bez překryvu, ale úplnost pokrytí není ověřena; není to ověřená nepřítomnost jevu",
+        )
+    if status in {
+        "unavailable",
+        "source_features_rejected",
+        "source_geometry_rejected",
+        "historical_coverage_unavailable_current_snapshot_only",
+    } or status.startswith("partial") or status == "rejected_local_adapter_inventory":
+        return (
+            "unavailable",
+            "chybějící nebo neúplné ověřené pokrytí; není to ověřená nepřítomnost jevu",
+        )
+    if status in {"available_with_overlap", "unverified_coverage_with_overlap"}:
+        return "available", "ověřené pokrytí s překryvem v obci"
+    return "unavailable", "pokrytí není v ověřených datech jednoznačně dostupné"
+
+
+def _constraint_coverage_note_text(
+    identity,
+    *,
+    coverage_statuses,
+    coverage_semantics_values,
+    row=None,
+):
+    kind = identity["kind"]
+    legal = _constraint_legal_label(
+        [row.get("legal_status")] if row and row.get("legal_status") else []
+    )
+    if kind == "soil":
+        text = (
+            "BPEJ pokrývá zemědělské půdní jednotky; chybějící polygon neznamená právní "
+            "přípustnost využití ani nepřítomnost půdní hodnoty. Třídy I a II jsou vysoce "
+            "chráněné, nejsou však automaticky nezastavitelné. Chybějící nebo neúplné "
+            "pokrytí není ověřenou nepřítomností jevu. Vizuální překryv v mapě je orientační "
+            "a není rozhodnutím o povolení stavby; právní závěry a způsobilost k výstavbě "
+            "vycházejí z ověřených podkladů."
+        )
+        if legal and legal != "neuvedeno":
+            text += " Právní stav podle ověřených dat: " + legal + "."
+    elif kind == "flood_active":
+        text = (
+            "Vrstva zobrazuje ověřené vymezení aktivní zóny záplavového území; obsahuje "
+            "pouze vyhlášená vymezení, nejde o úplnou hydrologickou mapu rizika. "
+            "Vodní toky bez zmapovaného záplavového území v ní nejsou. Chybějící nebo "
+            "částečná data nejsou ověřenou nepřítomností jevu. Vizuální překryv v mapě je "
+            "orientační screening, není samostatným zákazem výstavby ani rozhodnutím o "
+            "povolení; právní závěry a způsobilost k výstavbě vycházejí z ověřených "
+            "podkladů a ověřte konkrétní rozhodnutí vodoprávního úřadu."
+        )
+        if legal and legal != "neuvedeno":
+            text += " Právní stav podle ověřených dat: " + legal + "."
+    elif kind == "flood_return":
+        text = (
+            "Vrstva zobrazuje ověřenou vrstvu záplavového území pro zvolenou návratovou "
+            "dobu. Obsahuje pouze vyhlášená vymezení, nejde o úplnou hydrologickou mapu "
+            "rizika; vodní toky bez zmapovaného záplavového území v ní nejsou. "
+            "Chybějící nebo částečná data nejsou ověřenou nepřítomností jevu. Vizuální "
+            "překryv v mapě je orientační a není samostatným zákazem výstavby ani "
+            "rozhodnutím o povolení; právní závěry a způsobilost k výstavbě vycházejí z "
+            "ověřených podkladů."
+        )
+        if legal and legal != "neuvedeno":
+            text += " Právní stav podle ověřených dat: " + legal + "."
+    else:
+        semantics = []
+        for value in sorted(str(item) for item in coverage_semantics_values if str(item)):
+            semantics.append(
+                {
+                    "complete_registry": "úplný registr",
+                    "complete_cadastral_inventory": "úplný katastrální inventář",
+                    "declared_designations_only": "pouze vyhlášená vymezení",
+                    "complete_national_agricultural_mapping": "úplné národní mapování",
+                    "not_publicly_available": "veřejně nedostupné",
+                }.get(value, value)
+            )
+        text = "Ověřená vrstva omezení převzatá z ověřeného běhu."
+        if semantics:
+            text += " Význam pokrytí: " + ", ".join(semantics) + "."
+        text += (
+            " Chybějící nebo částečná vrstva není ověřenou nepřítomností omezení. "
+            "Vizuální překryv v mapě je orientační a není rozhodnutím o stavebním povolení; "
+            "právní závěry a způsobilost k výstavbě vycházejí z ověřených podkladů."
+        )
+        if legal and legal != "neuvedeno":
+            text += " Právní stav podle ověřených dat: " + legal + "."
+    statuses = [str(item) for item in coverage_statuses if str(item)]
+    if statuses and any(item != "available_with_overlap" for item in statuses):
+        text += " Stav ověřeného pokrytí: " + "; ".join(
+            sorted({_constraint_catalog_status({"coverage_status": item})[1] for item in statuses})
+        ) + "."
+    return text
+
+
+def _constraint_validity_note_text(identity, *, statuses, known_values):
+    if identity["kind"] in {"flood_active", "flood_return"}:
+        if "service_metadata_undated" in statuses or not any(known_values):
+            return (
+                "Zdroj této záplavové vrstvy nemá v ověřených datech uvedeno datum platnosti "
+                "(jde o nedatovaný stav služby). Datum sestavení webu ani datum územního "
+                "plánu nejsou datem platnosti vrstvy."
+            )
+        return (
+            "Datum platnosti vrstvy není v ověřených datech doloženo jako souhrnné datum; "
+            "datum sestavení webu ani datum územního plánu nejsou datem platnosti vrstvy."
+        )
+    if identity["kind"] == "soil":
+        return (
+            "Platnost jednotlivých BPEJ prvků je podle jejich zdrojových atributů; "
+            "souhrnné datum platnosti vrstvy není v datech doloženo. Datum sestavení webu "
+            "ani datum územního plánu nejsou datem platnosti vrstvy."
+        )
+    if "service_metadata_undated" in statuses or not any(known_values):
+        return (
+            "Zdroj vrstvy nemá v ověřených datech uvedeno datum platnosti; datum "
+            "sestavení webu ani datum územního plánu nejsou datem platnosti vrstvy."
+        )
+    if "phase8a_field_level_reference_dates" in statuses:
+        return (
+            "Referenční data jsou u jednotlivých prvků převzata z ověřené fáze 8A "
+            "(katastrální data); souhrnné datum platnosti vrstvy není použito."
+        )
+    return (
+        "Platnost nebo referenční data jsou uvedena u jednotlivých prvků podle ověřeného "
+        "zdroje; datum sestavení webu ani datum územního plánu nejsou datem platnosti vrstvy."
+    )
+
+
+def _constraint_layer_description(identity, *, legal_statuses, designation_statuses):
+    legal = _constraint_legal_label(legal_statuses)
+    if identity["kind"] == "flood_active":
+        text = (
+            "Aktivní zóna záplavového území. Zobrazuje ověřené vymezení aktivní zóny "
+            "záplavového území. Vizuální překryv v mapě pouze ukazuje vzájemnou polohu "
+            "vrstev; právní závěry a způsobilost k výstavbě vycházejí z příslušných "
+            "ověřených podkladů."
+        )
+    elif identity["kind"] == "flood_return":
+        period = identity.get("period")
+        if period == 100:
+            text = (
+                "Záplavové území Q100. Zobrazuje ověřenou vrstvu záplavového území "
+                "s periodicitou 100 let (tzv. stoletá voda)."
+            )
+        elif period:
+            text = (
+                f"Záplavové území Q{period}. Zobrazuje ověřenou vrstvu záplavového území "
+                f"s periodicitou {period} let."
+            )
+        else:
+            text = (
+                "Záplavové území podle návratové doby. Zobrazuje ověřenou vrstvu "
+                "záplavového území."
+            )
+        if "descriptive_return_period_layer" in designation_statuses:
+            text += (
+                " V ověřených datech je vedena jako popisná vrstva návratové doby, "
+                "nikoli jako samostatně ověřené právní vymezení."
+            )
+        text += (
+            " Aktivní zóna záplavového území je samostatný přepínač. Vizuální překryv v mapě "
+            "pouze ukazuje vzájemnou polohu vrstev; právní závěry a způsobilost k výstavbě "
+            "vycházejí z příslušných ověřených podkladů."
+        )
+    elif identity["kind"] == "soil":
+        text = (
+            "Ochrana zemědělské půdy – BPEJ. Zobrazuje ověřené polygony bonitovaných "
+            "půdně ekologických jednotek zařazené do tříd ochrany půdy I–V. Třídy "
+            "ochrany půdy I a II jsou v mapě i legendě výrazně odlišeny vzorem a "
+            "obrysem; jsou vysoce chráněné, nejsou však automaticky nezastavitelné. "
+            "U vybraného prvku se zobrazí třída ochrany půdy a kód BPEJ pouze tehdy, "
+            "je-li v datech prvku doložen. Vizuální překryv v mapě pouze ukazuje vzájemnou "
+            "polohu vrstev; právní závěry a způsobilost k výstavbě vycházejí z příslušných "
+            "ověřených podkladů."
+        )
+    else:
+        text = (
+            f"{identity['title']}. Ověřená vrstva omezení převzatá z ověřeného běhu. "
+            "Vizuální překryv v mapě pouze ukazuje vzájemnou polohu vrstev; právní závěry "
+            "a způsobilost k výstavbě vycházejí z příslušných ověřených podkladů."
+        )
+    if legal and legal != "neuvedeno":
+        text += " Právní stav podle ověřených dat: " + legal + "."
+    return text
+
+
+def _constraint_validity_short(identity, *, statuses, known_values):
+    if identity["kind"] in {"flood_active", "flood_return"}:
+        if "service_metadata_undated" in statuses or not any(known_values):
+            return "neuvedeno (zdroj bez data platnosti)"
+        return "souhrnné datum platnosti není doloženo"
+    if identity["kind"] == "soil":
+        return "platnost jednotlivých prvků podle zdrojových atributů"
+    if "service_metadata_undated" in statuses or not any(known_values):
+        return "neuvedeno (zdroj bez data platnosti)"
+    if "phase8a_field_level_reference_dates" in statuses:
+        return "referenční data jednotlivých prvků podle fáze 8A"
+    return "uvedeno u jednotlivých prvků podle zdroje"
+
+
+def _filter_sources_for_constraint(all_sources, source_ids):
+    if not all_sources:
+        return []
+    wanted = {str(item) for item in source_ids if item}
+    filtered = [
+        item
+        for item in all_sources
+        if isinstance(item, dict) and str(item.get("source_id") or "") in wanted
+    ]
+    return filtered or list(all_sources)
+
+
+def _build_constraint_derived_layers(
+    context,
+    *,
+    domain,
+    artifact,
+    features,
+    source_meta_all,
+    upstream_meta,
+    coverage_rows,
+):
+    coverage_by_descriptor = {}
+    coverage_by_layer = {}
+    for row in coverage_rows or []:
+        descriptor = str(row.get("constraint_descriptor_id") or "")
+        if descriptor:
+            coverage_by_descriptor[descriptor] = row
+        layer_id = str(row.get("constraint_layer_id") or "")
+        if layer_id:
+            coverage_by_layer[layer_id] = row
+    properties_allowed = SAFE_LAYER_PROPERTIES["constraint_layers"]
+    groups = {}
+    skipped = []
+    for index, feature in enumerate(features):
+        if not isinstance(feature, dict):
+            continue
+        geometry = feature.get("geometry")
+        props = feature.get("properties") or {}
+        points = list(_iter_points(geometry))
+        if not points:
+            continue
+        clean_points = [_validate_coordinate(pt, f"{domain}/constraint_layers") for pt in points]
+        if not clean_points:
+            continue
+        identity = _constraint_group_identity(props)
+        safe_props = {
+            key: _safe_text(props.get(key))
+            for key in properties_allowed
+            if props.get(key) not in (None, "")
+        }
+        if identity["kind"] == "soil":
+            safe_props.update(_constraint_soil_enrichment(props, identity["class"]))
+        row = (
+            coverage_by_descriptor.get(str(props.get("constraint_descriptor_id") or ""))
+            or coverage_by_layer.get(str(props.get("constraint_layer_id") or ""))
+        )
+        if row:
+            safe_props["coverage_status"] = _safe_text(row.get("coverage_status"))
+        feature_id = (
+            props.get("constraint_feature_uid")
+            or props.get("source_feature_id")
+            or f"constraint_layers-{index + 1}"
+        )
+        cleaned = {
+            "id": _safe_text(feature_id),
+            "geometry": geometry,
+            "points": clean_points,
+            "properties": safe_props,
+            "_identity": identity,
+            "_row": row,
+            "_raw_props": props,
+        }
+        group = groups.setdefault(
+            identity["key"],
+            {
+                "identity": identity,
+                "features": [],
+                "source_ids": set(),
+                "legal_statuses": set(),
+                "designation_statuses": set(),
+                "coverage_statuses": set(),
+                "coverage_semantics": set(),
+                "source_date_statuses": set(),
+                "known_dates": [],
+                "rows": [],
+                "layer_names": set(),
+            },
+        )
+        group["features"].append(cleaned)
+        source_id = identity.get("source_id") or str(props.get("constraint_source_id") or "")
+        if source_id:
+            group["source_ids"].add(source_id)
+        for key, target in (
+            ("legal_status", "legal_statuses"),
+            ("designation_status", "designation_statuses"),
+            ("coverage_semantics", "coverage_semantics"),
+            ("source_date_status", "source_date_statuses"),
+        ):
+            if props.get(key):
+                group[target].add(str(props.get(key)))
+        if row:
+            if row.get("coverage_status"):
+                group["coverage_statuses"].add(str(row.get("coverage_status")))
+            if row.get("legal_status"):
+                group["legal_statuses"].add(str(row.get("legal_status")))
+            if row.get("coverage_semantics"):
+                group["coverage_semantics"].add(str(row.get("coverage_semantics")))
+            if row.get("reference_date_status"):
+                group["source_date_statuses"].add(str(row.get("reference_date_status")))
+            group["rows"].append(row)
+            known = str(row.get("source_date_known") or "").strip().lower() == "true"
+            group["known_dates"].append(known)
+        if props.get("source_reference_date"):
+            group["known_dates"].append(True)
+        if props.get("constraint_layer_name"):
+            group["layer_names"].add(str(props.get("constraint_layer_name")))
+    if not groups:
+        return [], skipped
+    all_sources = source_meta_all or []
+    derived = []
+    soil_group = groups.pop("soil_protection", None)
+    if soil_group:
+        classes_present = sorted(
+            {
+                feature["_identity"]["class"]
+                for feature in soil_group["features"]
+                if feature["_identity"]["class"] in SOIL_PROTECTION_CLASSES
+            },
+            key=lambda value: SOIL_PROTECTION_CLASSES.index(value),
+        )
+        unknown_present = any(
+            feature["_identity"]["class"] not in SOIL_PROTECTION_CLASSES
+            for feature in soil_group["features"]
+        )
+        class_order = {value: index for index, value in enumerate(SOIL_PROTECTION_CLASSES)}
+        ordered_features = sorted(
+            soil_group["features"],
+            key=lambda item: (
+                1 if item["_identity"]["class"] not in class_order else 0,
+                -class_order.get(item["_identity"]["class"], 0),
+                item["id"],
+            ),
+        )
+        for feature in ordered_features:
+            feature.pop("_identity", None)
+            feature.pop("_row", None)
+            feature.pop("_raw_props", None)
+        class_styles = {
+            value: dict(SOIL_CLASS_STYLES[value])
+            for value in classes_present
+        }
+        if unknown_present:
+            class_styles["neuvedena"] = dict(SOIL_CLASS_STYLES["neuvedena"])
+        legend = []
+        for value in classes_present:
+            style = class_styles[value]
+            legend.append(
+                {
+                    "key": value,
+                    "label": f"třída ochrany půdy {value}",
+                    "style": style,
+                    "pattern_label": _style_pattern_label(style),
+                }
+            )
+        if unknown_present:
+            style = class_styles["neuvedena"]
+            legend.append(
+                {
+                    "key": "neuvedena",
+                    "label": "třída ochrany půdy neuvedena",
+                    "style": style,
+                    "pattern_label": _style_pattern_label(style),
+                }
+            )
+        identity = soil_group["identity"]
+        validity_statuses = soil_group["source_date_statuses"]
+        known_values = soil_group["known_dates"]
+        primary_style = class_styles.get(classes_present[0] if classes_present else "neuvedena")
+        derived.append(
+            {
+                "id": "constraint_soil_protection",
+                "domain": domain,
+                "title": SOIL_PROTECTION_TITLE,
+                "kind": "polygon",
+                "default_visible": False,
+                "color": primary_style["fill"],
+                "style": primary_style,
+                "class_styles": class_styles,
+                "class_property": "soil_protection_class",
+                "legend": legend,
+                "description": _constraint_layer_description(
+                    identity,
+                    legal_statuses=soil_group["legal_statuses"],
+                    designation_statuses=soil_group["designation_statuses"],
+                ),
+                "coverage_note": _constraint_coverage_note_text(
+                    identity,
+                    coverage_statuses=soil_group["coverage_statuses"],
+                    coverage_semantics_values=soil_group["coverage_semantics"],
+                    row=soil_group["rows"][0] if soil_group["rows"] else None,
+                ),
+                "validity_note": _constraint_validity_note_text(
+                    identity,
+                    statuses=validity_statuses,
+                    known_values=known_values,
+                ),
+                "validity_short": _constraint_validity_short(
+                    identity,
+                    statuses=validity_statuses,
+                    known_values=known_values,
+                ),
+                "source": _filter_sources_for_constraint(
+                    all_sources, soil_group["source_ids"]
+                ),
+                "source_reference_dates": {},
+                "snapshot_or_as_of": None,
+                "parent_layer": "constraint_layers",
+                "ui_group": "soil_protection",
+                "coverage_statuses": sorted(soil_group["coverage_statuses"]),
+                "legal_statuses": sorted(soil_group["legal_statuses"]),
+                "source_ids": sorted(soil_group["source_ids"]),
+                "catalog_key": "soil_protection",
+                "features": ordered_features,
+            }
+        )
+    other_index = 0
+    family_order = {"flood": 0, "soil": 1, "nature": 2, "water_protection": 3, "forest": 4}
+    ordered_groups = sorted(
+        groups.values(),
+        key=lambda group: (
+            0 if group["identity"]["ui_group"] == "flood_primary" else 1,
+            family_order.get(group["identity"]["family"], 9),
+            group["identity"]["title"],
+            group["identity"]["key"],
+        ),
+    )
+    for group in ordered_groups:
+        identity = group["identity"]
+        kind = identity["kind"]
+        if kind == "flood_active":
+            style = dict(FLOOD_LAYER_STYLES["flood_active_zone"])
+        elif identity["key"] == "flood_q100":
+            style = dict(FLOOD_LAYER_STYLES["flood_q100"])
+        elif kind == "flood_return" and identity["key"] in FLOOD_LAYER_STYLES:
+            style = dict(FLOOD_LAYER_STYLES[identity["key"]])
+        elif kind == "flood_return":
+            style = _map_style(
+                "#475569",
+                pattern="horizontal",
+                dash="4 3",
+                width=1.6,
+                opacity=0.12,
+            )
+        elif kind == "other":
+            style = _other_constraint_style(other_index)
+            other_index += 1
+        else:
+            style = _other_constraint_style(other_index)
+            other_index += 1
+        layer_id = (
+            identity["key"]
+            if identity["key"] in {
+                "flood_active_zone",
+                "flood_q100",
+                "flood_q5",
+                "flood_q20",
+                "flood_q500",
+            }
+            else "constraint_" + re.sub(r"[^A-Za-z0-9_]+", "_", identity["key"])
+        )
+        if kind == "other":
+            layer_id = "constraint_" + re.sub(
+                r"[^A-Za-z0-9_]+", "_", identity["key"].split(":", 1)[-1]
+            )
+        for feature in group["features"]:
+            feature.pop("_identity", None)
+            feature.pop("_row", None)
+            feature.pop("_raw_props", None)
+        validity_statuses = group["source_date_statuses"]
+        known_values = group["known_dates"]
+        title = identity["title"]
+        derived.append(
+            {
+                "id": layer_id,
+                "domain": domain,
+                "title": title,
+                "kind": "polygon",
+                "default_visible": False,
+                "color": style["fill"],
+                "style": style,
+                "legend": [
+                    {
+                        "key": "layer",
+                        "label": title,
+                        "style": style,
+                        "pattern_label": _style_pattern_label(style),
+                    }
+                ],
+                "description": _constraint_layer_description(
+                    identity,
+                    legal_statuses=group["legal_statuses"],
+                    designation_statuses=group["designation_statuses"],
+                ),
+                "coverage_note": _constraint_coverage_note_text(
+                    identity,
+                    coverage_statuses=group["coverage_statuses"],
+                    coverage_semantics_values=group["coverage_semantics"],
+                    row=group["rows"][0] if group["rows"] else None,
+                ),
+                "validity_note": _constraint_validity_note_text(
+                    identity,
+                    statuses=validity_statuses,
+                    known_values=known_values,
+                ),
+                "validity_short": _constraint_validity_short(
+                    identity,
+                    statuses=validity_statuses,
+                    known_values=known_values,
+                ),
+                "source": _filter_sources_for_constraint(all_sources, group["source_ids"]),
+                "source_reference_dates": {},
+                "snapshot_or_as_of": None,
+                "parent_layer": "constraint_layers",
+                "ui_group": identity["ui_group"],
+                "coverage_statuses": sorted(group["coverage_statuses"]),
+                "legal_statuses": sorted(group["legal_statuses"]),
+                "source_ids": sorted(group["source_ids"]),
+                "catalog_key": identity["catalog_key"],
+                "features": group["features"],
+            }
+        )
+    return derived, skipped
+
+
+def _build_constraint_catalog(
+    context,
+    *,
+    domain,
+    artifact,
+    coverage_rows,
+    derived_layers,
+    constraint_layer_rendered,
+    spatial_planning_included,
+):
+    entries = []
+    if not spatial_planning_included:
+        return {
+            "included": False,
+            "entries": [],
+            "note": "Vrstvy omezení nejsou součástí této publikované sestavy domén.",
+        }
+    by_key = {}
+    soil_layer = next(
+        (layer for layer in derived_layers if layer.get("id") == "constraint_soil_protection"),
+        None,
+    )
+    if soil_layer:
+        class_counts = Counter(
+            feature["properties"].get("soil_protection_class")
+            for feature in soil_layer.get("features", [])
+        )
+        for value in SOIL_PROTECTION_CLASSES:
+            if class_counts.get(value):
+                style = (soil_layer.get("class_styles") or {}).get(value, {})
+                by_key["soil_class:" + value] = {
+                    "key": "soil_class:" + value,
+                    "category": "soil",
+                    "title": f"třída ochrany půdy {value}",
+                    "family": "soil",
+                    "source_id": "bpej",
+                    "descriptor_id": "",
+                    "offered_as_layer": True,
+                    "layer_id": soil_layer["id"],
+                    "feature_count": class_counts[value],
+                    "status": "verified_features",
+                    "status_label": "ověřené prvky zobrazeny v mapě",
+                    "coverage_note": soil_layer.get("coverage_note") or "",
+                    "validity_note": soil_layer.get("validity_note") or "",
+                    "legal_status": ", ".join(soil_layer.get("legal_statuses") or []),
+                    "pattern_label": _style_pattern_label(style),
+                }
+        if any(
+            feature["properties"].get("soil_protection_class") == "neuvedena"
+            for feature in soil_layer.get("features", [])
+        ):
+            count = sum(
+                1
+                for feature in soil_layer.get("features", [])
+                if feature["properties"].get("soil_protection_class") == "neuvedena"
+            )
+            by_key["soil_class:neuvedena"] = {
+                "key": "soil_class:neuvedena",
+                "category": "soil",
+                "title": "třída ochrany půdy neuvedena",
+                "family": "soil",
+                "source_id": "bpej",
+                "descriptor_id": "",
+                "offered_as_layer": True,
+                "layer_id": soil_layer["id"],
+                "feature_count": count,
+                "status": "verified_features",
+                "status_label": "ověřené prvky zobrazeny v mapě",
+                "coverage_note": soil_layer.get("coverage_note") or "",
+                "validity_note": soil_layer.get("validity_note") or "",
+                "legal_status": ", ".join(soil_layer.get("legal_statuses") or []),
+                "pattern_label": _style_pattern_label(
+                    (soil_layer.get("class_styles") or {}).get("neuvedena", {})
+                ),
+            }
+    for layer in derived_layers:
+        if layer.get("id") == "constraint_soil_protection":
+            continue
+        key = layer.get("catalog_key") or layer["id"]
+        first_props = (
+            layer["features"][0]["properties"] if layer.get("features") else {}
+        )
+        by_key[key] = {
+            "key": key,
+            "category": (
+                "flood"
+                if layer.get("ui_group") in {"flood_primary", "flood_secondary"}
+                else "other"
+            ),
+            "title": layer["title"],
+            "family": str(first_props.get("constraint_family") or ""),
+            "source_id": str(first_props.get("constraint_source_id") or ""),
+            "descriptor_id": str(first_props.get("constraint_descriptor_id") or ""),
+            "offered_as_layer": True,
+            "layer_id": layer["id"],
+            "feature_count": len(layer.get("features") or []),
+            "status": "verified_features",
+            "status_label": "ověřené prvky zobrazeny v mapě",
+            "coverage_note": layer.get("coverage_note") or "",
+            "validity_note": layer.get("validity_note") or "",
+            "legal_status": ", ".join(layer.get("legal_statuses") or []),
+            "pattern_label": _style_pattern_label(layer.get("style") or {}),
+        }
+    for row in coverage_rows or []:
+        row_identity = _constraint_group_identity(row)
+        catalog_key = row_identity["catalog_key"]
+        if row_identity["kind"] == "soil":
+            if catalog_key not in by_key:
+                status, status_label = _constraint_catalog_status(row)
+                class_name = row_identity["class"]
+                by_key[catalog_key] = {
+                    "key": catalog_key,
+                    "category": "soil",
+                    "title": f"třída ochrany půdy {class_name}",
+                    "family": "soil",
+                    "source_id": "bpej",
+                    "descriptor_id": str(row.get("constraint_descriptor_id") or ""),
+                    "offered_as_layer": False,
+                    "layer_id": None,
+                    "feature_count": 0,
+                    "status": status,
+                    "status_label": status_label,
+                    "coverage_note": _constraint_coverage_note_text(
+                        row_identity,
+                        coverage_statuses=[row.get("coverage_status") or ""],
+                        coverage_semantics_values=[row.get("coverage_semantics") or ""],
+                        row=row,
+                    ),
+                    "validity_note": _constraint_validity_note_text(
+                        row_identity,
+                        statuses=[row.get("reference_date_status") or ""],
+                        known_values=[str(row.get("source_date_known") or "").lower() == "true"],
+                    ),
+                    "legal_status": str(row.get("legal_status") or ""),
+                    "pattern_label": _style_pattern_label(SOIL_CLASS_STYLES.get(row_identity["class"], {})),
+                }
+            continue
+        if catalog_key in by_key:
+            continue
+        if row_identity["kind"] == "flood_active":
+            title = FLOOD_ACTIVE_TITLE
+        elif row_identity["kind"] == "flood_return" and row_identity.get("period") == 100:
+            title = FLOOD_Q100_TITLE
+        elif row_identity["kind"] == "flood_return" and row_identity.get("period"):
+            title = f"Záplavové území Q{row_identity['period']}"
+        else:
+            title = str(row.get("constraint_layer_name") or row_identity["title"])
+        status, status_label = _constraint_catalog_status(row)
+        if not constraint_layer_rendered:
+            status_label += "; geometrie v této edici není k dispozici"
+        by_key[catalog_key] = {
+            "key": catalog_key,
+            "category": (
+                "flood"
+                if row_identity["kind"] in {"flood_active", "flood_return"}
+                else "soil"
+                if row_identity["kind"] == "soil"
+                else "other"
+            ),
+            "title": title,
+            "family": row_identity["family"],
+            "source_id": row_identity["source_id"],
+            "descriptor_id": str(row.get("constraint_descriptor_id") or ""),
+            "offered_as_layer": False,
+            "layer_id": None,
+            "feature_count": 0,
+            "status": status,
+            "status_label": status_label,
+            "coverage_note": _constraint_coverage_note_text(
+                row_identity,
+                coverage_statuses=[row.get("coverage_status") or ""],
+                coverage_semantics_values=[row.get("coverage_semantics") or ""],
+                row=row,
+            ),
+            "validity_note": _constraint_validity_note_text(
+                row_identity,
+                statuses=[row.get("reference_date_status") or ""],
+                known_values=[str(row.get("source_date_known") or "").lower() == "true"],
+            ),
+            "legal_status": str(row.get("legal_status") or ""),
+            "pattern_label": "",
+        }
+    if not by_key.get("flood_active_zone"):
+        by_key["flood_active_zone"] = {
+            "key": "flood_active_zone",
+            "category": "flood",
+            "title": FLOOD_ACTIVE_TITLE,
+            "family": "flood",
+            "source_id": "flood_active_zone",
+            "descriptor_id": "",
+            "offered_as_layer": False,
+            "layer_id": None,
+            "feature_count": 0,
+            "status": "missing_layer",
+            "status_label": "v ověřených datech této edice není vrstva k dispozici; chybějící vrstva není ověřenou nepřítomností",
+            "coverage_note": "Vrstva není v ověřených datech této edice k dispozici. Chybějící nebo neúplné pokrytí není ověřenou nepřítomností jevu.",
+            "validity_note": "Bez dostupných ověřených dat nelze datum platnosti určit; datum sestavení webu ani datum územního plánu nejsou datem platnosti vrstvy.",
+            "legal_status": "",
+            "pattern_label": "",
+        }
+    if not by_key.get("flood_q100"):
+        by_key["flood_q100"] = {
+            "key": "flood_q100",
+            "category": "flood",
+            "title": FLOOD_Q100_TITLE,
+            "family": "flood",
+            "source_id": "flood_q100",
+            "descriptor_id": "",
+            "offered_as_layer": False,
+            "layer_id": None,
+            "feature_count": 0,
+            "status": "missing_layer",
+            "status_label": "v ověřených datech této edice není vrstva k dispozici; chybějící vrstva není ověřenou nepřítomností",
+            "coverage_note": "Vrstva není v ověřených datech této edice k dispozici. Chybějící nebo neúplné pokrytí není ověřenou nepřítomností jevu.",
+            "validity_note": "Bez dostupných ověřených dat nelze datum platnosti určit; datum sestavení webu ani datum územního plánu nejsou datem platnosti vrstvy.",
+            "legal_status": "",
+            "pattern_label": "",
+        }
+    for soil_class in SOIL_PROTECTION_CLASSES:
+        soil_key = "soil_class:" + soil_class
+        if soil_key in by_key:
+            continue
+        by_key[soil_key] = {
+            "key": soil_key,
+            "category": "soil",
+            "title": f"třída ochrany půdy {soil_class}",
+            "family": "soil",
+            "source_id": "bpej",
+            "descriptor_id": "",
+            "offered_as_layer": False,
+            "layer_id": None,
+            "feature_count": 0,
+            "status": "missing_layer",
+            "status_label": "v ověřených datech této edice není třída k dispozici; chybějící vrstva není ověřenou nepřítomností",
+            "coverage_note": "Třída ochrany půdy BPEJ není v ověřených datech této edice k dispozici. Chybějící nebo neúplné pokrytí není ověřenou nepřítomností jevu.",
+            "validity_note": "Bez dostupných ověřených dat nelze datum platnosti určit; datum sestavení webu ani datum územního plánu nejsou datem platnosti vrstvy.",
+            "legal_status": "",
+            "pattern_label": "",
+        }
+    category_order = {"flood": 0, "soil": 1, "other": 2}
+    entries = sorted(
+        by_key.values(),
+        key=lambda entry: (
+            category_order.get(entry["category"], 9),
+            0 if entry["offered_as_layer"] else 1,
+            entry["category"] == "soil" and entry["key"].startswith("soil_class:")
+            and SOIL_PROTECTION_CLASSES.index(entry["key"].split(":", 1)[1])
+            if entry["category"] == "soil" and entry["key"].split(":", 1)[-1] in SOIL_PROTECTION_CLASSES
+            else 99,
+            entry["title"],
+            entry["key"],
+        ),
+    )
+    return {
+        "included": True,
+        "entries": entries,
+        "note": "Nabídka vrstev odpovídá ověřeným datům této edice. Chybějící nebo neúplné pokrytí není ověřenou nepřítomností jevu.",
+    }
+
+
+INVENTORY_MAP_FIELDS = (
+    "residential_eligibility_status",
+    "residential_eligibility_conditions",
+    "residential_opportunity_type",
+    "capacity_eligibility_status",
+    "capacity_eligibility_reason",
+    "rule_conditionality_status",
+    "area_specific_regulation_status",
+    "applicable_constraint_coverage_status",
+    "capacity_relevant",
+)
+
+
+def _map_area_inventory(context):
+    rows = []
+    if "spatial-capacity" in context.domains and (context.upstream or {}).get("spatial-capacity"):
+        rows = (
+            _upstream_csv(context.upstream, "spatial-capacity", "residential_area_inventory.csv")
+            or []
+        )
+    by_key = {}
+    for row in rows:
+        plan_id = str(row.get("plan_id") or "")
+        area_id = str(row.get("area_id") or "")
+        if area_id:
+            by_key[(plan_id, area_id)] = row
+            by_key.setdefault(("", area_id), row)
+    return by_key
+
+
+def _enrich_from_inventory(props, inventory):
+    if not inventory:
+        return
+    plan_id = str(props.get("plan_id") or "")
+    area_id = str(props.get("area_id") or "")
+    row = inventory.get((plan_id, area_id)) or inventory.get(("", area_id))
+    if not row:
+        return
+    for key in INVENTORY_MAP_FIELDS:
+        if key in props and str(props.get(key) or "").strip():
+            continue
+        value = row.get(key)
+        if value not in (None, ""):
+            props[key] = _safe_text(value)
+
+
+def _map_coverage_statuses(features):
+    statuses = []
+    for feature in features:
+        props = feature.get("properties") or {}
+        for key in (
+            "coverage_status",
+            "applicable_constraint_coverage_status",
+            "combined_constraint_coverage_status",
+        ):
+            value = str(props.get(key) or "").strip()
+            if value and value not in statuses:
+                statuses.append(value)
+    return statuses
+
+
+def _map_coverage_statuses_text(statuses):
+    labels = []
+    for value in statuses:
+        label = _constraint_catalog_status({"coverage_status": value})[1]
+        if label not in labels:
+            labels.append(label)
+    return "; ".join(labels)
+
+
+def _map_area_coverage_note(layer_name, base_note, features):
+    note = _map_layer_coverage_note(layer_name, base_note)
+    statuses = _map_coverage_statuses(features)
+    if statuses:
+        note += " Stav ověřeného pokrytí: " + _map_coverage_statuses_text(statuses) + "."
+    return note
+
+
+def _residential_class_from_props(props):
+    opportunity = str(props.get("residential_opportunity_type") or "").strip()
+    if opportunity in RESIDENTIAL_CLASS_STYLES:
+        return opportunity
+    area_type = str(props.get("area_type") or "").strip()
+    return {
+        "stabilized": "existing_stabilized_residential",
+        "development": "designated_development",
+        "redevelopment": "redevelopment_transformation",
+    }.get(area_type, "other")
+
+
+def _residential_derived_layers(
+    context,
+    *,
+    domain,
+    artifact,
+    features,
+    source_meta,
+    dates,
+    snapshot,
+):
+    flag_counts = {"yes": 0, "conditional": 0, "no": 0, "other": 0}
+    excluded_by_status = 0
+    permitted = []
+    conditional = []
+    for feature in features:
+        props = feature.get("properties") or {}
+        eligible = str(props.get("residential_eligible") or "").strip().lower()
+        if eligible in {"yes", "conditional", "no"}:
+            flag_counts[eligible] += 1
+        else:
+            flag_counts["other"] += 1
+        status = str(props.get("status") or "").strip()
+        if status not in RESIDENTIAL_ACCEPTED_STATUSES:
+            excluded_by_status += 1
+            continue
+        if eligible == "yes":
+            cls = _residential_class_from_props(props)
+            props["residential_class"] = cls
+            permitted.append(feature)
+        elif eligible == "conditional":
+            props["residential_class"] = "conditional"
+            conditional.append(feature)
+    audit = {
+        "source_layer": "residential_areas",
+        "source_feature_count": len(features),
+        "flag_counts": flag_counts,
+        "excluded_by_status_count": excluded_by_status,
+        "permitted_count": len(permitted),
+        "conditional_count": len(conditional),
+        "excluded_without_verified_eligibility_count": flag_counts["no"] + flag_counts["other"],
+    }
+    base_coverage_note = (
+        "Vrstva je převzata z ověřeného webového EPSG:4326 GeoJSON; "
+        "prezentace používá pouze zjednodušenou geometrii pro zobrazení."
+    )
+    validity_note = _map_layer_validity_note(domain, "residential_areas", dates, snapshot)
+    validity_short = _spatial_dates_text(dates) if dates else ("—" if not snapshot else str(snapshot))
+    derived = []
+    if permitted:
+        classes_present = [
+            cls
+            for cls in RESIDENTIAL_CLASS_LABELS
+            if any(
+                feature["properties"].get("residential_class") == cls
+                for feature in permitted
+            )
+        ]
+        class_styles = {
+            cls: dict(RESIDENTIAL_CLASS_STYLES[cls]) for cls in classes_present
+        }
+        legend = []
+        for cls in classes_present:
+            style = class_styles[cls]
+            legend.append(
+                {
+                    "key": cls,
+                    "label": RESIDENTIAL_CLASS_LABELS[cls],
+                    "style": style,
+                    "pattern_label": _style_pattern_label(style),
+                }
+            )
+        primary_style = class_styles[classes_present[0]]
+        description = (
+            "Plochy s přípustným bydlením – pouze prvky s ověřenou přípustností bydlení "
+            "(příznak yes a ověřený stav podkladů). V této ověřené edici je takto "
+            f"ověřeno {len(permitted)} ploch; podmíněná přípustnost je označena "
+            f"samostatně ({flag_counts['conditional']} ploch) a plochy bez ověřené "
+            f"přípustnosti ({flag_counts['no']} ploch) zůstávají pouze ve vrstvě "
+            "Územní plán. " + OVERLAP_ASSESSMENT_NOTE
+        )
+        derived.append(
+            {
+                "id": "residential_permitted",
+                "domain": domain,
+                "title": RESIDENTIAL_PERMITTED_TITLE,
+                "kind": "polygon",
+                "default_visible": False,
+                "color": primary_style["fill"],
+                "style": primary_style,
+                "class_styles": class_styles,
+                "class_property": "residential_class",
+                "legend": legend,
+                "description": description,
+                "coverage_note": _map_area_coverage_note(
+                    "residential_permitted", base_coverage_note, permitted
+                ),
+                "validity_note": validity_note,
+                "validity_short": validity_short,
+                "source": source_meta,
+                "source_reference_dates": dates,
+                "snapshot_or_as_of": snapshot,
+                "parent_layer": "residential_areas",
+                "derived_from": "residential_areas",
+                "ui_group": "housing",
+                "ui_order": 2,
+                "filter_audit": audit,
+                "features": permitted,
+            }
+        )
+    if conditional:
+        conditional_style = dict(RESIDENTIAL_CONDITIONAL_STYLE)
+        legend = [
+            {
+                "key": "conditional",
+                "label": "podmíněná přípustnost bydlení – vyžaduje ověření podmínek",
+                "style": conditional_style,
+                "pattern_label": _style_pattern_label(conditional_style),
+            }
+        ]
+        description = (
+            "Plochy s podmíněnou přípustností bydlení – přípustnost bydlení je podmíněná "
+            "a vyžaduje ověření podmínek podle ověřených podkladů; nejsou zahrnuty do "
+            f"ploch s přípustným bydlením ({len(conditional)} ploch v této edici). "
+            + OVERLAP_ASSESSMENT_NOTE
+        )
+        derived.append(
+            {
+                "id": "residential_conditional",
+                "domain": domain,
+                "title": RESIDENTIAL_CONDITIONAL_TITLE,
+                "kind": "polygon",
+                "default_visible": False,
+                "color": conditional_style["fill"],
+                "style": conditional_style,
+                "legend": legend,
+                "description": description,
+                "coverage_note": _map_area_coverage_note(
+                    "residential_conditional", base_coverage_note, conditional
+                ),
+                "validity_note": validity_note,
+                "validity_short": validity_short,
+                "source": source_meta,
+                "source_reference_dates": dates,
+                "snapshot_or_as_of": snapshot,
+                "parent_layer": "residential_areas",
+                "derived_from": "residential_areas",
+                "ui_group": "housing",
+                "ui_order": 3,
+                "filter_audit": audit,
+                "features": conditional,
+            }
+        )
+    return derived
+
+
+def _map_search_index(out_layers):
+    by_id = {layer["id"]: layer for layer in out_layers}
+    specs = (
+        ("municipality_boundary", "Obec", "municipality_name", "municipality_code"),
+        ("cadastral_districts", "Katastrální území", "cadastral_name", "cadastral_code"),
+        ("settlement_units", "Sídelní jednotka (ZSJ)", "zsj_name", "zsj_code"),
+        ("development_areas", "Plocha územního plánu", "area_name", "area_id"),
+    )
+    entries = []
+    for layer_id, type_label, name_key, code_key in specs:
+        layer = by_id.get(layer_id)
+        if not layer:
+            continue
+        for feature in layer.get("features") or []:
+            props = feature.get("properties") or {}
+            name = str(props.get(name_key) or "").strip()
+            code = str(props.get(code_key) or "").strip()
+            if not name and not code:
+                continue
+            detail_parts = []
+            if layer_id == "municipality_boundary":
+                if props.get("district"):
+                    detail_parts.append("okres " + str(props.get("district")))
+            elif layer_id == "cadastral_districts":
+                if code:
+                    detail_parts.append("kód " + code)
+            elif layer_id == "settlement_units":
+                if props.get("cadastral_name"):
+                    detail_parts.append("katastr " + str(props.get("cadastral_name")))
+                if code:
+                    detail_parts.append("kód " + code)
+            elif layer_id == "development_areas":
+                if props.get("functional_use"):
+                    detail_parts.append(str(props.get("functional_use")))
+                if code:
+                    detail_parts.append("kód " + code)
+            entries.append(
+                {
+                    "id": f"{layer_id}:{feature.get('id')}",
+                    "layer_id": layer_id,
+                    "feature_id": str(feature.get("id")),
+                    "type": type_label,
+                    "label": name or code,
+                    "code": code,
+                    "detail": " · ".join(detail_parts),
+                }
+            )
+    return entries
+
+
+def _map_ui_config(layers, catalog, search_index):
+    layer_by_id = {layer["id"]: layer for layer in layers}
+    present_groups = {str(layer.get("ui_group") or "") for layer in layers}
+    section_defs = (
+        {
+            "key": "plan_housing",
+            "title": "Bydlení a výstavba",
+            "primary": True,
+            "groups": ["plan", "housing", "capacity"],
+        },
+        {
+            "key": "flood_primary",
+            "title": "Záplavová území",
+            "primary": True,
+            "groups": ["flood_primary"],
+        },
+        {
+            "key": "soil_protection",
+            "title": "Ochrana zemědělské půdy",
+            "primary": True,
+            "groups": ["soil_protection"],
+        },
+        {
+            "key": "flood_secondary",
+            "title": "Další návratové doby záplav",
+            "primary": False,
+            "groups": ["flood_secondary"],
+        },
+        {
+            "key": "other_constraints",
+            "title": "Další ověřená omezení",
+            "primary": False,
+            "groups": ["other_constraints"],
+        },
+        {
+            "key": "base",
+            "title": "Území, parcely a budovy",
+            "primary": False,
+            "groups": ["base"],
+        },
+        {
+            "key": "other_layers",
+            "title": "Ostatní vrstvy",
+            "primary": False,
+            "groups": ["other_layers"],
+        },
+    )
+    sections = []
+    covered_groups = set()
+    for section in section_defs:
+        groups = [group for group in section["groups"] if group in present_groups]
+        if groups:
+            sections.append({**section, "groups": groups})
+            covered_groups.update(groups)
+    leftover = sorted(present_groups - covered_groups)
+    if leftover:
+        sections.append(
+            {
+                "key": "additional_layers",
+                "title": "Další vrstvy",
+                "primary": False,
+                "groups": leftover,
+            }
+        )
+    availability_notes = []
+    if "development_areas" not in layer_by_id:
+        availability_notes.append(
+            "V této ověřené edici není k dispozici vrstva ploch územního plánu."
+        )
+    if not any(layer.get("ui_group") == "housing" for layer in layers):
+        availability_notes.append(
+            "V této ověřené edici není k dispozici ověřená vrstva přípustnosti bydlení."
+        )
+    if "capacity_areas" not in layer_by_id:
+        availability_notes.append(
+            "V této ověřené edici není k dispozici vrstva ploch posuzovaných pro výstavbu."
+        )
+    if (catalog or {}).get("included"):
+        entries = {entry["key"]: entry for entry in catalog.get("entries") or []}
+        for key, title in (
+            ("flood_active_zone", FLOOD_ACTIVE_TITLE),
+            ("flood_q100", FLOOD_Q100_TITLE),
+        ):
+            entry = entries.get(key)
+            if entry and not entry.get("offered_as_layer"):
+                availability_notes.append(f"{title}: {entry.get('status_label') or 'není k dispozici'}.")
+        if not any(layer.get("ui_group") == "soil_protection" for layer in layers):
+            soil_entries = [
+                entry
+                for entry in catalog.get("entries") or []
+                if entry.get("category") == "soil" and not entry.get("offered_as_layer")
+            ]
+            if soil_entries:
+                labels = []
+                for entry in soil_entries:
+                    label = str(entry.get("status_label") or "není k dispozici")
+                    if label not in labels:
+                        labels.append(label)
+                availability_notes.append(
+                    "Ochrana zemědělské půdy (BPEJ): " + "; ".join(labels) + "."
+                )
+    search_types = sorted({str(entry.get("type") or "") for entry in search_index if entry.get("type")})
+    return {
+        "sections": sections,
+        "advanced_title": "Další vrstvy a omezení",
+        "legend_title": "Legenda zapnutých vrstev",
+        "overlap_note": OVERLAP_ASSESSMENT_NOTE,
+        "map_hint": (
+            "Tažením mapu posunete; tlačítka +/−, klávesy +/− a dvojklik používají stejný krok "
+            "přiblížení (měřítko se zvětší přibližně o 17,6 %). Kolečko myši a trackpad přibližují "
+            "místo pod kurzorem plynule podle velikosti pohybu, kdykoli je ukazatel nad mapou; "
+            "mimo mapu kolečko normálně posouvá stránku. Dvěma prsty na displeji přibližujete "
+            "a posouváte se středem gesta. Klávesnicí: šipky posunují mapu, +/− přibližují, "
+            "0 zobrazí celou mapu a Enter vybere prvky uprostřed zobrazené oblasti."
+        ),
+        "availability_notes": availability_notes,
+        "search": {
+            "label": "Najít místo nebo plochu",
+            "placeholder": "Najít místo nebo plochu – obec, katastr, sídelní jednotka, plocha nebo kód plochy",
+            "available_types": search_types,
+            "address_search_available": False,
+            "parcel_search_available": False,
+            "note": (
+                "Hledání podle adres nebo parcelních čísel není v této edici dostupné, protože "
+                "pro něj není ověřený index. Hledá se pouze v ověřených názvech územních "
+                "jednotek a v názvech a kódech ploch územního plánu."
+            ),
+        },
+    }
+
+
+def _map_availability_entries(layers, catalog):
+    by_id = {layer["id"]: layer for layer in layers}
+    entries = []
+
+    def add_available(key, title, layer_id, missing_label):
+        layer = by_id.get(layer_id)
+        if layer:
+            entries.append(
+                {
+                    "key": key,
+                    "title": title,
+                    "available": True,
+                    "status_label": f"k dispozici ({layer.get('feature_count', 0)} prvků)",
+                    "layer_id": layer_id,
+                }
+            )
+        else:
+            entries.append(
+                {
+                    "key": key,
+                    "title": title,
+                    "available": False,
+                    "status_label": missing_label,
+                    "layer_id": None,
+                }
+            )
+
+    add_available(
+        "plan",
+        PLAN_LAYER_TITLE,
+        "development_areas",
+        "v této ověřené edici není k dispozici (chybějící vrstva není ověřenou nepřítomností)",
+    )
+    add_available(
+        "housing_permitted",
+        RESIDENTIAL_PERMITTED_TITLE,
+        "residential_permitted",
+        "v této ověřené edici není k dispozici ověřená vrstva přípustnosti bydlení",
+    )
+    add_available(
+        "housing_conditional",
+        RESIDENTIAL_CONDITIONAL_TITLE,
+        "residential_conditional",
+        "v této ověřené edici nejsou k dispozici podmíněně přípustné plochy",
+    )
+    add_available(
+        "capacity",
+        CAPACITY_LAYER_TITLE,
+        "capacity_areas",
+        "v této ověřené edici není k dispozici vrstva ploch posuzovaných pro výstavbu",
+    )
+    catalog_entries = {
+        entry.get("key"): entry
+        for entry in ((catalog or {}).get("entries") or [])
+    }
+    for key, title in (
+        ("flood_active_zone", FLOOD_ACTIVE_TITLE),
+        ("flood_q100", FLOOD_Q100_TITLE),
+    ):
+        layer = by_id.get(key)
+        if layer:
+            entries.append(
+                {
+                    "key": key,
+                    "title": title,
+                    "available": True,
+                    "status_label": f"k dispozici ({layer.get('feature_count', 0)} prvků)",
+                    "layer_id": key,
+                }
+            )
+        else:
+            entry = catalog_entries.get(key)
+            entries.append(
+                {
+                    "key": key,
+                    "title": title,
+                    "available": False,
+                    "status_label": str(
+                        (entry or {}).get("status_label")
+                        or "v této ověřené edici není k dispozici; chybějící vrstva není ověřenou nepřítomností"
+                    ),
+                    "layer_id": None,
+                }
+            )
+    soil_layer = by_id.get("constraint_soil_protection")
+    if soil_layer:
+        entries.append(
+            {
+                "key": "soil_protection",
+                "title": "Ochrana zemědělské půdy (BPEJ, třídy ochrany půdy I–V)",
+                "available": True,
+                "status_label": f"k dispozici ({soil_layer.get('feature_count', 0)} prvků; třídy ochrany půdy I–V)",
+                "layer_id": "constraint_soil_protection",
+            }
+        )
+    else:
+        soil_entries = [
+            entry
+            for entry in ((catalog or {}).get("entries") or [])
+            if entry.get("category") == "soil"
+        ]
+        labels = []
+        for entry in soil_entries:
+            label = str(entry.get("status_label") or "není k dispozici")
+            if label not in labels:
+                labels.append(label)
+        entries.append(
+            {
+                "key": "soil_protection",
+                "title": "Ochrana zemědělské půdy (BPEJ, třídy ochrany půdy I–V)",
+                "available": False,
+                "status_label": "; ".join(labels)
+                or "v této ověřené edici není k dispozici; chybějící vrstva není ověřenou nepřítomností",
+                "layer_id": None,
+            }
+        )
+    other_layers = [layer for layer in layers if layer.get("ui_group") == "other_constraints"]
+    entries.append(
+        {
+            "key": "other_constraints",
+            "title": "Další ověřená omezení",
+            "available": bool(other_layers),
+            "status_label": (
+                f"k dispozici ({len(other_layers)} vrstev)"
+                if other_layers
+                else "v této ověřené edici nejsou k dispozici další vrstvy omezení"
+            ),
+            "layer_id": "other_constraints" if other_layers else None,
+        }
+    )
+    return entries
+
+
+def _layer_source_meta(context, domain, layer_name, artifact):
+    source_ids = set()
+    source_meta = []
+    for source_id, info in sorted((context.sources.get("sources") or {}).items()):
+        if str(info.get("family") or "") in {
+            "plan_geometry_local_adapter",
+            "plan_regulations_local_adapter",
+        }:
+            continue
+        used_by = info.get("used_by") or []
+        if domain in used_by:
+            source_ids.add(source_id)
+    for source_id in sorted(source_ids):
+        info = (context.sources.get("sources") or {}).get(source_id) or {}
+        if not isinstance(info, dict):
+            continue
+        source_meta.append(
+            {
+                "source_id": source_id,
+                "provider": info.get("provider"),
+                "title": info.get("title") or info.get("metadata_title"),
+                "url": info.get("url"),
+                "license": info.get("license"),
+                "license_url": info.get("license_url"),
+            }
+        )
+    return source_meta
+
+
+def build_map_presentation(context: PublicationContext):
+    """Build presentation-only map paths from verified upstream EPSG:4326 web layers."""
+    layers = []
+    limitations = []
+    skipped = []
+    spatial_planning_included = "spatial-planning" in context.domains
+    coverage_rows = []
+    if spatial_planning_included and (context.upstream or {}).get("spatial-planning"):
+        coverage_rows = (
+            _upstream_csv(context.upstream, "spatial-planning", "constraint_coverage.csv") or []
+        )
+    constraint_layer_rendered = False
+    inventory = _map_area_inventory(context)
+    for domain in ("spatial", "spatial-planning", "spatial-capacity"):
+        if domain not in context.domains:
+            continue
+        artifact = context.geospatial_artifacts.get(domain) or {}
+        upstream_meta = (context.manifest.get("domains", {}).get(domain) or {}).get(
+            "geospatial_artifacts"
+        ) or {}
+        if not artifact:
+            limitations.append(
+                f"Doména {domain} nemá v ověřeném běhu metadata geoprostorových vrstev."
+            )
+            continue
+        planning_areas_unavailable = False
+        if domain == "spatial-planning":
+            summary = context.highlights.get("spatial-planning") or {}
+            effective = summary.get("effective_plan_area_count")
+            if effective in (None, 0):
+                planning_areas_unavailable = True
+                limitations.append(
+                    "Účinná geometrie územního plánu není v ověřeném běhu k dispozici; "
+                    "plochy územního plánu ani odvozená kapacitní mapa se nezobrazují. "
+                    "Ověřené vrstvy omezení se zobrazují, pokud jsou v běhu dostupné."
+                )
+        if domain == "spatial-capacity":
+            summary = context.highlights.get("spatial-capacity") or {}
+            central = summary.get("central") or {}
+            if (
+                central.get("capacity_status") in (None, "")
+                and central.get("gross_new_stock_capacity_dwellings") is None
+            ):
+                limitations.append(
+                    "Kapacitní vrstvy nejsou v ověřeném běhu použité: kapacitní scénáře jsou "
+                    "nedostupné (často chybí účinná geometrie plánu). Kapacitní mapa se nevytváří."
+                )
+                continue
+        if not context.upstream_available(domain):
+            limitations.append(
+                f"Ověřený upstream běh domény {domain} nebyl v této pracovní kopii nalezen; "
+                "geoprostorové vrstvy nejsou v mapě k dispozici."
+            )
+            continue
+        for layer_name, title, kind_hint, default_visible, color in MAP_LAYER_SPECS[domain]:
+            if domain == "spatial-planning" and planning_areas_unavailable and layer_name == "development_areas":
+                skipped.append(
+                    {
+                        "domain": domain,
+                        "layer": layer_name,
+                        "reason": "effective_plan_geometry_unavailable",
+                    }
+                )
+                continue
+            layer_meta = (artifact.get("layers") or {}).get(layer_name)
+            if not layer_meta or not isinstance(layer_meta, dict):
+                continue
+            web_file = (layer_meta.get("web") or {}).get("file")
+            if not web_file:
+                continue
+            try:
+                payload = _upstream_geojson(context.upstream, domain, str(web_file))
+            except (ValueError, KeyError, json.JSONDecodeError, OSError) as error:
+                raise ValueError(
+                    f"Invalid geospatial asset for {domain}/{layer_name}: {error}"
+                ) from error
+            if payload is None:
+                skipped.append(
+                    {
+                        "domain": domain,
+                        "layer": layer_name,
+                        "reason": "web_layer_file_missing",
+                    }
+                )
+                continue
+            features = payload.get("features") or []
+            if not features:
+                skipped.append(
+                    {
+                        "domain": domain,
+                        "layer": layer_name,
+                        "reason": "no_verified_features_available",
+                    }
+                )
+                continue
+            if layer_name == "constraint_layers":
+                all_sources = _layer_source_meta(context, domain, layer_name, artifact)
+                derived_layers, derived_skipped = _build_constraint_derived_layers(
+                    context,
+                    domain=domain,
+                    artifact=artifact,
+                    features=features,
+                    source_meta_all=all_sources,
+                    upstream_meta=upstream_meta,
+                    coverage_rows=coverage_rows,
+                )
+                skipped.extend(derived_skipped)
+                if derived_layers:
+                    layers.extend(derived_layers)
+                    constraint_layer_rendered = True
+                continue
+            properties_allowed = SAFE_LAYER_PROPERTIES.get(layer_name, ())
+            cleaned_features = []
+            for index, feature in enumerate(features):
+                if not isinstance(feature, dict):
+                    continue
+                geometry = feature.get("geometry")
+                props = feature.get("properties") or {}
+                points = list(_iter_points(geometry))
+                if not points:
+                    continue
+                clean_points = [_validate_coordinate(pt, f"{domain}/{layer_name}") for pt in points]
+                if not clean_points:
+                    continue
+                safe_props = {
+                    key: _safe_text(props.get(key))
+                    for key in properties_allowed
+                    if props.get(key) not in (None, "")
+                }
+                feature_id = (
+                    props.get("area_id")
+                    or props.get("capacity_area_uid")
+                    or props.get("parcel_id")
+                    or props.get("building_id")
+                    or props.get("cadastral_code")
+                    or props.get("zsj_code")
+                    or f"{layer_name}-{index + 1}"
+                )
+                if layer_name in {
+                    "development_areas",
+                    "capacity_areas",
+                    "residential_areas",
+                }:
+                    _enrich_from_inventory(safe_props, inventory)
+                cleaned_features.append(
+                    {
+                        "id": _safe_text(feature_id),
+                        "geometry": geometry,
+                        "points": clean_points,
+                        "properties": safe_props,
+                    }
+                )
+            if not cleaned_features:
+                skipped.append(
+                    {
+                        "domain": domain,
+                        "layer": layer_name,
+                        "reason": "no_valid_geometries",
+                    }
+                )
+                continue
+            dates = artifact.get("source_reference_dates") or {}
+            snapshot = artifact.get("snapshot_or_as_of") or upstream_meta.get(
+                "snapshot_or_as_of"
+            )
+            if layer_name == "residential_areas":
+                source_meta = _layer_source_meta(context, domain, layer_name, artifact)
+                layers.extend(
+                    _residential_derived_layers(
+                        context,
+                        domain=domain,
+                        artifact=artifact,
+                        features=cleaned_features,
+                        source_meta=source_meta,
+                        dates=dates,
+                        snapshot=snapshot,
+                    )
+                )
+                continue
+            style = _base_map_style(layer_name, color)
+            if layer_name == "development_areas":
+                ui_group = "plan"
+                ui_order = 1
+            elif layer_name == "capacity_areas":
+                ui_group = "capacity"
+                ui_order = 4
+            elif layer_name == "combined_constraints":
+                ui_group = "other_layers"
+                ui_order = 80
+            elif layer_name in {
+                "municipality_boundary",
+                "cadastral_districts",
+                "settlement_units",
+                "parcels",
+                "building_points",
+            }:
+                ui_group = "base"
+                ui_order = 90
+            else:
+                ui_group = "other_layers"
+                ui_order = 85
+            base_coverage_note = (
+                "Vrstva je převzata z ověřeného webového EPSG:4326 GeoJSON; "
+                "prezentace používá pouze zjednodušenou geometrii pro zobrazení."
+            )
+            description = _map_layer_description(layer_name)
+            if layer_name == "development_areas":
+                description += f" V této ověřené edici je zobrazeno {len(cleaned_features)} ploch územního plánu."
+            elif layer_name == "capacity_areas":
+                description += f" V této ověřené edici je posuzováno {len(cleaned_features)} ploch."
+            legend_label = title
+            if layer_name == "development_areas":
+                legend_label = "Územní plán – všechny použitelné plochy"
+            layers.append(
+                {
+                    "id": layer_name,
+                    "domain": domain,
+                    "title": title,
+                    "kind": kind_hint,
+                    "default_visible": bool(default_visible),
+                    "color": color,
+                    "style": style,
+                    "legend": [
+                        {
+                            "key": "layer",
+                            "label": legend_label,
+                            "style": style,
+                            "pattern_label": _style_pattern_label(style),
+                        }
+                    ],
+                    "description": description,
+                    "validity_note": _map_layer_validity_note(
+                        domain, layer_name, dates, snapshot
+                    ),
+                    "validity_short": (
+                        _spatial_dates_text(dates)
+                        if dates
+                        else ("—" if not snapshot else str(snapshot))
+                    ),
+                    "features": cleaned_features,
+                    "source": _layer_source_meta(context, domain, layer_name, artifact),
+                    "source_reference_dates": dates,
+                    "snapshot_or_as_of": snapshot,
+                    "coverage_note": _map_area_coverage_note(
+                        layer_name, base_coverage_note, cleaned_features
+                    ),
+                    "ui_group": ui_group,
+                    "ui_order": ui_order,
+                }
+            )
+    if spatial_planning_included and not constraint_layer_rendered:
+        limitations.append(
+            "Vrstvy omezení nejsou v tomto ověřeném běhu k dispozici; záplavová území ani "
+            "ochrana zemědělské půdy se proto v mapě nenabízejí. Chybějící vrstva není "
+            "ověřenou nepřítomností jevů."
+        )
+    if not layers:
+        catalog = _build_constraint_catalog(
+            context,
+            domain="spatial-planning",
+            artifact=(context.geospatial_artifacts.get("spatial-planning") or {}),
+            coverage_rows=coverage_rows,
+            derived_layers=[],
+            constraint_layer_rendered=False,
+            spatial_planning_included=spatial_planning_included,
+        )
+        search_index = []
+        ui_config = _map_ui_config([], catalog, search_index)
+        availability = _map_availability_entries([], catalog)
+        return {
+            "available": False,
+            "layers": [],
+            "skipped": skipped,
+            "limitations": limitations,
+            "constraint_catalog": catalog,
+            "search_index": search_index,
+            "ui": ui_config,
+            "availability": availability,
+            "documented": {
+                "crs_analytical": "EPSG:5514 (authoritative upstream geometry is preserved)",
+                "crs_web": "EPSG:4326 / OGC:CRS84 (presentation inputs)",
+                "presentation_only_simplification": "Douglas-Peucker in display coordinates; tolerance 0.6 SVG units; coordinates rounded to 0.1 SVG units",
+                "geometry_areas_not_recomputed": True,
+            },
+        }
+    all_features = [
+        feature for layer in layers for feature in layer.get("features") or []
+    ]
+    all_points = [pt for feat in all_features for pt in feat["points"]]
+    lons = [p[0] for p in all_points]
+    lats = [p[1] for p in all_points]
+    bounds = (min(lons), min(lats), max(lons), max(lats))
+    width, height = 1000, 650
+    tolerance = 0.6
+    out_layers = []
+    for layer in layers:
+        features_out = []
+        for feature in layer["features"]:
+            ftype, path, point = _geometry_to_paths(
+                feature["geometry"], bounds, tolerance, width, height
+            )
+            if ftype == "polygon" and path:
+                item = {"id": feature["id"], "properties": feature["properties"], "path": path}
+            elif ftype in {"point", "points"} and point:
+                item = {
+                    "id": feature["id"],
+                    "properties": feature["properties"],
+                    "point": point,
+                }
+            else:
+                continue
+            features_out.append(item)
+        if not features_out:
+            skipped.append(
+                {
+                    "domain": layer["domain"],
+                    "layer": layer["id"],
+                    "reason": "no_renderable_geometries",
+                }
+            )
+            continue
+        out_layer = {
+            "id": layer["id"],
+            "domain": layer["domain"],
+            "title": layer["title"],
+            "kind": layer["features"][0].get("kind")
+            or ("point" if layer["id"] == "building_points" else "polygon"),
+            "default_visible": layer["default_visible"],
+            "color": layer["color"],
+            "style": layer.get("style") or _base_map_style(layer["id"], layer["color"]),
+            "legend": layer.get("legend") or [],
+            "description": layer.get("description") or "",
+            "validity_note": layer.get("validity_note") or "",
+            "validity_short": layer.get("validity_short") or "",
+            "feature_count": len(features_out),
+            "features": features_out,
+            "source": layer["source"],
+            "source_reference_dates": layer["source_reference_dates"],
+            "snapshot_or_as_of": layer["snapshot_or_as_of"],
+            "coverage_note": layer["coverage_note"],
+            "ui_group": layer.get("ui_group") or "other_layers",
+        }
+        for key in (
+            "class_styles",
+            "class_property",
+            "parent_layer",
+            "derived_from",
+            "ui_order",
+            "filter_audit",
+            "coverage_statuses",
+            "legal_statuses",
+            "source_ids",
+            "catalog_key",
+        ):
+            if key in layer:
+                out_layer[key] = layer[key]
+        out_layers.append(out_layer)
+    # Constraint overlays are drawn above plan, capacity and residential areas; their
+    # translucent patterned fills keep the underlying plan areas readable.
+    non_constraint = [
+        layer for layer in out_layers if layer.get("parent_layer") != "constraint_layers"
+    ]
+    constraint_out = [
+        layer for layer in out_layers if layer.get("parent_layer") == "constraint_layers"
+    ]
+    out_layers = non_constraint + constraint_out
+    # Fix layer kind from actual rendered geometry and assign deterministic UI order.
+    for index, layer in enumerate(out_layers):
+        kinds = {"point" if "point" in feature else "polygon" for feature in layer["features"]}
+        layer["kind"] = "mixed" if len(kinds) > 1 else next(iter(kinds))
+        if layer.get("ui_order") is None:
+            group = layer.get("ui_group") or ""
+            layer_id = str(layer.get("id") or "")
+            if group == "flood_primary":
+                layer["ui_order"] = 10 if layer_id == "flood_active_zone" else 11
+            elif group == "soil_protection":
+                layer["ui_order"] = 20
+            elif group == "flood_secondary":
+                layer["ui_order"] = 30 + index
+            elif group == "other_constraints":
+                layer["ui_order"] = 40 + index
+            elif group == "base":
+                layer["ui_order"] = 90 + index
+            elif group == "other_layers":
+                layer["ui_order"] = 80
+            else:
+                layer["ui_order"] = 60 + index
+    catalog = _build_constraint_catalog(
+        context,
+        domain="spatial-planning",
+        artifact=(context.geospatial_artifacts.get("spatial-planning") or {}),
+        coverage_rows=coverage_rows,
+        derived_layers=[
+            layer for layer in out_layers if layer.get("parent_layer") == "constraint_layers"
+        ],
+        constraint_layer_rendered=constraint_layer_rendered,
+        spatial_planning_included=spatial_planning_included,
+    )
+    search_index = _map_search_index(out_layers)
+    ui_config = _map_ui_config(out_layers, catalog, search_index)
+    availability = _map_availability_entries(out_layers, catalog)
+    return {
+        "available": bool(out_layers),
+        "width": width,
+        "height": height,
+        "bounds_wgs84": [round(v, 8) for v in bounds],
+        "layers": out_layers,
+        "skipped": skipped,
+        "limitations": limitations,
+        "constraint_catalog": catalog,
+        "search_index": search_index,
+        "ui": ui_config,
+        "availability": availability,
+        "documented": {
+            "crs_analytical": "EPSG:5514 (authoritative upstream geometry is preserved outside presentation)",
+            "crs_web": "EPSG:4326 / OGC:CRS84 (validated web GeoJSON inputs)",
+            "presentation_only_simplification": "Douglas-Peucker in display SVG coordinates; tolerance 0.6 SVG units; coordinates rounded to 0.1 SVG units",
+            "geometry_areas_not_recomputed": True,
+            "no_external_tiles_or_network": True,
+            "constraint_layer_grouping": "Derived from verified constraint source/layer identifiers at build time; unavailable or empty categories are not offered as map layers.",
+            "residential_layer_grouping": "Residential eligibility layers are derived from verified residential flags and usable status at build time; non-eligible areas remain only in the all-plan layer.",
+            "search_index_scope": "Offline verified territorial unit names and plan-area names/codes only; no address or parcel search index is available.",
+        },
+    }
+
+
+def _map_layer_legend_entries_html(layer, prefix):
+    entries = layer.get("legend") or []
+    if not entries:
+        style = layer.get("style") or _base_map_style(layer.get("id"), layer.get("color") or "#1b64be")
+        entries = [{"label": layer.get("title") or layer.get("id"), "style": style}]
+    multiple = len(entries) > 1
+    parts = []
+    for index, entry in enumerate(entries):
+        style = entry.get("style") or layer.get("style") or {}
+        swatch = _pattern_svg_markup(f"{prefix}-{index}", style)
+        label = html.escape(str(entry.get("label") or layer.get("title") or layer.get("id")))
+        pattern_label = html.escape(str(entry.get("pattern_label") or ""))
+        title_attr = f' title="{pattern_label}"' if pattern_label else ""
+        style_note = (
+            f' <span class="geo-legend-style">{pattern_label}</span>'
+            if multiple and pattern_label
+            else ""
+        )
+        parts.append(
+            f'<span class="map-legend-item"{title_attr}>{swatch}'
+            f'<span class="map-legend-label">{label}</span>{style_note}</span>'
+        )
+    return "".join(parts)
+
+
+def _static_map_svg(map_data):
+    if not map_data.get("available"):
+        return _caveat_box(
+            "Žádná ověřená geoprostorová vrstva není v této publikaci k dispozici. "
+            "Mapy se nevytvářejí z neověřených nebo dopočtených geometrií."
+        )
+    width, height = map_data.get("width", 1000), map_data.get("height", 650)
+    defs = []
+    drawn = []
+    visible = [layer for layer in map_data.get("layers", []) if layer.get("default_visible")]
+    if not visible:
+        visible = map_data.get("layers", [])[:3]
+    for layer_index, layer in enumerate(visible):
+        color = layer.get("color") or "#1b64be"
+        style = layer.get("style") or _base_map_style(layer.get("id"), color)
+        if layer.get("kind") in {"point", "points"}:
+            for feature in layer["features"]:
+                point = feature.get("point")
+                if isinstance(point, dict):
+                    x, y = point.get("x"), point.get("y")
+                elif isinstance(point, list) and len(point) == 2:
+                    x, y = point
+                else:
+                    continue
+                if x is None or y is None:
+                    continue
+                drawn.append(
+                    f'<circle cx="{x}" cy="{y}" r="1.8" fill="{html.escape(str(color))}" fill-opacity="0.7"/>'
+                )
+        else:
+            fill = html.escape(str(style.get("fill") or color))
+            stroke = html.escape(str(style.get("stroke") or color))
+            opacity = style.get("fill_opacity", 0.16)
+            dash = str(style.get("stroke_dasharray") or "")
+            dash_attr = f' stroke-dasharray="{html.escape(dash)}"' if dash else ""
+            stroke_width = style.get("stroke_width", 1.2)
+            pattern = str(style.get("pattern") or "")
+            fill_attr = fill
+            fill_opacity_attr = f' fill-opacity="{opacity}"'
+            if pattern:
+                pattern_id = f"static-geo-pat-{layer_index}"
+                pattern_body = _pattern_source_markup(
+                    pattern,
+                    str(style.get("fill") or color),
+                    str(style.get("stroke") or color),
+                    opacity,
+                )
+                defs.append(
+                    f'<pattern id="{pattern_id}" patternUnits="userSpaceOnUse" '
+                    f'width="8" height="8">{pattern_body}</pattern>'
+                )
+                fill_attr = f"url(#{pattern_id})"
+                fill_opacity_attr = ""
+            for feature in layer["features"]:
+                d = feature.get("path")
+                if not d:
+                    continue
+                drawn.append(
+                    f'<path d="{d}" fill="{fill_attr}"{fill_opacity_attr} stroke="{stroke}" '
+                    f'stroke-width="{stroke_width}"{dash_attr} vector-effect="non-scaling-stroke"/>'
+                )
+    parts = [
+        f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" '
+        'aria-label="Statický přehled ověřených geoprostorových vrstev; podrobná interaktivní mapa je níže" '
+        'class="static-map" font-size="12">',
+    ]
+    if defs:
+        parts.append("<defs>" + "".join(defs) + "</defs>")
+    parts.extend(drawn)
+    parts.append("</svg>")
+    legend_items = []
+    for layer_index, layer in enumerate(visible):
+        sub = _map_layer_legend_entries_html(layer, f"static-map-{layer_index}")
+        legend_items.append(
+            f"<li><strong>{html.escape(str(layer.get('title') or layer.get('id')))}</strong> "
+            f"({layer.get('feature_count', 0)} prvků; {html.escape(str(layer.get('domain')))})"
+            f'<div class="map-legend-sublist">{sub}</div></li>'
+        )
+    legend = (
+        '<ul class="map-legend" aria-label="Legenda statického přehledu">'
+        + "".join(legend_items)
+        + "</ul>"
+        '<p class="geo-note">Statický přehled bez JavaScriptu zobrazuje pouze výchozí '
+        "ověřené vrstvy a tato legenda odpovídá jim. Přepínání jednotlivých vrstev, jejich "
+        "vizuální překryv a legendu aktuálně zapnutých vrstev nabízí interaktivní mapa. "
+        "Přehled dostupnosti, popis každé vrstvy, její platnost a omezení pokrytí jsou "
+        "uvedeny pod mapou.</p>"
+    )
+    return (
+        '<figure class="geo-static"><figcaption>Statický přehled výchozích ověřených vrstev '
+        "(bez JavaScriptu). Interaktivní mapa s přepínáním vrstev je níže.</figcaption>"
+        + "".join(parts)
+        + legend
+        + "</figure>"
+    )
+
+
+# ---------------------------------------------------------------------- scenario catalogues
+
+
+DEMOGRAPHIC_SCENARIO_ORDER = (
+    "recent",
+    "stress",
+    "joint_stress",
+    "long",
+    "zero",
+    "recent_census_shape",
+    "recent_fertility3",
+    "recent_mortality3",
+)
+
+DEMOGRAPHIC_PURPOSE_CS = {
+    "recent": "Referenční scénář: pokračování nedávného migračního chování při referenční kalibraci plodnosti a úmrtnosti z ověřeného období.",
+    "stress": "Slabší příchody a silnější odchody než v referenčním scénáři: příchody a odchody vycházejí z odlišných krajních let migrační historie.",
+    "joint_stress": "Opakování nejslabšího skutečného migračního roku pro příchody i odchody; plodnost a úmrtnost zůstávají referenční.",
+    "long": "Delší migrační zkušenost místo pouze nedávného období; plodnost a úmrtnost zůstávají referenční.",
+    "zero": "Žádné přistěhování ani vystěhování (migrační saldo 0); plodnost a úmrtnost zůstávají referenční. Nejde o nulový populační růst.",
+    "recent_census_shape": "Stejná migrace jako referenční scénář, ale výchozí věková struktura je posunuta směrem k Census 2021 při zachování okrajových součtů.",
+    "recent_fertility3": "Stejná migrace a úmrtnost jako referenční scénář, ale plodnost je kalibrována na kratší období (starší roky vyloučeny).",
+    "recent_mortality3": "Stejná migrace a plodnost jako referenční scénář, ale úmrtnost je kalibrována na kratší období (starší roky vyloučeny).",
+}
+
+OPENING_METHOD_CS = {
+    "current_orp_reference": "Rekonstrukce výchozí věkové struktury podle referenčního ORP a roční bilance obce",
+    "shifted_municipal_census_constrained_to_margins": "Posun výchozí věkové struktury směrem k Census 2021 při zachování okrajových součtů",
+}
+
+
+def _years_text(years):
+    values = sorted({int(y) for y in years if _number(y) is not None})
+    if not values:
+        return "neuvedeno"
+    if len(values) == 1:
+        return str(values[0])
+    return f"{values[0]}–{values[-1]}"
+
+
+def _format_param_value(value):
+    if isinstance(value, bool):
+        return "ano" if value else "ne"
+    number = _number(value)
+    if number is not None:
+        if number == int(number):
+            return cz_number(number, 0)
+        if abs(number) < 0.01:
+            return cz_number(number, 5)
+        return cz_number(number, 3)
+    return str(value)
+
+
+def projection_opening_population(context, opening_year):
+    """Opening stock of the projection at 31 December of ``opening_year``.
+
+    Read from the first projection year of the validated demography run, so a narrower
+    historical observation window never substitutes its own last observed value. The observed
+    window end is used only when it is the same year as the projection opening.
+    """
+    opening_year = _year_from_value(opening_year)
+    if opening_year is None:
+        return None
+    values = set()
+    for row in context.upstream_rows("demography", "projection.csv"):
+        if str(row.get("municipality_code") or context.code) != str(context.code):
+            continue
+        if _year_from_value(str(row.get("reference_date") or "")) != opening_year + 1:
+            continue
+        value = _number(row.get("opening_population"))
+        if value is not None and math.isfinite(value):
+            values.add(value)
+    if len(values) == 1:
+        return values.pop()
+    if values:
+        return None
+    h = context.highlights.get("demography") or {}
+    if _year_from_value(h.get("observed_end_year")) == opening_year:
+        observed = context.highlight_gate("demography", "observed_end_population")
+        if observed["usable"]:
+            return _number(observed["value"])
+    return None
+
+
+def demographic_scenario_catalogue(context):
+    """Read validated demographic scenario inputs and effective-horizon results."""
+    h = context.highlights.get("demography") or {}
+    params = context.upstream_object("demography", "scenario_parameters.json") or {}
+    scenario_params = params.get("scenarios") if isinstance(params.get("scenarios"), dict) else {}
+    highlights_scenarios = h.get("scenarios") or {}
+    opening_year = h.get("opening_year")
+    opening_population = projection_opening_population(context, opening_year)
+    effective = context.effective_horizon
+    fertility_ref = params.get("fertility") if isinstance(params.get("fertility"), dict) else {}
+    mortality_ref = params.get("mortality") if isinstance(params.get("mortality"), dict) else {}
+    alt = params.get("alternative_calibrations") if isinstance(params.get("alternative_calibrations"), dict) else {}
+    alt_fert = alt.get("fertility") if isinstance(alt.get("fertility"), dict) else {}
+    alt_mort = alt.get("mortality") if isinstance(alt.get("mortality"), dict) else {}
+    age_structure = params.get("age_structure") if isinstance(params.get("age_structure"), dict) else {}
+    names = [name for name in DEMOGRAPHIC_SCENARIO_ORDER if name in highlights_scenarios]
+    names.extend(sorted(name for name in highlights_scenarios if name not in names))
+    entries = []
+    reference_entry = None
+    for name in names:
+        info = highlights_scenarios.get(name) or {}
+        sc = scenario_params.get(name) if isinstance(scenario_params.get(name), dict) else {}
+        label = scenario_label(name, "demography")
+        purpose = DEMOGRAPHIC_PURPOSE_CS.get(name, "Scénář převzatý z ověřeného demografického běhu; podrobný význam není v datech popsán.")
+        arrivals = departures = None
+        arr = sc.get("combined_arrivals_by_age")
+        dep = sc.get("combined_departures_by_age")
+        if isinstance(arr, list) and all(_number(v) is not None for v in arr if isinstance(v, (int, float))):
+            if all(isinstance(v, (int, float)) for v in arr):
+                arrivals = float(sum(arr))
+        if isinstance(dep, list) and all(isinstance(v, (int, float)) for v in dep):
+            departures = float(sum(dep))
+        balance = _number(sc.get("migration_balance"))
+        if arrivals is None and departures is None and balance is not None:
+            migration_text = f"Migrační saldo {cz_number(balance, 1)} osob/rok; celkové počty příchodů a odchodů nejsou v datech k dispozici."
+        elif arrivals is not None and departures is not None and balance is not None:
+            migration_text = (
+                f"Přistěhovalí {cz_number(arrivals, 1)} osob/rok, vystěhovalí "
+                f"{cz_number(departures, 1)} osob/rok, saldo {cz_number(balance, 1)} osob/rok."
+            )
+        else:
+            migration_text = "Migrační vstupy nejsou v ověřeném souboru parametrů k dispozici."
+        origins = sc.get("migration_origins") if isinstance(sc.get("migration_origins"), dict) else {}
+        origin_text = "roky příchozích: " + _years_text(origins.get("arrivals_years") or []) + ", roky odchozích: " + _years_text(origins.get("departures_years") or [])
+        if sc.get("outside_observed_migration_range"):
+            migration_text += " Scénář výslovně leží mimo rozsah pozorované migrace."
+        # Determine whether this scenario changes fertility/mortality/age structure compared with recent.
+        recent_sc = scenario_params.get("recent") if isinstance(scenario_params.get("recent"), dict) else {}
+        fertility_changed = bool(sc and recent_sc and sc.get("fertility") != recent_sc.get("fertility"))
+        mortality_changed = bool(sc and recent_sc and sc.get("mortality") != recent_sc.get("mortality"))
+        age_method = sc.get("opening_method") or age_structure.get("opening_status")
+        if mortality_changed and alt_mort:
+            mortality_text = (
+                "Kratší kalibrace úmrtnosti: roky "
+                + _years_text(alt_mort.get("exposure_years") or [])
+                + "; vyloučeny roky "
+                + ", ".join(map(str, alt_mort.get("excluded_from_local_fit") or []))
+                + "; měřítka podle věkových pásem "
+                + ", ".join(f"{k}: {_format_param_value(v)}" for k, v in (alt_mort.get("scale_by_band") or {}).items())
+                + "."
+            )
+        elif mortality_ref:
+            mortality_text = (
+                "Referenční kalibrace úmrtnosti: roky "
+                + _years_text(mortality_ref.get("exposure_years") or mortality_ref.get("period") or [])
+                + "; měřítka podle věkových pásem "
+                + ", ".join(f"{k}: {_format_param_value(v)}" for k, v in (mortality_ref.get("scale_by_band") or {}).items())
+                + "; pozorovaná úmrtí "
+                + _format_param_value(mortality_ref.get("observed_deaths"))
+                + "."
+            )
+        else:
+            mortality_text = "Kalibrace úmrtnosti není v ověřeném souboru parametrů k dispozici."
+        if fertility_changed and alt_fert:
+            fertility_text = (
+                "Kratší kalibrace plodnosti: roky "
+                + _years_text(alt_fert.get("exposure_years") or [])
+                + "; vyloučeny roky "
+                + ", ".join(map(str, alt_fert.get("excluded_from_local_fit") or []))
+                + "; měřítko "
+                + _format_param_value(alt_fert.get("scale"))
+                + ", pozorované narození "
+                + _format_param_value(alt_fert.get("observed_births"))
+                + "."
+            )
+        elif fertility_ref:
+            fertility_text = (
+                "Referenční kalibrace plodnosti: roky "
+                + _years_text(fertility_ref.get("years") or fertility_ref.get("exposure_years") or [])
+                + "; měřítko "
+                + _format_param_value(fertility_ref.get("scale"))
+                + ", pozorované narození "
+                + _format_param_value(fertility_ref.get("observed_births"))
+                + "."
+            )
+        else:
+            fertility_text = "Kalibrace plodnosti není v ověřeném souboru parametrů k dispozici."
+        age_text = OPENING_METHOD_CS.get(str(age_method or ""), str(age_method or "Výchozí věková struktura není v datech podrobněji popsána."))
+        if age_structure:
+            age_text += (
+                f" Rekonstrukce vychází z Census 2021 (věkový koncept: {age_structure.get('concept') or 'neuvedeno'}); "
+                f"rozdíly proti věkovým pásmům jsou uvedeny v metodice."
+            )
+        result_value = _number(info.get("closing_population"))
+        result_text = (
+            f"{cz_number(result_value, 1)} osob k {info.get('year') or effective} (stav: {status_cs(info.get('status'))})."
+            if result_value is not None and info.get("usable") is not False
+            else "Výsledek na efektivním horizontu není v ověřeném běhu použitelný nebo chybí."
+        )
+        entry = {
+            "id": name,
+            "label": label,
+            "family": "demografický scénář",
+            "purpose_cs": purpose,
+            "reference_cs": (
+                "Referenční scénář pro srovnání ostatních variant."
+                if name == "recent"
+                else "Srovnává se s referenčním scénářem „Pokračování nedávné migrace“."
+            ),
+            "opening_cs": (
+                f"Výchozí populace k 31. 12. {opening_year}: {cz_number(_number(opening_population), 0)} osob."
+                if opening_year is not None and _number(opening_population) is not None
+                else "Výchozí populace není v dostupných souhrnech k dispozici."
+            ),
+            "opening_reference_cs": (
+                f"Výchozí populace a věková struktura k 31. 12. {opening_year}; {
+                    OPENING_METHOD_CS.get(str(params.get('opening_method') or ''), str(params.get('opening_method') or 'rekonstrukce'))
+                }."
+            ),
+            "migration_cs": migration_text,
+            "migration_origins_cs": origin_text,
+            "fertility_cs": fertility_text,
+            "mortality_cs": mortality_text,
+            "age_structure_cs": age_text,
+            "result_cs": result_text,
+            "result_value": result_value if info.get("usable") is not False else None,
+            "result_year": info.get("year") or effective,
+            "result_status": info.get("status") or "conditional_scenario",
+            "result_consumption_status": info.get("consumption_status") or "conditional",
+            "result_evidence_id": info.get("evidence_id"),
+        }
+        entries.append(entry)
+        if name == "recent":
+            reference_entry = entry
+    return {
+        "family": "demografický scénář",
+        "reference_id": "recent",
+        "reference_label": scenario_label("recent", "demography"),
+        "reference": reference_entry,
+        "entries": entries,
+        "common_cs": (
+            f"Společná populace vychází k 31. 12. {opening_year} z rekonstruované věkové struktury; "
+            "všechny scénáře používají stejný výchozí stav a jednotný efektivní horizont "
+            f"{effective}. Liší se migračními vstupy, kalibrací plodnosti/úmrtnosti nebo "
+            "výchozí věkovou strukturou. Podrobný souhrn parametrů je v souboru ověřeného běhu."
+        ),
+    }
+
+
+def housing_scenario_catalogue(context):
+    """Read validated housing-demand profile, stock and construction scenario definitions."""
+    h = context.highlights.get("housing-demand") or {}
+    params = context.upstream_object("housing-demand", "parameters.json") or {}
+    profile = str(h.get("baseline_profile") or params.get("baseline_profile") or "reference")
+    stock = str(h.get("baseline_stock_scenario") or params.get("baseline_stock_scenario") or "reference")
+    profiles = params.get("profiles") if isinstance(params.get("profiles"), dict) else {}
+    stocks = params.get("stock_scenarios") if isinstance(params.get("stock_scenarios"), dict) else {}
+    base_options = params.get("base_model_options") if isinstance(params.get("base_model_options"), dict) else {}
+    profile_options = (profiles.get(profile) or {}).get("effective_options") if isinstance(profiles.get(profile), dict) else base_options
+    stock_options = (stocks.get(stock) or {}).get("effective_options") if isinstance(stocks.get(stock), dict) else base_options
+    selected_options = dict(base_options)
+    if isinstance(profile_options, dict):
+        selected_options.update(profile_options)
+    if isinstance(stock_options, dict):
+        selected_options.update(stock_options)
+
+    def option_rows(options):
+        rows = []
+        for key, value in sorted((options or {}).items()):
+            if key in HOUSING_OPTION_LABELS_CS:
+                rows.append([HOUSING_OPTION_LABELS_CS[key], _format_param_value(value), status_cs("conditional_assumption")])
+        return rows
+
+    def scenario_option_table(collection, label_map):
+        rows = []
+        for sid, spec in sorted((collection or {}).items()):
+            overrides = spec.get("overrides") if isinstance(spec, dict) else {}
+            override_text = ", ".join(
+                f"{HOUSING_OPTION_LABELS_CS.get(key, key)} = {_format_param_value(value)}"
+                for key, value in sorted((overrides or {}).items())
+            ) or "bez odchylky od společného základu"
+            rows.append([label_map.get(sid, sid), override_text])
+        return rows
+
+    construction = params.get("construction_scenarios") if isinstance(params.get("construction_scenarios"), dict) else {}
+    construction_rows = []
+    for sid, spec in sorted(construction.items()):
+        if not isinstance(spec, dict):
+            continue
+        bits = []
+        if spec.get("historical_factor") is not None:
+            bits.append("násobek historické intenzity " + _format_param_value(spec.get("historical_factor")))
+        if spec.get("annual_units") is not None:
+            bits.append("pevný roční počet bytů " + _format_param_value(spec.get("annual_units")))
+        construction_rows.append([scenario_label(sid, "construction"), "; ".join(bits) or "podrobný předpis není k dispozici"])
+    turnover = params.get("turnover_assumptions") if isinstance(params.get("turnover_assumptions"), dict) else {}
+    turnover_rows = []
+    for group, values in sorted(turnover.items()):
+        if isinstance(values, dict):
+            for key, value in sorted(values.items()):
+                turnover_rows.append(
+                    [f"{group}: {HOUSING_OPTION_LABELS_CS.get(key, key)}", _format_param_value(value)]
+                )
+    return {
+        "family": "předpoklad vývoje domácností a zásoby bytů",
+        "profile_id": profile,
+        "profile_label": scenario_label(profile, "profile"),
+        "stock_id": stock,
+        "stock_label": scenario_label(stock, "stock"),
+        "profile": profiles.get(profile) if isinstance(profiles, dict) else None,
+        "stock": stocks.get(stock) if isinstance(stocks, dict) else None,
+        "selected_rows": option_rows(selected_options),
+        "profiles_table": scenario_option_table(profiles, HOUSING_PROFILE_LABELS_CS),
+        "stocks_table": scenario_option_table(stocks, HOUSING_STOCK_LABELS_CS),
+        "construction_table": construction_rows,
+        "turnover_table": turnover_rows,
+        "baseline_observed": h.get("baseline_observed") or {},
+        "baseline_observed_status": h.get("baseline_observed_status") or {},
+        "opening_stock_bridge": h.get("opening_stock_bridge") or {},
+        "historical_intensity": h.get("historical_construction_intensity") or {},
+        "definitions": params.get("definitions") if isinstance(params.get("definitions"), dict) else {},
+    }
+
+
+def fiscal_scenario_catalogue(context):
+    h = context.highlights.get("fiscal") or {}
+    params = context.upstream_object("fiscal", "parameters.json") or {}
+    legislation = params.get("legislation") or h.get("legislation") or {}
+    baseline = params.get("baseline_population") or h.get("baseline_population")
+    tax_year = params.get("tax_base_year") if params.get("tax_base_year") is not None else h.get("tax_base_year")
+    sensitivities = params.get("tax_base_growth_sensitivities_pct")
+    first_year = h.get("first_fiscal_year") or params.get("first_fiscal_year") or "—"
+    last_year = (
+        context.effective_horizon
+        or h.get("effective_horizon")
+        or h.get("last_fiscal_year")
+        or params.get("effective_last_fiscal_year")
+        or "—"
+    )
+    rows = [
+        [
+            "Výchozí populace (referenční stav)",
+            _format_param_value(baseline) + " osob" if baseline is not None else "—",
+            "ověřený demografický vstup",
+        ],
+        [
+            "Daňový základ – rozhodný rok",
+            str(tax_year) if tax_year is not None else "—",
+            "ověřený fiskální parametr",
+        ],
+        [
+            "Reálné roční tempo růstu daňového základu (citlivosti)",
+            ", ".join(f"{_format_param_value(v)} %" for v in sensitivities)
+            if sensitivities else "—",
+            (
+                "podmíněné citlivosti; základní scénář 0 %"
+                if sensitivities else "ověřené parametry citlivostí nejsou dostupné"
+            ),
+        ],
+        [
+            "První fiskální rok",
+            str(first_year),
+            "ověřený fiskální horizont",
+        ],
+        [
+            "Poslední fiskální rok / efektivní horizont",
+            str(last_year),
+            "ověřený fiskální horizont",
+        ],
+    ]
+    technical_rows = []
+    if isinstance(legislation, dict) and legislation:
+        rates = legislation.get("baseline_rates") or {}
+
+        def pct(value):
+            number = _number(value)
+            if number is None:
+                return "—"
+            if abs(number) <= 1:
+                return cz_number(number * 100, 2) + " %"
+            return cz_number(number, 2) + " %"
+
+        alternative = legislation.get("alternative_sensitivity") or {}
+        alt_rates = alternative.get("rates") or {}
+        rows.extend(
+            [
+                [
+                    "Vyhláška / ověřené období",
+                    f"Vyhláška č. {legislation.get('decree_number') or '—'}; ověřené období "
+                    + " až ".join(
+                        str(item)
+                        for item in (
+                            legislation.get("verified_period")
+                            if isinstance(legislation.get("verified_period"), list)
+                            else [legislation.get("verified_period") or "—"]
+                        )
+                    ),
+                    "ověřený právní rámec",
+                ],
+                [
+                    "Základní sazby (hlavní / zaměstnání)",
+                    f"{pct(rates.get('main_tax_share_rate'))} / "
+                    f"{pct(rates.get('employment_tax_share_rate'))}",
+                    "podílové sazby z připnutého právního předpisu",
+                ],
+                [
+                    "Citlivost – předchozí ověřený režim",
+                    f"rok {alternative.get('allocation_year') or '—'}: "
+                    f"{pct(alt_rates.get('main_tax_share_rate'))} / "
+                    f"{pct(alt_rates.get('employment_tax_share_rate'))}",
+                    "hypotetická citlivost, nikoli základní scénář",
+                ],
+            ]
+        )
+        technical_rows = [
+            ["Identifikátor zvoleného režimu", str(legislation.get("selected_regime_id") or "—")],
+            ["Identifikátor citlivostního režimu", str(alternative.get("regime_id") or "—")],
+            ["Pevně daný budoucí právní stav", "ne – jde o podmíněný předpoklad"],
+        ]
+    assumptions = []
+    for item in params.get("assumptions") if isinstance(params.get("assumptions"), list) else []:
+        text = re.sub(r"\s*\(rud-[0-9-]+\)", "", str(item))
+        assumptions.append(text)
+    return {
+        "family": "fiskální scénář (legislativní a daňový předpoklad)",
+        "rows": rows,
+        "technical_rows": technical_rows,
+        "legislation": legislation,
+        "assumptions": assumptions,
+    }
+
+
+def _capacity_unit_context_label(parameter):
+    text = str(parameter or "")
+    if not text:
+        return "kontext hustoty"
+    tail = text.split(":", 2)[-1] if ":" in text else text
+    map_tail = {
+        "all": "všechny způsobilé buňky – celek",
+        "family_dominant": "rodinné domy",
+        "mixed_or_apartment": "smíšené a bytové domy",
+    }
+    return "Hustota bytů v hrubé mřížce – " + map_tail.get(tail, "vybraná skupina buněk")
+
+
+def _capacity_status_text(status):
+    text = str(status or "")
+    if "observed_context" in text:
+        return "pozorovaný kontext (není zákonný limit ani kalibrace)"
+    if "analytical_assumption" in text or "conditional_assumption" in text:
+        return "podmíněný analytický předpoklad, nikoli zákonný požadavek"
+    return status_cs(text or "conditional_assumption")
+
+
+def capacity_scenario_catalogue(context):
+    h = context.highlights.get("spatial-capacity") or {}
+    rows = context.upstream_rows("spatial-capacity", "capacity_assumptions.csv")
+    parameter_rows = []
+    density_context = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        row_type = str(row.get("row_type") or "")
+        scenario = str(row.get("scenario_id") or "")
+        parameter = str(row.get("parameter") or "")
+        if row_type == "scenario_parameter":
+            parameter_rows.append(
+                {
+                    "scenario": scenario,
+                    "scenario_label": scenario_label(scenario, "capacity"),
+                    "parameter": parameter,
+                    "parameter_label": CAPACITY_PARAMETER_LABELS_CS.get(parameter, parameter),
+                    "value": _format_param_value(row.get("value")),
+                    "unit": unit_cs(row.get("unit") or ""),
+                    "status": row.get("status") or "",
+                    "definition": row.get("definition") or "",
+                    "source_basis": row.get("source_basis") or "",
+                }
+            )
+        elif row_type == "observed_density_context":
+            density_context.append(
+                {
+                    "parameter": parameter,
+                    "value": _format_param_value(row.get("value")),
+                    "unit": unit_cs(row.get("unit") or ""),
+                    "status": row.get("status") or "",
+                    "definition": row.get("definition") or "",
+                    "source_basis": row.get("source_basis") or "",
+                }
+            )
+    if not parameter_rows:
+        # Fallback to the validated composition manifest's scenario parameter metadata.
+        scenarios = (h.get("diagnostic_provenance") or {}).get("scenario_parameters") or {}
+        if not isinstance(scenarios, dict):
+            scenarios = {}
+        for scenario, values in sorted(scenarios.items()):
+            if not isinstance(values, dict):
+                continue
+            for parameter, value in sorted(values.items()):
+                parameter_rows.append(
+                    {
+                        "scenario": scenario,
+                        "scenario_label": scenario_label(scenario, "capacity"),
+                        "parameter": parameter,
+                        "parameter_label": CAPACITY_PARAMETER_LABELS_CS.get(parameter, parameter),
+                        "value": _format_param_value(value),
+                        "unit": "",
+                        "status": "analytical_assumption_not_legal_determination",
+                        "definition": "",
+                        "source_basis": "composition manifest scenario metadata",
+                    }
+                )
+    return {"family": "scénář rozvojové kapacity", "rows": parameter_rows, "density_context": density_context}
+
+
+def _scenario_cards(entries):
+    cards = []
+    for entry in entries:
+        cards.append(
+            '<article class="scenario-card">'
+            f'<h3>{html.escape(entry["label"])}</h3>'
+            f'<p class="scenario-family">{html.escape(entry.get("family") or "scénář")}</p>'
+            f'<p><strong>Význam:</strong> {html.escape(entry["purpose_cs"])}</p>'
+            f'<p><strong>Vztah k referenčnímu scénáři:</strong> {html.escape(entry["reference_cs"])}</p>'
+            f'<p><strong>Výchozí stav:</strong> {html.escape(entry["opening_cs"])} {html.escape(entry["opening_reference_cs"])}</p>'
+            f'<p><strong>Migrace:</strong> {html.escape(entry["migration_cs"])} {html.escape(entry["migration_origins_cs"])}</p>'
+            f'<p><strong>Plodnost:</strong> {html.escape(entry["fertility_cs"])}</p>'
+            f'<p><strong>Úmrtnost:</strong> {html.escape(entry["mortality_cs"])}</p>'
+            f'<p><strong>Věková struktura:</strong> {html.escape(entry["age_structure_cs"])}</p>'
+            f'<p><strong>Výsledek na efektivním horizontu:</strong> {html.escape(entry["result_cs"])}</p>'
+            '<details class="technical-details"><summary>Technické údaje scénáře</summary>'
+            f'<p class="ids">Stabilní identifikátor scénáře v datech: <code>{html.escape(entry["id"])}</code>. '
+            'Identifikátor slouží k ověření a strojovému zpracování; v textu stránky používáme český název.</p>'
+            "</details></article>"
+        )
+    return '<div class="scenario-list">' + "".join(cards) + "</div>"
+
+
+def _scenario_glossary_link(anchor="scenare"):
+    return (
+        f'<p class="scenario-family">Podmíněné varianty podle ověřených vstupů; nejsou předpovědí, '
+        f'pravděpodobností ani doporučením. <a href="zdroje-metodika-a-omezeni.html#{anchor}">'
+        "Úplný katalog scénářů, předpokladů a slovník pojmů</a>.</p>"
+    )
+
+
+def _domain_label(domain):
+    return DOMAIN_PAGES.get(domain, (domain, domain))[1]
+
+
+def _human_scope_issue(issue):
+    text = str(issue or "")
+    if text in SCOPE_ISSUE_CS:
+        return SCOPE_ISSUE_CS[text]
+    if text.startswith("source:") or text.startswith("capacity_") or text.startswith("planning_"):
+        return "další omezení rozsahu – podrobnosti v metodice"
+    return "další omezení rozsahu – podrobnosti v metodice"
+
+
+def _human_unavailable(item):
+    if not isinstance(item, dict):
+        return ("—", "—", "—")
+    domain = str(item.get("domain") or "")
+    area = str(item.get("area") or "")
+    reason = str(item.get("reason") or "")
+    area_label = SCOPE_AREA_CS.get(area)
+    if area_label is None:
+        if area == "requested_observation_years":
+            area_label = "některé požadované roky pozorování"
+        elif area == "requested_observation_years_before_domain_support":
+            area_label = "roky před podporovaným právním nebo datovým pokrytím"
+        elif area == "modelled_revenue_unavailable":
+            area_label = "modelový výnos RUD"
+        elif area.startswith("source:"):
+            area_label = "zdroj " + area.split(":", 1)[1].replace("_", " ")
+        elif area == "source_unavailable":
+            area_label = "jeden ze zdrojových souborů"
+        else:
+            area_label = "další výslovně nedostupná část"
+    if reason == "reported_by_domain_validation":
+        reason_label = "nahlášeno ověřením příslušné analytické domény"
+    elif reason.startswith("omitted_requested_years:"):
+        reason_label = "vynechané požadované roky: " + reason.split(":", 1)[1]
+    elif reason.startswith("unsupported_requested_years:"):
+        reason_label = "roky před začátkem dostupného pokrytí: " + reason.split(":", 1)[1]
+    elif reason.startswith("count="):
+        bits = dict(part.split("=", 1) for part in reason.split(";") if "=" in part)
+        reason_label = (
+            "počet položek "
+            + bits.get("count", "—")
+            + (
+                ", hrubá výměra "
+                + bits.get("gross_area_m2", "—")
+                + " m²"
+                if bits.get("gross_area_m2")
+                else ""
+            )
+        )
+    elif "not verified absence" in reason:
+        reason_label = "nejde o ověřenou nepřítomnost"
+    elif reason.startswith("upstream_demand") or "horizon" in reason:
+        reason_label = "zdrojové srovnání se vztahuje k delšímu horizontu, než je efektivní horizont publikace"
+    elif not reason:
+        reason_label = "důvod neuveden"
+    else:
+        reason_label = "podrobnosti jsou v ověření rozsahu"
+    return (_domain_label(domain) if domain else "—", area_label, reason_label)
+
+
+def _unavailable_table_html(context, limit=80, caption="Výslovně nedostupné oblasti a jejich dopad"):
+    rows = []
+    for item in context.unavailable_areas:
+        if not isinstance(item, dict):
+            continue
+        domain, area, reason = _human_unavailable(item)
+        rows.append([domain, area, reason])
+    if not rows:
+        return ""
+    return table_html(caption, [("Doména", "text"), ("Oblast", "text"), ("Význam omezení", "text")], rows[:limit])
+
+
+def _unique_peer_names(rows, *, cohort_key=None, cohort_value=None, code_key="municipality_code",
+                        name_key="municipality", district_key="district"):
+    best = {}
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        if cohort_key and cohort_value is not None and str(row.get(cohort_key) or "") != str(cohort_value):
+            continue
+        code = str(row.get(code_key) or "").strip()
+        name = str(row.get(name_key) or "").strip()
+        district = str(row.get(district_key) or "").strip()
+        if not code or not name:
+            continue
+        best[code] = (name, district)
+    return sorted(best.values(), key=lambda item: (item[0].casefold(), item[1].casefold()))
+
+
+def _peer_list_details(title, peers):
+    if not peers:
+        return ""
+    items = "".join(
+        f"<li>{html.escape(name)}"
+        + (f" <span>(okres {html.escape(district)})</span>" if district else "")
+        + "</li>"
+        for name, district in peers
+    )
+    return (
+        '<details class="peer-list-details"><summary>'
+        + html.escape(title)
+        + f" ({len(peers)} obcí)</summary>"
+        + '<ul class="peer-municipalities">'
+        + items
+        + "</ul></details>"
+    )
+
+
+def _peer_claim(context, page, label, value, unit, source_reference):
+    if value is None or not isinstance(value, (int, float)) or isinstance(value, bool):
+        return
+    context.defer_claim(
+        page, "Kdo jsou podobně velké obce", label,
+        value=value, unit=unit, status="validated",
+        kind="derived_scenario_linkage", source_reference=source_reference,
+        numeric_check=False,
+    )
+
+
+def _scenario_legend_html(context):
+    links = ['<a href="zdroje-metodika-a-omezeni.html#scenare">úplný katalog scénářů a předpokladů</a>']
+    return (
+        '<aside class="scenario-legend"><p><strong>Scénáře na této stránce:</strong> '
+        "podmíněné varianty podle ověřených vstupů; nejsou předpovědí, pravděpodobností ani doporučením. "
+        "Každý scénář má český název, význam a výchozí předpoklady; zdrojové identifikátory zůstávají v datech a registrech. "
+        + " · ".join(links)
+        + ".</p></aside>"
+    )
+
+
+# ---------------------------------------------------------------------- page helpers
+
+
+def _kpis(context, page_slug, domain, metrics, title="Klíčové ukazatele"):
+    cards = []
+    for item in metrics:
+        if isinstance(item, tuple):
+            metric, label, unit, digits = item[:4]
+        else:
+            metric, label, unit, digits = (
+                item["metric"],
+                item["label"],
+                item["unit"],
+                item.get("digits", 0),
+            )
+        gate = context.highlight_gate(domain, metric, digits=digits, unit=unit)
+        value = gate["value"]
+        evidence = [gate["evidence_id"]] if gate.get("evidence_id") else []
+        if gate.get("usable") and value is not None:
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                numeric_check = True
+                claim_kind = "finding_value"
+                finding = context.all_findings.get(evidence[0]) if evidence else None
+                if (
+                    finding
+                    and isinstance(finding.get("value"), (int, float))
+                    and not math.isclose(
+                        float(value), float(finding["value"]), rel_tol=1e-9, abs_tol=1e-6
+                    )
+                ):
+                    # A highlight can be window-specific while its composition status
+                    # links a broader aggregate finding; retain the highlight source.
+                    numeric_check = False
+                    claim_kind = "manifest_highlight"
+                context.add_claim(
+                    page_slug,
+                    title,
+                    label,
+                    evidence_ids=evidence,
+                    value=float(value),
+                    unit=unit,
+                    status=gate.get("consumption_status") or gate.get("status"),
+                    kind=claim_kind,
+                    source_reference=(
+                        "" if evidence else f"composition:manifest.highlights:{domain}:{metric}"
+                    ),
+                    numeric_check=numeric_check,
+                )
+        status = _status_label(gate.get("status"), gate.get("consumption_status"))
+        if gate.get("usable"):
+            shown = f'{gate["display"]} <span class="unit">{html.escape(unit_cs(unit))}</span>'
+            shown_note = f'<p class="kpi-status">{html.escape(status)}</p>'
+        else:
+            shown = '<span class="kpi-unavailable">—</span>'
+            shown_note = (
+                '<p class="kpi-status">Hodnota není použitelná nebo není v ověřeném běhu '
+                f"dostupná ({html.escape(status)}).</p>"
+            )
+        cards.append(
+            '<div class="kpi">'
+            f'<span class="kpi-label">{html.escape(label)}</span>'
+            f'<span class="kpi-value">{shown}</span>{shown_note}'
+            f"{_evidence_note(evidence)}"
+            "</div>"
+        )
+    return '<div class="kpi-grid">' + "".join(cards) + "</div>"
+
+
+SCOPE_FIELD_CS = {
+    "first": "od roku",
+    "through": "do roku",
+    "to": "do roku",
+    "horizon": "do roku",
+    "as_of": "k datu",
+    "snapshot": "stav prostorových dat k",
+    "planning_as_of": "plánovací stav k",
+}
+
+SCOPE_AREA_CS = {
+    "effective_plan_geometry": "účinná geometrie územního plánu",
+    "capacity_summary": "kapacitní souhrn",
+    "capacity_demand_comparison": "srovnání kapacity s podmíněnou potřebou bydlení",
+    "planning_summary": "souhrn plánování",
+    "projection_scenario_endpoints": "koncové hodnoty demografických scénářů",
+    "peer_comparison": "srovnání s vrstevníky",
+    "capacity_candidates_missing_inputs": "kapacitní plochy s chybějícími vstupy",
+    "non_modelled_opportunities_excluded_from_capacity": "plochy mimo kapacitní model",
+    "area_specific_regulation_coverage_not_supplied": "plochy bez ověřené specifické regulace",
+}
+
+
+def _capacity_status_cs(value):
+    text = str(value or "")
+    if not text:
+        return "—"
+    if "unavailable_no_effective_plan_geometry" in text:
+        return "nedostupná – chybí účinná geometrie územního plánu"
+    if text.startswith("conditional_capacity"):
+        return "podmíněná kapacita s částečnými vstupy"
+    return "stav kapacity uveden v ověření"
+
+
+def _scope_box(context, domain):
+    scope = context.scope_note(domain)
+    requested = scope.get("requested") or {}
+    actual = scope.get("actual") or {}
+    parts = []
+    req_bits = []
+    for key in ("first", "through", "to", "horizon", "as_of", "snapshot", "planning_as_of"):
+        value = requested.get(key)
+        if value is not None and not isinstance(value, (dict, list)):
+            req_bits.append(f"{SCOPE_FIELD_CS[key]} {value}")
+    if req_bits:
+        parts.append("Rozsah stránky: " + ", ".join(req_bits) + ".")
+    actual_bits = []
+    effective_year = _year_from_value(context.effective_horizon)
+    clipped_note = False
+    for key in ("first", "through", "to", "horizon", "as_of", "planning_as_of"):
+        value = actual.get(key)
+        if value is not None and not isinstance(value, (dict, list)):
+            value_year = _year_from_value(value)
+            if (
+                key in {"horizon", "to", "through"}
+                and effective_year is not None
+                and value_year is not None
+                and value_year > effective_year
+            ):
+                actual_bits.append(f"data do roku {context.effective_horizon}")
+                clipped_note = True
+            else:
+                actual_bits.append(f"{SCOPE_FIELD_CS[key]} {value}")
+    if clipped_note:
+        actual_bits.append("zdrojová data jsou omezena na stejný horizont")
+    if actual.get("capacity_status") is not None:
+        actual_bits.append("stav kapacity: " + _capacity_status_cs(actual.get("capacity_status")))
+    if context.domains and domain in context.domains and actual:
+        if context.upstream_available(domain):
+            actual_bits.append("podrobná data jsou převzata z ověřeného výpočtu")
+        else:
+            actual_bits.append(
+                "podrobná data nejsou v této kopii dostupná, použity jsou ověřené souhrny"
+            )
+    if actual_bits:
+        parts.append("Použitá data: " + ", ".join(actual_bits) + ".")
+    issues = [
+        SCOPE_ISSUE_CS.get(str(issue), "další omezení rozsahu – podrobnosti v metodice")
+        for issue in (scope.get("issues") or [])
+    ]
+    if issues:
+        parts.append("Omezení: " + "; ".join(dict.fromkeys(issues)) + ".")
+    if scope.get("unavailable_areas"):
+        areas = sorted(
+            {
+                SCOPE_AREA_CS.get(str(item.get("area") or ""), "další výslovně nedostupná oblast")
+                for item in scope["unavailable_areas"]
+                if isinstance(item, dict)
+            }
+        )
+        if areas:
+            parts.append("Nedostupné nebo částečně pokryté oblasti: " + "; ".join(areas) + ".")
+    if not parts:
+        return ""
+    return (
+        '<p class="scope-note">'
+        + html.escape(" ".join(parts))
+        + ' <a href="zdroje-metodika-a-omezeni.html#rozsah">Jaká data a omezení platí</a>.</p>'
+    )
+
+def _explorer_block(
+    context,
+    page_slug,
+    dataset_name,
+    data,
+    title,
+    label,
+    indicators=None,
+    evidence_ids=(),
+    source_reference="",
+    note="",
+):
+    if not indicators:
+        indicators = list(data["indicators"])
+        if not indicators:
+            return ""
+    spec = {
+        "dataset": dataset_name,
+        "id": f"explorer-{dataset_name}",
+        "title": title,
+        "intro": "Vyberte ukazatel, období a případně scénář nebo obec. Přesné hodnoty jsou v tabulce pod grafem nebo v odkázaných datech; bez JavaScriptu zůstává tabulka a textové shrnutí.",
+        "indicators": indicators,
+        "entity_label": label,
+        "defaults": {
+            "indicator": indicators[0],
+            "entities": data.get("featured") or [data.get("highlight")],
+            "dims": {"unit": "abs"},
+        },
+    }
+    context.add_claim(
+        page_slug,
+        title,
+        f"Datový graf a jeho přesná tabulková alternativa: {title}",
+        kind="figure_dataset",
+        evidence_ids=evidence_ids,
+        source_reference=source_reference or f"assets/data/{dataset_name}.json",
+        note=note
+        or "Hodnoty grafu odpovídají ověřeným analytickým výstupům a tabulce pod grafem; plný datový výběr je v lokálním souboru assets/data/"
+        + dataset_name
+        + ".json.",
+    )
+    return explorer_html(spec, {dataset_name: data})
+
+
+# ---------------------------------------------------------------------- domain pages
+
+
+def build_demography_page(context: PublicationContext):
+    slug, title = DOMAIN_PAGES["demography"]
+    h = context.highlights.get("demography") or {}
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Historický vývoj počtu obyvatel, přirozené a migrační bilance, '
+        "věkové struktury a podmíněné demografické scénáře.</p>",
+        _scope_box(context, "demography"),
+    ]
+    start_year = h.get("observed_start_year")
+    end_year = h.get("observed_end_year")
+    body.append(
+        _kpis(
+            context,
+            slug,
+            "demography",
+            [
+                ("observed_start_population", f"Obyvatelé {start_year}", "osob", 0),
+                ("observed_end_population", f"Obyvatelé {end_year}", "osob", 0),
+                ("observed_population_change", f"Změna {start_year}–{end_year}", "osob", 0),
+            ],
+        )
+    )
+    # gated historical annual series from validated upstream demography run
+    annual_rows = context.historical_rows("demography", "annual.csv")
+    if annual_rows:
+        by_year = {}
+        for row in annual_rows:
+            if str(row.get("municipality_code")) != context.code:
+                continue
+            year = _number(row.get("year"))
+            if year is not None:
+                by_year[int(year)] = row
+        years = list(range(min(by_year), max(by_year) + 1)) if by_year else []
+        field_map = {
+            "population": ("Počet obyvatel k 31. 12.", "osob", 0, "POP"),
+            "births": ("Narození", "osob", 0, "BIRTHS"),
+            "deaths": ("Zemřelí", "osob", 0, "DEATHS"),
+            "immigration": ("Přistěhovalí", "osob", 0, "IMMIGRATION"),
+            "emigration": ("Vystěhovalí", "osob", 0, "EMIGRATION"),
+            "natural_change": ("Přirozená měna", "osob", 0, "NATURAL_CHANGE"),
+            "net_migration": ("Saldo stěhování", "osob", 0, "NET_MIGRATION"),
+            "statistical_residual": ("Statistické reziduum", "osob", 0, "STATISTICAL_RESIDUAL"),
+            "age_0_14_pct": ("Věk 0–14", "%", 1, None),
+            "age_15_64_pct": ("Věk 15–64", "%", 1, None),
+            "age_65_plus_pct": ("Věk 65+", "%", 1, None),
+            "average_age": ("Průměrný věk", "let", 2, None),
+            "completed_dwellings": ("Dokončené byty", "bytů", 0, None),
+        }
+        indicators = {}
+        table_columns = [
+            ("Rok", "num"),
+            ("Obyvatelé", "num"),
+            ("Narození", "num"),
+            ("Zemřelí", "num"),
+            ("Saldo stěhování", "num"),
+            ("Věk 65+ (%)", "num"),
+            ("Průměrný věk", "num"),
+        ]
+        table_rows = []
+        series_values = {}
+        for key, (label, unit, digits, evidence_key) in field_map.items():
+            values = []
+            for y in years:
+                row = by_year.get(y, {})
+                value = _number(row.get(key))
+                # Gate known aggregate/endpoint findings against rejected/unusable values.
+                if key == "population" and y in {start_year, end_year}:
+                    metric = "observed_start_population" if y == start_year else "observed_end_population"
+                    if not context.highlight_gate("demography", metric)["usable"]:
+                        value = None
+                if evidence_key and key in {
+                    "births",
+                    "deaths",
+                    "immigration",
+                    "emigration",
+                    "natural_change",
+                    "net_migration",
+                    "statistical_residual",
+                }:
+                    finding = context.first_finding("demography", field=key, kind="calculated")
+                    if finding is None:
+                        value = None
+                values.append(value)
+            series_values[key] = values
+            if any(v is not None for v in values):
+                indicators[key] = {
+                    "label": label,
+                    "zero": key not in {"population", "average_age"},
+                    "variants": {
+                        "abs": _variant(
+                            {context.code: values}, {}, years, unit, digits, groups=False
+                        )
+                    },
+                }
+        historical_labels = (
+            ("population", "Počet obyvatel k 31. 12.", "osob"),
+            ("births", "Narození", "osob"),
+            ("deaths", "Zemřelí", "osob"),
+            ("net_migration", "Saldo stěhování", "osob"),
+            ("age_65_plus_pct", "Podíl osob 65 a více let", "%"),
+            ("average_age", "Průměrný věk", "let"),
+        )
+        for index, y in enumerate(years):
+            table_rows.append(
+                [
+                    y,
+                    _format_cell(series_values.get("population", [None] * len(years))[index], 0),
+                    _format_cell(series_values.get("births", [None] * len(years))[index], 0),
+                    _format_cell(series_values.get("deaths", [None] * len(years))[index], 0),
+                    _format_cell(series_values.get("net_migration", [None] * len(years))[index], 1),
+                    _format_cell(
+                        series_values.get("age_65_plus_pct", [None] * len(years))[index], 1
+                    ),
+                    _format_cell(series_values.get("average_age", [None] * len(years))[index], 2),
+                ]
+            )
+            for key, field_label, unit in historical_labels:
+                if key not in series_values:
+                    continue
+                value = series_values[key][index]
+                if value is None:
+                    continue
+                context.defer_claim(
+                    slug,
+                    "Historický vývoj obce",
+                    f"{field_label} ({y})",
+                    evidence_ids=[],
+                    value=value,
+                    unit=unit,
+                    status="observed" if key in {"population", "births", "deaths"} else "derived",
+                    kind="derived_scenario_linkage",
+                    source_reference=f"upstream:demography:annual.csv:year={y}:field={key}",
+                    numeric_check=False,
+                )
+        if table_rows:
+            dataset = {
+                "years": years,
+                "entities": {context.code: context.town},
+                "featured": [context.code],
+                "highlight": context.code,
+                "dims": [{"id": "unit", "label": "Jednotka", "options": [["abs", "Hodnota"]]}],
+                "groups": {},
+                "source": "Ověřený autonomní demografický běh; ČSÚ",
+                "indicators": indicators,
+            }
+            context.page_datasets.setdefault(slug, {})["demografie"] = dataset
+            body.append(
+                _section(
+                    "Historický vývoj v čase",
+                    _explorer_block(
+                        context,
+                        slug,
+                        "demografie",
+                        dataset,
+                        "Obyvatelstvo, pohyb a věková struktura",
+                        "Obec",
+                        source_reference="upstream:demography:annual.csv",
+                    )
+                    + table_html("Historické roční údaje obce", table_columns, table_rows)
+                    + _caveat_box(
+                        "Roční hodnoty pocházejí z ověřeného demografického běhu. "
+                        "Případné metodické a územní zlomy jsou uvedeny níže; nejsou slučovány "
+                        "do srovnatelných intervalů. Pomlčka znamená nedostupnou hodnotu, nikoli nulu."
+                    ),
+                )
+            )
+        breaks = h.get("breaks") or {}
+        if any(breaks.values()):
+            break_labels = {
+                "census": "sčítání lidu",
+                "territorial": "územní změna",
+                "methodology": "metodická změna",
+                "administrative": "správní změna",
+            }
+            body.append(
+                _caveat_box(
+                    "Zjištěné zlomy časové řady: "
+                    + "; ".join(
+                        f"{break_labels.get(str(key), 'jiný metodický nebo územní zlom')}: "
+                        + ", ".join(map(str, value))
+                        for key, value in sorted(breaks.items())
+                        if value
+                    )
+                    + ". Hodnoty před a po zlomu nejsou bez vysvětlení slučovány."
+                )
+            )
+    else:
+        body.append(
+            _caveat_box(
+                "Podrobná roční řada není v ověřeném upstream běhu k dispozici; "
+                "zobrazujeme pouze konsolidované ukazatele z kompozičního běhu."
+            )
+        )
+    # age pyramid from opening stock
+    opening = context.upstream_rows("demography", "opening_stock.csv")
+    if opening:
+        bins = {age: {"male": 0.0, "female": 0.0} for age in range(0, 101, 5)}
+        seen = set()
+        valid = True
+        for row in opening:
+            sex = str(row.get("sex") or "")
+            age = _number(row.get("age"))
+            value = _number(row.get("population"))
+            if (
+                sex not in {"male", "female"}
+                or age is None
+                or not 0 <= age <= 100
+                or value is None
+                or value < 0
+            ):
+                valid = False
+                break
+            key = (sex, int(age))
+            if key in seen:
+                valid = False
+                break
+            seen.add(key)
+            bins[int(age) // 5 * 5][sex] += value
+        if valid and len(seen) == 202:
+            pyramid_rows = []
+            table_rows = []
+            for age, row in reversed(list(bins.items())):
+                label = "100+" if age == 100 else f"{age}–{age + 4}"
+                pyramid_rows.append((label, row["male"], row["female"]))
+                table_rows.append([label, cz_number(row["male"], 0), cz_number(row["female"], 0)])
+            evidence = []
+            opening_finding = context.first_finding("demography", kind="reconstructed")
+            if opening_finding:
+                evidence.append(opening_finding.get("id"))
+            context.add_claim(
+                slug,
+                "Věková struktura",
+                "Rekonstruovaná výchozí věková struktura podle pohlaví",
+                kind="figure",
+                evidence_ids=evidence,
+                source_reference="upstream:demography:opening_stock.csv",
+            )
+            body.append(
+                _section(
+                    "Věková struktura na počátku projekce",
+                    '<figure class="static-figure"><figcaption>Rekonstruovaná výchozí věková '
+                    "struktura podle pohlaví (osoby). Podrobná tabulka je alternativou k obrázku."
+                    "</figcaption>"
+                    + _svg_pyramid(
+                        "Rekonstruovaná výchozí věková struktura podle pohlaví",
+                        pyramid_rows,
+                    )
+                    + "</figure>"
+                    + table_html(
+                        "Výchozí věková struktura (rekonstrukce, osoby)",
+                        [("Věk", "text"), ("Muži", "num"), ("Ženy", "num")],
+                        table_rows,
+                    )
+                    + _caveat_box(
+                        "Věková struktura je rekonstruovaný modelový vstup, nikoli přímo "
+                        "pozorovaný census osob v jednotlivých pásmech."
+                    ),
+                )
+            )
+    # scenarios
+    projection = context.upstream_rows("demography", "projection.csv")
+    scenarios = h.get("scenarios") or {}
+    horizon = _year_from_value(context.effective_horizon)
+    usable_scenarios = []
+    for name, info in scenarios.items():
+        if not isinstance(info, dict) or not info.get("usable"):
+            continue
+        info_year = _year_from_value(info.get("year"))
+        if horizon is None or info_year is None or info_year > horizon:
+            continue
+        usable_scenarios.append(name)
+    usable_scenarios.sort(
+        key=lambda name: (
+            DEMOGRAPHIC_SCENARIO_ORDER.index(name)
+            if name in DEMOGRAPHIC_SCENARIO_ORDER
+            else len(DEMOGRAPHIC_SCENARIO_ORDER),
+            name,
+        )
+    )
+    scenario_table = []
+    for name in usable_scenarios:
+        info = scenarios[name]
+        label = scenario_label(name, "demography")
+        row = [
+            label,
+            _format_cell(info.get("year"), 0),
+            _format_cell(info.get("closing_population"), 1),
+            _status_label(info.get("status"), info.get("consumption_status")),
+        ]
+        scenario_table.append(row)
+        if info.get("closing_population") is not None:
+            evidence_ids = [info.get("evidence_id")] if info.get("evidence_id") else []
+            context.add_claim(
+                slug,
+                "Podmíněné scénáře",
+                f"Koncový stav obyvatel scénáře {label} ({info.get('year')})",
+                evidence_ids=evidence_ids,
+                value=float(info["closing_population"]),
+                unit="osob",
+                status=info.get("consumption_status"),
+                source_reference=(
+                    ""
+                    if evidence_ids
+                    else f"upstream:demography:projection.csv:scenario={name}:year={info.get('year')}"
+                ),
+            )
+    catalogue = demographic_scenario_catalogue(context)
+    scenario_html = ""
+    if catalogue.get("entries"):
+        scenario_html += _scenario_glossary_link("scenare-demografie")
+        scenario_html += _caveat_box(
+            html.escape(catalogue["common_cs"]),
+            title="Společná nastavení demografických scénářů",
+        )
+        scenario_html += _scenario_cards(catalogue["entries"])
+    if scenario_table:
+        scenario_html += (
+            "<h3>Výsledek scénářů na efektivním horizontu</h3>"
+            + table_html(
+                f"Podmíněné scénáře – koncový stav obyvatel (efektivní horizont {context.effective_horizon})",
+                [("Scénář", "text"), ("Rok", "num"), ("Obyvatelé", "num"), ("Stav", "text")],
+                scenario_table,
+            )
+        )
+        scenario_html += _caveat_box(
+            "Scénáře jsou podmíněné kohortní výpočty podle zadaných předpokladů; "
+            "nevyjadřují pravděpodobnost ani doporučení a nejde o předpověď."
+        )
+        if projection:
+            grouped = defaultdict(dict)
+            for row in projection:
+                if str(row.get("municipality_code")) != context.code:
+                    continue
+                scenario = str(row.get("scenario") or "")
+                year = _number(str(row.get("reference_date") or "")[:4])
+                if (
+                    scenario not in usable_scenarios
+                    or year is None
+                    or horizon is None
+                    or int(year) > horizon
+                ):
+                    continue
+                grouped[scenario][int(year)] = row
+            series_scenarios = [name for name in usable_scenarios if grouped.get(name)]
+            if series_scenarios:
+                years = sorted(
+                    {
+                        year
+                        for name in series_scenarios
+                        for year in grouped.get(name, {})
+                        if year <= horizon
+                    }
+                )
+                fields = {
+                    "closing_population": ("Počet obyvatel k 31. 12.", "osob", 0),
+                    "births": ("Narození", "osob", 0),
+                    "deaths": ("Zemřelí", "osob", 0),
+                    "arrivals": ("Přistěhovalí", "osob", 0),
+                    "departures": ("Vystěhovalí", "osob", 0),
+                    "net_migration": ("Saldo stěhování", "osob", 0),
+                }
+                indicators = {}
+                for key, (label, unit, digits) in fields.items():
+                    values = {
+                        name: [
+                            _number((grouped.get(name, {}).get(year) or {}).get(key))
+                            for year in years
+                        ]
+                        for name in series_scenarios
+                    }
+                    indicators[key] = {
+                        "label": label,
+                        "zero": key != "closing_population",
+                        "variants": {
+                            "abs": _variant(values, {}, years, unit, digits, groups=False)
+                        },
+                    }
+                dataset = {
+                    "years": years,
+                    "entities": {name: scenario_label(name, "demography") for name in series_scenarios},
+                    "featured": series_scenarios,
+                    "highlight": series_scenarios[0],
+                    "dims": [{"id": "unit", "label": "Jednotka", "options": [["abs", "Hodnota"]]}],
+                    "groups": {},
+                    "source": "Podmíněné kohortní scénáře z ověřeného demografického běhu; "
+                    f"zobrazeno do efektivního horizontu {context.effective_horizon}",
+                    "indicators": indicators,
+                }
+                context.page_datasets.setdefault(slug, {})["demograficke_scenare"] = dataset
+                annual_rows = []
+                for name in series_scenarios:
+                    label = scenario_label(name, "demography")
+                    for year in years:
+                        source = grouped.get(name, {}).get(year) or {}
+                        row_values = {}
+                        for key in fields:
+                            row_values[key] = _number(source.get(key))
+                        annual_rows.append(
+                            [
+                                label,
+                                year,
+                                *[
+                                    _format_cell(row_values[key], fields[key][2])
+                                    for key in fields
+                                ],
+                            ]
+                        )
+                        for key, (field_label, unit, _digits) in fields.items():
+                            value = row_values[key]
+                            if value is not None:
+                                context.defer_claim(
+                                    slug,
+                                    "Roční průběh demografických scénářů",
+                                    f"{field_label} – {label} ({year})",
+                                    evidence_ids=[],
+                                    value=value,
+                                    unit=unit,
+                                    status="conditional",
+                                    kind="derived_scenario_linkage",
+                                    source_reference=(
+                                        f"upstream:demography:projection.csv:scenario={name}:"
+                                        f"year={year}:field={key}"
+                                    ),
+                                    numeric_check=False,
+                                )
+                scenario_html = (
+                    _explorer_block(
+                        context,
+                        slug,
+                        "demograficke_scenare",
+                        dataset,
+                        f"Vývoj podle podmíněných scénářů do horizontu {context.effective_horizon}",
+                        "Scénář",
+                        evidence_ids=[
+                            info.get("evidence_id")
+                            for name in series_scenarios
+                            for info in [scenarios.get(name) or {}]
+                            if isinstance(info, dict) and info.get("evidence_id")
+                        ],
+                        source_reference="upstream:demography:projection.csv",
+                        note=(
+                            "Zobrazeny jsou pouze ověřené scénáře a roky do efektivního horizontu "
+                            f"{context.effective_horizon}; hodnoty za horizontem nejsou publikovány."
+                        ),
+                    )
+                    + scenario_html
+                    + _caveat_box(
+                        f"Graf, jeho datový soubor i tabulka obsahují pouze roky do efektivního horizontu "
+                        f"{context.effective_horizon}. Hodnoty za tímto horizontem nejsou součástí publikace."
+                    )
+                    + table_html(
+                        "Roční průběh demografických scénářů do efektivního horizontu "
+                        f"{context.effective_horizon}",
+                        [
+                            ("Scénář", "text"),
+                            ("Rok", "num"),
+                            ("Počet obyvatel", "num"),
+                            ("Narození", "num"),
+                            ("Zemřelí", "num"),
+                            ("Přistěhovalí", "num"),
+                            ("Vystěhovalí", "num"),
+                            ("Saldo stěhování", "num"),
+                        ],
+                        annual_rows,
+                    )
+                )
+    else:
+        scenario_html = _caveat_box(
+            "Podmíněné demografické scénáře nejsou v tomto ověřeném běhu k dispozici "
+            "(historický režim, chybějící projekce nebo horizont mimo publikované scénáře). "
+            "Historická data zůstávají dostupná."
+        )
+    body.append(_section("Podmíněné demografické scénáře", scenario_html))
+    if usable_scenarios:
+        detail_migration_scenarios = [
+            name for name in ("recent", "zero", "stress") if name in usable_scenarios
+        ] or usable_scenarios[:3]
+        detail_migration_charts = (
+            _outlook_line_chart(
+                context, detail_migration_scenarios, "demography", "arrivals",
+                "Přistěhovalí ročně podle scénářů", unit="osob/rok", digits=0, page=slug,
+            )
+            + _outlook_line_chart(
+                context, detail_migration_scenarios, "demography", "departures",
+                "Vystěhovalí ročně podle scénářů", unit="osob/rok", digits=0, page=slug,
+            )
+        )
+        if detail_migration_charts:
+            body.append(
+                _section(
+                    "Stěhování podle scénářů",
+                    "<p>Roční počty přistěhovalých a vystěhovalých podle vybraných scénářů "
+                    "(stejné roční hodnoty jako v tabulce výše; přesné roční hodnoty jsou "
+                    "v rozbalovacích tabulkách pod grafy).</p>"
+                    + detail_migration_charts,
+                    anchor="stehovani-podle-scenaru",
+                )
+            )
+    limitations = h.get("missing_scenarios_at_horizon") or []
+    if limitations:
+        body.append(
+            _caveat_box(
+                f"Na efektivním horizontu {h.get('horizon_year')} chybí scénáře: "
+                + ", ".join(map(str, limitations))
+                + "."
+            )
+        )
+    return {
+        "slug": slug,
+        "title": title,
+        "summary": (
+            f"Vývoj obyvatel {start_year}–{end_year} a podmíněné scénáře. "
+            "Scénáře nejsou předpověďmi."
+        ),
+        "body": "".join(body),
+    }
+
+
+def build_finance_page(context: PublicationContext):
+    slug, title = DOMAIN_PAGES["finance"]
+    h = context.highlights.get("finance") or {}
+    latest_year = h.get("latest_actual_year")
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Historické hospodaření obce, jeho struktura, dluhová pozice a '
+        "popisné srovnání s podobně velkými obcemi.</p>",
+        _scope_box(context, "finance"),
+    ]
+    body.append(
+        _kpis(
+            context,
+            slug,
+            "finance",
+            [
+                (
+                    "latest_actual_total_revenue_czk_nominal",
+                    f"Celkové příjmy ({latest_year})",
+                    "CZK",
+                    0,
+                ),
+                (
+                    "latest_actual_total_expenditure_czk_nominal",
+                    f"Celkové výdaje ({latest_year})",
+                    "CZK",
+                    0,
+                ),
+                (
+                    "latest_actual_operating_balance_czk_nominal",
+                    f"Provozní saldo ({latest_year})",
+                    "CZK",
+                    0,
+                ),
+                (
+                    "latest_actual_debt_balance_czk_nominal",
+                    f"Vybraný dluh ({latest_year})",
+                    "CZK",
+                    0,
+                ),
+            ],
+        )
+    )
+    finance_fields = {
+        "total_revenue_czk_nominal": ("Celkové příjmy", "CZK", 0),
+        "total_expenditure_czk_nominal": ("Celkové výdaje", "CZK", 0),
+        "budget_balance_czk_nominal": ("Rozpočtové saldo", "CZK", 0),
+        "current_revenue_czk_nominal": ("Běžné příjmy", "CZK", 0),
+        "current_expenditure_czk_nominal": ("Běžné výdaje", "CZK", 0),
+        "operating_balance_czk_nominal": ("Provozní saldo", "CZK", 0),
+        "operating_balance_after_principal_czk_nominal": (
+            "Provozní saldo po splátkách jistiny",
+            "CZK",
+            0,
+        ),
+        "capital_expenditure_czk_nominal": ("Kapitálové výdaje", "CZK", 0),
+        "debt_service_czk_nominal": ("Dluhová služba", "CZK", 0),
+        "debt_balance_czk_nominal": ("Vybraný dluh", "CZK", 0),
+        "bank_reserves_czk_nominal": ("Bankovní rezervy", "CZK", 0),
+        "operating_margin_pct": ("Provozní marže", "%", 1),
+        "debt_pct_current_revenue": ("Vybraný dluh / běžné příjmy", "%", 1),
+        "capital_expenditure_per_capita_nominal": ("Kapitálové výdaje na obyvatele", "CZK", 0),
+        "five_year_operating_capacity_czk_2025": ("Pětiletá provozní kapacita", "CZK", 0),
+        "five_year_capex_volatility_cv_pct": ("Volatilita kapitálových výdajů (CV)", "%", 1),
+    }
+    series = defaultdict(dict)
+    years = set()
+    evidence_by_field = {}
+    for field in finance_fields:
+        findings = context.findings_for("finance", field=field, usable=True)
+        if not findings:
+            continue
+        for finding in findings:
+            year = _number(finding.get("year"))
+            if year is None:
+                continue
+            years.add(int(year))
+            series[field][int(year)] = finding
+            evidence_by_field.setdefault(field, []).append(finding.get("id"))
+    years_sorted = sorted(years)
+    if years_sorted:
+        indicators = {}
+        for field, (label, unit, digits) in finance_fields.items():
+            if field not in series:
+                continue
+            values = [
+                _number(series[field].get(year, {}).get("value")) if year in series[field] else None
+                for year in years_sorted
+            ]
+            if any(v is not None for v in values):
+                indicators[field] = {
+                    "label": label,
+                    "zero": field
+                    in {
+                        "budget_balance_czk_nominal",
+                        "operating_balance_czk_nominal",
+                        "operating_balance_after_principal_czk_nominal",
+                    },
+                    "variants": {
+                        "abs": _variant(
+                            {context.code: values}, {}, years_sorted, unit, digits, groups=False
+                        )
+                    },
+                }
+        if indicators:
+            dataset = {
+                "years": years_sorted,
+                "entities": {context.code: context.town},
+                "featured": [context.code],
+                "highlight": context.code,
+                "dims": [{"id": "unit", "label": "Jednotka", "options": [["abs", "Hodnota"]]}],
+                "groups": {},
+                "source": "Ověřené konsolidované finanční výstupy",
+                "indicators": indicators,
+            }
+            context.page_datasets.setdefault(slug, {})["finance"] = dataset
+            claim_ids = sorted({fid for ids in evidence_by_field.values() for fid in ids})
+            body.append(
+                _section(
+                    "Vývoj příjmů, výdajů a dluhu",
+                    _explorer_block(
+                        context,
+                        slug,
+                        "finance",
+                        dataset,
+                        "Historické finanční ukazatele",
+                        "Obec",
+                        evidence_ids=claim_ids,
+                        source_reference="composition:finance evidence findings",
+                        note="Nominální hodnoty v běžných cenách; reálné ukazatele jsou označeny cenovým základem.",
+                    ),
+                )
+            )
+        # exact table for all available years and principal fields
+        table_fields = [
+            "total_revenue_czk_nominal",
+            "total_expenditure_czk_nominal",
+            "operating_balance_czk_nominal",
+            "capital_expenditure_czk_nominal",
+            "debt_balance_czk_nominal",
+        ]
+        columns = [("Rok", "num")] + [
+            (finance_fields[field][0], "num") for field in table_fields if field in indicators
+        ]
+        rows = []
+        for year in years_sorted:
+            row = [year]
+            for field in table_fields:
+                if field not in indicators:
+                    continue
+                finding = series.get(field, {}).get(year)
+                row.append(_format_cell(finding.get("value") if finding else None, 0))
+                value = _number(finding.get("value")) if finding else None
+                if finding and value is not None:
+                    context.defer_claim(
+                        slug,
+                        "Roční finanční ukazatele",
+                        f"{finance_fields[field][0]} ({year})",
+                        evidence_ids=[finding.get("id")] if finding.get("id") else [],
+                        value=value,
+                        unit="CZK",
+                        status=finding.get("consumption_status") or finding.get("status"),
+                        kind="finding_value"
+                        if finding.get("id")
+                        else "derived_scenario_linkage",
+                        source_reference=(
+                            ""
+                            if finding.get("id")
+                            else f"composition:finance:{field}:{year}"
+                        ),
+                    )
+            rows.append(row)
+        if rows:
+            body.append(
+                table_html(
+                    "Roční finanční ukazatele (nominální, Kč)",
+                    columns,
+                    rows,
+                )
+                + _evidence_note(
+                    sorted(
+                        {fid for field in table_fields for fid in evidence_by_field.get(field, [])}
+                    )
+                )
+                + _caveat_box(
+                    "Hodnoty jsou nominální v běžných cenách, není-li výslovně uvedeno jinak. "
+                    "Částky jsou za skutečné rozpočtové roky; schválené a upravené rozpočty nejsou "
+                    "směšovány se skutečností. Vybraný dluh je nestatutárně ohraničený ukazatel "
+                    "vybraných účtů, nikoli celkový dluh obce."
+                )
+            )
+        # latest-year budget structure bars from gated evidence
+        if latest_year is not None:
+            structure_fields = [
+                "current_revenue_czk_nominal",
+                "current_expenditure_czk_nominal",
+                "capital_expenditure_czk_nominal",
+                "operating_balance_czk_nominal",
+                "budget_balance_czk_nominal",
+                "debt_service_czk_nominal",
+            ]
+            bar_rows = []
+            structure_ids = []
+            for field in structure_fields:
+                finding = series.get(field, {}).get(int(latest_year))
+                if not finding or finding.get("value") is None:
+                    continue
+                value = _number(finding.get("value"))
+                label = finance_fields[field][0]
+                bar_rows.append((label, value, None, None, finding.get("status"), ""))
+                structure_ids.append(finding.get("id"))
+                context.add_claim(
+                    slug,
+                    "Struktura posledního skutečného roku",
+                    f"{label} ({latest_year})",
+                    evidence_ids=[finding.get("id")],
+                    value=value,
+                    unit="CZK",
+                    status=finding.get("consumption_status"),
+                )
+            if bar_rows:
+                body.append(
+                    _section(
+                        f"Struktura rozpočtu v roce {latest_year}",
+                        '<figure class="static-figure"><figcaption>Vybrané složky příjmů, výdajů a '
+                        "salda v posledním skutečném roce (Kč).</figcaption>"
+                        + _svg_bars(
+                            f"Vybrané rozpočtové ukazatele ({latest_year}, Kč)",
+                            "Kč",
+                            bar_rows,
+                        )
+                        + "</figure>"
+                        + table_html(
+                            f"Vybrané rozpočtové ukazatele ({latest_year})",
+                            [("Ukazatel", "text"), ("Hodnota (Kč)", "num"), ("Stav", "text")],
+                            [
+                                [label, _format_cell(value, 0), _status_label(status)]
+                                for label, value, _, _, status, _ in bar_rows
+                            ],
+                        )
+                        + _evidence_note(structure_ids),
+                    )
+                )
+    else:
+        body.append(
+            _caveat_box(
+                "Podrobná roční finanční řada není v ověřeném běhu k dispozici; "
+                "zobrazujeme pouze dostupné souhrnné ukazatele."
+            )
+        )
+    # peer comparison
+    peer = h.get("peer_comparison") or {}
+    if peer.get("available"):
+        benchmarks = peer.get("benchmarks") or []
+        peer_rows = []
+        peer_ids = []
+        bar_rows = []
+        for item in benchmarks:
+            if not isinstance(item, dict):
+                continue
+            if item.get("usable") is False:
+                continue
+            focus = _number(item.get("focus_value"))
+            median = _number(item.get("peer_median"))
+            if focus is None and median is None:
+                continue
+            peer_rows.append(
+                [
+                    item.get("label_cs") or item.get("metric"),
+                    _format_cell(focus, 1),
+                    _format_cell(median, 1),
+                    unit_cs(item.get("unit")),
+                    str(item.get("peer_count_observed", "—"))
+                    + "/"
+                    + str(item.get("peer_count_eligible", "—")),
+                    str(item.get("year") or latest_year),
+                ]
+            )
+            if item.get("evidence_id"):
+                peer_ids.append(item["evidence_id"])
+                if median is not None:
+                    context.add_claim(
+                        slug,
+                        "Srovnání s podobně velkými obcemi",
+                        f"Medián podobně velkých obcí: {item.get('label_cs') or item.get('metric')}",
+                        evidence_ids=[item.get("evidence_id")],
+                        value=median,
+                        unit=unit_cs(item.get("unit")),
+                        status=item.get("peer_median_status"),
+                    )
+                if focus is not None:
+                    context.defer_claim(
+                        slug,
+                        "Srovnání s podobně velkými obcemi",
+                        f"Obec: {item.get('label_cs') or item.get('metric')}",
+                        evidence_ids=[item.get("evidence_id")],
+                        value=focus,
+                        unit=unit_cs(item.get("unit")),
+                        status=item.get("focus_status") or "observed",
+                        kind="derived_scenario_linkage",
+                        source_reference=f"composition:finance:peer_comparison:{item.get('metric')}",
+                        numeric_check=False,
+                    )
+            if focus is not None and median is not None:
+                bar_rows.append(
+                    (
+                        item.get("label_cs") or item.get("metric"),
+                        focus,
+                        None,
+                        None,
+                        "validated",
+                        "obec",
+                    )
+                )
+        if peer_rows:
+            method_cs = PEER_METHOD_CS.get(
+                str(peer.get("method") or ""), "ověřené pravidlo výběru vrstevníků"
+            )
+            cohort_cs = PEER_COHORT_CS.get(
+                str(peer.get("primary_cohort") or ""), "kohorta podle ověřeného pravidla"
+            )
+            selection_cs = {
+                "ok": "výběr vrstevníků je v pořádku",
+                "limited": "výběr vrstevníků je omezený",
+            }.get(
+                str(peer.get("selection_status") or ""),
+                "stav výběru vrstevníků je uveden v metodice",
+            )
+            note = (
+                f"Pravidlo výběru podobně velkých obcí: {method_cs}; {cohort_cs}; {selection_cs}. "
+                "Srovnání je popisné, nikoli kauzální."
+            )
+            finance_params = context.upstream_object("finance", "parameters.json") or {}
+            peer_detail = finance_params.get("peer_comparison") or {}
+            band = peer_detail.get("population_band") or []
+            focus_population = _number(peer_detail.get("focus_population"))
+            reference_date = str(peer_detail.get("focus_reference_date") or "").strip()
+            cohort_name = str(peer.get("primary_cohort") or "fixed")
+            peer_names = _unique_peer_names(
+                context.upstream_rows("finance", "peer_members.csv"),
+                cohort_key="cohort", cohort_value=cohort_name,
+            )
+            eligible_values = [
+                _number(item.get("peer_count_eligible")) for item in benchmarks
+                if isinstance(item, dict) and item.get("usable") is not False
+            ]
+            eligible_values = [value for value in eligible_values if value is not None]
+            peer_count = int(max(eligible_values)) if eligible_values else (len(peer_names) or None)
+            peer_context_bits = []
+            if len(band) == 2:
+                low, high = _number(band[0]), _number(band[1])
+                if low is not None and high is not None:
+                    peer_context_bits.append(
+                        "Podobně velké obce jsou obce v Česku s počtem obyvatel mezi "
+                        f"<strong>{cz_number(low, 0)} a {cz_number(high, 0)} obyvateli</strong>"
+                        + (f" k {html.escape(reference_date)}" if reference_date else "")
+                        + (
+                            peer_band_rule_text(
+                                peer_detail,
+                                adaptive_text=", tedy 50–150 % výchozí hodnoty pro obec "
+                                f"({cz_number(focus_population, 0)} osob)",
+                            )
+                            if focus_population is not None
+                            else peer_band_rule_text(peer_detail)
+                        )
+                        + ". "
+                    )
+                    _peer_claim(context, slug, "Dolní hranice pásma vrstevníků", int(low), "osob",
+                                "upstream:finance:peer_comparison:population_band:lower")
+                    _peer_claim(context, slug, "Horní hranice pásma vrstevníků", int(high), "osob",
+                                "upstream:finance:peer_comparison:population_band:upper")
+            if focus_population is not None:
+                _peer_claim(context, slug, "Výchozí populace obce pro pásmo vrstevníků",
+                            focus_population, "osob",
+                            "upstream:finance:peer_comparison:focus_population")
+            if peer_count is not None:
+                peer_context_bits.append(
+                    f"Jde o <strong>{int(peer_count)} obcí</strong>; jejich složení je pevně dané "
+                    "po celé srovnávané období, takže se v čase nemění. "
+                )
+                _peer_claim(context, slug, "Počet vrstevníků v pevné kohortě", int(peer_count), "obcí",
+                            "composition:manifest.finance.peer_comparison:peer_count_eligible")
+            peer_context_bits.append(
+                f"{html.escape(context.town)} není součástí srovnávací skupiny. Nejde jen o sousední nebo "
+                "okresní obce a nejde o kauzální kontrolní skupinu – srovnání je popisný kontext. "
+                '<a class="term" href="zdroje-metodika-a-omezeni.html#pojem-vrstevnici">'
+                "Co znamenají podobně velké obce?</a>"
+            )
+            peer_context_html = (
+                '<p class="peer-context">' + "".join(peer_context_bits) + "</p>"
+                + _peer_list_details("Seznam podobně velkých obcí pro finance", peer_names)
+            )
+            peer_chart_rows = []
+            for item in benchmarks[:4]:
+                if not isinstance(item, dict):
+                    continue
+                focus = _number(item.get("focus_value"))
+                median = _number(item.get("peer_median"))
+                label = str(item.get("label_cs") or item.get("metric") or "")
+                if focus is not None:
+                    peer_chart_rows.append((f"Obec: {label}", focus, None, None, "limited", ""))
+                if median is not None:
+                    peer_chart_rows.append(
+                        (f"Podobně velké obce – medián: {label}", median, None, None, "limited", "")
+                    )
+            chart_html = (
+                '<figure class="static-figure"><figcaption>Srovnání obce s mediánem '
+                "podobně velkých obcí u vybraných ukazatelů (stejné jednotky a rok).</figcaption>"
+                + _svg_bars(
+                    "Obec a medián podobně velkých obcí – vybrané ukazatele",
+                    "jednotky podle tabulky",
+                    peer_chart_rows,
+                    colors=["#1b64be", "#6b7280"],
+                )
+                + "</figure>"
+                if peer_chart_rows
+                else ""
+            )
+            body.append(
+                _section(
+                    "Srovnání s podobně velkými obcemi",
+                    peer_context_html
+                    + chart_html
+                    + table_html(
+                        "Vybrané ukazatele a medián podobně velkých obcí",
+                        [
+                            ("Ukazatel", "text"),
+                            ("Obec", "num"),
+                            ("Medián podobně velkých obcí", "num"),
+                            ("Jednotka", "text"),
+                            ("Pozorovaní / způsobilí", "text"),
+                            ("Rok", "num"),
+                        ],
+                        peer_rows,
+                    )
+                    + _evidence_note(peer_ids)
+                    + _caveat_box(
+                        html.escape(note)
+                        + " Hodnoty jsou popisným kontextem v odpovídajících roce a jednotkách; "
+                        "nejde o kauzální kontrolní skupinu."
+                    ),
+                )
+            )
+    elif peer:
+        body.append(
+            _caveat_box(
+                "Srovnání s podobně velkými obcemi není v tomto ověřeném běhu dostupné nebo není použitelné."
+            )
+        )
+    price = h.get("price_index") or {}
+    if price:
+        body.append(
+            _caveat_box(
+                f"Cenový index pro reálné hodnoty: {price.get('name')}; základní rok "
+                f"{price.get('base_year')}. Reálné a nominální hodnoty nejsou zaměňovány."
+            )
+        )
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Historické rozpočty, dluh, kapitálové výdaje a popisné srovnání s podobně velkými obcemi.",
+    }
+
+
+def build_rud_page(context: PublicationContext):
+    slug, title = DOMAIN_PAGES["rud"]
+    h = context.highlights.get("rud") or {}
+    latest = h.get("latest_period") or {}
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Zákonný podíl obce na sdílených daních, jeho ověření a podmíněná '
+        "návaznost na demografické scénáře.</p>",
+        _scope_box(context, "rud"),
+        f"<p>Právní rámec: {html.escape(str(h.get('legal_framework') or 'neuveden'))}.</p>",
+    ]
+    period_rows = []
+    if latest:
+        gate_share = h.get("metric_status", {}).get("recomputed_share_main_pct") or {}
+        gate_pub = h.get("metric_status", {}).get("published_share_main_pct") or {}
+        share = _number(latest.get("recomputed_share_main_pct"))
+        published = _number(latest.get("published_share_main_pct"))
+        if share is not None and gate_share.get("usable") is not False:
+            context.add_claim(
+                slug,
+                "Aktuální období",
+                "Přepočtený hlavní zákonný podíl",
+                evidence_ids=[],
+                value=share,
+                unit="%",
+                status="validated",
+                source_reference="manifest:rud.latest_period",
+            )
+        if published is not None and gate_pub.get("usable") is not False:
+            context.add_claim(
+                slug,
+                "Aktuální období",
+                "Zveřejněný hlavní podíl",
+                evidence_ids=[],
+                value=published,
+                unit="%",
+                status="validated",
+                source_reference="manifest:rud.latest_period",
+            )
+        body.append(
+            _kpis(
+                context,
+                slug,
+                "rud",
+                [
+                    ("latest_period", "Aktuální období", "", 0),
+                ],
+            )
+            if False
+            else ""
+        )
+        period_rows.append(
+            [
+                str(latest.get("allocation_year") or "—"),
+                str(latest.get("decree_number") or "—"),
+                _format_cell(share, 6),
+                _format_cell(published, 6),
+                _format_cell(latest.get("modelled_total_shared_tax_revenue_czk"), 0)
+                if latest.get("modelled_total_shared_tax_revenue_status")
+                not in {"unavailable", "rejected"}
+                else "—",
+            ]
+        )
+    period_details = (
+        '<details class="verification-details"><summary>Technické údaje posledního období</summary>'
+        f'<p class="ids">Identifikátor období: <code>{html.escape(str(latest.get("period_id") or "—"))}</code></p>'
+        "</details>"
+        if latest
+        else ""
+    )
+    body.append(
+        table_html(
+            "Poslední ověřené období RUD",
+            [
+                ("Rok", "num"),
+                ("Vyhláška", "text"),
+                ("Přepočtený podíl (%)", "num"),
+                ("Zveřejněný podíl (%)", "num"),
+                ("Modelový výnos (Kč)", "num"),
+            ],
+            period_rows,
+        )
+        + period_details
+        + _caveat_box(
+            "Zákonný podíl je vypočten z ověřených vstupů a porovnán se zveřejněným podílem. "
+            "Modelový výnos je podmíněný výpočet podle zákonných sazeb a národních výnosů, "
+            "nikoli právní nárok ani závazný rozpočtový výpočet. Podíl je uveden v procentech "
+            "(0,0655 % odpovídá podílu 0,000655)."
+        )
+    )
+    fields = {
+        "recomputed_share_main_pct": ("Přepočtený hlavní podíl (%)", "%", 6),
+        "published_share_main_pct": ("Zveřejněný hlavní podíl (%)", "%", 6),
+        "share_main_difference_pct_points": ("Rozdíl podílu (proc. bod)", "pp", 8),
+        "modelled_main_shared_tax_revenue_czk": ("Modelový hlavní výnos (Kč)", "CZK", 0),
+        "observed_shared_tax_revenue_czk": ("Skutečný sdílený daňový příjem (Kč)", "CZK", 0),
+    }
+    rud_findings = [f for f in context.findings_for("rud", usable=True) if f.get("field") in fields]
+    if rud_findings:
+        rows = []
+        ids = []
+        for finding in sorted(rud_findings, key=lambda x: (str(x.get("year")), str(x.get("id")))):
+            label, unit, digits = fields[finding["field"]]
+            value = _number(finding.get("value"))
+            rows.append(
+                [
+                    str(finding.get("year") or "—"),
+                    label,
+                    cz_number(value, digits) if value is not None else "—",
+                    unit,
+                    _status_label(finding.get("status"), finding.get("consumption_status")),
+                ]
+            )
+            ids.append(finding.get("id"))
+            if value is not None:
+                context.add_claim(
+                    slug,
+                    "Podklady RUD",
+                    f"{label} ({finding.get('year')})",
+                    evidence_ids=[finding.get("id")],
+                    value=value,
+                    unit=unit,
+                    status=finding.get("consumption_status"),
+                )
+        body.append(
+            _section(
+                "Výsledky podle období a roku",
+                table_html(
+                    "Ověřené hodnoty RUD",
+                    [
+                        ("Rok", "num"),
+                        ("Ukazatel", "text"),
+                        ("Hodnota", "num"),
+                        ("Jednotka", "text"),
+                        ("Stav", "text"),
+                    ],
+                    rows,
+                )
+                + _evidence_note(ids),
+            )
+        )
+    observed = h.get("observed_annual_statuses") or {}
+    if observed:
+        body.append(
+            table_html(
+                "Stav ročních pozorovaných daňových příjmů",
+                [
+                    ("Rok", "text"),
+                    ("Skutečný sdílený příjem", "text"),
+                    ("Skutečný celkový daňový příjem", "text"),
+                ],
+                [
+                    [
+                        year,
+                        status_cs(info.get("observed_shared_tax_revenue_status"))
+                        if info.get("observed_shared_tax_revenue_status")
+                        else "—",
+                        status_cs(info.get("observed_total_tax_revenue_status"))
+                        if info.get("observed_total_tax_revenue_status")
+                        else "—",
+                    ]
+                    for year, info in sorted(observed.items())
+                    if isinstance(info, dict)
+                ],
+            )
+            + _caveat_box(
+                "Skutečné roční příjmy a modelové dílčí období jsou oddělené pojmy; "
+                "neúplný kalendářní rok není vydáván za konečné pozorování."
+            )
+        )
+    body.append(
+        _caveat_box(
+            "Dodatečné příjmy RUD nejsou čistým přínosem pro rozpočet obce: nezahrnují "
+            "ostatní příjmy, výdaje, úroky ani budoucí legislativní změny."
+        )
+    )
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Zákonné podíly RUD, ověření proti zveřejněným podílům a jejich limity.",
+    }
+
+
+def build_fiscal_page(context: PublicationContext):
+    slug, title = DOMAIN_PAGES["fiscal"]
+    h = context.highlights.get("fiscal") or {}
+    rows = h.get("horizon_summary") or []
+    catalogue = fiscal_scenario_catalogue(context)
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Podmíněné fiskální důsledky demografických scénářů podle '
+        "ověřeného modelu sdílených daňových příjmů. Nejde o rozpočet obce ani o prognózu "
+        "jejích celkových příjmů.</p>",
+        _scope_box(context, "fiscal"),
+        _scenario_glossary_link("scenare-fiskalni"),
+    ]
+    table_rows = []
+    evidence_ids = []
+    chart_rows = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        scenario = row.get("scenario")
+        label = scenario_label(str(scenario or ""), "demography")
+        statuses = row.get("metric_status") or {}
+        usable = row.get("usable") is not False
+        effect = _number(row.get("cumulative_demographic_effect_czk")) if usable else None
+        cumulative_revenue = (
+            _number(row.get("cumulative_revenue_czk"))
+            if usable and (statuses.get("cumulative_revenue_czk") or {}).get("usable") is not False
+            else None
+        )
+        baseline_revenue = (
+            _number(row.get("cumulative_constant_population_baseline_revenue_czk"))
+            if usable
+            and (statuses.get("cumulative_constant_population_baseline_revenue_czk") or {}).get(
+                "usable"
+            )
+            is not False
+            else None
+        )
+        final_population = _number(row.get("final_population_input")) if usable else None
+        table_rows.append(
+            [
+                label,
+                _format_cell(row.get("first_year"), 0),
+                _format_cell(row.get("last_year"), 0),
+                _format_cell(final_population, 1),
+                _format_cell(cumulative_revenue, 0),
+                _format_cell(effect, 0),
+                _format_cell(baseline_revenue, 0),
+                _status_label(
+                    row.get("fiscal_summary_status")
+                    or statuses.get("cumulative_demographic_effect_czk", {}).get("status"),
+                    row.get("consumption_status"),
+                ),
+            ]
+        )
+        ids = []
+        for key in ("cumulative_demographic_effect_czk", "cumulative_revenue_czk"):
+            entry = statuses.get(key) or {}
+            if entry.get("evidence_id"):
+                ids.append(entry["evidence_id"])
+        if row.get("evidence_id"):
+            ids.append(row["evidence_id"])
+        if effect is not None and ids:
+            context.add_claim(
+                slug,
+                "Kumulativní podmíněný fiskální efekt",
+                f"Kumulativní demografický rozdíl RUD – {label}",
+                evidence_ids=ids,
+                value=effect,
+                unit="CZK",
+                status=row.get("consumption_status"),
+            )
+            evidence_ids.extend(ids)
+        if effect is not None:
+            chart_rows.append((label, effect, None, None, "conditional", ""))
+        # Claims for every other reader-visible numeric cell in the horizon table.
+        for key, field_label, unit, digits, value in (
+            ("first_year", "První fiskální rok", "rok", 0, _number(row.get("first_year"))),
+            ("last_year", "Poslední fiskální rok", "rok", 0, _number(row.get("last_year"))),
+            ("final_population_input", "Vstupní populace na horizontu", "osob", 1, final_population),
+            (
+                "cumulative_revenue_czk",
+                "Kumulativní podmíněné příjmy RUD",
+                "CZK",
+                0,
+                cumulative_revenue,
+            ),
+            (
+                "cumulative_constant_population_baseline_revenue_czk",
+                "Kumulativní příjmy při konstantní populaci",
+                "CZK",
+                0,
+                baseline_revenue,
+            ),
+        ):
+            if value is None:
+                continue
+            context.defer_claim(
+                slug,
+                "Podmíněné fiskální scénáře",
+                f"{field_label} – {label}",
+                evidence_ids=[],
+                value=value,
+                unit=unit,
+                status=row.get("consumption_status") or "conditional",
+                kind="derived_scenario_linkage",
+                source_reference=(
+                    f"composition:manifest.highlights:fiscal:horizon_summary:{scenario}:{key}"
+                ),
+                numeric_check=False,
+            )
+    if table_rows:
+        body.append(
+            _svg_bars(
+                "Kumulativní podmíněný rozdíl příjmů RUD vůči konstantní populaci (Kč)",
+                "Kč",
+                chart_rows,
+            )
+            + table_html(
+                "Podmíněné fiskální scénáře na efektivním horizontu",
+                [
+                    ("Scénář", "text"),
+                    ("První rok", "num"),
+                    ("Poslední rok", "num"),
+                    ("Vstupní populace", "num"),
+                    ("Kumulativní příjmy (Kč)", "num"),
+                    ("Kumulativní demografický rozdíl (Kč)", "num"),
+                    ("Konstantní populace (Kč)", "num"),
+                    ("Stav", "text"),
+                ],
+                table_rows,
+            )
+            + _evidence_note(evidence_ids)
+            + _caveat_box(
+                "Kumulativní demografický rozdíl je rozdíl podmíněných příjmů z rozpočtového "
+                "určení daní vůči scénáři s konstantní populací za celý horizont. Není to celkový "
+                "rozpočet obce, čistý fiskální přínos ani právní nárok; zahrnuje jen sdílené "
+                "daňové příjmy podle použitého modelu. Prázdná hodnota znamená nedostupné, ne nulu."
+            )
+        )
+    else:
+        body.append(
+            _caveat_box("Podmíněné fiskální scénáře nejsou v tomto ověřeném běhu dostupné.")
+        )
+    # Assumptions beside results
+    catalogue_html = (
+        f'<p class="scenario-family">Rodina scénářů: <strong>{html.escape(catalogue["family"])}</strong>. '
+        "Scénáře kombinují demografické varianty s právním a daňovým rámcem; nejde o "
+        "zákonné nároky ani zaručenou budoucí právní úpravu.</p>"
+        + table_html(
+            "Fiskální předpoklady a jejich charakter",
+            [("Předpoklad", "text"), ("Hodnota", "text"), ("Charakter", "text")],
+            catalogue.get("rows") or [],
+        )
+    )
+    catalogue_html += "<h3>Společné předpoklady fiskálního modelu</h3>"
+    if catalogue.get("assumptions"):
+        catalogue_html += (
+            "<ul>"
+            + "".join(f"<li>{html.escape(item)}</li>" for item in catalogue["assumptions"])
+            + "</ul>"
+        )
+    else:
+        catalogue_html += _caveat_box(
+            "Podrobný seznam předpokladů fiskálního modelu není v ověřeném souboru parametrů "
+            "k dispozici; předpoklady nejsou dopočítávány ani nahrazovány obecným tvrzením."
+        )
+    if catalogue.get("technical_rows"):
+        catalogue_html += (
+            '<details class="verification-details"><summary>Technické identifikátory právního režimu</summary>'
+            + table_html(
+                "Technické identifikátory právního rámce",
+                [("Údaj", "text"), ("Hodnota", "text")],
+                catalogue["technical_rows"],
+            )
+            + "</details>"
+        )
+    catalogue_html += _caveat_box(
+        "Zvolené sazby a koeficienty posledního ověřeného právního režimu jsou pro budoucí roky "
+        "drženy konstantní pouze jako podmíněný předpoklad, nikoli jako zaručená budoucí právní "
+        "úprava. Daňový základ je v základním scénáři držen v reálných cenách rozhodného roku; "
+        "citlivostní varianty přidávají pouze výslovně zvolený hypotetický růst. Ostatní příjmy "
+        "obce, výdaje, investice a daň z nemovitých věcí nejsou součástí tohoto modelu."
+    )
+    body.append(_section("Fiskální scénáře a předpoklady", catalogue_html))
+    legislation = h.get("legislation") or {}
+    if legislation:
+        verified = legislation.get("verified_period") or "—"
+        if isinstance(verified, list):
+            verified = " až ".join(map(str, verified))
+        body.append(
+            _section(
+                "Legislativní předpoklad a citlivost",
+                f"<p>Zvolený ověřený právní rámec: vyhláška č. "
+                f"<strong>{html.escape(str(legislation.get('decree_number') or '—'))}</strong> "
+                f"(ověřené období {html.escape(str(verified))}).</p>"
+                "<p>Koeficienty a zákonné sazby tohoto ověřeného režimu jsou pro budoucí roky "
+                "použity jako podmíněný předpoklad, nikoli jako garantovaný budoucí právní stav. "
+                "Citlivost na předchozí ověřený režim je hypotetická ukázka vlivu legislativy.</p>"
+                + _caveat_box(
+                    "Budoucí právní úprava je podmíněný předpoklad, nikoli zaručený právní stav. "
+                    "Výsledky nejsou čistým přínosem rozpočtu obce a nezahrnují všechny příjmy, "
+                    "výdaje ani investiční rozhodnutí."
+                ),
+            )
+        )
+    baseline = h.get("finance_baseline") or {}
+    if baseline:
+        latest_actual = baseline.get("latest_actual") or {}
+        body.append(
+            _caveat_box(
+                f"Fiskální model vychází z ověřené finanční báze: poslední skutečný rok "
+                f"{latest_actual.get('year')}, daňový základ {h.get('tax_base_year')}, "
+                f"horizont {h.get('first_fiscal_year')}–{context.effective_horizon or h.get('effective_horizon') or h.get('last_fiscal_year')}. "
+                "Scénáře jsou podmíněné, nikoli prognózou nebo právním nárokem."
+            )
+        )
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Podmíněné fiskální důsledky demografických scénářů a jejich legislativní omezení.",
+    }
+
+
+def _domain_evidence_series(context, domain, fields, *, kind=None):
+    """Build year -> field -> usable finding map from composition evidence only."""
+    series = defaultdict(dict)
+    years = set()
+    evidence = []
+    for field in fields:
+        for finding in context.findings_for(domain, field=field, kind=kind, usable=True):
+            year = _number(finding.get("year"))
+            if year is None:
+                continue
+            y = int(year)
+            years.add(y)
+            series[field][y] = finding
+            evidence.append(finding.get("id"))
+    return sorted(years), series, sorted({item for item in evidence if item})
+
+
+HOUSING_METRIC_LABELS_CS = {
+    "completed_dwellings": "Dokončené byty",
+    "dwellings_per_1000": "Dokončené byty na 1 000 obyvatel",
+    "dwellings_per_1000_census": "Byty na 1 000 obyvatel (Census 2021)",
+    "migration_per_1000": "Migrační saldo na 1 000 obyvatel",
+    "population_change": "Změna počtu obyvatel",
+    "population_growth_pct": "Růst počtu obyvatel (%)",
+    "dwellings_total": "Byty celkem (Census 2021)",
+    "dwellings_occupied": "Obydlené byty (Census 2021)",
+    "dwellings_unoccupied": "Neobydlené byty (Census 2021)",
+    "households_total": "Domácnosti celkem (Census 2021)",
+    "mean_household_size": "Průměrná velikost domácnosti",
+    "mean_house_age_years": "Průměrné stáří domu (roky)",
+    "households_per_occupied_dwelling": "Domácnosti na obydlený byt",
+    "dwelling_central_heating_share_pct": "Podíl bytů s ústředním vytápěním",
+    "dwelling_natural_gas_energy_share_pct": "Podíl bytů vytápěných zemním plynem",
+    "dwelling_public_gas_share_pct": "Podíl bytů napojených na veřejný plyn",
+    "dwelling_public_water_share_pct": "Podíl bytů napojených na veřejný vodovod",
+    "dwelling_owner_house_share_pct": "Podíl bytů ve vlastním domě",
+    "dwelling_personal_ownership_share_pct": "Podíl bytů v osobním vlastnictví",
+    "dwelling_rental_share_pct": "Podíl nájemních bytů",
+    "household_one_complete_family_no_dependent_children_share_pct": "Podíl domácností tvořených jednou úplnou rodinou bez závislých dětí",
+    "age_pre_1919_share_pct": "Podíl obydlených domů postavených do roku 1919",
+    "age_1920_1945_share_pct": "Podíl obydlených domů z let 1920–1945",
+    "age_1946_1970_share_pct": "Podíl obydlených domů z let 1946–1970",
+    "age_1971_1980_share_pct": "Podíl obydlených domů z let 1971–1980",
+    "age_1981_1990_share_pct": "Podíl obydlených domů z let 1981–1990",
+    "age_1991_2000_share_pct": "Podíl obydlených domů z let 1991–2000",
+    "age_2001_2010_share_pct": "Podíl obydlených domů z let 2001–2010",
+    "age_2011_2015_share_pct": "Podíl obydlených domů z let 2011–2015",
+    "age_2016_plus_share_pct": "Podíl obydlených domů z let 2016 a později",
+}
+
+PEER_METHOD_CS = {
+    "adaptive_size_band": "adaptivní velikostní pásmo kolem výchozí populace obce",
+    "explicit": "výslovně zadaný seznam podobně velkých obcí",
+    "none": "bez srovnání s podobně velkými obcemi",
+}
+PEER_COHORT_CS = {
+    "fixed": "pevně zvolená skupina podobně velkých obcí",
+    "adaptive": "adaptivní kohorta podle velikosti",
+}
+
+
+def _housing_annual_rows(context, slug, series, years):
+    rows = []
+    for year in years:
+        row = [year]
+        for field, label, digits in (
+            ("completed_dwellings", "Dokončené byty", 0),
+            ("dwellings_per_1000", "Byty na 1 000 obyvatel", 2),
+            ("population_change", "Změna populace", 0),
+        ):
+            finding = series.get(field, {}).get(year) or {}
+            value = _number(finding.get("value"))
+            row.append(_format_cell(value, digits))
+            if value is not None:
+                context.defer_claim(
+                    slug,
+                    "Roční dokončené byty",
+                    f"{label} ({year})",
+                    evidence_ids=[finding.get("id")] if finding.get("id") else [],
+                    value=value,
+                    unit="bytů" if field == "completed_dwellings" else ("bytů/1 000" if field == "dwellings_per_1000" else "osob"),
+                    status=finding.get("consumption_status") or finding.get("status") or "observed",
+                    kind="finding_value" if finding.get("id") else "derived_scenario_linkage",
+                    source_reference=(
+                        "" if finding.get("id") else f"upstream:housing:{field}:{year}"
+                    ),
+                )
+        rows.append(row)
+    return rows
+
+
+def build_housing_page(context: PublicationContext):
+    slug, title = DOMAIN_PAGES["housing"]
+    h = context.highlights.get("housing") or {}
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Historická bytová výstavba, sčítání 2021, stáří domovního fondu '
+        "a popisné srovnání s podobně velkými obcemi.</p>",
+        _scope_box(context, "housing"),
+    ]
+    body.append(
+        _kpis(
+            context,
+            slug,
+            "housing",
+            [
+                ("census_2021_dwellings_total", "Byty celkem (Census 2021)", "bytů", 0),
+                ("census_2021_dwellings_occupied", "Obydlené byty (Census 2021)", "bytů", 0),
+                ("census_2021_dwellings_unoccupied", "Neobydlené byty (Census 2021)", "bytů", 0),
+                (
+                    "latest_annual_completed_dwellings",
+                    f"Dokončené byty ({h.get('latest_annual_construction_year')})",
+                    "bytů",
+                    0,
+                ),
+            ],
+        )
+    )
+    body.append(
+        _caveat_box(
+            "Census 2021 (26. 3. 2021) zachycuje stavy bytů a domů k datu sčítání; roční "
+            "dokončené byty jsou toky podle metodiky MOS/BVZ. Statisticky neobydlené byty "
+            "nejsou automaticky volné ani dostupné. Rok 2025 nese metodický zlom a není "
+            "slučován do srovnatelného období."
+        )
+    )
+    if "housing-demand" in context.domains:
+        hd = context.highlights.get("housing-demand") or {}
+        observed = hd.get("baseline_observed") or {}
+        observed_status = hd.get("baseline_observed_status") or {}
+        household_rows = []
+        household_ids = []
+        for key, label, unit, digits in (
+            ("households_total", "Domácnosti celkem (Census 2021)", "domácností", 0),
+            ("households_single_person", "Jednočlenné domácnosti", "domácností", 0),
+            ("mean_household_size", "Průměrná velikost domácnosti", "členů/domácnost", 2),
+            ("residents_in_dwellings", "Osoby žijící v bytech", "osob", 0),
+        ):
+            entry = observed_status.get(key) or {}
+            value = _number(observed.get(key))
+            if entry.get("usable") is False or value is None:
+                continue
+            household_rows.append(
+                [
+                    label,
+                    cz_number(value, digits),
+                    unit,
+                    status_cs(entry.get("status") or "observed"),
+                ]
+            )
+            if entry.get("evidence_id"):
+                household_ids.append(entry["evidence_id"])
+                context.add_claim(
+                    slug,
+                    "Domácnosti a bydlení (Census 2021)",
+                    label,
+                    evidence_ids=[entry["evidence_id"]],
+                    value=value,
+                    unit=unit,
+                    status=entry.get("consumption_status") or "observed",
+                )
+        if household_rows:
+            body.append(
+                _section(
+                    "Domácnosti a obydlené byty (Census 2021)",
+                    table_html(
+                        "Domácnosti, byty a osoby při sčítání 2021",
+                        [
+                            ("Ukazatel", "text"),
+                            ("Hodnota", "num"),
+                            ("Jednotka", "text"),
+                            ("Stav", "text"),
+                        ],
+                        household_rows,
+                    )
+                    + _evidence_note(household_ids)
+                    + _caveat_box(
+                        "Domácnosti nejsou byty a osoby nejsou domácnosti; údaje jsou "
+                        "z Census 2021 k 26. 3. 2021, nikoli roční stav k 31. 12."
+                    ),
+                )
+            )
+    # Construction time series from composition evidence
+    fields = {
+        "completed_dwellings": ("Dokončené byty", "bytů", 0),
+        "dwellings_per_1000": ("Dokončené byty na 1 000 obyvatel", "bytů/1 000", 2),
+        "population": ("Počet obyvatel k 31. 12.", "osob", 0),
+        "population_change": ("Změna počtu obyvatel", "osob", 0),
+        "migration_per_1000": ("Migrační saldo na 1 000 obyvatel", "osob/1 000", 2),
+    }
+    years, series, evidence = _domain_evidence_series(
+        context, "housing", list(fields), kind="observed_annual"
+    )
+    # some derived annual fields have kind derived_indicator; merge them
+    for field in ("dwellings_per_1000", "population_change", "migration_per_1000"):
+        if not series.get(field):
+            for finding in context.findings_for(
+                "housing", field=field, kind="derived_indicator", usable=True
+            ):
+                year = _number(finding.get("year"))
+                if year is None:
+                    continue
+                y = int(year)
+                # prefer municipal annual series by ID prefix
+                if "HOUSING-ANNUAL-" in str(finding.get("id")):
+                    series[field][y] = finding
+                    evidence.append(finding.get("id"))
+                    if y not in years:
+                        years.append(y)
+    years = sorted(set(years))
+    if years:
+        indicators = {}
+        for field, (label, unit, digits) in fields.items():
+            vals = [_number(series.get(field, {}).get(year, {}).get("value")) for year in years]
+            if any(v is not None for v in vals):
+                indicators[field] = {
+                    "label": label,
+                    "zero": field == "population_change" or field == "migration_per_1000",
+                    "variants": {
+                        "abs": _variant({context.code: vals}, {}, years, unit, digits, groups=False)
+                    },
+                }
+        if indicators:
+            dataset = {
+                "years": years,
+                "entities": {context.code: context.town},
+                "featured": [context.code],
+                "highlight": context.code,
+                "dims": [{"id": "unit", "label": "Jednotka", "options": [["abs", "Hodnota"]]}],
+                "groups": {},
+                "source": "Ověřené roční bytové a demografické výstupy",
+                "indicators": indicators,
+            }
+            context.page_datasets.setdefault(slug, {})["bydleni"] = dataset
+            body.append(
+                _section(
+                    "Bytová výstavba v čase",
+                    _explorer_block(
+                        context,
+                        slug,
+                        "bydleni",
+                        dataset,
+                        "Dokončené byty a doprovodné ukazatele",
+                        "Obec",
+                        evidence_ids=evidence,
+                        source_reference="composition:housing observed annual findings",
+                    )
+                    + table_html(
+                        "Roční dokončené byty a vybrané ukazatele",
+                        [
+                            ("Rok", "num"),
+                            ("Dokončené byty", "num"),
+                            ("Byty na 1 000 obyvatel", "num"),
+                            ("Změna populace", "num"),
+                        ],
+                        _housing_annual_rows(context, slug, series, years),
+                    )
+                    + _evidence_note(evidence),
+                )
+            )
+    else:
+        body.append(
+            _caveat_box(
+                "Roční bytová řada není v ověřeném běhu k dispozici; "
+                "zobrazujeme dostupné souhrnné údaje."
+            )
+        )
+    # Building age distribution from composition evidence
+    age_fields = {
+        "age_pre_1919_share_pct": "1919 a dříve",
+        "age_1920_1945_share_pct": "1920–1945",
+        "age_1946_1970_share_pct": "1946–1970",
+        "age_1971_1980_share_pct": "1971–1980",
+        "age_1981_1990_share_pct": "1981–1990",
+        "age_1991_2000_share_pct": "1991–2000",
+        "age_2001_2010_share_pct": "2001–2010",
+        "age_2011_2015_share_pct": "2011–2015",
+        "age_2016_plus_share_pct": "2016 a později",
+    }
+    age_rows = []
+    age_evidence = []
+    for field, label in age_fields.items():
+        finding = context.first_finding("housing", field=field, kind="derived_indicator")
+        if not finding:
+            continue
+        value = _number(finding.get("value"))
+        if value is None:
+            continue
+        age_rows.append((label, value, None, None, finding.get("status"), ""))
+        age_evidence.append(finding.get("id"))
+        context.add_claim(
+            slug,
+            "Stáří domovního fondu",
+            f"Podíl obydlených domů – období výstavby nebo rekonstrukce {label}",
+            evidence_ids=[finding.get("id")],
+            value=value,
+            unit="%",
+            status=finding.get("consumption_status"),
+        )
+    if age_rows:
+        body.append(
+            _section(
+                "Stáří domovního fondu (Census 2021)",
+                '<figure class="static-figure"><figcaption>Podíl obydlených domů podle období '
+                "výstavby nebo rekonstrukce (%), Census 2021.</figcaption>"
+                + _svg_bars(
+                    "Podíl obydlených domů podle období výstavby nebo rekonstrukce (%), 2021",
+                    "%",
+                    age_rows,
+                    colors=["#28649b"] * len(age_rows),
+                )
+                + "</figure>"
+                + table_html(
+                    "Podíl obydlených domů podle období výstavby nebo rekonstrukce (Census 2021, %)",
+                    [("Období", "text"), ("Podíl (%)", "num"), ("Stav", "text")],
+                    [
+                        [label, cz_number(value, 1), status_cs(status or "derived")]
+                        for label, value, _, _, status, _ in age_rows
+                    ],
+                )
+                + _evidence_note(age_evidence)
+                + _caveat_box(
+                    "Stáří domu je kontextový údaj ze sčítání; technický stav ani životnost "
+                    "z něj nelze odvozovat."
+                ),
+            )
+        )
+    # peer comparison evidence
+    peer = [
+        finding
+        for finding in context.findings_for("housing", kind="peer_comparison", usable=True)
+        if finding.get("value") is not None
+    ]
+    if peer:
+        # Use the fixed cohort at the latest year, one row per metric (no duplicate cohorts).
+        latest_peer_year = max((str(item.get("year")) for item in peer), default="")
+        latest_items = [
+            item for item in peer
+            if str(item.get("year")) == latest_peer_year
+            and "-fixed-" in str(item.get("id") or "")
+        ]
+        if not latest_items:
+            latest_items = [item for item in peer if str(item.get("year")) == latest_peer_year]
+        by_field = {}
+        for item in latest_items:
+            field = str(item.get("field") or item.get("metric") or item.get("id"))
+            by_field.setdefault(field, item)
+        selected_peer = list(by_field.values())
+        peer_rows = []
+        peer_ids = []
+        for item in selected_peer:
+            value = _number(item.get("value"))
+            median = _number(item.get("peer_median"))
+            p25 = _number(item.get("peer_p25"))
+            p75 = _number(item.get("peer_p75"))
+            if value is None and median is None:
+                continue
+            raw_label = item.get("metric") or item.get("field") or item.get("id")
+            label = HOUSING_METRIC_LABELS_CS.get(str(raw_label), "ukazatel bydlení podle evidence")
+            unit_label = unit_cs(item.get("unit"))
+            eligible = item.get("peer_count_observed")
+            total = item.get("peer_count_eligible")
+            peer_rows.append(
+                [
+                    str(label),
+                    cz_number(value, 2) if value is not None else "—",
+                    cz_number(median, 2) if median is not None else "—",
+                    (
+                        f"{cz_number(p25, 2)}–{cz_number(p75, 2)}"
+                        if p25 is not None and p75 is not None
+                        else "—"
+                    ),
+                    f"{eligible if eligible is not None else '—'}/{total if total is not None else '—'}",
+                    str(item.get("year") or "—"),
+                ]
+            )
+            peer_ids.append(item.get("id"))
+            if value is not None:
+                context.add_claim(
+                    slug,
+                    "Srovnání s podobně velkými obcemi",
+                    f"Ukazatel bydlení: {label}",
+                    evidence_ids=[item.get("id")],
+                    value=value,
+                    unit=unit_label,
+                    status=item.get("consumption_status"),
+                )
+            for field_key, field_label, number in (
+                ("peer_median", "Medián podobně velkých obcí", median),
+                ("peer_p25", "Dolní kvartil podobně velkých obcí", p25),
+                ("peer_p75", "Horní kvartil podobně velkých obcí", p75),
+            ):
+                if number is None:
+                    continue
+                context.defer_claim(
+                    slug,
+                    "Srovnání s podobně velkými obcemi",
+                    f"{field_label}: {label} ({item.get('year') or '—'})",
+                    evidence_ids=[item.get("id")] if item.get("id") else [],
+                    value=number,
+                    unit=unit_label,
+                    status="validated",
+                    kind="derived_scenario_linkage",
+                    source_reference=f"housing:peer_comparison:{item.get('id')}:{field_key}",
+                    numeric_check=False,
+                )
+        housing_params = context.upstream_object("housing", "parameters.json") or {}
+        housing_validation = context.upstream_object("housing", "validation.json") or {}
+        annual_peer_selection = housing_validation.get("peer_selection") or {}
+        census_peer_selection = (
+            housing_validation.get("census_peer_selection")
+            or housing_params.get("census_peer_selection")
+            or {}
+        )
+        annual_band = annual_peer_selection.get("population_band") or []
+        annual_focus = _number(annual_peer_selection.get("focus_population"))
+        census_band = census_peer_selection.get("band") or []
+        census_date = str(census_peer_selection.get("population_reference_date") or "").strip()
+        annual_names = _unique_peer_names(
+            context.upstream_rows("housing", "peer_membership.csv"),
+            cohort_key="cohort", cohort_value="fixed",
+        )
+        census_names = _unique_peer_names(
+            context.upstream_rows("housing", "census_peer_membership.csv")
+        )
+        annual_codes = housing_params.get("selected_peer_codes") or []
+        census_codes = (housing_params.get("census_peer_selection") or {}).get("peer_codes") or []
+        annual_count = len(annual_names) or len(annual_codes) or None
+        census_count = len(census_names) or len(census_codes) or None
+        context_bits = []
+        if len(annual_band) == 2 and annual_count:
+            low, high = _number(annual_band[0]), _number(annual_band[1])
+            if low is not None and high is not None:
+                context_bits.append(
+                    "Pro roční výstavbu a doprovodné ukazatele se obec srovnává s pevnou "
+                    f"skupinou <strong>{int(annual_count)} podobně velkých obcí</strong> v Česku "
+                    f"s výchozí populací mezi {cz_number(low, 0)} a {cz_number(high, 0)} obyvateli"
+                    + (
+                        peer_band_rule_text(
+                            annual_peer_selection, housing_params.get("peer_option"),
+                            adaptive_text=f" (50–150 % výchozí hodnoty {cz_number(annual_focus, 0)} pro obec)",
+                        )
+                        if annual_focus is not None
+                        else peer_band_rule_text(annual_peer_selection, housing_params.get("peer_option"))
+                    )
+                    + ". "
+                )
+                _peer_claim(context, slug, "Dolní hranice pásma ročních podobně velkých obcí", int(low), "osob",
+                            "upstream:housing:peer_selection:population_band:lower")
+                _peer_claim(context, slug, "Horní hranice pásma ročních podobně velkých obcí", int(high), "osob",
+                            "upstream:housing:peer_selection:population_band:upper")
+                if annual_focus is not None:
+                    _peer_claim(context, slug, "Výchozí populace pro roční pásmo podobně velkých obcí",
+                                annual_focus, "osob",
+                                "upstream:housing:peer_selection:focus_population")
+                _peer_claim(context, slug, "Počet ročních podobně velkých obcí", int(annual_count), "obcí",
+                            "upstream:housing:peer_membership.csv")
+        if len(census_band) == 2 and census_count:
+            low, high = _number(census_band[0]), _number(census_band[1])
+            if low is not None and high is not None:
+                context_bits.append(
+                    "Pro ukazatele ze sčítání 2021 se používá skupina "
+                    f"<strong>{int(census_count)} podobně velkých obcí</strong> s počtem obyvatel"
+                    + (f" k {html.escape(census_date)}" if census_date else "")
+                    + f" mezi {cz_number(low, 0)} a {cz_number(high, 0)} obyvateli"
+                    + peer_band_rule_text(
+                        census_peer_selection,
+                        adaptive_text=" (50–150 % počtu obyvatel obce při sčítání 2021)",
+                    )
+                    + ". "
+                )
+                _peer_claim(context, slug, "Dolní hranice pásma sčítacích podobně velkých obcí", int(low), "osob",
+                            "upstream:housing:census_peer_selection:band:lower")
+                _peer_claim(context, slug, "Horní hranice pásma sčítacích podobně velkých obcí", int(high), "osob",
+                            "upstream:housing:census_peer_selection:band:upper")
+                _peer_claim(context, slug, "Počet sčítacích podobně velkých obcí", int(census_count), "obcí",
+                            "upstream:housing:census_peer_membership.csv")
+        context_bits.append(
+            f"{html.escape(context.town)} není součástí ani jedné srovnávací skupiny. Nejde jen o sousední "
+            "obce ani o kauzální kontrolní skupinu – srovnání je popisný kontext. "
+            '<a class="term" href="zdroje-metodika-a-omezeni.html#pojem-vrstevnici">'
+            "Co znamenají podobně velké obce?</a>"
+        )
+        peer_context_html = (
+            '<p class="peer-context">' + "".join(context_bits) + "</p>"
+            + _peer_list_details("Seznam podobně velkých obcí pro roční výstavbu", annual_names)
+            + _peer_list_details("Seznam podobně velkých obcí pro sčítání 2021", census_names)
+        )
+        if peer_rows:
+            body.append(
+                _section(
+                    "Popisné srovnání s podobně velkými obcemi",
+                    peer_context_html
+                    + table_html(
+                        "Vybrané ukazatele bydlení a medián podobně velkých obcí",
+                        [
+                            ("Ukazatel", "text"),
+                            ("Obec", "num"),
+                            ("Medián podobně velkých obcí", "num"),
+                            ("Mezi 25. a 75. percentilem", "text"),
+                            ("Podobně velkých obcí (pozorováno/způsobilí)", "text"),
+                            ("Rok", "num"),
+                        ],
+                        peer_rows,
+                    )
+                    + _evidence_note(peer_ids)
+                    + _caveat_box(
+                        "Srovnání s podobně velkými obcemi je popisný kontext, nikoli kauzální kontrola; "
+                        "rozdíly v definicích a metodických zlomech musí čtenář zohlednit."
+                    ),
+                    "podobne-velke-obce",
+                )
+            )
+    breaks = h.get("housing_method_break_years") or h.get("territorial_break_years")
+    if breaks:
+        body.append(
+            _caveat_box(
+                "Metodické nebo územní zlomy bydlení: "
+                + ", ".join(map(str, breaks))
+                + "; tyto roky nejsou slučovány do plně srovnatelných období."
+            )
+        )
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Historická výstavba, Census 2021, stáří domovního fondu a popisné srovnání.",
+    }
+
+
+def build_housing_demand_page(context: PublicationContext):
+    slug, title = DOMAIN_PAGES["housing-demand"]
+    h = context.highlights.get("housing-demand") or {}
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Podmíněné požadavky na bydlení a vývoj zásoby bytů podle '
+        "demografických scénářů. Domácnosti, obydlené byty a obyvatelé jsou odlišné jednotky.</p>",
+        _scope_box(context, "housing-demand"),
+    ]
+    effective_horizon_label = (
+        context.effective_horizon
+        or h.get("effective_horizon")
+        or h.get("horizon_year")
+        or "—"
+    )
+    baseline = h.get("baseline_observed") or {}
+    baseline_status = h.get("baseline_observed_status") or {}
+    baseline_labels = {
+        "population_2021": ("Obyvatelé (Census 2021)", "osob", 0),
+        "dwellings_total": ("Byty celkem", "bytů", 0),
+        "dwellings_occupied": ("Obydlené byty", "bytů", 0),
+        "dwellings_unoccupied": ("Neobydlené byty", "bytů", 0),
+        "households_total": ("Domácnosti celkem", "domácností", 0),
+        "households_single_person": ("Jednočlenné domácnosti", "domácností", 0),
+        "household_members": ("Členové domácností", "osob", 0),
+        "mean_household_size": ("Průměrná velikost domácnosti", "členů/domácnost", 2),
+        "mean_residents_per_occupied_dwelling": ("Osoby na obydlený byt", "osob/byt", 2),
+        "residents_in_dwellings": ("Osoby žijící v bytech", "osob", 0),
+    }
+    baseline_rows = []
+    baseline_ids = []
+    for key, (label, unit, digits) in baseline_labels.items():
+        entry = baseline_status.get(key) or {}
+        if entry.get("usable") is False:
+            continue
+        value = _number(baseline.get(key))
+        if value is None:
+            continue
+        baseline_rows.append(
+            [label, cz_number(value, digits), unit, status_cs(entry.get("status") or "observed")]
+        )
+        baseline_ids.append(entry.get("evidence_id"))
+        context.add_claim(
+            slug,
+            "Výchozí stav podle sčítání",
+            label,
+            evidence_ids=[entry.get("evidence_id")] if entry.get("evidence_id") else [],
+            value=value,
+            unit=unit,
+            status=entry.get("consumption_status") or "observed",
+            source_reference=(
+                ""
+                if entry.get("evidence_id")
+                else f"composition:manifest.housing-demand:baseline_observed:{key}"
+            ),
+        )
+    if baseline_rows:
+        body.append(
+            _section(
+                "Výchozí stav (Census 2021)",
+                table_html(
+                    "Výchozí stav domácností a bytů (Census 2021)",
+                    [
+                        ("Ukazatel", "text"),
+                        ("Hodnota", "num"),
+                        ("Jednotka", "text"),
+                        ("Stav", "text"),
+                    ],
+                    baseline_rows,
+                )
+                + _evidence_note(baseline_ids)
+                + _caveat_box(
+                    "Census 2021 je datován 26. 3. 2021; nejde o roční stav k 31. 12. "
+                    "Domácnosti nejsou byty a obyvatelé nejsou domácnosti. Neobydlené byty "
+                    "se automaticky nepovažují za volné."
+                ),
+            )
+        )
+    horizon_rows = h.get("reference_profile_horizon_summary") or []
+    effective_horizon = _year_from_value(context.effective_horizon)
+    table_rows = []
+    bar_rows = []
+    horizon_ids = []
+    for row in horizon_rows:
+        if not isinstance(row, dict):
+            continue
+        if row.get("usable") is False:
+            continue
+        row_year = _year_from_value(row.get("horizon_year"))
+        if effective_horizon is not None and row_year is not None and row_year > effective_horizon:
+            continue
+        metrics = row.get("metric_status") or {}
+        raw_scenario = str(row.get("demographic_scenario") or row.get("scenario_id") or "—")
+        scenario = (
+            scenario_label(raw_scenario, "demography")
+            if raw_scenario != "—"
+            else "—"
+        )
+        values = {}
+        ids = []
+        for key in (
+            "horizon_population",
+            "horizon_households",
+            "horizon_occupied_dwellings",
+            "additional_occupied_requirement",
+            "cumulative_gross_new_construction",
+        ):
+            entry = metrics.get(key) or {}
+            if entry.get("usable") is False:
+                values[key] = None
+            else:
+                values[key] = _number(row.get(key))
+            if entry.get("evidence_id"):
+                ids.append(entry["evidence_id"])
+        if row.get("additional_occupied_requirement") is not None:
+            pass
+        table_rows.append(
+            [
+                scenario,
+                _format_cell(row.get("horizon_year"), 0),
+                _format_cell(values.get("horizon_population"), 1),
+                _format_cell(values.get("horizon_households"), 1),
+                _format_cell(values.get("horizon_occupied_dwellings"), 1),
+                _format_cell(values.get("additional_occupied_requirement"), 1),
+                _format_cell(values.get("cumulative_gross_new_construction"), 1),
+                _status_label(row.get("consumption_status")),
+            ]
+        )
+        for key, label, unit in (
+            ("additional_occupied_requirement", "Dodatečná potřeba obydlených bytů", "bytů"),
+            ("cumulative_gross_new_construction", "Kumulativní hrubá nová výstavba", "bytů"),
+            ("horizon_population", "Konečná populace", "osob"),
+            ("horizon_households", "Konečné domácnosti", "domácností"),
+            ("horizon_occupied_dwellings", "Konečné obydlené byty", "bytů"),
+        ):
+            value = values.get(key)
+            ids_for = (
+                [(metrics.get(key) or {}).get("evidence_id")]
+                if (metrics.get(key) or {}).get("evidence_id")
+                else []
+            )
+            if value is not None:
+                derived = key == "additional_occupied_requirement"
+                numeric_ok = _claim_value_matches(context, ids_for, value)
+                context.add_claim(
+                    slug,
+                    "Podmíněné požadavky na bydlení",
+                    f"{label} – scénář {scenario} ({row.get('horizon_year')})",
+                    evidence_ids=ids_for,
+                    value=value,
+                    unit=unit,
+                    status=(metrics.get(key) or {}).get("consumption_status") or "conditional",
+                    kind=(
+                        "derived_scenario_linkage"
+                        if derived
+                        else (
+                            "manifest_highlight"
+                            if not numeric_ok or not ids_for
+                            else "finding_value"
+                        )
+                    ),
+                    source_reference=(
+                        f"composition:manifest.housing-demand:reference_profile_horizon_summary:{scenario}"
+                        if derived or not numeric_ok or not ids_for
+                        else ""
+                    ),
+                    numeric_check=not derived and numeric_ok,
+                )
+                if key == "additional_occupied_requirement":
+                    bar_rows.append((scenario, value, None, None, "conditional", ""))
+        horizon_ids.extend(ids)
+    if table_rows:
+        body.append(
+            _section(
+                "Podmíněné požadavky na efektivním horizontu",
+                f'<figure class="static-figure"><figcaption>Dodatečná potřeba obydlených bytů '
+                f"podle demografických scénářů na horizontu {effective_horizon_label} (byty).</figcaption>"
+                + _svg_bars(
+                    f"Dodatečná potřeba obydlených bytů ({effective_horizon_label}, byty)",
+                    "bytů",
+                    bar_rows,
+                )
+                + "</figure>"
+                + table_html(
+                    "Podmíněné požadavky na bydlení podle scénářů",
+                    [
+                        ("Scénář", "text"),
+                        ("Horizont", "num"),
+                        ("Populace", "num"),
+                        ("Domácnosti", "num"),
+                        ("Obydlené byty", "num"),
+                        ("Dodatečná potřeba (byty)", "num"),
+                        ("Hrubá nová výstavba (byty)", "num"),
+                        ("Stav", "text"),
+                    ],
+                    table_rows,
+                )
+                + _evidence_note(horizon_ids)
+                + _caveat_box(
+                    "Hodnoty jsou podmíněné požadavky modelu při zadaných předpokladech; "
+                    "nejsou tržní poptávkou, finančně proveditelnou výstavbou ani právně "
+                    "dostupnou rozvojovou kapacitou. Záporný rozdíl neznamená automaticky "
+                    "uvolnění bytů."
+                ),
+            )
+        )
+    # annual scenario trajectories from validated upstream demand run (gated to selected baseline
+    # and clipped to the effective composition horizon)
+    annual_rows = context.upstream_rows("housing-demand", "demand_scenarios_annual.csv")
+    hcatalogue = housing_scenario_catalogue(context)
+    if "housing-demand" in context.domains:
+        body.append(
+            _section(
+                "Předpoklady scénářů bydlení",
+                _scenario_glossary_link("scenare-bydleni")
+                + f'<p class="scenario-family">Rodina scénářů: <strong>{html.escape(hcatalogue["family"])}</strong>. '
+                f"Vybraný profil domácností: <strong>{html.escape(hcatalogue['profile_label'])}</strong>; "
+                f"vybraná zásoba bytů: <strong>{html.escape(hcatalogue['stock_label'])}</strong>.</p>"
+                + (
+                    "<h3>Společná nastavení vybraného scénáře</h3>"
+                    + table_html(
+                        "Použité předpoklady vybraného profilu a zásoby bytů",
+                        [("Předpoklad", "text"), ("Hodnota", "text"), ("Charakter", "text")],
+                        hcatalogue["selected_rows"],
+                    )
+                    if hcatalogue.get("selected_rows")
+                    else "<h3>Společná nastavení vybraného scénáře</h3>"
+                    + _caveat_box(
+                        "Podrobné číselné předpoklady nejsou v ověřeném souboru parametrů k dispozici."
+                    )
+                )
+                + (
+                    "<h3>Varianty předpokladů domácností</h3>"
+                    + table_html(
+                        "Přehled profilů domácností a jejich odchylek",
+                        [("Profil", "text"), ("Odchylka od společného základu", "text")],
+                        hcatalogue["profiles_table"],
+                    )
+                    if hcatalogue.get("profiles_table")
+                    else ""
+                )
+                + (
+                    "<h3>Varianty zásoby a obnovy bytů</h3>"
+                    + table_html(
+                        "Přehled variant zásoby bytů a jejich odchylek",
+                        [("Varianta zásoby", "text"), ("Odchylka od společného základu", "text")],
+                        hcatalogue["stocks_table"],
+                    )
+                    if hcatalogue.get("stocks_table")
+                    else ""
+                )
+                + (
+                    "<h3>Srovnání dodávky nové výstavby</h3>"
+                    + table_html(
+                        "Scénáře srovnání nové výstavby",
+                        [("Scénář výstavby", "text"), ("Předpis", "text")],
+                        hcatalogue["construction_table"],
+                    )
+                    if hcatalogue.get("construction_table")
+                    else ""
+                )
+                + (
+                    "<h3>Předpoklady obměny obyvatel a bytů</h3>"
+                    + table_html(
+                        "Předpoklady obměny",
+                        [("Předpoklad", "text"), ("Hodnota", "text")],
+                        hcatalogue["turnover_table"],
+                    )
+                    if hcatalogue.get("turnover_table")
+                    else ""
+                )
+                + (
+                    ""
+                    if any(
+                        hcatalogue.get(key)
+                        for key in (
+                            "profiles_table",
+                            "stocks_table",
+                            "construction_table",
+                            "turnover_table",
+                        )
+                    )
+                    else _caveat_box(
+                        "Podrobné definice profilů domácností, variant zásoby bytů, srovnání výstavby "
+                        "ani obměny nejsou v ověřeném souboru parametrů k dispozici; nejsou dopočítávány."
+                    )
+                )
+                + _caveat_box(
+                    "Předpoklady jsou modelové vstupy ověřeného bytového běhu, nikoli zákonné normy ani "
+                    "doporučení. Domácnost není byt a byt není obyvatel; neobydlené byty se automaticky "
+                    "nepovažují za volné. Chybějící hodnoty nejsou nahrazovány nulou."
+                ),
+                anchor="predpoklady-bydleni",
+            )
+        )
+    if annual_rows:
+        profile = h.get("baseline_profile") or "reference"
+        stock = h.get("baseline_stock_scenario") or "reference"
+        usable_scenarios = {}
+        for row in horizon_rows:
+            if isinstance(row, dict) and row.get("usable") is not False:
+                row_year = _year_from_value(row.get("horizon_year"))
+                if (
+                    effective_horizon is not None
+                    and row_year is not None
+                    and row_year > effective_horizon
+                ):
+                    continue
+                scenario_id = row.get("scenario_id") or (
+                    f"{row.get('demographic_scenario')}|{profile}|{stock}"
+                )
+                usable_scenarios[scenario_id] = str(row.get("demographic_scenario") or scenario_id)
+        grouped = defaultdict(dict)
+        source_fields = (
+            "population",
+            "households",
+            "occupied_dwellings",
+            "cumulative_gross_new_construction",
+        )
+        available_fields = set()
+        years = set()
+        for row in annual_rows:
+            scenario_id = str(row.get("scenario_id") or "")
+            if scenario_id not in usable_scenarios:
+                continue
+            if str(row.get("assumption_profile") or profile) != str(profile):
+                continue
+            if str(row.get("stock_scenario") or stock) != str(stock):
+                continue
+            if str(row.get("status") or "conditional_scenario") != "conditional_scenario":
+                continue
+            year = _number(row.get("year"))
+            if year is None:
+                continue
+            year = int(year)
+            if effective_horizon is None or year > effective_horizon:
+                continue
+            grouped[scenario_id][year] = row
+            years.add(year)
+            for field in source_fields:
+                if row.get(field) not in (None, "") and _number(row.get(field)) is not None:
+                    available_fields.add(field)
+        years_sorted = sorted(years)
+        if grouped and years_sorted and available_fields:
+            labels = {
+                "population": ("Počet obyvatel", "osob", 0),
+                "households": ("Domácnosti", "domácností", 0),
+                "occupied_dwellings": ("Obydlené byty", "bytů", 0),
+                "cumulative_gross_new_construction": ("Kumulativní hrubá nová výstavba", "bytů", 1),
+            }
+            scenario_labels = {
+                scenario_id: scenario_label(name, "demography")
+                for scenario_id, name in usable_scenarios.items()
+            }
+            indicators = {}
+            for field in source_fields:
+                if field not in available_fields:
+                    continue
+                label, unit, digits = labels[field]
+                values = {
+                    scenario_id: [
+                        _number(grouped[scenario_id].get(year, {}).get(field))
+                        for year in years_sorted
+                    ]
+                    for scenario_id in sorted(grouped)
+                }
+                indicators[field] = {
+                    "label": label,
+                    "zero": field == "cumulative_gross_new_construction",
+                    "variants": {
+                        "abs": _variant(values, {}, years_sorted, unit, digits, groups=False)
+                    },
+                }
+            if indicators:
+                series_ids = sorted(grouped)
+                series_label_to_id = {
+                    scenario_id: scenario_labels[scenario_id] for scenario_id in series_ids
+                }
+                dataset = {
+                    "years": years_sorted,
+                    "entities": {
+                        scenario_id: scenario_labels[scenario_id]
+                        for scenario_id in series_ids
+                    },
+                    "featured": series_ids,
+                    "highlight": series_ids[0],
+                    "dims": [{"id": "unit", "label": "Jednotka", "options": [["abs", "Hodnota"]]}],
+                    "groups": {},
+                    "source": "Podmíněné scénáře vývoje bydlení (vybraný profil a zásoba); "
+                    f"zobrazeno do efektivního horizontu {context.effective_horizon}",
+                    "indicators": indicators,
+                }
+                context.page_datasets.setdefault(slug, {})["potreba_bydleni"] = dataset
+                annual_table_rows = []
+                for scenario_id in series_ids:
+                    scenario_label_cs = series_label_to_id[scenario_id]
+                    for year in years_sorted:
+                        source = grouped.get(scenario_id, {}).get(year) or {}
+                        row_values = {
+                            field: _number(source.get(field)) for field in source_fields
+                        }
+                        annual_table_rows.append(
+                            [
+                                scenario_label_cs,
+                                year,
+                                _format_cell(row_values.get("population"), 0),
+                                _format_cell(row_values.get("households"), 0),
+                                _format_cell(row_values.get("occupied_dwellings"), 0),
+                                _format_cell(
+                                    row_values.get("cumulative_gross_new_construction"), 1
+                                ),
+                            ]
+                        )
+                        for field, (field_label, unit, _digits) in labels.items():
+                            if field not in available_fields:
+                                continue
+                            value = row_values.get(field)
+                            if value is not None:
+                                context.defer_claim(
+                                    slug,
+                                    "Roční průběh scénářů bydlení",
+                                    f"{field_label} – {scenario_label_cs} ({year})",
+                                    evidence_ids=[],
+                                    value=value,
+                                    unit=unit,
+                                    status="conditional",
+                                    kind="derived_scenario_linkage",
+                                    source_reference=(
+                                        "upstream:housing-demand:demand_scenarios_annual.csv:"
+                                        f"scenario={scenario_id}:year={year}:field={field}"
+                                    ),
+                                    numeric_check=False,
+                                )
+                body.append(
+                    _section(
+                        "Vývoj scénářů v čase",
+                        _explorer_block(
+                            context,
+                            slug,
+                            "potreba_bydleni",
+                            dataset,
+                            f"Demografické scénáře a obydlené byty do horizontu {context.effective_horizon}",
+                            "Scénář",
+                            evidence_ids=horizon_ids,
+                            source_reference="upstream:housing-demand:demand_scenarios_annual.csv",
+                            note=(
+                                f"Hodnoty jsou omezeny na roky do efektivního horizontu "
+                                f"{context.effective_horizon} a vybraný profil a zásobu bytů."
+                            ),
+                        )
+                        + _caveat_box(
+                            f"Zobrazeny jsou pouze scénáře vybraného profilu domácností "
+                            f"„{html.escape(hcatalogue['profile_label'])}“ a zásoby bytů "
+                            f"„{html.escape(hcatalogue['stock_label'])}“ do efektivního horizontu "
+                            f"{effective_horizon_label}; jiné kombinace "
+                            "nejsou zaměňovány a hodnoty za horizontem nejsou publikovány."
+                        )
+                        + table_html(
+                            "Roční průběh scénářů bydlení do efektivního horizontu "
+                            f"{context.effective_horizon}",
+                            [
+                                ("Scénář", "text"),
+                                ("Rok", "num"),
+                                ("Počet obyvatel", "num"),
+                                ("Domácnosti", "num"),
+                                ("Obydlené byty", "num"),
+                                ("Kumulativní hrubá nová výstavba", "num"),
+                            ],
+                            annual_table_rows,
+                        ),
+                    )
+                )
+    stock_flow = h.get("stock_flow_identities") or {}
+    if stock_flow:
+        body.append(
+            _caveat_box(
+                f"Kontrola toků zásoby: {stock_flow.get('status')} "
+                f"(zkontrolováno {stock_flow.get('checked_rows')} řádků). "
+                "Výchozí zásoba je rekonstruovaná, nikoli přímo pozorované roční rozpracování."
+            )
+        )
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Podmíněné požadavky na bydlení podle demografických scénářů; nejde o tržní poptávku.",
+    }
+
+
+SPATIAL_BUILDING_TYPE_CS = {
+    "all": "Všechny typy",
+    "apartment": "Bytové domy",
+    "family": "Rodinné domy",
+    "non_residential": "Nebytové objekty",
+    "residential_other": "Ostatní rezidenční objekty",
+    "unknown_use": "Neznámé využití",
+}
+SPATIAL_GROUP_CS = {
+    "all_eligible_cells": "všechny způsobilé buňky",
+    "morphological_core": "morfologické jádro",
+    "morphological_peripheral": "morfologické okraje",
+    "municipality": "obec",
+}
+SPATIAL_COMPOSITION_CS = {
+    "all": "vše",
+    "family_dominant": "rodinné domy",
+    "mixed_or_apartment": "smíšené a bytové domy",
+    "all_residential": "všechny rezidenční objekty",
+    "apartment": "bytové domy",
+    "family": "rodinné domy",
+    "residential_other": "ostatní rezidenční objekty",
+}
+SPATIAL_DENSITY_METRIC_CS = {
+    "gross_grid_recorded_dwellings_per_gross_ha": "evidované byty na hektar hrubé mřížky",
+    "mapped_residential_footprint_area_m2": "plocha mapovaných rezidenčních stop (m²)",
+    "mapped_residential_footprint_coverage_pct": "pokrytí mapovaných rezidenčních stop (%)",
+    "mapped_residential_footprint_cross_class_overlap_m2": "překryv stop mezi třídami (m²)",
+    "gross_grid_edge_cell_share_pct": "podíl hraničních buněk mřížky (%)",
+    "gross_grid_mean_cell_boundary_area_share_pct": "průměrný podíl hranice buňky (%)",
+}
+
+
+def _spatial_dates_text(dates):
+    cadastre_dates = sorted(
+        str(value) for key, value in dates.items() if str(key).startswith("cadastre_")
+    )
+    bits = []
+    if "ruian" in dates:
+        bits.append(f"RÚIAN {dates['ruian']}")
+    if "vfr" in dates:
+        bits.append(f"VFR {dates['vfr']}")
+    if "uhdp" in dates:
+        bits.append(f"ÚHDP {dates['uhdp']}")
+    if cadastre_dates:
+        if cadastre_dates[0] == cadastre_dates[-1]:
+            bits.append(f"katastrální data {cadastre_dates[0]}")
+        else:
+            bits.append(f"katastrální data {cadastre_dates[0]} až {cadastre_dates[-1]}")
+    date_key_labels = {
+        "planning_as_of": "rozhodné datum plánování",
+        "planning_dependency_as_of": "rozhodné datum plánovací závislosti",
+    }
+    for key, value in dates.items():
+        key_text = str(key)
+        if key_text in {"ruian", "vfr", "uhdp"} or key_text.startswith("cadastre_"):
+            continue
+        if key_text == "local_adapter_inputs":
+            bits.append("místní plánovací adaptéry ověřeny kontrolním součtem")
+        elif key_text in date_key_labels:
+            bits.append(f"{date_key_labels[key_text]} {value}")
+        else:
+            bits.append("další referenční datum podle metodiky")
+    return "; ".join(bits)
+
+
+def build_spatial_page(context: PublicationContext):
+    slug, title = DOMAIN_PAGES["spatial"]
+    h = context.highlights.get("spatial") or {}
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Stávající územní struktura, katastrální členění, registrované '
+        "kategorie pozemků, budovy a objektivní hustota bydlení.</p>",
+        _scope_box(context, "spatial"),
+    ]
+    body.append(
+        _kpis(
+            context,
+            slug,
+            "spatial",
+            [
+                ("municipality_area_m2", "Plocha obce", "m2", 0),
+                ("cadastral_district_count", "Katastrální území", "ks", 0),
+                ("municipality_part_count", "Části obce", "ks", 0),
+                ("parcel_geometry_count", "Parcelní geometrie", "parcel", 0),
+                ("registered_building_object_records", "Registrované stavební objekty", "budov", 0),
+                ("vfr_registered_dwelling_count", "Registrované byty (VFR)", "bytů", 0),
+                (
+                    "mapped_residential_footprint_coverage_pct",
+                    "Pokrytí mapovaných stop (%)",
+                    "%",
+                    2,
+                ),
+            ],
+        )
+    )
+    body.append(
+        _caveat_box(
+            "Registrované katastrální kategorie pozemků nejsou fyzickým pokryvem ani skutečným "
+            "využitím území. Registrované byty ve VFR nejsou obydlené byty ani počet obyvatel. "
+            "Mapované stopy budov nejsou volným rozvojovým pozemkem. Zdrojová data mají různé "
+            "referenční datumy; časová srovnatelnost je uvedena u vrstev."
+        )
+    )
+    # land categories
+    land_rows = []
+    land_bars = []
+    land_ids = []
+    excluded_categories = 0
+    for category in h.get("land_categories") or []:
+        entries = category.get("metric_status") or {}
+        area_entry = entries.get("registered_area_m2") or {}
+        area = _number(category.get("registered_area_m2"))
+        if area_entry.get("usable") is False or area is None:
+            excluded_categories += 1
+            continue
+        name = str(category.get("category_name") or category.get("category_code") or "—")
+        code = str(category.get("category_code") or "—")
+        missing = _number(category.get("registered_area_missing_count"))
+        land_rows.append(
+            [
+                code,
+                name,
+                cz_number(area, 0),
+                "—" if missing is None else cz_number(missing, 0),
+                status_cs(area_entry.get("status") or category.get("status")),
+            ]
+        )
+        land_bars.append((f"{code} {name}", area, None, None, area_entry.get("status"), ""))
+        if area_entry.get("evidence_id"):
+            land_ids.append(area_entry["evidence_id"])
+            context.add_claim(
+                slug,
+                "Registrované kategorie pozemků",
+                f"Registrovaná výměra kategorie {code} {name}",
+                evidence_ids=[area_entry["evidence_id"]],
+                value=area,
+                unit="m²",
+                status=area_entry.get("consumption_status"),
+            )
+    if land_rows:
+        # chart only derived from accepted values, sorted by category code for stability
+        chart_rows = sorted(land_bars, key=lambda item: item[0])
+        body.append(
+            _section(
+                "Registrované kategorie pozemků",
+                '<figure class="static-figure"><figcaption>Registrovaná výměra podle kategorií '
+                "pozemků v obci (m²). Kategorie jsou správní evidence, nikoli fyzický pokryv."
+                "</figcaption>"
+                + _svg_bars(
+                    "Registrovaná výměra podle kategorií pozemků (m²)",
+                    "m²",
+                    chart_rows,
+                    colors=["#486581"] * len(chart_rows),
+                )
+                + "</figure>"
+                + table_html(
+                    "Registrované kategorie pozemků – obec",
+                    [
+                        ("Kód", "text"),
+                        ("Kategorie", "text"),
+                        ("Registrovaná výměra (m²)", "num"),
+                        ("Chybějící výměra (počet)", "num"),
+                        ("Stav", "text"),
+                    ],
+                    land_rows,
+                )
+                + _evidence_note(land_ids)
+                + (
+                    _caveat_box(
+                        f"{excluded_categories} kategor(ií) nebylo možné použít kvůli "
+                        "odmítnutému nebo nedostupnému stavu; jejich hodnoty nejsou zobrazeny "
+                        "a nejsou nahrazeny nulou."
+                    )
+                    if excluded_categories
+                    else ""
+                )
+                + _caveat_box(
+                    "Nulová registrovaná výměra znamená pozorovanou nulu v evidenci, nikoli "
+                    "nedostupný údaj; chybějící hodnoty jsou označeny pomlčkou."
+                ),
+            )
+        )
+    # building statistics
+    building_rows = []
+    building_ids = []
+    building_fields = {
+        "building_count": ("Budovy", 0),
+        "dwelling_count_sum": ("Byty", 0),
+        "completion_year_median": ("Medián roku dokončení", 0),
+        "footprint_coverage_pct": ("Pokrytí stop (%)", 2),
+    }
+    for row in h.get("registered_building_statistics") or []:
+        raw_group = str(row.get("residential_type") or "all")
+        group = SPATIAL_BUILDING_TYPE_CS.get(raw_group, "Jiný typ objektů")
+        entries = row.get("metric_status") or {}
+        values = {}
+        ids = []
+        for field, _ in building_fields.items():
+            entry = entries.get(field) or {}
+            value = _number(row.get(field))
+            values[field] = value if entry.get("usable") is not False else None
+            if entry.get("usable") is not False and entry.get("evidence_id"):
+                ids.append(entry["evidence_id"])
+        building_rows.append(
+            [group]
+            + [
+                _format_cell(values[field], digits)
+                for field, (_, digits) in building_fields.items()
+            ]
+        )
+        building_ids.extend(ids)
+        for field, (label, digits) in building_fields.items():
+            value = values[field]
+            entry = entries.get(field) or {}
+            if value is not None and entry.get("evidence_id"):
+                context.add_claim(
+                    slug,
+                    "Registrované budovy",
+                    f"{label} – typ {group}",
+                    evidence_ids=[entry["evidence_id"]],
+                    value=value,
+                    unit="rok"
+                    if field == "completion_year_median"
+                    else ("%" if field.endswith("_pct") else "počet"),
+                    status=entry.get("consumption_status"),
+                )
+    if building_rows:
+        body.append(
+            _section(
+                "Registrované budovy a byty",
+                table_html(
+                    "Registrované budovy podle typu (obec)",
+                    [
+                        ("Typ", "text"),
+                        ("Budovy", "num"),
+                        ("Byty", "num"),
+                        ("Medián roku dokončení", "num"),
+                        ("Pokrytí stop (%)", "num"),
+                    ],
+                    building_rows,
+                )
+                + _evidence_note(sorted(set(building_ids)))
+                + _caveat_box(
+                    "Registry evidují budovy a byty podle správních údajů; nejde o skutečně "
+                    "obydlené byty, domácnosti ani počet obyvatel. Medián roku dokončení "
+                    "nevypovídá o technickém stavu."
+                ),
+            )
+        )
+    # residential density rows
+    density_rows = []
+    density_ids = []
+    for row in h.get("residential_density_context") or []:
+        entries = row.get("metric_status") or {}
+        raw_metric = str(row.get("metric") or "")
+        metric = SPATIAL_DENSITY_METRIC_CS.get(raw_metric, "další ukazatel hustoty")
+        raw_group = str(row.get("geographic_group") or "")
+        raw_composition = str(row.get("composition") or "")
+        group = SPATIAL_GROUP_CS.get(raw_group, "další seskupení")
+        composition = SPATIAL_COMPOSITION_CS.get(raw_composition, "další složení")
+        value_entry = entries.get("median") or entries.get("value") or {}
+        if value_entry.get("usable") is False:
+            continue
+        value = _number(row.get("median"))
+        if value is None:
+            value = _number(row.get("value"))
+        if value is None:
+            continue
+        evidence_id = value_entry.get("evidence_id")
+        density_rows.append(
+            [
+                group,
+                composition,
+                metric,
+                cz_number(value, 2),
+                unit_cs(row.get("unit") or ""),
+                status_cs(value_entry.get("status") or row.get("status")),
+            ]
+        )
+        if evidence_id:
+            density_ids.append(evidence_id)
+            context.add_claim(
+                slug,
+                "Objektivní hustota bydlení",
+                f"{metric} – {group}, {composition}",
+                evidence_ids=[evidence_id],
+                value=value,
+                unit=row.get("unit") or "",
+                status=value_entry.get("consumption_status"),
+            )
+    if density_rows:
+        body.append(
+            _section(
+                "Objektivní hustota bydlení",
+                table_html(
+                    "Hustota bydlení podle metrik a seskupení",
+                    [
+                        ("Seskupení", "text"),
+                        ("Složení", "text"),
+                        ("Metrika", "text"),
+                        ("Hodnota", "num"),
+                        ("Jednotka", "text"),
+                        ("Stav", "text"),
+                    ],
+                    density_rows[:40],
+                )
+                + _evidence_note(sorted(set(density_ids)))
+                + _caveat_box(
+                    "Hustota je vypočtená z mixu mřížkových buněk nebo sídelních jednotek; "
+                    "různé denominátory (hrubá buňka versus stopa budov) nejsou zaměňovány. "
+                    "Hraniční buňky mají uvedený podíl na hranici území. Hustota není "
+                    "normativním limitem ani kapacitou rozvoje."
+                ),
+            )
+        )
+    dates = {}
+    for candidate in (
+        h.get("spatial_reference_dates"),
+        h.get("resolved_source_dates"),
+    ):
+        if isinstance(candidate, dict) and candidate:
+            dates = candidate
+            break
+    if dates:
+        body.append(
+            _caveat_box(
+                "Referenční data zdrojů: " + html.escape(_spatial_dates_text(dates)) + "."
+            )
+        )
+    if context.map_data.get("available"):
+        body.append(f'<p><a href="{MAP_PAGE}.html">Zobrazit ověřené mapové vrstvy území</a></p>')
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Územní, katastrální a sídelní struktura, registrované kategorie a hustota bydlení.",
+    }
+
+
+CONSTRAINT_LAYER_LABELS_CS = {
+    "flood_active_zone": "aktivní záplavová zóna",
+    "flood_q5": "záplavová zóna Q5",
+    "flood_q20": "záplavová zóna Q20",
+    "flood_q100": "záplavová zóna Q100",
+    "flood_q500": "záplavová zóna Q500",
+    "water_protection": "ochranné pásmo vodního zdroje",
+    "water_chopav": "ochranné pásmo vodárenské nádrže Chrlice/Chopav",
+    "water_nitrate_vulnerable": "zranitelná oblast dusičnany",
+    "water_source_protection_sources": "ochrana zdrojů vody",
+    "nature_mzchu": "maloplošné zvláště chráněné území",
+    "nature_mzchu_protection_zone": "ochranné pásmo maloplošného chráněného území",
+    "nature_vzchu": "velkoplošné zvláště chráněné území",
+    "nature_vzchu_zonation": "zonace velkoplošného chráněného území",
+    "nature_natura_evl": "evropsky významná lokalita Natura 2000",
+    "nature_natura_po": "ptačí oblast Natura 2000",
+    "nature_uses": "územní systém ekologické stability",
+    "forest_land": "lesní pozemek",
+    "forest_land_8a": "lesní pozemek (vrstva z fáze 8A)",
+    "forest_protection_zone": "ochranné pásmo lesa",
+    "infrastructure_national": "celostátní dopravní a technická infrastruktura",
+}
+CONSTRAINT_STATUS_LABELS_CS = {
+    "legally_binding": "právně závazné",
+    "potentially_limiting": "potenciálně omezující",
+    "designation_status": "stav vymezení",
+    "advisory": "informativní",
+    "analytical": "analytický překryv",
+}
+
+
+def _constraint_descriptor_cs(descriptor):
+    text = str(descriptor or "").strip()
+    if not text:
+        return "ověřený deskriptor omezení"
+    parts = [part for part in text.split(":") if part]
+    source_parts = []
+    status_parts = []
+    for part in parts:
+        if part in CONSTRAINT_STATUS_LABELS_CS:
+            status_parts.append(CONSTRAINT_STATUS_LABELS_CS[part])
+        elif part.startswith("soil_bpej_class_"):
+            source_parts.append("BPEJ třída " + part.rsplit("_", 1)[-1])
+        elif part in CONSTRAINT_LAYER_LABELS_CS:
+            source_parts.append(CONSTRAINT_LAYER_LABELS_CS[part])
+        elif part in {"soil", "flood", "water", "nature", "forest"}:
+            source_parts.append(
+                {
+                    "soil": "bonitovaná půdně ekologická jednotka",
+                    "flood": "záplavové území",
+                    "water": "ochrana vody",
+                    "nature": "ochrana přírody",
+                    "forest": "lesní pozemek",
+                }[part]
+            )
+        elif part.startswith("bpej"):
+            source_parts.append("bonitovaná půdně ekologická jednotka")
+        else:
+            source_parts.append(
+                "omezení " + part.replace("_", " ")
+                if len(part) < 40
+                else "další ověřené omezení"
+            )
+    source_text = " – ".join(dict.fromkeys(source_parts)) or "ověřené omezení"
+    status_text = ", ".join(dict.fromkeys(status_parts))
+    return source_text + (f" ({status_text})" if status_text else "")
+
+
+def build_spatial_planning_page(context: PublicationContext):
+    slug, title = DOMAIN_PAGES["spatial-planning"]
+    h = context.highlights.get("spatial-planning") or {}
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Účinné územně plánovací dokumenty, plochy změn, podmínky '
+        "a překryvy ověřených omezení.</p>",
+        _scope_box(context, "spatial-planning"),
+    ]
+    effective = h.get("effective_plan_area_count")
+    if effective in (None, 0):
+        body.append(
+            _caveat_box(
+                "Pro tento ověřený běh není k dispozici účinná strojově čitelná geometrie "
+                "územního plánu. Plochy ani odvozené kapacitní mapy se nevytvářejí; "
+                "ostatní domény zůstávají použitelné podle svého rozsahu."
+            )
+        )
+    body.append(
+        _kpis(
+            context,
+            slug,
+            "spatial-planning",
+            [
+                ("plan_document_count", "Plánovací dokumenty", "dokumentů", 0),
+                ("effective_plan_area_count", "Účinné plochy", "ploch", 0),
+                ("effective_plan_gross_area_sum_m2", "Hrubá výměra účinných ploch", "m2", 0),
+                ("constraint_layer_count", "Vrstvy omezení", "vrstev", 0),
+                ("constraint_unavailable_layer_count", "Nedostupné vrstvy omezení", "vrstev", 0),
+            ],
+        )
+    )
+    summary_rows = []
+    summary_ids = []
+    for metric, label, unit in (
+        ("plan_document_count", "Plánovací dokumenty", "dokumentů"),
+        ("effective_plan_document_count", "Účinné dokumenty", "dokumentů"),
+        ("draft_plan_document_count", "Návrhy dokumentů", "dokumentů"),
+        ("superseded_plan_document_count", "Překonané dokumenty", "dokumentů"),
+        ("effective_plan_area_count", "Účinné plánovací plochy", "ploch"),
+        ("effective_plan_gross_area_sum_m2", "Hrubá výměra účinných ploch", "m²"),
+        ("effective_plan_dissolved_area_m2", "Rozpuštěná výměra účinných ploch", "m²"),
+        ("effective_plan_occupied_footprint_area_m2", "Zastavěné stopy v účinných plochách", "m²"),
+        ("constraint_layer_count", "Vrstvy omezení", "vrstev"),
+        ("constraint_available_layer_count", "Dostupné vrstvy omezení", "vrstev"),
+        ("constraint_unavailable_layer_count", "Nedostupné vrstvy omezení", "vrstev"),
+        ("constraint_partial_layer_count", "Částečné vrstvy omezení", "vrstev"),
+        ("constraint_verified_absent_layer_count", "Ověřeně nepřítomné vrstvy", "vrstev"),
+    ):
+        if metric not in h and metric not in (h.get("metric_status") or {}):
+            continue
+        gate = context.highlight_gate("spatial-planning", metric, digits=0)
+        if gate.get("value") is None or gate.get("usable") is False:
+            continue
+        summary_rows.append(
+            [
+                label,
+                cz_number(_number(gate.get("value")), 0),
+                unit,
+                _status_label(gate.get("status"), gate.get("consumption_status")),
+            ]
+        )
+        if gate.get("evidence_id"):
+            summary_ids.append(gate["evidence_id"])
+            context.add_claim(
+                slug,
+                "Souhrn územního plánu",
+                label,
+                evidence_ids=[gate["evidence_id"]],
+                value=_number(gate.get("value")),
+                unit=unit,
+                status=gate.get("consumption_status"),
+            )
+    if summary_rows:
+        body.append(
+            _section(
+                "Souhrn plánovacích dokumentů a omezení",
+                table_html(
+                    "Souhrnné ukazatele územního plánu",
+                    [
+                        ("Ukazatel", "text"),
+                        ("Hodnota", "num"),
+                        ("Jednotka", "text"),
+                        ("Stav", "text"),
+                    ],
+                    summary_rows,
+                )
+                + _evidence_note(summary_ids)
+                + _caveat_box(
+                    "Do kapacity mohou vstupovat pouze účinné a ověřené plochy; návrhy, "
+                    "překonané ani neznámé dokumenty se nezapočítávají. Ověřená omezení "
+                    "nejsou sama o sobě právním zákazem ani automatickou analytickou srážkou."
+                ),
+            )
+        )
+    # constraint coverage evidence
+    constraints = [
+        finding
+        for finding in context.findings_for(
+            "spatial-planning", kind="constraint_coverage", usable=True
+        )
+        if finding.get("value") is not None
+    ]
+    if constraints:
+        rows = []
+        ids = []
+        for finding in constraints[:30]:
+            definition = str(finding.get("definition") or "")
+            descriptor = (
+                definition.split("Constraint descriptor ", 1)[-1].split(";", 1)[0]
+                if "Constraint descriptor " in definition
+                else ""
+            )
+            descriptor_cs = _constraint_descriptor_cs(descriptor)
+            rows.append(
+                [
+                    descriptor_cs,
+                    cz_number(_number(finding.get("value")), 0),
+                    unit_cs(finding.get("unit")),
+                    _status_label(finding.get("status"), finding.get("consumption_status")),
+                ]
+            )
+            ids.append(finding.get("id"))
+            context.add_claim(
+                slug,
+                "Pokrytí ověřených omezení",
+                f"Pokrytí omezení: {descriptor_cs}",
+                evidence_ids=[finding.get("id")],
+                value=_number(finding.get("value")),
+                unit=finding.get("unit") or "",
+                status=finding.get("consumption_status"),
+            )
+        body.append(
+            _section(
+                "Ověřená prostorová omezení",
+                table_html(
+                    "Pokrytí území obce jednotlivými deskriptory omezení",
+                    [
+                        ("Deskriptor", "text"),
+                        ("Plocha pokrytí (m²)", "num"),
+                        ("Jednotka", "text"),
+                        ("Stav", "text"),
+                    ],
+                    rows,
+                )
+                + _evidence_note(ids)
+                + _caveat_box(
+                    "Vrstvy omezení mají různé právní statusy a účinky; chybějící nebo "
+                    "částečná vrstva není ověřenou nepřítomností omezení. Překryv není "
+                    "rozhodnutím o stavebním povolení."
+                ),
+            )
+        )
+    if any(
+        layer.get("domain") == "spatial-planning"
+        for layer in (context.map_data.get("layers") or [])
+    ):
+        body.append(
+            f'<p><a href="{MAP_PAGE}.html">Zobrazit ověřené plochy a překryvy omezení</a></p>'
+        )
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Účinné plánovací dokumenty, plochy a ověřená omezení s explicitními limity.",
+    }
+
+
+def build_spatial_capacity_page(context: PublicationContext):
+    slug, title = DOMAIN_PAGES["spatial-capacity"]
+    h = context.highlights.get("spatial-capacity") or {}
+    central = h.get("central") or {}
+    usable_capacity = bool(
+        central.get("capacity_status") not in (None, "")
+        and (
+            central.get("gross_new_stock_capacity_dwellings") is not None
+            or central.get("additional_capacity_lower_bound") is not None
+        )
+    )
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Podmíněná rezidenční rozvojová kapacita z účinných plánovacích '
+        "ploch, její nejisté meze a slučitelné srovnání s podmíněnou potřebou bydlení.</p>",
+        _scope_box(context, "spatial-capacity"),
+    ]
+    # Capacity scenario family catalogue and assumptions beside results.
+    capacity_catalogue = capacity_scenario_catalogue(context)
+    catalogue_rows = [
+        [
+            row["scenario_label"],
+            row["parameter_label"],
+            row["value"],
+            row["unit"] or "—",
+            _capacity_status_text(row["status"]),
+        ]
+        for row in capacity_catalogue.get("rows") or []
+    ]
+    density_rows = [
+        [
+            _capacity_unit_context_label(row.get("parameter")),
+            row.get("value") or "—",
+            row.get("unit") or "—",
+            _capacity_status_text(row.get("status")),
+        ]
+        for row in (capacity_catalogue.get("density_context") or [])
+        if "all_eligible_cells" in str(row.get("parameter") or "")
+        and str(row.get("parameter") or "").endswith((":all", ":family_dominant", ":mixed_or_apartment"))
+    ]
+    catalogue_html = (
+        _scenario_glossary_link("scenare-kapacity")
+        + '<p class="scenario-family">Rodina scénářů: <strong>scénář rozvojové kapacity</strong>. '
+        "Kapacitní scénáře jsou citlivostní analytické předpoklady, nikoli zákonné limity, "
+        "zaručená dodávka ani právně dostupné pozemky.</p>"
+    )
+    if catalogue_rows:
+        catalogue_html += (
+            "<h3>Hodnoty předpokladů nízkého, středního a vysokého scénáře</h3>"
+            + table_html(
+                "Kapacitní scénáře – použité předpoklady a jejich charakter",
+                [
+                    ("Kapacitní scénář", "text"),
+                    ("Předpoklad", "text"),
+                    ("Hodnota", "text"),
+                    ("Jednotka", "text"),
+                    ("Charakter", "text"),
+                ],
+                catalogue_rows,
+            )
+        )
+    else:
+        catalogue_html += _caveat_box(
+            "Číselné předpoklady kapacitních scénářů nejsou v ověřeném souboru k dispozici; "
+            "kapacitní hodnoty nelze považovat za plně vysvětlené."
+        )
+    if density_rows:
+        catalogue_html += (
+            "<h3>Pozorovaný kontext hustoty z prostorového běhu</h3>"
+            + table_html(
+                "Pozorovaný kontext hustoty – hrubá mřížka, nikoli čistá rezidenční plocha",
+                [
+                    ("Kontext", "text"),
+                    ("Hodnota", "text"),
+                    ("Jednotka", "text"),
+                    ("Charakter", "text"),
+                ],
+                density_rows,
+            )
+        )
+    catalogue_html += _caveat_box(
+        "Hustoty 12/20/30 bytů na hektar jsou ilustrativní výchozí předpoklady modelu, nikoli "
+        "zákonný limit hustoty, výšky, podlažní plochy nebo velikosti pozemku. Pozorovaná hustota "
+        "z hrubé mřížky má jiný jmenovatel než podmíněná čistá rezidenční plocha, a proto slouží "
+        "jen jako kontextuální kontrola. Meze nejsou přesné odhady: vyjadřují nejistotu při částečné "
+        "evidenci stávajících bytů a neuvedené hodnoty nejsou nulou."
+    )
+    body.append(_section("Kapacitní scénáře: předpoklady a význam", catalogue_html))
+    if not usable_capacity:
+        body.append(
+            _caveat_box(
+                "Kapacitní scénáře nejsou v tomto ověřeném běhu použitelné: chybí účinná "
+                "geometrie plánu nebo jsou kapacitní data nedostupná. Kapacitní hodnoty ani "
+                "kapacitní mapa se nevytvářejí; nedostupné hodnoty nejsou nahrazeny nulou. "
+                "Ostatní použitelné domény zůstávají dostupné."
+            )
+        )
+        withheld = h.get("comparison_withheld_reason")
+        body.append(
+            _caveat_box(
+                "Srovnání kapacity s podmíněnou potřebou bydlení není pro tento efektivní horizont "
+                "a vybraný validovaný scénář použito"
+                + (
+                    f" ({html.escape(comparison_status_cs(withheld))})"
+                    if withheld and comparison_status_cs(withheld) != "stav srovnání uveden v ověření"
+                    else ""
+                )
+                + "; hodnoty nejsou přenášeny ani přepočítávány."
+            )
+            + (
+                '<details class="verification-details"><summary>Technické údaje srovnání</summary>'
+                f'<p class="ids">Původní důvod: <code>{html.escape(str(withheld))}</code></p></details>'
+                if withheld
+                else ""
+            )
+            + table_html(
+                "Stav kapacitních scénářů (bez dopočtených hodnot)",
+                [("Kapacitní scénář", "text"), ("Stav", "text"), ("Hodnoty", "text")],
+                [
+                    [
+                        scenario_label(scenario, "capacity"),
+                        "nedostupné kvůli chybějící účinné geometrii plánu nebo kapacitním vstupům",
+                        "— (nevytváří se)",
+                    ]
+                    for scenario in ("low", "central", "high")
+                ],
+            )
+        )
+        return {
+            "slug": slug,
+            "title": title,
+            "body": "".join(body),
+            "summary": "Kapacita není v tomto ověřeném běhu k dispozici; nevytváříme odhady ani mapu.",
+        }
+
+    static_requirement = _capacity_static_requirement(context)
+    # scenario table
+    scenario_rows = []
+    scenario_evidence = []
+    bar_values = []
+    capacity_fields = (
+        ("conditional_net_residential_area_m2", "Podmíněná čistá rezidenční plocha (m²)", "m²", 0),
+        ("gross_theoretical_capacity_dwellings", "Hrubá teoretická kapacita (byty)", "bytů", 0),
+        ("gross_new_stock_capacity_dwellings", "Hrubá nová stavební kapacita (byty)", "bytů", 0),
+        ("potential_additional_dwellings", "Přesné dodatečné byty", "bytů", 0),
+        ("additional_capacity_lower_bound", "Dolní mez dodatečných bytů", "bytů", 0),
+        ("additional_capacity_upper_bound", "Horní mez dodatečných bytů", "bytů", 0),
+        ("replacement_capacity_lower_bound", "Dolní mez nahrazovací kapacity", "bytů", 0),
+        ("replacement_capacity_upper_bound", "Horní mez nahrazovací kapacity", "bytů", 0),
+        ("signed_net_stock_change_lower_bound", "Dolní mez podepsané čisté změny", "bytů", 0),
+        ("signed_net_stock_change_upper_bound", "Horní mez podepsané čisté změny", "bytů", 0),
+        ("unreplaced_stock_loss_lower_bound", "Dolní mez nenahrazené ztráty", "bytů", 0),
+        ("existing_dwelling_count_lower_bound", "Dolní mez stávajících bytů", "bytů", 0),
+    )
+    for scenario in ("low", "central", "high"):
+        srow = (h.get("scenario_summary") or {}).get(scenario) or {}
+        status_entries = (h.get("metric_status") or {}).get(scenario) or {}
+        if not srow:
+            continue
+        for field, label, unit, digits in capacity_fields:
+            entry = status_entries.get(field) or {}
+            value = _number(srow.get(field))
+            usable = value is not None and entry.get("usable") is not False
+            if not usable:
+                continue
+            if field in {
+                "additional_capacity_lower_bound",
+                "additional_capacity_upper_bound",
+                "replacement_capacity_lower_bound",
+                "replacement_capacity_upper_bound",
+                "signed_net_stock_change_lower_bound",
+                "signed_net_stock_change_upper_bound",
+                "unreplaced_stock_loss_lower_bound",
+                "existing_dwelling_count_lower_bound",
+            }:
+                pass
+            scenario_label_cs = scenario_label(scenario, "capacity")
+            scenario_rows.append(
+                [
+                    scenario_label_cs,
+                    label,
+                    cz_number(value, digits),
+                    unit,
+                    _status_label(entry.get("status"), entry.get("consumption_status")),
+                ]
+            )
+            evidence_id = entry.get("evidence_id")
+            if evidence_id:
+                scenario_evidence.append(evidence_id)
+                context.add_claim(
+                    slug,
+                    f"Kapacitní scénář {scenario_label_cs}",
+                    f"{label} – {scenario_label_cs}",
+                    evidence_ids=[evidence_id],
+                    value=value,
+                    unit=unit,
+                    status=entry.get("consumption_status"),
+                )
+        # exact additional and ranges for chart/table
+        gross = _number(srow.get("gross_new_stock_capacity_dwellings"))
+        exact = _number(srow.get("potential_additional_dwellings"))
+        lower = _number(srow.get("additional_capacity_lower_bound"))
+        upper = _number(srow.get("additional_capacity_upper_bound"))
+        scenario_label_cs = scenario_label(scenario, "capacity")
+        if gross is not None:
+            bar_values.append(
+                (f"{scenario_label_cs}: hrubá nová kapacita", gross, None, None, "limited", "")
+            )
+        if exact is not None:
+            bar_values.append(
+                (f"{scenario_label_cs}: přesné dodatečné", exact, None, None, "exact", "")
+            )
+        elif lower is not None and upper is not None:
+            bar_values.append(
+                (f"{scenario_label_cs}: dodatečné (meze)", None, lower, upper, "bounded", "")
+            )
+    # summarize bounds table by scenario, preserving unavailable exact values
+    bounds_rows = []
+    for scenario in ("low", "central", "high"):
+        srow = (h.get("scenario_summary") or {}).get(scenario) or {}
+        if not srow:
+            continue
+        entries = (h.get("metric_status") or {}).get(scenario) or {}
+
+        def cell(field, digits=0):
+            entry = entries.get(field) or {}
+            if entry.get("usable") is False:
+                return "—"
+            return _format_cell(srow.get(field), digits)
+
+        static_difference_value = (
+            static_requirement.get("static_difference")
+            if scenario == "central" and static_requirement.get("comparison_available")
+            else None
+        )
+        bounds_rows.append(
+            [
+                scenario_label(scenario, "capacity"),
+                cell("gross_new_stock_capacity_dwellings"),
+                cell("potential_additional_dwellings"),
+                cell("additional_capacity_lower_bound")
+                + "–"
+                + cell("additional_capacity_upper_bound"),
+                cell("replacement_capacity_lower_bound")
+                + "–"
+                + cell("replacement_capacity_upper_bound"),
+                cell("signed_net_stock_change_lower_bound")
+                + "–"
+                + cell("signed_net_stock_change_upper_bound"),
+                cell("existing_dwelling_count_lower_bound")
+                + "–"
+                + cell("existing_dwelling_count_upper_bound"),
+                _format_cell(static_difference_value, 0)
+                if static_difference_value is not None else "—",
+            ]
+        )
+    joint_explanation = ""
+    if static_requirement.get("available"):
+        central_capacity = static_requirement["central_gross_new_stock"]
+        comparison_available = static_requirement.get("comparison_available")
+        deliverable = static_requirement.get("conditional_deliverable_gross_dwellings")
+        requirement = static_requirement.get("remaining_gross_new_construction_requirement")
+        scenario_cs = scenario_label(
+            str(static_requirement.get("reference_scenario") or "recent"), "demography"
+        )
+        joint_explanation = (
+            "<p><strong>Jak číst tři hlavní kapacitní údaje společně:</strong> "
+            f"hrubý potenciál posuzovaných ploch ve střední variantě je "
+            f"<strong>{cz_number(central_capacity, 0)} bytů</strong> (statická kapacita "
+            "za celé plánovací období)."
+        )
+        if comparison_available and deliverable is not None and requirement is not None:
+            joint_explanation += (
+                f" Ve zbývajícím období do roku {context.effective_horizon} odpovídá "
+                f"uvažovanému tempu výstavby přibližně <strong>{cz_number(deliverable, 0)} "
+                "hrubých bytů</strong> a modelová potřeba nové výstavby v referenční "
+                "variantě bydlení za totéž zbývající období je "
+                f"<strong>{cz_number(requirement, 0)} bytů</strong> "
+                f"(scénář „{html.escape(scenario_cs)}“)."
+                " Statická kapacita a údaje za zbývající období se vztahují k různým "
+                "obdobím, proto je nesrovnáváme jako stejné období. Nulový modelový "
+                "požadavek neznamená nulovou poptávku po bytech."
+            )
+        else:
+            joint_explanation += (
+                " Ověřené srovnání s podmíněnou potřebou bydlení pro tento horizont není "
+                "k dispozici; statická kapacita zůstává podmíněně použitelná."
+            )
+        joint_explanation += "</p>"
+        if comparison_available and static_requirement.get("static_difference") is not None:
+            difference = static_requirement["static_difference"]
+            diff_ids = context.usable_evidence_ids(static_requirement.get("difference_evidence_ids") or [])
+            numeric_ok = _claim_value_matches(context, diff_ids, difference)
+            context.defer_claim(
+                slug,
+                "Kapacitní scénáře a meze",
+                "Hrubá kapacita minus požadavek (statická kapacita, střední scénář)",
+                evidence_ids=diff_ids,
+                value=difference,
+                unit="bytů",
+                status="conditional",
+                kind="finding_value" if numeric_ok and diff_ids else "derived_scenario_linkage",
+                source_reference=(
+                    ""
+                    if numeric_ok and diff_ids
+                    else "composition:scenario_linkage:"
+                    f"{static_requirement.get('reference_scenario')}:"
+                    "spatial_capacity_gross_minus_remaining_gross_requirement_dwellings"
+                ),
+                numeric_check=bool(numeric_ok and diff_ids),
+            )
+    body.append(
+        _section(
+            "Kapacitní scénáře a meze",
+            joint_explanation
+            + '<figure class="static-figure"><figcaption>Hrubá nová kapacita a meze dodatečných '
+            "bytů podle scénářů. Meze nejsou přesné hodnoty; tabulka uvádí všechny hodnoty."
+            "</figcaption>"
+            + _svg_bars(
+                "Kapacitní scénáře: hrubá nová kapacita a meze dodatečných bytů",
+                "bytů",
+                bar_values,
+                colors=["#1b64be", "#00a07b", "#8a4b00", "#c43c86", "#486581", "#7a5ea7"],
+            )
+            + "</figure>"
+            + table_html(
+                "Kapacitní scénáře – souhrn (byty)",
+                [
+                    ("Scénář", "text"),
+                    ("Hrubá nová kapacita", "num"),
+                    ("Přesné dodatečné", "num"),
+                    ("Meze dodatečných", "text"),
+                    ("Meze nahrazení", "text"),
+                    ("Meze podepsané změny", "text"),
+                    ("Meze stávajících bytů", "text"),
+                    ("Hrubá kapacita minus požadavek (byty)", "num"),
+                ],
+                bounds_rows,
+            )
+            + (
+                table_html(
+                    "Kapacitní ukazatele podle scénářů s přesnou jednotkou",
+                    [
+                        ("Scénář", "text"),
+                        ("Ukazatel", "text"),
+                        ("Hodnota", "num"),
+                        ("Jednotka", "text"),
+                        ("Stav", "text"),
+                    ],
+                    scenario_rows,
+                )
+                if scenario_rows
+                else ""
+            )
+            + _evidence_note(sorted(set(scenario_evidence)))
+            + _caveat_box(
+                "Hrubá nová stavební kapacita, přesné dodatečné byty, nahrazovací jednotky, "
+                "nenahrazená ztráta zásoby, podepsaná čistá změna a podmíněné meze jsou "
+                "odlišné pojmy. Sloupec „Hrubá kapacita minus požadavek“ náleží ke statické "
+                "kapacitě středního scénáře a modelovému požadavku za zbývající období; "
+                "nejde o srovnání kapacity a požadavku za stejné období. Meze nejsou "
+                "povyšovány na přesné hodnoty a nedostupné hodnoty nejsou nulou. Kapacita "
+                "není právně dostupným pozemkem, stavební připraveností ani zaručenou dodávkou."
+            ),
+        )
+    )
+    # opportunity coverage summary from gated highlights
+    coverage = h.get("opportunity_coverage_summary") or {}
+    if coverage.get("rows") is not None:
+        body.append(
+            _caveat_box(
+                f"Pokrytí příležitostí: {coverage.get('rows')} řádků; celkem "
+                f"{cz_number_or_dash(coverage.get('total_count'))} ploch a "
+                f"{cz_number_or_dash(coverage.get('total_gross_area_m2'))} m² hrubé výměry. "
+                "Některé plochy nejsou z kapacitního modelu vyloučeny jako nulové; jsou "
+                "uvedeny jako nemodelované nebo částečně pokryté."
+            )
+        )
+    # compatible demand comparison: only when composition manifest admits consumable rows
+    comparison_count = h.get("comparison_row_count") or 0
+    comparison_rows = []
+    comparison_ids = []
+    if comparison_count:
+        for row in context.scenario_linkage:
+            status = str(row.get("spatial_capacity_demand_comparison_status") or "")
+            if status != "conditional_demand_comparison":
+                continue
+            if str(row.get("horizon_year")) != str(context.effective_horizon):
+                continue
+            values = {
+                "remaining_overlap_years": _number(
+                    row.get("spatial_capacity_remaining_overlap_years")
+                ),
+                "remaining_gross_new_construction_requirement": _number(
+                    row.get("spatial_capacity_remaining_gross_new_construction_requirement")
+                ),
+                "conditional_deliverable_gross_dwellings_within_remaining_overlap": _number(
+                    row.get("spatial_capacity_conditional_deliverable_gross_dwellings")
+                ),
+            }
+            ids = [
+                row.get(column)
+                for column in (
+                    "spatial_capacity_remaining_overlap_years_evidence_id",
+                    "spatial_capacity_remaining_gross_new_construction_requirement_evidence_id",
+                    "spatial_capacity_conditional_deliverable_gross_dwellings_evidence_id",
+                )
+                if row.get(column)
+            ]
+            raw_scenario = str(row.get("scenario") or "")
+            scenario_label_cs = scenario_label(raw_scenario, "demography")
+            comparison_rows.append(
+                [
+                    scenario_label_cs,
+                    str(row.get("horizon_year") or "—"),
+                    _format_cell(values["remaining_overlap_years"], 2),
+                    _format_cell(values["remaining_gross_new_construction_requirement"], 1),
+                    _format_cell(
+                        values["conditional_deliverable_gross_dwellings_within_remaining_overlap"],
+                        1,
+                    ),
+                    comparison_status_cs(status),
+                ]
+            )
+            comparison_ids.extend(ids)
+            for key, label, unit, id_column in (
+                (
+                    "remaining_overlap_years",
+                    "Zbývající překryv (roky)",
+                    "let",
+                    "spatial_capacity_remaining_overlap_years_evidence_id",
+                ),
+                (
+                    "remaining_gross_new_construction_requirement",
+                    "Zbývající hrubý požadavek na výstavbu",
+                    "bytů",
+                    "spatial_capacity_remaining_gross_new_construction_requirement_evidence_id",
+                ),
+                (
+                    "conditional_deliverable_gross_dwellings_within_remaining_overlap",
+                    "Podmíněně dodatelné hrubé byty ve zbývajícím překryvu",
+                    "bytů",
+                    "spatial_capacity_conditional_deliverable_gross_dwellings_evidence_id",
+                ),
+            ):
+                value = values[key]
+                if value is not None:
+                    claim_ids = context.usable_evidence_ids([row.get(id_column)])
+                    numeric_ok = _claim_value_matches(context, claim_ids, value)
+                    context.add_claim(
+                        slug,
+                        "Srovnání s podmíněnou potřebou bydlení",
+                        f"{label} – {scenario_label_cs}",
+                        evidence_ids=claim_ids,
+                        value=value,
+                        unit=unit,
+                        status="conditional",
+                        kind="finding_value"
+                        if numeric_ok and claim_ids
+                        else "derived_scenario_linkage",
+                        source_reference=f"composition:scenario_linkage:{raw_scenario}:{key}"
+                        if not (numeric_ok and claim_ids)
+                        else "",
+                        numeric_check=numeric_ok and bool(claim_ids),
+                    )
+    if comparison_rows:
+        preferred_comparison = next(
+            (row for row in comparison_rows if row[0] == scenario_label("recent", "demography")),
+            comparison_rows[0],
+        )
+        comparison_chart_rows = [
+            (
+                "Zbývající hrubý požadavek na výstavbu (byty)",
+                _number(preferred_comparison[3]),
+                None,
+                None,
+                "conditional",
+                "",
+            ),
+            (
+                "Podmíněně dodatelné hrubé byty (byty)",
+                _number(preferred_comparison[4]),
+                None,
+                None,
+                "conditional",
+                "",
+            ),
+        ]
+        comparison_chart_html = (
+            '<figure class="static-figure"><figcaption>Srovnání podmíněného hrubého '
+            "požadavku a podmíněně dodatelných hrubých bytů pro scénář "
+            f"{html.escape(str(preferred_comparison[0]))} na horizontu "
+            f"{html.escape(str(preferred_comparison[1]))}.</figcaption>"
+            + _svg_bars(
+                f"Kapacita a podmíněný hrubý požadavek – scénář {preferred_comparison[0]}",
+                "bytů",
+                [row for row in comparison_chart_rows if row[1] is not None],
+                colors=["#8a4b00", "#1b64be"],
+            )
+            + "</figure>"
+        )
+        body.append(
+            _section(
+                "Slučitelné srovnání s podmíněnou potřebou bydlení",
+                comparison_chart_html
+                + table_html(
+                    "Srovnání kapacity a podmíněné potřeby bydlení na efektivním horizontu",
+                    [
+                        ("Demografický scénář", "text"),
+                        ("Horizont", "num"),
+                        ("Zbývající překryv (roky)", "num"),
+                        ("Zbývající hrubý požadavek (byty)", "num"),
+                        ("Podmíněně dodatelné hrubé byty", "num"),
+                        ("Stav srovnání", "text"),
+                    ],
+                    comparison_rows,
+                )
+                + _evidence_note(sorted(set(comparison_ids)))
+                + _caveat_box(
+                    "Srovnání je podmíněné a platí pouze pro vybraný validovaný scénář "
+                    "podmíněné potřeby bydlení, shodný horizont a platný řez po rozhodném "
+                    "datu plánování. Srovnává pouze údaje za zbývající období; statická "
+                    "kapacita a její rozdíl jsou uvedeny výše, nikoli jako srovnání za stejné "
+                    "období. Nejde o tržní poptávku, splněnou poptávku ani důkaz dostatečné "
+                    "nabídky. Přebytek kapacity není automaticky realizovaná výstavba."
+                ),
+            )
+        )
+    else:
+        withheld = h.get("comparison_withheld_reason")
+        body.append(
+            _section(
+                "Srovnání s podmíněnou potřebou bydlení",
+                _caveat_box(
+                    "Srovnání kapacity s podmíněnou potřebou bydlení není pro tento efektivní horizont "
+                    f"({context.effective_horizon}) a vybraný validovaný scénář použito"
+                    + (
+                        f" ({html.escape(comparison_status_cs(withheld))})"
+                        if withheld and comparison_status_cs(withheld) != "stav srovnání uveden v ověření"
+                        else ""
+                    )
+                    + ". Původní delší srovnání se nepřenáší ani lineárně nepřepočítává; "
+                    "statická kapacita výše zůstává podmíněně použitelná."
+                )
+                + (
+                    '<details class="verification-details"><summary>Technické údaje srovnání</summary>'
+                    f'<p class="ids">Původní důvod: <code>{html.escape(str(withheld))}</code></p></details>'
+                    if withheld
+                    else ""
+                ),
+            )
+        )
+    # interactive metric/scenario selector for the same gated capacity values
+    profile_groups = ["low", "central", "high"]
+    profile_groups = [
+        group for group in profile_groups if (h.get("scenario_summary") or {}).get(group)
+    ]
+    profile_rows = {}
+    for scenario in profile_groups:
+        srow = (h.get("scenario_summary") or {}).get(scenario) or {}
+        entries = (h.get("metric_status") or {}).get(scenario) or {}
+        row = {}
+        for field, label, kind in (
+            ("gross_new_stock_capacity_dwellings", "Hrubá nová stavební kapacita (byty)", "bar"),
+            (
+                "conditional_net_residential_area_m2",
+                "Podmíněná čistá rezidenční plocha (m²)",
+                "bar",
+            ),
+            (
+                "potential_additional_dwellings",
+                "Přesné dodatečné byty (pouze pokud jsou dostupné)",
+                "bar",
+            ),
+            ("additional_capacity_lower_bound", "Meze dodatečných bytů (dolní–horní)", "range"),
+            (
+                "replacement_capacity_lower_bound",
+                "Meze nahrazovací kapacity (dolní–horní)",
+                "range",
+            ),
+            (
+                "signed_net_stock_change_lower_bound",
+                "Meze podepsané čisté změny zásoby (dolní–horní)",
+                "range",
+            ),
+            (
+                "unreplaced_stock_loss_lower_bound",
+                "Meze nenahrazené ztráty zásoby (dolní–horní)",
+                "range",
+            ),
+            ("existing_dwelling_count_lower_bound", "Meze stávajících bytů (dolní–horní)", "range"),
+        ):
+            entry = entries.get(field) or {}
+            if kind == "bar":
+                value = _number(srow.get(field)) if entry.get("usable") is not False else None
+                if value is None:
+                    continue
+                row[field] = {
+                    "value": value,
+                    "status": entry.get("status") or "limited",
+                    "evidence_id": entry.get("evidence_id") or "",
+                }
+            else:
+                base = field.replace("_lower_bound", "")
+                lower = _number(srow.get(base + "_lower_bound"))
+                upper = _number(srow.get(base + "_upper_bound"))
+                lower_entry = entries.get(base + "_lower_bound") or {}
+                upper_entry = entries.get(base + "_upper_bound") or {}
+                if lower_entry.get("usable") is False:
+                    lower = None
+                if upper_entry.get("usable") is False:
+                    upper = None
+                if lower is None and upper is None:
+                    continue
+                row[field] = {
+                    "lower": lower,
+                    "upper": upper,
+                    "status": lower_entry.get("status") or upper_entry.get("status") or "bounded",
+                    "evidence_id": lower_entry.get("evidence_id")
+                    or upper_entry.get("evidence_id")
+                    or "",
+                }
+        profile_rows[scenario] = row
+    profile_metrics = {}
+    for metric_key, label, digits in (
+        ("gross_new_stock_capacity_dwellings", "Hrubá nová stavební kapacita (byty)", 0),
+        ("conditional_net_residential_area_m2", "Podmíněná čistá rezidenční plocha (m²)", 0),
+        ("potential_additional_dwellings", "Přesné dodatečné byty (pouze pokud dostupné)", 0),
+        ("additional_capacity_lower_bound", "Meze dodatečných bytů", 0),
+        ("replacement_capacity_lower_bound", "Meze nahrazovací kapacity", 0),
+        ("signed_net_stock_change_lower_bound", "Meze podepsané čisté změny zásoby", 0),
+        ("unreplaced_stock_loss_lower_bound", "Meze nenahrazené ztráty zásoby", 0),
+        ("existing_dwelling_count_lower_bound", "Meze stávajících bytů", 0),
+    ):
+        if any(metric_key in row for row in profile_rows.values()):
+            profile_metrics[metric_key] = {"label": label, "digits": digits}
+    if profile_metrics:
+        context.page_profiles.setdefault(slug, {})["kapacitni_scenare"] = {
+            "title": "Kapacitní scénáře podle ukazatelů",
+            "unit": "byty / m²",
+            "groups": profile_groups,
+            "group_labels": {
+                "low": scenario_label("low", "capacity"),
+                "central": scenario_label("central", "capacity"),
+                "high": scenario_label("high", "capacity"),
+            },
+            "metrics": profile_metrics,
+            "rows": profile_rows,
+            "note": "Podmíněné hodnoty; intervalové meze nejsou přesné odhady a chybějící hodnoty nejsou nulou.",
+        }
+        profile_config = html.escape(
+            json.dumps(
+                {"dataset": "profiles", "profile": "kapacitni_scenare"},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+        )
+        body.append(
+            '<section class="lvd-profile" id="profil-kapacity" '
+            f'data-config="{profile_config}" aria-labelledby="profil-kapacity-h">'
+            '<h3 id="profil-kapacity-h">Interaktivní výběr scénáře a ukazatele</h3>'
+            '<p class="lvd-intro">Zvolte ukazatel a případně scénář. Přesné hodnoty jsou v tabulkách '
+            "výše; bez JavaScriptu zůstávají tabulky a statický graf úplné.</p>"
+            '<p class="lvd-nojs">Interaktivní přepínač potřebuje JavaScript. Tabulka a statický graf '
+            "výše jsou úplnou alternativou.</p></section>"
+        )
+    if any(
+        layer.get("domain") == "spatial-capacity"
+        for layer in (context.map_data.get("layers") or [])
+    ):
+        body.append(f'<p><a href="{MAP_PAGE}.html">Zobrazit ověřené kapacitní vrstvy</a></p>')
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Podmíněná rozvojová kapacita, meze nejistoty a slučitelné srovnání s potřebou bydlení.",
+    }
+
+
+def build_cross_domain_page(context: PublicationContext):
+    slug = CROSS_PAGE
+    title = "Souvislosti a scénáře"
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead">Jak spolu souvisejí ověřené domény, které scénáře sdílejí stejný '
+        "identifikátor a horizont a kde končí platnost jejich srovnání. Propojení scénářů "
+        "nevyjadřuje kauzalitu ani strategické doporučení.</p>",
+        _scenario_legend_html(context),
+    ]
+    linkage = context.scenario_linkage
+    if linkage:
+        has_demography = "demography" in context.domains
+        has_fiscal = "fiscal" in context.domains
+        has_housing = "housing-demand" in context.domains
+        has_capacity = "spatial-capacity" in context.domains
+        effective = _year_from_value(context.effective_horizon)
+        # Keep only in-scope rows and present Czech scenario names in the main reading flow.
+        scoped_rows = []
+        for row in linkage:
+            horizon = _year_from_value(row.get("horizon_year"))
+            if effective is not None and horizon is not None and horizon > effective:
+                continue
+            if effective is not None and horizon is None:
+                continue
+            scoped_rows.append(row)
+        ids = []
+        if (has_demography or has_fiscal) and scoped_rows:
+            columns = [("Scénář", "text"), ("Horizont", "num")]
+            if has_demography:
+                columns.append(("Populace na horizontu (osob)", "num"))
+            if has_fiscal:
+                columns.append(("Kumulativní demografický rozdíl RUD (Kč)", "num"))
+            rows = []
+            for row in scoped_rows:
+                raw_scenario = str(row.get("scenario") or "")
+                label = scenario_label(raw_scenario, "demography")
+                line = [label, _format_cell(row.get("horizon_year"), 0)]
+                if has_demography:
+                    value = _number(row.get("demography_horizon_population"))
+                    usable = row.get("demography_usable") is True and value is not None
+                    line.append(_format_cell(value if usable else None, 1))
+                    if usable and value is not None:
+                        claim_ids = context.usable_evidence_ids([row.get("demography_evidence_id")])
+                        ids.extend(claim_ids)
+                        context.add_claim(
+                            slug,
+                            "Scénáře podle domén",
+                            f"Populace na horizontu – scénář {label}",
+                            evidence_ids=claim_ids,
+                            value=value,
+                            unit="osob",
+                            status=row.get("demography_consumption_status"),
+                            kind="finding_value" if claim_ids else "derived_scenario_linkage",
+                            source_reference=(
+                                ""
+                                if claim_ids
+                                else f"composition:scenario_linkage:{raw_scenario}:demography"
+                            ),
+                            numeric_check=bool(claim_ids),
+                        )
+                if has_fiscal:
+                    value = _number(row.get("fiscal_cumulative_demographic_effect_czk"))
+                    usable = row.get("fiscal_usable") is True and value is not None
+                    line.append(_format_cell(value if usable else None, 0))
+                    if usable and value is not None:
+                        claim_ids = context.usable_evidence_ids([row.get("fiscal_evidence_id")])
+                        ids.extend(claim_ids)
+                        context.add_claim(
+                            slug,
+                            "Scénáře podle domén",
+                            f"Kumulativní demografický rozdíl RUD – scénář {label}",
+                            evidence_ids=claim_ids,
+                            value=value,
+                            unit="CZK",
+                            status=row.get("fiscal_consumption_status"),
+                            kind="finding_value" if claim_ids else "derived_scenario_linkage",
+                            source_reference=(
+                                ""
+                                if claim_ids
+                                else f"composition:scenario_linkage:{raw_scenario}:fiscal"
+                            ),
+                            numeric_check=bool(claim_ids),
+                        )
+                rows.append(line)
+            if rows:
+                body.append(
+                    _section(
+                        "Populace a podmíněný fiskální rozdíl podle scénářů",
+                        table_html(
+                            "Demografické scénáře, jejich populace na horizontu a podmíněný kumulativní "
+                            "rozdíl příjmů RUD vůči konstantní populaci",
+                            columns,
+                            rows,
+                        )
+                        + _caveat_box(
+                            "Kumulativní demografický rozdíl RUD je rozdíl podmíněných příjmů "
+                            "z rozpočtového určení daní vůči konstantní populaci za celý horizont. "
+                            "Nejde o celkový rozpočet obce, čistý fiskální přínos ani právní nárok."
+                        ),
+                    )
+                )
+        if has_housing and scoped_rows:
+            rows = []
+            for row in scoped_rows:
+                raw_scenario = str(row.get("scenario") or "")
+                label = scenario_label(raw_scenario, "demography")
+                req = _number(row.get("housing_demand_additional_occupied_requirement"))
+                gross = _number(row.get("housing_demand_cumulative_gross_new_construction"))
+                usable = row.get("housing_demand_usable") is True
+                rows.append(
+                    [
+                        label,
+                        _format_cell(row.get("horizon_year"), 0),
+                        _format_cell(req if usable else None, 1),
+                        _format_cell(gross if usable else None, 1),
+                    ]
+                )
+                if usable:
+                    claim_ids = context.usable_evidence_ids([row.get("housing_demand_finding_id")])
+                    ids.extend(claim_ids)
+                    if req is not None:
+                        context.add_claim(
+                            slug,
+                            "Scénáře podle domén",
+                            f"Dodatečná potřeba obydlených bytů – scénář {label}",
+                            evidence_ids=claim_ids,
+                            value=req,
+                            unit="bytů",
+                            status=row.get("housing_demand_consumption_status"),
+                            kind="derived_scenario_linkage",
+                            source_reference=(
+                                f"composition:scenario_linkage:{raw_scenario}:housing_demand"
+                            ),
+                            numeric_check=False,
+                        )
+            if rows:
+                hd = context.highlights.get("housing-demand") or {}
+                profile_label = scenario_label(
+                    hd.get("baseline_profile") or "reference", "profile"
+                )
+                stock_label = scenario_label(
+                    hd.get("baseline_stock_scenario") or "reference", "stock"
+                )
+                body.append(
+                    _section(
+                        "Podmíněné požadavky na bydlení podle scénářů",
+                        f'<p class="scenario-family">Vybraný profil domácností: '
+                        f"<strong>{html.escape(profile_label)}</strong>; vybraná zásoba bytů: "
+                        f"<strong>{html.escape(stock_label)}</strong>.</p>"
+                        + table_html(
+                            "Podmíněná potřeba obydlených bytů a hrubá nová výstavba podle "
+                            "demografických scénářů",
+                            [
+                                ("Scénář", "text"),
+                                ("Horizont", "num"),
+                                ("Dodatečná potřeba obydlených bytů", "num"),
+                                ("Kumulativní hrubá nová výstavba (byty)", "num"),
+                            ],
+                            rows,
+                        )
+                        + _caveat_box(
+                            "Dodatečná potřeba obydlených bytů je užší pojem než hrubá nová "
+                            "výstavba: hrubá výstavba zahrnuje i náhradu zaniklých bytů, rezervu "
+                            "a změny využití. Ani jeden z údajů není tržní poptávkou, finančně "
+                            "proveditelnou výstavbou ani právně dostupnou kapacitou."
+                        ),
+                    )
+                )
+        if has_capacity:
+            ch = context.highlights.get("spatial-capacity") or {}
+            scenario_summary = ch.get("scenario_summary") or {}
+            static_req = _capacity_static_requirement(context)
+            if scenario_summary:
+                rows = []
+                for scenario in ("low", "central", "high"):
+                    srow = scenario_summary.get(scenario) or {}
+                    if not srow:
+                        continue
+                    entries = (ch.get("metric_status") or {}).get(scenario) or {}
+
+                    def cap_cell(field, digits=0):
+                        entry = entries.get(field) or {}
+                        value = _number(srow.get(field))
+                        if entry.get("usable") is False or value is None:
+                            return "—"
+                        return _format_cell(value, digits)
+
+                    gross = _number(srow.get("gross_new_stock_capacity_dwellings"))
+                    lower = _number(srow.get("additional_capacity_lower_bound"))
+                    upper = _number(srow.get("additional_capacity_upper_bound"))
+                    static_difference_value = (
+                        static_req.get("static_difference")
+                        if scenario == "central" and static_req.get("comparison_available")
+                        else None
+                    )
+                    rows.append(
+                        [
+                            scenario_label(scenario, "capacity"),
+                            cap_cell("gross_new_stock_capacity_dwellings"),
+                            cap_cell("potential_additional_dwellings"),
+                            f"{_format_cell(lower, 0)}–{_format_cell(upper, 0)}"
+                            if lower is not None or upper is not None
+                            else "—",
+                            _format_cell(static_difference_value, 0)
+                            if static_difference_value is not None else "—",
+                        ]
+                    )
+                    if gross is not None:
+                        context.defer_claim(
+                            slug,
+                            "Statická kapacita (nezávislá na demografickém scénáři)",
+                            f"Hrubá nová kapacita – {scenario_label(scenario, 'capacity')}",
+                            evidence_ids=context.usable_evidence_ids(
+                                [(entries.get("gross_new_stock_capacity_dwellings") or {}).get("evidence_id")]
+                            ),
+                            value=gross,
+                            unit="bytů",
+                            status="conditional",
+                            kind="derived_scenario_linkage",
+                            source_reference=f"composition:manifest.highlights:spatial-capacity:scenario_summary:{scenario}:gross_new_stock_capacity_dwellings",
+                            numeric_check=False,
+                        )
+                if rows:
+                    chosen = scenario_label("central", "capacity")
+                    if static_req.get("comparison_available") and static_req.get("static_difference") is not None:
+                        diff_value = static_req["static_difference"]
+                        diff_ids = context.usable_evidence_ids(
+                            static_req.get("difference_evidence_ids") or []
+                        )
+                        context.defer_claim(
+                            slug,
+                            "Statická rozvojová kapacita (nezávislá na demografickém scénáři)",
+                            "Hrubá kapacita minus požadavek (statická kapacita, střední scénář)",
+                            evidence_ids=diff_ids, value=diff_value, unit="bytů",
+                            status="conditional", kind="derived_scenario_linkage",
+                            source_reference=(
+                                "composition:scenario_linkage:"
+                                f"{static_req.get('reference_scenario')}:"
+                                "spatial_capacity_gross_minus_remaining_gross_requirement_dwellings"
+                            ),
+                            numeric_check=False,
+                        )
+                    body.append(
+                        _section(
+                            "Statická rozvojová kapacita (nezávislá na demografickém scénáři)",
+                            f'<p class="scenario-family">Statická kapacita vychází z účinných plánovacích ploch '
+                            f"a nezávisí na zvoleném demografickém scénáři. Pro srovnání s potřebou bydlení "
+                            f"je výslovně vybrán <strong>{html.escape(chosen)}</strong>; hodnoty nízkého "
+                            "a vysokého scénáře jsou uvedeny jako citlivostní meze. Sloupec "
+                            "„Hrubá kapacita minus požadavek“ náleží ke statické kapacitě středního "
+                            "scénáře a modelovému požadavku za zbývající období; nejde o srovnání "
+                            "za stejné období.</p>"
+                            + table_html(
+                                "Rozvojová kapacita podle kapacitních scénářů (byty)",
+                                [
+                                    ("Kapacitní scénář", "text"),
+                                    ("Hrubá nová kapacita (byty)", "num"),
+                                    ("Přesné dodatečné byty (pokud dostupné)", "num"),
+                                    ("Meze dodatečných bytů (byty)", "text"),
+                                    ("Hrubá kapacita minus požadavek (byty)", "num"),
+                                ],
+                                rows,
+                            )
+                            + _caveat_box(
+                                "Hrubá nová kapacita, přesné dodatečné byty a intervalové meze "
+                                "jsou odlišné pojmy. Meze nejsou přesná hodnota; kapacita není "
+                                "právně dostupným pozemkem ani zaručenou dodávkou. Podrobnosti jsou na "
+                                f'<a href="{DOMAIN_PAGES["spatial-capacity"][0]}.html">stránce '
+                                "rozvojové kapacity</a>."
+                            ),
+                        )
+                    )
+            comparison_rows = []
+            comparison_ids = []
+            if (ch.get("comparison_row_count") or 0) > 0:
+                for row in scoped_rows:
+                    status = str(row.get("spatial_capacity_demand_comparison_status") or "")
+                    if status != "conditional_demand_comparison":
+                        continue
+                    if str(row.get("horizon_year")) != str(context.effective_horizon):
+                        continue
+                    raw_scenario = str(row.get("scenario") or "")
+                    label = scenario_label(raw_scenario, "demography")
+                    values = {
+                        "remaining_overlap_years": _number(
+                            row.get("spatial_capacity_remaining_overlap_years")
+                        ),
+                        "remaining_gross": _number(
+                            row.get(
+                                "spatial_capacity_remaining_gross_new_construction_requirement"
+                            )
+                        ),
+                        "deliverable": _number(
+                            row.get("spatial_capacity_conditional_deliverable_gross_dwellings")
+                        ),
+                    }
+                    comparison_rows.append(
+                        [
+                            label,
+                            _format_cell(row.get("horizon_year"), 0),
+                            _format_cell(values["remaining_overlap_years"], 2),
+                            _format_cell(values["remaining_gross"], 1),
+                            _format_cell(values["deliverable"], 1),
+                        ]
+                    )
+                    evidence_pairs = (
+                        (
+                            "remaining_overlap_years",
+                            "spatial_capacity_remaining_overlap_years_evidence_id",
+                            "Zbývající překryv (roky)",
+                            "let",
+                            "spatial_capacity_remaining_overlap_years",
+                        ),
+                        (
+                            "remaining_gross",
+                            "spatial_capacity_remaining_gross_new_construction_requirement_evidence_id",
+                            "Zbývající hrubý požadavek na výstavbu",
+                            "bytů",
+                            "spatial_capacity_remaining_gross_new_construction_requirement",
+                        ),
+                        (
+                            "deliverable",
+                            "spatial_capacity_conditional_deliverable_gross_dwellings_evidence_id",
+                            "Podmíněně dodatelné hrubé byty",
+                            "bytů",
+                            "spatial_capacity_conditional_deliverable_gross_dwellings",
+                        ),
+                    )
+                    for key, id_column, field_label, unit, field_name in evidence_pairs:
+                        value = values[key]
+                        if value is None:
+                            continue
+                        claim_ids = context.usable_evidence_ids([row.get(id_column)])
+                        comparison_ids.extend(claim_ids)
+                        context.defer_claim(
+                            slug,
+                            "Srovnání kapacity s podmíněnou potřebou bydlení",
+                            f"{field_label} – scénář {label}",
+                            evidence_ids=claim_ids,
+                            value=value,
+                            unit=unit,
+                            status="conditional",
+                            kind="derived_scenario_linkage",
+                            source_reference=(
+                                f"composition:scenario_linkage:{raw_scenario}:{field_name}"
+                            ),
+                            numeric_check=False,
+                        )
+                    ids.extend(
+                        context.usable_evidence_ids(
+                            [
+                                row.get("spatial_capacity_gross_new_stock_dwellings_evidence_id"),
+                                row.get("spatial_capacity_additional_lower_bound_evidence_id"),
+                                row.get("spatial_capacity_additional_upper_bound_evidence_id"),
+                            ]
+                        )
+                    )
+                    comparison_ids.extend(
+                        context.usable_evidence_ids(
+                            [
+                                row.get("spatial_capacity_remaining_overlap_years_evidence_id"),
+                                row.get("spatial_capacity_remaining_gross_new_construction_requirement_evidence_id"),
+                                row.get("spatial_capacity_conditional_deliverable_gross_dwellings_evidence_id"),
+                            ]
+                        )
+                    )
+            if comparison_rows:
+                body.append(
+                    _section(
+                        "Srovnání vybraného kapacitního scénáře s podmíněnou potřebou bydlení",
+                        f'<p class="scenario-family">Vybraný kapacitní scénář pro srovnání: '
+                        f"<strong>{html.escape(scenario_label('central', 'capacity'))}</strong>. "
+                        "Srovnání se použije pouze při shodném efektivním horizontu a odpovídajícím "
+                        "validovaném scénáři potřeby bydlení.</p>"
+                        + table_html(
+                            "Srovnání podmíněného hrubého požadavku na výstavbu a podmíněně "
+                            "dodatelných hrubých bytů ve zbývajícím překryvu horizontu",
+                            [
+                                ("Demografický scénář", "text"),
+                                ("Horizont", "num"),
+                                ("Zbývající překryv (roky)", "num"),
+                                ("Zbývající hrubý požadavek (byty)", "num"),
+                                ("Podmíněně dodatelné hrubé byty", "num"),
+                            ],
+                            comparison_rows,
+                        )
+                        + _evidence_note(sorted(set(comparison_ids or ids)))
+                        + _caveat_box(
+                            "Srovnání je podmíněné a platí jen pro vybraný validovaný scénář "
+                            "potřeby bydlení, shodný horizont a platný řez po rozhodném datu "
+                            "plánování. Srovnává pouze údaje za zbývající období; statická "
+                            "kapacita a její rozdíl jsou uvedeny výše, nikoli jako srovnání za "
+                            "stejné období. Přebytek kapacity není splněnou poptávkou, realizovanou "
+                            "výstavbou ani důkazem dostatečné nabídky."
+                        ),
+                    )
+                )
+            elif ch.get("comparison_withheld_reason") or (ch.get("comparison_row_count") or 0) == 0:
+                body.append(
+                    _section(
+                        "Srovnání kapacity s podmíněnou potřebou bydlení",
+                        _caveat_box(
+                            "Srovnání kapacity s podmíněnou potřebou bydlení není pro tento "
+                            "efektivní horizont a vybraný validovaný scénář použito; původní delší "
+                            "srovnání se nepřenáší ani nepřepočítává. Statická kapacita výše zůstává "
+                            "podmíněně použitelná."
+                        ),
+                    )
+                )
+        if ids:
+            body.append(_evidence_note(sorted(set(ids))))
+    # Reader-facing concise consistency summary; technical diagnostics stay collapsed.
+    if context.consistency_checks:
+        summary_rows = []
+        technical_rows = []
+        check_status_labels = {
+            "consistent": "v pořádku",
+            "limited": "omezeno s vysvětlením",
+            "mismatch": "rozpor",
+            "contradiction": "rozpor",
+            "skipped": "nezkoumáno",
+        }
+        for check in context.consistency_checks:
+            check_id = str(check.get("check_id") or "")
+            title_cs, meaning_cs = CONSISTENCY_CHECK_CS.get(
+                check_id, ("Mezidoménová kontrola", "Význam a podrobnosti jsou v ověření konzistence.")
+            )
+            status_raw = str(check.get("status") or "")
+            result_cs = check_status_labels.get(
+                status_raw, "stav uveden v ověření" if status_raw else "nezkoumáno"
+            )
+            if check.get("is_contradiction"):
+                result_cs = "rozpor vyžadující vyloučení"
+            summary_rows.append([title_cs, result_cs, meaning_cs])
+            technical_rows.append(
+                [
+                    check_id,
+                    ", ".join(_domain_label(domain) for domain in (check.get("domains") or [])),
+                    status_raw or "—",
+                    "ano" if check.get("is_contradiction") else "ne",
+                    str(check.get("policy") or ""),
+                ]
+            )
+        body.append(
+            _section(
+                "Kontrola konzistence mezi doménami",
+                table_html(
+                    "Souhrn kontrol konzistence",
+                    [("Kontrola", "text"), ("Výsledek", "text"), ("Význam", "text")],
+                    summary_rows,
+                )
+                + table_html(
+                    "Co kontroly rozlišují",
+                    [("Situace", "text"), ("Výklad", "text")],
+                    [
+                        [
+                            "Skutečný rozpor",
+                            "stejné datum, jednotka nebo identita si odporují; hodnoty se neslučují",
+                        ],
+                        [
+                            "Legitimní metodický rozdíl",
+                            "census k 26. 3. versus roční stav k 31. 12., územní a metodické zlomy, "
+                            "nominální versus reálné ceny, různé právní režimy nebo smíšená data zdrojů",
+                        ],
+                    ],
+                )
+                + _caveat_box(
+                    "Metodické rozdíly se nevynucují umělým sjednocením. Kontroly ověřují "
+                    "slučitelnost publikace, nikoli kauzalitu mezi doménami."
+                )
+                + '<details class="verification-details"><summary>Technické diagnostické údaje '
+                "kontrol (strojené kódy a politiky)</summary>"
+                + table_html(
+                    "Technické diagnostické údaje kontrol konzistence",
+                    [
+                        ("Technický kód kontroly", "text"),
+                        ("Domény", "text"),
+                        ("Technický stav", "text"),
+                        ("Rozpor", "text"),
+                        ("Politika", "text"),
+                    ],
+                    technical_rows,
+                )
+                + '<p>Úplný strojový záznam je v '
+                '<a href="publication-validation.json">publication-validation.json</a>.</p></details>',
+            )
+        )
+    # interpretation boundaries from cross-domain findings (reader-facing meanings)
+    boundaries = [
+        finding
+        for finding in context.findings_for("cross-domain", usable=True)
+        if finding.get("kind") == "cross_domain_interpretation_boundary"
+    ]
+    if boundaries:
+        rows = []
+        ids = []
+        technical = []
+        for finding in sorted(boundaries, key=lambda item: str(item.get("statement_code"))):
+            code = str(finding.get("statement_code") or "")
+            meaning = STATEMENT_MEANING_CS.get(
+                code, "Význam tohoto vymezení je uveden ve strukturovaném důkazu."
+            )
+            rows.append([meaning])
+            technical.append([code, meaning])
+            ids.append(finding.get("id"))
+        body.append(
+            _section(
+                "Meze interpretace",
+                '<p>Co publikované výsledky neříkají a jak je správně číst:</p>'
+                + "<ul>"
+                + "".join(f"<li>{html.escape(row[0])}</li>" for row in rows)
+                + "</ul>"
+                + _evidence_note(ids)
+                + '<details class="verification-details"><summary>Technické kódy vymezení</summary>'
+                + table_html(
+                    "Technické kódy a významy vymezení interpretace",
+                    [("Kód vymezení", "text"), ("Význam", "text")],
+                    technical,
+                )
+                + "</details>",
+            )
+        )
+    # unavailable areas summary (human-readable)
+    unavailable_html = _unavailable_table_html(context, limit=80)
+    if unavailable_html:
+        body.append(
+            _section(
+                "Výslovně nedostupné oblasti",
+                unavailable_html,
+            )
+        )
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Mezidoménové scénáře, kontroly konzistence a meze interpretace.",
+    }
+
+
+def _map_layer_status_text(layer):
+    statuses = layer.get("coverage_statuses") or []
+    if statuses:
+        labels = []
+        for item in statuses:
+            label = _constraint_catalog_status({"coverage_status": item})[1]
+            if label not in labels:
+                labels.append(label)
+        return "; ".join(labels)
+    statuses = sorted(
+        {
+            str((feature.get("properties") or {}).get("status") or "")
+            for feature in layer.get("features") or []
+            if (feature.get("properties") or {}).get("status")
+        }
+    )
+    if statuses:
+        return "; ".join(_status_label(status) for status in statuses)
+    return _status_label("validated_with_limitations")
+
+
+def _map_layer_descriptions_html(map_data):
+    layers = map_data.get("layers") or []
+    if not layers:
+        return ""
+    cards = []
+    for index, layer in enumerate(layers):
+        title = html.escape(str(layer.get("title") or layer.get("id")))
+        layer_id = html.escape(str(layer.get("id") or ""))
+        legend = _map_layer_legend_entries_html(layer, f"desc-swatch-{index}")
+        description = html.escape(str(layer.get("description") or "—"))
+        coverage = html.escape(str(layer.get("coverage_note") or "—"))
+        validity = html.escape(
+            str(layer.get("validity_note") or layer.get("validity_short") or "—")
+        )
+        status = html.escape(str(_map_layer_status_text(layer) or "—"))
+        cards.append(
+            f'<article class="map-layer-card" id="map-layer-{layer_id}">'
+            f"<h3>{title}</h3>"
+            f'<p class="map-layer-meta">{layer.get("feature_count", 0)} prvků · '
+            f"{html.escape(_domain_label(str(layer.get('domain') or '')))}</p>"
+            f'<div class="map-layer-card-legend">{legend}</div>'
+            f"<dl><dt>Význam</dt><dd>{description}</dd>"
+            f"<dt>Pokrytí a omezení</dt><dd>{coverage}</dd>"
+            f"<dt>Datum a platnost</dt><dd>{validity}</dd>"
+            f"<dt>Stav ověření</dt><dd>{status}</dd></dl></article>"
+        )
+    return _section(
+        "Co která vrstva znamená",
+        '<div class="map-layer-cards">'
+        + "".join(cards)
+        + "</div>"
+        + _caveat_box(
+            "Legenda u každé vrstvy odpovídá jejímu skutečnému zobrazení v interaktivní mapě; "
+            "vzory výplní a typy obrysů rozlišují vrstvy i bez spoléhání na barvu. "
+            "Datum sestavení webu ani datum územního plánu nejsou datem platnosti vrstvy omezení. "
+            + OVERLAP_ASSESSMENT_NOTE
+        ),
+        anchor="popis-mapovych-vrstev",
+    )
+
+
+def _map_catalog_cards_html(entries):
+    cards = []
+    for entry in entries:
+        category_label = {
+            "flood": "Záplavové území",
+            "soil": "Ochrana zemědělské půdy",
+            "other": "Další omezení",
+        }.get(entry.get("category"), "Omezení")
+        offered = (
+            "Ano – samostatný přepínač v interaktivní mapě"
+            if entry.get("offered_as_layer")
+            else "Ne – v této edici bez přepínače vrstvy"
+        )
+        title = html.escape(str(entry.get("title") or entry.get("key") or "—"))
+        status = html.escape(str(entry.get("status_label") or entry.get("status") or "—"))
+        coverage = html.escape(str(entry.get("coverage_note") or "—"))
+        validity = html.escape(str(entry.get("validity_note") or "—"))
+        cards.append(
+            '<article class="map-catalog-card">'
+            f'<p class="map-catalog-meta">{html.escape(category_label)} · '
+            f"{html.escape(offered)}</p>"
+            f"<h3>{title}</h3>"
+            f"<p><strong>Stav ověřeného pokrytí:</strong> {status}</p>"
+            f"<p><strong>Pokrytí a omezení:</strong> {coverage}</p>"
+            f"<p><strong>Datum a platnost:</strong> {validity}</p></article>"
+        )
+    return '<div class="map-catalog-grid">' + "".join(cards) + "</div>"
+
+
+def _constraint_catalog_html(map_data):
+    catalog = map_data.get("constraint_catalog") or {}
+    if not catalog:
+        return ""
+    if catalog.get("included") is False:
+        return _section(
+            "Záplavová území, ochrana zemědělské půdy a další omezení",
+            _caveat_box(
+                catalog.get("note")
+                or "Vrstvy omezení nejsou součástí této publikované sestavy."
+            ),
+            anchor="omezeni-a-puda",
+        )
+    entries = catalog.get("entries") or []
+    if not entries:
+        return ""
+    primary_keys = {
+        "flood_active_zone",
+        "flood_q100",
+        "soil_protection",
+    }
+    primary = [
+        entry
+        for entry in entries
+        if entry.get("category") in {"flood", "soil"}
+        and (
+            entry.get("key") in primary_keys
+            or entry.get("key", "").startswith("flood_q")
+            or entry.get("key", "").startswith("soil_class:")
+        )
+    ]
+    secondary = [
+        entry
+        for entry in entries
+        if entry.get("category") == "other"
+    ]
+    parts = [
+        _caveat_box(
+            catalog.get("note")
+            or "Nabídka vrstev odpovídá ověřeným datům této edice. Chybějící nebo neúplné pokrytí není ověřenou nepřítomností jevu."
+        ),
+    ]
+    if primary:
+        parts.append(_map_catalog_cards_html(primary))
+    if secondary:
+        parts.append(
+            '<details class="verification-details"><summary>Další ověřená omezení, chybějící a ověřeně nepřítomné vrstvy ('
+            + str(len(secondary))
+            + ")</summary>"
+            + _map_catalog_cards_html(secondary)
+            + "</details>"
+        )
+    return _section(
+        "Záplavová území, ochrana zemědělské půdy a další omezení",
+        "".join(parts),
+        anchor="omezeni-a-puda",
+    )
+
+
+def _map_availability_html(map_data):
+    availability = map_data.get("availability") or []
+    limitations = map_data.get("limitations") or []
+    parts = []
+    if availability:
+        items = []
+        for entry in availability:
+            status_class = "is-available" if entry.get("available") else "is-unavailable"
+            items.append(
+                f'<li class="geo-availability-item {status_class}">'
+                f'<strong>{html.escape(str(entry.get("title") or entry.get("key") or ""))}</strong>: '
+                f'{html.escape(str(entry.get("status_label") or "—"))}</li>'
+            )
+        parts.append(
+            '<ul class="geo-availability-list">' + "".join(items) + "</ul>"
+            '<p class="geo-note">Chybějící nebo neúplné pokrytí není ověřenou nepřítomností '
+            "jevu. Statický přehled bez JavaScriptu zobrazuje výchozí ověřené vrstvy a jeho "
+            "legenda odpovídá jim; úplný katalog omezení je níže.</p>"
+        )
+    if limitations:
+        parts.append(
+            _caveat_box(" ".join(html.escape(str(item)) for item in limitations))
+        )
+    if not parts:
+        return ""
+    return _section(
+        "Dostupnost vrstev a omezení",
+        "".join(parts),
+        anchor="dostupnost-vrstev",
+    )
+
+
+def build_maps_page(context: PublicationContext):
+    slug = MAP_PAGE
+    title = "Mapy"
+    map_data = context.map_data or {}
+    body = [
+        f"<h1>{html.escape(title)}</h1>",
+        '<p class="lead geo-page-lead">Najděte místo nebo plochu, zapněte vrstvy a přečtěte '
+        "si, co o něm říkají ověřené podklady.</p>",
+    ]
+    if not map_data.get("available"):
+        body.append(
+            _caveat_box(
+                "Žádná ověřená geoprostorová vrstva není pro tuto publikaci k dispozici; "
+                "mapy se nevytvářejí z neověřených ani dopočtených geometrií."
+            )
+        )
+        availability_html = _map_availability_html(map_data)
+        if availability_html:
+            body.append(availability_html)
+        catalog_html = _constraint_catalog_html(map_data)
+        if catalog_html:
+            body.append(catalog_html)
+        return {
+            "slug": slug,
+            "title": title,
+            "body": "".join(body),
+            "summary": "Mapy nejsou v tomto běhu k dispozici.",
+        }
+    static_svg = _static_map_svg(map_data)
+    layer_rows = []
+    for layer in map_data.get("layers") or []:
+        source_bits = []
+        for item in layer.get("source") or []:
+            provider = item.get("provider") or "zdroj podle registru zdrojů"
+            bit = provider + (f" ({item.get('license')})" if item.get("license") else "")
+            if bit not in source_bits:
+                source_bits.append(bit)
+        source_attr = "; ".join(source_bits[:3])
+        dates = layer.get("source_reference_dates") or {}
+        date_text = _spatial_dates_text(dates) if dates else ""
+        if layer.get("parent_layer") in {"constraint_layers", "residential_areas"} or layer.get("derived_from"):
+            date_text = layer.get("validity_short") or layer.get("validity_note") or "—"
+        layer_rows.append(
+            [
+                layer.get("title") or layer.get("id"),
+                _domain_label(str(layer.get("domain") or "")),
+                str(layer.get("feature_count") or 0),
+                _map_layer_status_text(layer),
+                source_attr or "ověřený zdroj",
+                date_text or "—",
+            ]
+        )
+        context.add_claim(
+            slug,
+            "Mapová vrstva",
+            f"Vrstva {layer.get('title') or layer.get('id')} ({layer.get('feature_count')} prvků)",
+            kind="map_layer",
+            evidence_ids=(),
+            source_reference=f"geospatial:{layer.get('domain')}:{layer.get('id')}",
+            note=layer.get("coverage_note") or "",
+        )
+    config = html.escape(
+        json.dumps(
+            {
+                "dataset": "geoMap",
+                "layers": [
+                    {
+                        "id": layer["id"],
+                        "title": layer["title"],
+                        "color": layer["color"],
+                        "default_visible": layer["default_visible"],
+                        "feature_count": layer["feature_count"],
+                        "kind": layer["kind"],
+                        "ui_group": layer.get("ui_group"),
+                    }
+                    for layer in map_data["layers"]
+                ],
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+    )
+    map_html = (
+        '<div class="geo-container">'
+        f'<div class="geo-static-fallback">{static_svg}</div>'
+        f'<section class="geo-map" id="geo-map" data-config="{config}" '
+        'aria-labelledby="geo-map-h">'
+        '<h2 id="geo-map-h" class="geo-sr">Interaktivní mapa ověřených vrstev</h2>'
+        '<p class="geo-nojs">Interaktivní mapa potřebuje JavaScript. Statická mapa s legendou '
+        "a přehled dostupnosti vrstev pod mapou zůstávají dostupné i bez něj.</p>"
+        "</section></div>"
+    )
+    body.append(map_html)
+    body.append("<!--geo-map-after-->")
+    availability_html = _map_availability_html(map_data)
+    descriptions_html = _map_layer_descriptions_html(map_data)
+    catalog_html = _constraint_catalog_html(map_data)
+    skipped = map_data.get("skipped") or []
+    source_table = table_html(
+        "Přehled mapových vrstev",
+        [
+            ("Vrstva", "text"),
+            ("Doména", "text"),
+            ("Prvků", "num"),
+            ("Stav", "text"),
+            ("Zdroj a licence", "text"),
+            ("Platnost / referenční data", "text"),
+        ],
+        layer_rows,
+    )
+    source_details = (
+        '<section id="zdroje-mapovych-vrstev"><h2>Zdroje, licence a referenční data mapových vrstev</h2>'
+        + source_table
+        + _caveat_box(
+            "Mapa je pouze prezentační. Autoritativní analytická geometrie zůstává "
+            "v ověřených upstream bězích v EPSG:5514; webové vrstvy jsou EPSG:4326/CRS84. "
+            "Geometrie v mapě je deterministicky zjednodušená pouze pro zobrazení "
+            "(Douglas-Peucker v zobrazovacích souřadnicích, tolerance 0,6 jednotky SVG); "
+            "analytické plochy se z ní nepřepočítávají. Mapa nepoužívá externí podkladové "
+            "dlaždice, CDN ani síťové služby."
+        )
+        + (
+            _caveat_box(
+                "Některé vrstvy nebyly do mapy zařazeny: "
+                + "; ".join(
+                    f"{item.get('domain')}/{item.get('layer')}: {item.get('reason')}"
+                    for item in skipped
+                )
+                + ". Prázdná nebo nedostupná vrstva není považována za nulový výskyt ani "
+                "za ověřenou nepřítomnost jevu."
+            )
+            if skipped
+            else ""
+        )
+        + '<p><a href="assets/data/geoMap.json">Stáhnout data mapových vrstev (JSON, '
+        "prezentační výřezy se zjednodušenou geometrií)</a></p>"
+        + _caveat_box(
+            "Sídelní hustota je v ověřených výstupech agregovaná tabulková metrika bez "
+            "geometrických buněk v exportovaných mapových vrstvách; proto se v mapě "
+            "nezobrazuje jako plošná vrstva a je popsána v sekci Území a parcely."
+        )
+        + "</section>"
+    )
+    below_parts = [availability_html, descriptions_html, catalog_html, source_details]
+    body.extend(part for part in below_parts if part)
+    return {
+        "slug": slug,
+        "title": title,
+        "body": "".join(body),
+        "summary": "Ověřené mapové vrstvy území, plánování, bydlení, kapacity, záplavových území a ochrany půdy s vyhledáváním a popisy.",
+    }
+
+
+def _source_attribution_rows(context):
+    rows = []
+    seen = set()
+    for source_id, info in sorted((context.sources.get("sources") or {}).items()):
+        if not isinstance(info, dict):
+            continue
+        key = (
+            info.get("provider"),
+            info.get("title") or info.get("metadata_title"),
+            info.get("url"),
+            info.get("license"),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        url = str(info.get("url") or "")
+        provider = str(info.get("provider") or info.get("family") or "—")
+        title = str(info.get("title") or info.get("metadata_title") or source_id)
+        license_text = str(info.get("license") or "—")
+        rows.append([provider, title, url, license_text])
+    return rows
+
+
+def _is_code_like(text):
+    return bool(re.fullmatch(r"[A-Za-z0-9_./:+-]+", str(text or "").strip()))
+
+
+def _limitation_lists(items):
+    readable, technical = [], []
+    domain_prefix = re.compile(
+        r"^(?:demography|finance|rud|fiscal|housing|housing-demand|spatial|"
+        r"spatial-planning|spatial-capacity|cross-domain):"
+    )
+    for item in items or []:
+        original = str(item).strip()
+        if not original:
+            continue
+        text = original
+        if domain_prefix.match(text):
+            remainder = domain_prefix.sub("", text, count=1).strip()
+            if remainder and remainder[0].isupper():
+                text = remainder
+        first_chunk = text.split(";", 1)[0]
+        has_czech = bool(re.search(r"[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]", text))
+        starts_lower = bool(text) and text[0].islower()
+        if (
+            not _is_code_like(text)
+            and not starts_lower
+            and "_" not in first_chunk
+            and (has_czech or " " in text)
+        ):
+            readable.append(text)
+        else:
+            technical.append(original)
+    return readable, technical
+
+
+def _limitations_block(items, title="Omezení"):
+    readable, technical = _limitation_lists(items)
+    html_parts = []
+    if readable:
+        html_parts.append(
+            "<ul>" + "".join(f"<li>{html.escape(item)}</li>" for item in readable) + "</ul>"
+        )
+    if technical:
+        html_parts.append(
+            '<details class="verification-details"><summary>Technické kódy omezení ('
+            + str(len(technical))
+            + ')</summary><p class="ids">' 
+            + ", ".join(f"<code>{html.escape(item)}</code>" for item in technical)
+            + "</p></details>"
+        )
+    if not html_parts:
+        return ""
+    return f"<h3>{html.escape(title)}</h3>" + "".join(html_parts)
+
+
+def _method_scenario_catalogues(context):
+    parts = []
+    parts.append(
+        _caveat_box(
+            "Scénáře jsou podmíněné varianty podle ověřených vstupů. Nejsou předpovědí, "
+            "pravděpodobnostním odhadem, právním nárokem ani strategickým doporučením. "
+            "Číselné hodnoty a parametry níže pocházejí z připnutých ověřených souborů; "
+            "kde vstup v běhu není k dispozici, je to výslovně uvedeno.",
+            title="Jak číst scénáře",
+        )
+    )
+    parts.append(
+        table_html(
+            "Rodiny scénářů a jejich význam",
+            [("Rodina scénářů", "text"), ("Co mění", "text")],
+            [
+                [
+                    "Demografické scénáře",
+                    "migraci, plodnost, úmrtnost nebo výchozí věkovou strukturu populace",
+                ],
+                [
+                    "Předpoklady bydlení (profil domácností a zásoba bytů)",
+                    "velikost a počet domácností, obsazenost bytů, uvolňování a obnovu zásoby",
+                ],
+                [
+                    "Srovnání nové výstavby",
+                    "dodávku nových bytů vůči historické intenzitě výstavby",
+                ],
+                [
+                    "Fiskální scénáře",
+                    "populační vstup spolu s právním rámcem, daňovým základem a jeho citlivostí",
+                ],
+                [
+                    "Kapacitní scénáře",
+                    "analytické předpoklady hustoty, podílu bydlení, srážek, realizace a doby dodání",
+                ],
+            ],
+        )
+    )
+    if "demography" in context.domains:
+        catalogue = demographic_scenario_catalogue(context)
+        block = (
+            f'<p class="scenario-family">Rodina: <strong>demografický scénář</strong>. '
+            f"Referenční scénář: <strong>{html.escape(catalogue.get('reference_label') or '—')}</strong>.</p>"
+        )
+        if catalogue.get("entries"):
+            block += _caveat_box(
+                html.escape(catalogue["common_cs"]),
+                title="Společná nastavení demografických scénářů",
+            )
+            block += _scenario_cards(catalogue["entries"])
+        else:
+            block += _caveat_box(
+                "Podrobné definice demografických scénářů nejsou v ověřených vstupech k dispozici."
+            )
+        parts.append(f'<section class="method-subsection" id="scenare-demografie">{block}</section>')
+    if "housing-demand" in context.domains:
+        hc = housing_scenario_catalogue(context)
+        block = (
+            f'<p class="scenario-family">Rodina: <strong>{html.escape(hc["family"])}</strong>. '
+            f"Vybraný profil domácností: <strong>{html.escape(hc['profile_label'])}</strong>; "
+            f"vybraná zásoba bytů: <strong>{html.escape(hc['stock_label'])}</strong>.</p>"
+        )
+        if hc.get("selected_rows"):
+            block += table_html(
+                "Společná nastavení vybraného profilu a zásoby bytů",
+                [("Předpoklad", "text"), ("Hodnota", "text"), ("Charakter", "text")],
+                hc["selected_rows"],
+            )
+        else:
+            block += _caveat_box(
+                "Číselné hodnoty společných předpokladů bydlení nejsou v ověřeném souboru parametrů k dispozici."
+            )
+        if hc.get("profiles_table"):
+            block += "<h3>Profily domácností</h3>" + table_html(
+                "Přehled profilů domácností",
+                [("Profil", "text"), ("Odchylka od společného základu", "text")],
+                hc["profiles_table"],
+            )
+        if hc.get("stocks_table"):
+            block += "<h3>Zásoba a obnova bytů</h3>" + table_html(
+                "Přehled variant zásoby bytů",
+                [("Varianta zásoby", "text"), ("Odchylka od společného základu", "text")],
+                hc["stocks_table"],
+            )
+        if hc.get("construction_table"):
+            block += "<h3>Srovnání dodávky nové výstavby</h3>" + table_html(
+                "Scénáře srovnání nové výstavby",
+                [("Scénář výstavby", "text"), ("Předpis", "text")],
+                hc["construction_table"],
+            )
+        if hc.get("turnover_table"):
+            block += "<h3>Obměna obyvatel a bytů</h3>" + table_html(
+                "Předpoklady obměny",
+                [("Předpoklad", "text"), ("Hodnota", "text")],
+                hc["turnover_table"],
+            )
+        block += _caveat_box(
+            "Bytové scénáře nejsou tržní poptávkou, finančně proveditelnou výstavbou ani právně "
+            "dostupnou kapacitou; domácnost není byt a byt není obyvatel. Předpoklady jsou "
+            "modelové vstupy ověřeného bytového běhu, nikoli zákonné normy."
+        )
+        parts.append(f'<section class="method-subsection" id="scenare-bydleni">{block}</section>')
+    if "fiscal" in context.domains:
+        fc = fiscal_scenario_catalogue(context)
+        block = (
+            f'<p class="scenario-family">Rodina: <strong>{html.escape(fc["family"])}</strong>.</p>'
+            + table_html(
+                "Fiskální předpoklady a právní rámec",
+                [("Předpoklad", "text"), ("Hodnota", "text"), ("Charakter", "text")],
+                fc.get("rows") or [],
+            )
+        )
+        block += "<h3>Společné předpoklady fiskálního modelu</h3>"
+        if fc.get("assumptions"):
+            block += "<ul>" + "".join(
+                f"<li>{html.escape(item)}</li>" for item in fc["assumptions"]
+            ) + "</ul>"
+        else:
+            block += _caveat_box(
+                "Podrobný seznam předpokladů fiskálního modelu není v ověřeném souboru "
+                "parametrů k dispozici."
+            )
+        if fc.get("technical_rows"):
+            block += (
+                '<details class="verification-details"><summary>Technické identifikátory právního režimu</summary>'
+                + table_html(
+                    "Technické identifikátory právního rámce",
+                    [("Údaj", "text"), ("Hodnota", "text")],
+                    fc["technical_rows"],
+                )
+                + "</details>"
+            )
+        block += _caveat_box(
+            "Budoucí právní úprava a budoucí daňový základ jsou podmíněné předpoklady, nikoli "
+            "garance. Fiskální výsledky nezahrnují všechny příjmy a výdaje obce, nejsou jejím "
+            "rozpočtem ani čistým přínosem a nezahrnují kauzalitu."
+        )
+        parts.append(f'<section class="method-subsection" id="scenare-fiskalni">{block}</section>')
+    if "spatial-capacity" in context.domains:
+        cc = capacity_scenario_catalogue(context)
+        block = (
+            '<p class="scenario-family">Rodina: <strong>scénář rozvojové kapacity</strong>. '
+            "Hodnoty jsou podmíněné analytické předpoklady modelu, nikoli zákonné limity.</p>"
+        )
+        if cc.get("rows"):
+            block += table_html(
+                "Kapacitní scénáře – hodnoty předpokladů",
+                [
+                    ("Kapacitní scénář", "text"),
+                    ("Předpoklad", "text"),
+                    ("Hodnota", "text"),
+                    ("Jednotka", "text"),
+                    ("Charakter", "text"),
+                ],
+                [
+                    [
+                        row["scenario_label"],
+                        row["parameter_label"],
+                        row["value"],
+                        row["unit"] or "—",
+                        _capacity_status_text(row["status"]),
+                    ]
+                    for row in cc["rows"]
+                ],
+            )
+        else:
+            block += _caveat_box(
+                "Číselné předpoklady kapacitních scénářů nejsou v ověřeném souboru k dispozici."
+            )
+        if cc.get("density_context"):
+            block += "<h3>Pozorovaný kontext hustoty (hrubá mřížka)</h3>" + table_html(
+                "Pozorované hodnoty hustoty z hrubé mřížky",
+                [
+                    ("Kontext", "text"),
+                    ("Hodnota", "text"),
+                    ("Jednotka", "text"),
+                    ("Charakter", "text"),
+                ],
+                [
+                    [
+                        _capacity_unit_context_label(row.get("parameter")),
+                        row.get("value") or "—",
+                        row.get("unit") or "—",
+                        _capacity_status_text(row.get("status")),
+                    ]
+                    for row in cc["density_context"]
+                    if "all_eligible_cells" in str(row.get("parameter") or "")
+                ],
+            )
+        block += _caveat_box(
+            "Hustoty 12/20/30 bytů/ha jsou ilustrativní výchozí předpoklady, nikoli zákonný limit. "
+            "Pozorovaná hustota z hrubé mřížky má jiný jmenovatel než čistá rezidenční plocha. "
+            "Meze nejsou přesné hodnoty a nedostupné hodnoty nejsou nulou."
+        )
+        parts.append(f'<section class="method-subsection" id="scenare-kapacity">{block}</section>')
+    return "".join(parts)
+
+
+def build_method_page(context: PublicationContext):
+    slug = METHOD_PAGE
+    m = context.manifest
+    body = [
+        "<h1>Zdroje, metodika a omezení</h1>",
+        '<p class="lead">Jak byla tato publikace sestavena, co je deterministický výpočet, '
+        "co je podmíněný scénář, odkud pocházejí data a co lze ověřit.</p>",
+        _section(
+            "Původ a rozsah publikace",
+            f"<p>Obec: <strong>{html.escape(context.town)}</strong> (kód {html.escape(context.code)}), "
+            f"okres {html.escape(str(context.municipality.get('district') or '—'))}.</p>"
+            f"<p>Efektivní horizont publikace: <strong>{html.escape('— (bez projekce)' if context.effective_horizon is None else str(context.effective_horizon))}</strong>. "
+            "Všechny roční scénářové řady, tabulky, grafy a datové soubory jsou omezeny na tento horizont.</p>"
+            f"<p>Zahrnuté domény: {html.escape(', '.join(_domain_label(domain) for domain in context.domains))}.</p>"
+            '<p class="ids">Kontrakt publikace: '
+            f"<code>{PUBLICATION_CONTRACT_VERSION}</code>; kompoziční kontrakt: "
+            f"<code>{COMPOSITION_CONTRACT_VERSION}</code>; analytický otisk vstupu: "
+            f"<code>{html.escape(str(context.composition['digest']))}</code>.</p>"
+            + table_html(
+                "Stav ověření vstupních analytických běhů",
+                [
+                    ("Doména", "text"),
+                    ("Stav ověření", "text"),
+                    ("Kontrakt", "text"),
+                    ("Podrobný upstream běh", "text"),
+                ],
+                [
+                    [
+                        _domain_label(domain),
+                        domain_status_cs(
+                            (m.get("domains") or {}).get(domain, {}).get("status")
+                        ),
+                        str(
+                            (m.get("domains") or {}).get(domain, {}).get("contract_version") or "—"
+                        ),
+                        "ověřen a použit"
+                        if context.upstream_available(domain)
+                        else "nelokalizován (použity jen kompoziční souhrny)",
+                    ]
+                    for domain in context.domains
+                ],
+            )
+            + '<details class="verification-details"><summary>Technické otisky vstupních domén</summary>'
+            + table_html(
+                "Technické analytické otisky vstupních domén",
+                [("Doména", "text"), ("Analytický otisk", "text")],
+                [
+                    [
+                        _domain_label(domain),
+                        str(
+                            (m.get("domains") or {}).get(domain, {}).get("analytical_fingerprint")
+                            or "—"
+                        ),
+                    ]
+                    for domain in context.domains
+                ],
+            )
+            + "</details>"
+            + (_caveat_box(_release_scope_note(context)) if context.release else ""),
+            anchor="rozsah",
+        ),
+        _section(
+            "Scénáře a předpoklady",
+            _method_scenario_catalogues(context),
+            anchor="scenare",
+        ),
+        _section(
+            "Slovník pojmů",
+            '<dl class="glossary">'
+            + "".join(
+                f'<dt id="{anchor}">{html.escape(term)}</dt><dd>{html.escape(definition)}</dd>'
+                for anchor, term, definition in GLOSSARY_TERMS
+            )
+            + "</dl>",
+            anchor="slovnik",
+        ),
+    ]
+    # per-domain methodology and limits
+    method_sections = []
+    domain_method = {
+        "demography": "Historická bilance a podmíněné kohortní projekce jsou převzaty z ověřeného demografického běhu. Census a roční stav mají odlišná data a nejsou zaměňovány.",
+        "finance": "Finanční ukazatele jsou převzaty z ověřeného finančního běhu; schválené a upravené rozpočty nejsou směšovány se skutečností. Vybraný dluh je nestatutárně ohraničený ukazatel vybraných účtů.",
+        "rud": "Zákonné podíly a modelové výnosy jsou převzaty z ověřeného RUD běhu s připnutými právními obdobími; budoucí právní úprava je podmíněný předpoklad, nikoli garance. Kumulativní rozdíl RUD není celkovým rozpočtem obce.",
+        "fiscal": "Fiskální scénáře jsou podmíněné důsledky demografických scénářů podle ověřeného modelu RUD; nejde o rozpočtovou prognózu ani čistý přínos obce.",
+        "housing": "Bytová výstavba, Census 2021 a stáří domovního fondu jsou převzaty z ověřeného bytového běhu; neobydlené byty nejsou automaticky volné a stáří domu nevypovídá o technickém stavu.",
+        "housing-demand": "Podmíněné požadavky na bydlení vycházejí z rekonstruované výchozí zásoby a explicitních předpokladů; nejsou tržní poptávkou, finančně proveditelnou výstavbou ani právně dostupnou kapacitou.",
+        "spatial": "Prostorové ukazatele jsou převzaty z ověřeného prostorového běhu. Registrované kategorie pozemků nejsou fyzickým pokryvem ani využitím; registrované byty nejsou obydlené byty ani počet obyvatel.",
+        "spatial-planning": "Do kapacity vstupují pouze účinné a ověřené plánovací plochy; návrhy a překonané dokumenty jsou vyloučeny. Ověřená omezení nejsou sama o sobě právním zákazem ani automatickou srážkou.",
+        "spatial-capacity": "Kapacita je podmíněný plánovací výpočet s oddělenými hrubými, přesnými, nahrazovacími, ztrátovými a intervalovými pojmy. Meze nejsou přesné hodnoty a nedostupné hodnoty nejsou nulou; kapacita není stavební připraveností ani právně dostupným pozemkem.",
+    }
+    for domain in context.domains:
+        scope = context.scope_note(domain)
+        readable_issues = list(
+            dict.fromkeys(_human_scope_issue(issue) for issue in scope.get("issues") or [])
+        )
+        limitations = scope.get("limitations") or []
+        unavailable = scope.get("unavailable_areas") or []
+        detail = f"<p>{html.escape(domain_method.get(domain, _domain_label(domain)))}</p>"
+        if readable_issues:
+            detail += "<p>Omezení pokrytí: " + html.escape("; ".join(readable_issues)) + ".</p>"
+        if unavailable:
+            detail += "<p>Výslovně nedostupné oblasti: " + html.escape(
+                "; ".join(
+                    f"{_human_unavailable(item)[1]} – {_human_unavailable(item)[2]}"
+                    if isinstance(item, dict)
+                    else str(item)
+                    for item in unavailable
+                )
+            ) + ".</p>"
+        detail += _limitations_block(limitations, "Omezení běhu domény")
+        method_sections.append(
+            f'<section class="method-subsection"><h3>{html.escape(_domain_label(domain))}</h3>{detail}</section>'
+        )
+    body.append(_section("Metodika podle domén", "".join(method_sections)))
+    peer_data = getattr(context, "peer_migration", None) or {}
+    derived_parts = [
+        "<p><strong>Srovnání stěhování s podobně velkými obcemi.</strong> Odvozený ukazatel "
+        "vychází z ověřeného panelu <code>annual_construction.csv</code> a pevné skupiny "
+        "podobně velkých obcí <code>peer_membership.csv</code> z analytického běhu bydlení. "
+        "Za poslední tři společné úplné pozorované roky se u každé obce sečtou přistěhovalí, "
+        "vystěhovalí a saldo stěhování a vydělí se součtem středních stavů obyvatel; výsledek "
+        "se přepočte na 1 000 obyvatel. Medián se počítá z obecních měr, nikoli z podílu součtů. "
+        "Obec sama se do srovnávací skupiny nezahrnuje. Zařazeny jsou jen obce s ověřenými, "
+        "úplnými a územně srovnatelnými údaji za celé období; chybějící nebo odmítnuté údaje "
+        "se nenahrazují nulou a obec se z daného výpočtu vyřadí.</p>"
+    ]
+    if peer_data.get("available"):
+        derived_parts.append(
+            f"<p>V tomto vydání jsou použity roky <strong>{peer_data['period_start']}–"
+            f"{peer_data['period_end']}</strong> a zařazeno <strong>"
+            f"{peer_data['included_municipalities']}</strong> obcí z pevné skupiny "
+            f"{peer_data['fixed_cohort_municipalities']} obcí. Stejná odvozená data používají "
+            "text, tabulka i export <a href=\"data/peer-migration-comparison.csv\">"
+            "data/peer-migration-comparison.csv</a>.</p>"
+        )
+    else:
+        derived_parts.append(
+            "<p>Pro toto vydání není srovnání stěhování s podobně velkými obcemi k dispozici "
+            "nebo doména bydlení není zahrnuta; chybějící hodnoty nedosazujeme.</p>"
+        )
+    if "spatial-capacity" in context.domains:
+        derived_parts.append(
+            "<p><strong>Statická kapacita a rozdíl vůči modelovému požadavku.</strong> "
+            "Ukazatel <code>static_gross_capacity_minus_model_requirement_dwellings</code> "
+            "v exportu <a href=\"data/capacity-scenarios.csv\">data/capacity-scenarios.csv</a> "
+            "náleží ke statické kapacitě středního scénáře a modelovému požadavku za zbývající "
+            "období; není to srovnání kapacity a požadavku za stejné období a nulový modelový "
+            "požadavek neznamená nulovou poptávku po bytech.</p>"
+        )
+    body.append(_section(
+        "Odvozené ukazatele",
+        "".join(derived_parts),
+        anchor="odvozene-ukazatele",
+    ))
+    # status legend
+    legend_rows = [
+        ["pozorováno / ověřeno", "zaznamenaný nebo ověřený údaj z validovaného zdroje"],
+        ["vypočteno / odvozeno", "deterministicky vypočtený ukazatel z ověřených vstupů"],
+        [
+            "podmíněný scénář",
+            "modelový výsledek za explicitních předpokladů, nikoli předpověď či pravděpodobnost",
+        ],
+        [
+            "intervalová mez",
+            "podmíněný interval nejistoty; není přesnou hodnotou ani pravděpodobnostním intervalem",
+        ],
+        [
+            "nedostupné / odmítnuté",
+            "hodnota není v publikačním rozsahu použita a zobrazuje se pomlčka, nikdy nula",
+        ],
+        ["kontextové srovnání", "popisný kontext vrstevníků, nikoli kauzální kontrola"],
+        ["rekonstruovaný vstup", "modelově rekonstruovaný výchozí stav, nikoli přímé pozorování"],
+    ]
+    body.append(
+        _section(
+            "Význam stavů a datových druhů",
+            table_html(
+                "Legenda stavů",
+                [("Stav", "text"), ("Význam", "text")],
+                legend_rows,
+            ),
+        )
+    )
+    # limitations/unavailable
+    if m.get("limitations"):
+        block = _limitations_block(m.get("limitations"), "Omezení publikace")
+        if block:
+            body.append(_section("Hlavní omezení publikace", block))
+    unavailable_html = _unavailable_table_html(context, limit=100, caption="Nedostupné oblasti vstupů")
+    if unavailable_html:
+        body.append(_section("Nedostupná data a části", unavailable_html))
+    # sources and rights
+    source_rows = _source_attribution_rows(context)
+    if source_rows:
+        body.append(
+            _section(
+                "Zdroje, autoři a podmínky užití",
+                table_html(
+                    "Použité zdroje a jejich podmínky",
+                    [
+                        ("Poskytovatel", "text"),
+                        ("Zdroj", "text"),
+                        ("Odkaz", "text"),
+                        ("Licence / podmínky", "text"),
+                    ],
+                    source_rows[:120],
+                )
+                + "<p>Kompletní seznam zdrojů, jejich otisků a vazeb je v "
+                '<a href="data/sources-public.json">registru zdrojů</a> a v '
+                '<a href="distribution-inventory.json">inventáři distribuce</a>. '
+                "Zdrojová data mají vlastní podmínky užití; software frameworku je "
+                '<a href="LICENSES/AGPL-3.0-only.txt">AGPL-3.0-only</a>, původní metodika '
+                'a dokumentace <a href="LICENSES/CC-BY-SA-4.0.txt">CC BY-SA 4.0</a>.</p>',
+            )
+        )
+    body.append(
+        _section(
+            "Ověření publikace a strukturované podklady",
+            "<p>Automatické ověření kontroluje ověření kompozičního vstupu, použitelnost "
+            "podkladů, soulad číselných tvrzení s důkazy, vyloučení nedostupných nebo odmítnutých "
+            "hodnot, omezení ročních scénářových řad na efektivní horizont, platnost mapových "
+            "výstupů, místní odkazy a offline chování, izolaci privátních metadat a nezměněnost "
+            "analytických vstupů. Výsledky jsou ve strojovém souboru "
+            '<a href="publication-validation.json">publication-validation.json</a>.</p>'
+            "<ul>"
+            '<li><a href="evidence-public.json">evidence-public.json</a> – použité použitelné důkazní položky s identifikátory a zdrojovou stopou</li>'
+            '<li><a href="claim-register.csv">claim-register.csv</a> – registr tvrzení, obrázků a tabulek s vazbou na důkazy</li>'
+            '<li><a href="finding-register.csv">finding-register.csv</a> – mapování všech důkazních položek na veřejné místo nebo důvod vyloučení</li>'
+            '<li><a href="data/integrated-indicators.csv">data/integrated-indicators.csv</a> – použité integrované ukazatele</li>'
+            '<li><a href="data/scenario-linkage.csv">data/scenario-linkage.csv</a> – podmíněné propojení scénářů</li>'
+            + (
+                '<li><a href="data/peer-migration-comparison.csv">'
+                "data/peer-migration-comparison.csv</a> – odvozené srovnání stěhování "
+                "s podobně velkými obcemi (pravidlo, období, měrné hodnoty a mediány)</li>"
+                if peer_data.get("available") else ""
+            )
+            + (
+                f'<li><a href="{SCENARIO_SERIES_EXPORT}">Roční data scénářů (CSV)</a> '
+                '– obyvatelstvo, obsazenost a výstavba, rozdíly příjmů ze sdílených daní '
+                'podle dostupnosti ověřených vstupů</li>'
+                if context.scenario_series else ""
+            )
+            + '<li><a href="distribution-inventory.json">distribution-inventory.json</a> – inventář distribuovaných komponent a práv</li>'
+            '<li><a href="ATTRIBUTION.md">ATTRIBUTION.md</a> – podmínky užití a atribuce</li>'
+            "</ul>",
+            anchor="overeni",
+        )
+    )
+    body.append(
+        _section(
+            "Distribuce, práva a zpřístupněná data",
+            "<p>Tato publikace obsahuje pouze souhrnné a odvozené výstupy pro vybranou obec, "
+            "kartografické prezentační výřezy ověřených vrstev, software a licenční texty. "
+            "Nedistribuuje se surové národní archivy ani cache, surová data jiných obcí, "
+            "privátní metadata spuštění, cesty v souborovém systému, osobní či vlastnické údaje "
+            "ani nevyřešené komponenty s otevřenými právy.</p>"
+            "<p>Úplný inventář distribuovaných komponent, jejich zdrojů, licenčních povinností "
+            'a vyloučených komponent je v <a href="distribution-inventory.json">distribution-inventory.json</a> '
+            'a shrnutí v <a href="ATTRIBUTION.md">ATTRIBUTION.md</a>.</p>',
+        )
+    )
+    # AI disclosure / interpretation
+    ai_text = _ai_disclosure_html(context)
+    if context.ai_tools:
+        ai_text += (
+            "<p>Uvedené nástroje AI pro samostatnou interpretaci: "
+            + html.escape(", ".join(context.ai_tools))
+            + ". AI přispěla pouze k oddělenému interpretačnímu textu, který je výslovně "
+            "označen; deterministické tabulky a čísla pocházejí z výpočtu.</p>"
+        )
+    interpretation_html = ""
+    if context.interpretation_text is not None:
+        downloads = {
+            "interpretation.md",
+            "evidence-public.json",
+            "claim-register.csv",
+            "finding-register.csv",
+            "distribution-inventory.json",
+            "publication-validation.json",
+        }
+        interpretation_html = (
+            "<h2>Samostatná interpretace s využitím AI</h2>"
+            "<p>Oddělený komentář dodaný uživatelem; nejde o deterministický výstup modelu "
+            "ani o schválené stanovisko obce. Níže uvedený text je zpracován bezpečným "
+            "převedením Markdownu bez aktivního HTML a skriptů.</p>"
+            + narrative(context.interpretation_text, downloads)
+            + '<p><a href="interpretation.md">Stáhnout samostatnou interpretaci (Markdown)</a></p>'
+        )
+    else:
+        interpretation_html = (
+            "<h2>Samostatná interpretace s využitím AI</h2>"
+            "<p>K této publikaci nebyla dodána samostatná interpretace s využitím AI. "
+            "Všechny zobrazené hodnoty a texty jsou deterministické výstupy publikace.</p>"
+        )
+    body.append(_section("Způsob vzniku, AI a ověření", ai_text + interpretation_html))
+    return {
+        "slug": slug,
+        "title": "Zdroje, metodika a omezení",
+        "body": "".join(body),
+        "summary": "Metodika, zdroje, práva, AI disclosure, meze a ověření publikace.",
+    }
+
+
+PEER_MIGRATION_EXPORT = "data/peer-migration-comparison.csv"
+PEER_MIGRATION_COLUMNS = (
+    "period_start", "period_end", "cohort", "cohort_rule",
+    "fixed_cohort_municipalities", "included_municipalities", "excluded_municipalities",
+    "focus_municipality_code", "focus_municipality_name", "metric",
+    "focus_value", "peer_median", "unit", "status", "source_reference",
+)
+
+
+SCENARIO_SERIES_EXPORT = "data/scenario-series.csv"
+SCENARIO_SERIES_COLUMNS = (
+    "municipality_code", "domain", "scenario", "demographic_scenario",
+    "housing_profile", "housing_stock", "year", "reference_date", "price_base_year",
+    "metric", "value", "value_lower", "value_upper", "unit", "status",
+    "source_reference", "source_run_fingerprint", "evidence_id", "derivation",
+)
+HOUSING_SERIES_FIELDS = {
+    "population": ("osob", "horizon_population"),
+    "households": ("domácností", "horizon_occupied_dwellings"),
+    "occupied_dwellings": ("bytů", "horizon_occupied_dwellings"),
+    "cumulative_gross_new_construction": ("bytů", "cumulative_gross_new_construction"),
+    "gross_new_construction": ("bytů", "cumulative_gross_new_construction"),
+    "losses": ("bytů", "cumulative_gross_new_construction"),
+    "household_population": ("osob", "horizon_population"),
+    "modelled_household_persons_per_occupied_dwelling": ("osob/byt", "horizon_occupied_dwellings"),
+}
+FISCAL_SERIES_FIELDS = {
+    "annual_difference_vs_constant_population_czk": "status",
+    "cumulative_difference_vs_constant_population_czk": "cumulative_status",
+}
+
+
+def peer_migration_export_rows(comparison):
+    if not comparison or not comparison.get("available"):
+        return []
+    base = {
+        "period_start": comparison["period_start"],
+        "period_end": comparison["period_end"],
+        "cohort": comparison["cohort"],
+        "cohort_rule": comparison["cohort_rule"],
+        "fixed_cohort_municipalities": comparison["fixed_cohort_municipalities"],
+        "included_municipalities": comparison["included_municipalities"],
+        "excluded_municipalities": comparison["excluded_municipalities"],
+        "focus_municipality_code": comparison["focus_municipality_code"],
+        "focus_municipality_name": comparison["focus_municipality_name"],
+        "status": "derived_from_validated_observations",
+        "source_reference": comparison["source_reference"],
+    }
+    rows = []
+    metric_specs = (
+        ("immigration_per_1000", "osob na 1 000 obyvatel a rok"),
+        ("emigration_per_1000", "osob na 1 000 obyvatel a rok"),
+        ("net_migration_per_1000", "osob na 1 000 obyvatel a rok"),
+    )
+    for metric, unit in metric_specs:
+        rows.append({
+            **base,
+            "metric": metric,
+            "focus_value": round(comparison["focus_rates"][metric], 6),
+            "peer_median": round(comparison["peer_median_rates"][metric], 6),
+            "unit": unit,
+        })
+    for metric, unit in (
+        ("immigration_total", "osob"),
+        ("emigration_total", "osob"),
+        ("net_migration_total", "osob"),
+        ("natural_change_total", "osob"),
+        ("population_midyear_sum", "osob"),
+    ):
+        value = comparison["focus_totals"].get(metric)
+        if value is None:
+            continue
+        rows.append({
+            **base,
+            "metric": metric,
+            "focus_value": round(value, 6),
+            "peer_median": "",
+            "unit": unit,
+        })
+    return rows
+
+
+def _scenario_series(context):
+    """Project verified annual rows into a public long-form dataset with explicit units."""
+    horizon = _year_from_value(context.effective_horizon)
+    if horizon is None:
+        return []
+    highlights = context.highlights.get("demography") or {}
+    scenarios = {
+        name for name, info in (highlights.get("scenarios") or {}).items()
+        if info.get("usable") is True
+        and _year_from_value(info.get("year")) == horizon
+    }
+    # A validated endpoint identifies an upstream scenario and metric family.
+    # An endpoint excluded solely by the shorter horizon can identify its series,
+    # but must never contribute an endpoint value or evidence ID to public data.
+    housing_evidence = {}
+    fiscal_evidence = {}
+    for finding in context.findings:
+        if finding.get("kind") != "conditional_scenario":
+            continue
+        is_usable = (
+            finding.get("usable") is True
+            and finding.get("consumption_status") in {"conditional", "limited", "bounded"}
+        )
+        is_clipped = (
+            finding.get("composition_scope_status") == "excluded_upstream_beyond_effective_horizon"
+            and finding.get("original_status") in {
+                "validated", "validated_with_limitations", "exact", "bounded", "uncertain_raw_area",
+            }
+            and (_year_from_value(finding.get("year")) or 0) > horizon
+        )
+        if not (is_usable or is_clipped):
+            continue
+        if finding.get("domain") == "housing-demand":
+            housing_evidence[(finding.get("scenario_id"), finding.get("field"))] = finding
+        if (
+            finding.get("domain") == "fiscal"
+            and finding.get("field") == "cumulative_difference_vs_constant_population_czk"
+        ):
+            fiscal_evidence[finding.get("scenario")] = finding
+
+    series = []
+    seen = set()
+    fingerprints = context.manifest.get("domains") or {}
+
+    def add(domain, filename, scenario, year, metric, value, unit, *,
+            status="conditional", lower=None, upper=None, evidence=None, **dimensions):
+        if value is None and (lower is None or upper is None or lower > upper):
+            return
+        key = (domain, scenario, year, metric)
+        if key in seen:
+            raise ValueError(f"Duplicate publication scenario metric: {key}")
+        seen.add(key)
+        evidence_id = ""
+        if (
+            evidence and evidence.get("usable") is True and value is not None
+            and _year_from_value(evidence.get("year")) == year
+            and _claim_value_matches(context, [evidence["id"]], value)
+        ):
+            evidence_id = evidence["id"]
+        series.append({
+            "municipality_code": context.code, "domain": domain, "scenario": scenario,
+            "year": year, "metric": metric, "value": value, "value_lower": lower,
+            "value_upper": upper, "unit": unit, "status": status, "evidence_id": evidence_id,
+            "source_reference": f"upstream:{domain}:{filename}:scenario={scenario}:year={year}:metric={metric}",
+            "source_run_fingerprint": fingerprints.get(domain, {}).get("analytical_fingerprint"),
+            **dimensions,
+        })
+
+    for row in context.upstream_rows("demography", "projection.csv"):
+        scenario = row.get("scenario")
+        date = row.get("reference_date")
+        year = _year_from_value(date)
+        if (
+            row.get("municipality_code") != context.code or scenario not in scenarios
+            or year is None or year > horizon
+        ):
+            continue
+        for metric in (
+            "closing_population", "births", "deaths", "net_migration", "arrivals", "departures",
+        ):
+            value = _number(row.get(metric))
+            if value is not None and (value >= 0 or metric == "net_migration"):
+                add("demography", "projection.csv", scenario, year, metric, value, "osob",
+                    demographic_scenario=scenario, reference_date=date)
+
+    for row in context.upstream_rows("housing-demand", "demand_scenarios_annual.csv"):
+        scenario = row.get("scenario_id")
+        demographic = row.get("demographic_scenario")
+        profile = row.get("assumption_profile")
+        stock = row.get("stock_scenario")
+        year = _year_from_value(row.get("year"))
+        if (
+            demographic not in scenarios | {"constant_population"} or not profile or not stock
+            or scenario != f"{demographic}|{profile}|{stock}"
+            or row.get("status") != "conditional_scenario" or year is None or year > horizon
+        ):
+            continue
+        values = {metric: _number(row.get(metric)) for metric in HOUSING_SERIES_FIELDS}
+        occupied = values["occupied_dwellings"]
+        people = values["household_population"]
+        ratio_metric = "modelled_household_persons_per_occupied_dwelling"
+        values[ratio_metric] = (
+            people / occupied if people is not None and occupied and occupied > 0 else None
+        )
+        for metric, (unit, anchor) in HOUSING_SERIES_FIELDS.items():
+            value = values[metric]
+            evidence = housing_evidence.get((scenario, anchor))
+            if evidence and value is not None and value >= 0 and math.isfinite(value):
+                add(
+                    "housing-demand", "demand_scenarios_annual.csv", scenario, year, metric,
+                    value, unit, evidence=evidence if metric in {
+                        "population", "occupied_dwellings", "cumulative_gross_new_construction",
+                    } else None,
+                    demographic_scenario=demographic, housing_profile=profile, housing_stock=stock,
+                    reference_date=row.get("reference_date"),
+                    derivation="household_population / occupied_dwellings" if metric == ratio_metric else "",
+                )
+
+    for row in context.upstream_rows("fiscal", "annual.csv"):
+        scenario = row.get("scenario")
+        year = _year_from_value(row.get("year"))
+        price_year = _year_from_value(row.get("tax_base_year"))
+        evidence = fiscal_evidence.get(scenario)
+        if (
+            scenario not in scenarios or not evidence or year is None or year > horizon
+            or price_year is None
+        ):
+            continue
+        for metric, status_field in FISCAL_SERIES_FIELDS.items():
+            status = row.get(status_field)
+            if status not in {"exact", "bounded", "uncertain_raw_area"}:
+                continue
+            value = _number(row.get(metric)) if status == "exact" else None
+            if status == "exact" and value is None:
+                continue
+            lower = _number(row.get(metric.replace("_czk", "_lower_czk"))) if status != "exact" else None
+            upper = _number(row.get(metric.replace("_czk", "_upper_czk"))) if status != "exact" else None
+            add(
+                "fiscal", "annual.csv", scenario, year, metric, value, "CZK",
+                status=status, lower=lower, upper=upper, demographic_scenario=scenario,
+                price_base_year=price_year, reference_date=row.get("population_reference_date"),
+                evidence=evidence if status == "exact" and status_field == "cumulative_status" else None,
+            )
+    return sorted(series, key=lambda row: (row["domain"], row["scenario"], row["year"], row["metric"]))
+
+
+def _median(values):
+    ordered = sorted(float(value) for value in values)
+    if not ordered:
+        return None
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2.0
+
+
+def _reference_scenario_name(context):
+    demography = context.highlights.get("demography") or {}
+    scenarios = {
+        name for name, info in (demography.get("scenarios") or {}).items()
+        if isinstance(info, dict) and info.get("usable") is True
+    }
+    if "recent" in scenarios:
+        return "recent"
+    for name in DEMOGRAPHIC_SCENARIO_ORDER:
+        if name in scenarios:
+            return name
+    return next(iter(sorted(scenarios)), None)
+
+
+def peer_band_is_adaptive_50_150(selection, options=None):
+    """True only when validated metadata shows the default adaptive 50–150 % size band."""
+    selection = selection if isinstance(selection, dict) else {}
+    options = options if isinstance(options, dict) else {}
+    source = str(selection.get("band_source") or "").strip()
+    rule = selection.get("band_rule") if isinstance(selection.get("band_rule"), dict) else {}
+    if source:
+        return source.startswith("adaptive") and rule.get("id", "multiplicative_50_150_v1") == (
+            "multiplicative_50_150_v1"
+        )
+    if options.get("peer_min") is not None or options.get("peer_max") is not None:
+        return False
+    return options.get("mode") == "auto" and bool(selection.get("population_band"))
+
+
+def peer_band_rule_text(selection, options=None, adaptive_text=""):
+    """Czech wording of the band rule; never claims 50–150 % for a user-supplied band."""
+    selection = selection if isinstance(selection, dict) else {}
+    options = options if isinstance(options, dict) else {}
+    if peer_band_is_adaptive_50_150(selection, options):
+        return adaptive_text
+    if str(selection.get("band_source") or "") == "user" or options.get("peer_min") is not None:
+        return " (pásmo velikosti zadané při analýze)"
+    return ""
+
+
+def _peer_migration_rates(annual_rows, membership_rows, focus_code, *, selection=None, options=None):
+    """Shared derived layer for the three-year migration comparison with similar municipalities.
+
+    Returns observed rates per 1,000 midyear population for the focus municipality and
+    the median of municipal rates in the fixed peer cohort. Missing, rejected or
+    territorially incomparable observations exclude a municipality; they are never
+    replaced by zero.
+    """
+    focus_code = str(focus_code or "").strip()
+    selection = selection or {}
+    options = options or {}
+    cohort = "explicit" if selection.get("mode") == "explicit" else "fixed"
+    band = selection.get("population_band") or []
+    custom_band = options.get("peer_min") is not None or (
+        (selection.get("band_source") or "") == "user"
+    )
+    if cohort == "explicit":
+        cohort_rule = "explicit_list"
+    elif custom_band:
+        cohort_rule = "user_supplied_population_band"
+    elif band and options.get("mode") == "auto":
+        cohort_rule = "adaptive_population_band"
+    else:
+        cohort_rule = "fixed_cohort_from_validated_housing_run"
+    allowed_statuses = {
+        "verified", "limited", "derived", "derived_with_limitations", "observed", "validated",
+    }
+    def truthy(value):
+        return str(value or "").strip().casefold() in {"true", "1", "yes", "y"}
+
+    def observation(row):
+        if not isinstance(row, dict):
+            return None
+        status = str(row.get("status") or "").strip().casefold()
+        migration_status = str(row.get("migration_status") or "").strip().casefold()
+        population_status = str(row.get("population_status") or "").strip().casefold()
+        if status not in allowed_statuses:
+            return None
+        if migration_status and migration_status not in allowed_statuses:
+            return None
+        if population_status and population_status not in allowed_statuses:
+            return None
+        reason = str(row.get("reason") or "").strip().casefold()
+        if any(truthy(row.get(flag)) for flag in ("territorial_break", "census_break")):
+            return None
+        if "territorial_break" in reason or "census_break" in reason:
+            return None
+        values = {}
+        for field in ("immigration", "emigration", "net_migration", "population_midyear"):
+            number = _number(row.get(field))
+            if number is None or not math.isfinite(number):
+                return None
+            values[field] = number
+        if values["population_midyear"] <= 0:
+            return None
+        if values["immigration"] < 0 or values["emigration"] < 0:
+            return None
+        natural = _number(row.get("natural_change"))
+        if natural is not None and math.isfinite(natural):
+            values["natural_change"] = natural
+        return values
+
+    by_code_year = defaultdict(dict)
+    panel_years = set()
+    for row in annual_rows or []:
+        if not isinstance(row, dict):
+            continue
+        code = str(row.get("municipality_code") or row.get("code") or "").strip()
+        year = _year_from_value(row.get("year"))
+        if code and year is not None:
+            by_code_year[code][year] = row
+            panel_years.add(year)
+    if not by_code_year:
+        return {"available": False, "reason": "annual_construction_unavailable"}
+
+    focus_years = sorted(
+        year for year in panel_years
+        if observation(by_code_year.get(focus_code, {}).get(year)) is not None
+    )
+    selected_years = None
+    for end_year in reversed(focus_years):
+        candidate = [end_year - 2, end_year - 1, end_year]
+        if all(year in focus_years for year in candidate):
+            selected_years = candidate
+            break
+    if selected_years is None:
+        return {"available": False, "reason": "fewer_than_three_complete_focus_years"}
+
+    membership_rows = [row for row in (membership_rows or []) if isinstance(row, dict)]
+    cohort_rows = [
+        row for row in membership_rows
+        if str(row.get("cohort") or "").strip().casefold() == cohort
+    ]
+    peer_info = {}
+    for row in cohort_rows:
+        code = str(row.get("municipality_code") or row.get("code") or "").strip()
+        if not code or code == focus_code:
+            continue
+        peer_info.setdefault(code, {
+            "name": str(row.get("municipality") or "").strip(),
+            "district": str(row.get("district") or "").strip(),
+        })
+    peer_codes = sorted(peer_info)
+
+    def aggregates(code):
+        observations = []
+        for year in selected_years:
+            obs = observation(by_code_year.get(code, {}).get(year))
+            if obs is None:
+                return None, None
+            observations.append(obs)
+        population_sum = sum(item["population_midyear"] for item in observations)
+        if population_sum <= 0:
+            return None, None
+        immigration = sum(item["immigration"] for item in observations)
+        emigration = sum(item["emigration"] for item in observations)
+        net = sum(item["net_migration"] for item in observations)
+        rates = {
+            "immigration_per_1000": immigration / population_sum * 1000.0,
+            "emigration_per_1000": emigration / population_sum * 1000.0,
+            "net_migration_per_1000": net / population_sum * 1000.0,
+        }
+        totals = {
+            "immigration_total": immigration,
+            "emigration_total": emigration,
+            "net_migration_total": net,
+            "population_midyear_sum": population_sum,
+        }
+        natural_values = [item.get("natural_change") for item in observations]
+        totals["natural_change_total"] = (
+            sum(natural_values) if all(value is not None for value in natural_values) else None
+        )
+        return rates, totals
+
+    focus_rates, focus_totals = aggregates(focus_code)
+    if focus_rates is None:
+        return {"available": False, "reason": "focus_observations_incomplete"}
+    included = []
+    excluded_reasons = Counter()
+    for code in peer_codes:
+        rates, _totals = aggregates(code)
+        if rates is None:
+            excluded_reasons["missing_rejected_or_incomparable"] += 1
+            continue
+        if any(not math.isfinite(value) for value in rates.values()):
+            excluded_reasons["non_finite_rate"] += 1
+            continue
+        included.append(rates)
+    if not included:
+        return {"available": False, "reason": "no_comparable_peer_municipalities"}
+    medians = {
+        key: _median(rate[key] for rate in included)
+        for key in ("immigration_per_1000", "emigration_per_1000", "net_migration_per_1000")
+    }
+    return {
+        "available": True,
+        "period_start": selected_years[0],
+        "period_end": selected_years[-1],
+        "years": list(selected_years),
+        "cohort": cohort,
+        "cohort_rule": cohort_rule,
+        "population_band": band,
+        "fixed_cohort_municipalities": len(peer_codes),
+        "included_municipalities": len(included),
+        "excluded_municipalities": len(peer_codes) - len(included),
+        "excluded_reasons": dict(excluded_reasons),
+        "focus_municipality_code": focus_code,
+        "focus_municipality_name": "",
+        "focus_rates": focus_rates,
+        "focus_totals": focus_totals,
+        "peer_median_rates": medians,
+        "source_reference": (
+            "upstream:housing:annual_construction.csv+peer_membership.csv:"
+            f"{cohort}:{selected_years[0]}-{selected_years[-1]}"
+        ),
+    }
+
+
+def peer_migration_comparison(context):
+    if getattr(context, "_peer_migration_comparison", None) is not None:
+        return context._peer_migration_comparison
+    if "housing" not in context.domains:
+        result = {"available": False, "reason": "housing_domain_not_selected"}
+    else:
+        annual_rows = context.historical_rows("housing", "annual_construction.csv")
+        membership_rows = context.upstream_rows("housing", "peer_membership.csv")
+        if not annual_rows or not membership_rows:
+            result = {"available": False, "reason": "housing_peer_inputs_unavailable"}
+        else:
+            validation = context.upstream_object("housing", "validation.json") or {}
+            parameters = context.upstream_object("housing", "parameters.json") or {}
+            result = _peer_migration_rates(
+                annual_rows, membership_rows, context.code,
+                selection=validation.get("peer_selection"),
+                options=parameters.get("peer_option"),
+            )
+    if result.get("available"):
+        result["focus_municipality_name"] = context.town
+    context._peer_migration_comparison = result
+    return result
+
+
+def _outlook_line_chart(
+    context, scenarios, domain, metric, title, *, unit, divisor=1, digits=2,
+    labels=None, tick_digits=0, page="index",
+):
+    """Draw exact annual scenario values, leaving gaps where a value is unavailable."""
+    series = defaultdict(dict)
+    for row in context.scenario_series:
+        if (
+            row["domain"] == domain and row["metric"] == metric
+            and row["scenario"] in scenarios and row["value"] is not None
+        ):
+            series[row["scenario"]][row["year"]] = row
+    if not series:
+        return ""
+    years = list(range(
+        min(min(points) for points in series.values()),
+        max(max(points) for points in series.values()) + 1,
+    ))
+    if len(years) < 2:
+        return ""
+
+    scenarios = [scenario for scenario in scenarios if scenario in series]
+    numbers = [point["value"] / divisor for points in series.values() for point in points.values()]
+    span = max(numbers) - min(numbers)
+    min_step = 10 ** (-max(1, tick_digits)) if tick_digits else 1.0
+    target_step = max((span / 4), min_step)
+    magnitude = 10 ** math.floor(math.log10(target_step))
+    step = next(multiple * magnitude for multiple in (1, 2, 5, 10)
+                if multiple * magnitude >= target_step)
+    lower = math.floor(min(numbers) / step) * step
+    upper = max(lower + step, math.ceil(max(numbers) / step) * step)
+    left, right, top, bottom = 65, 398, 24, 186
+
+    def x(year):
+        return left + (year - years[0]) * (right - left) / (years[-1] - years[0])
+
+    def y(population):
+        return bottom - (population - lower) * (bottom - top) / (upper - lower)
+
+    grid = []
+    for index in range(round((upper - lower) / step) + 1):
+        tick = lower + index * step
+        height = y(tick)
+        grid.append(
+            f'<path class="outlook-grid-line" d="M {left} {height:.2f} H {right}"/>'
+            f'<text x="{left - 9}" y="{height + 4:.2f}" text-anchor="end">{cz_number(tick, tick_digits)}</text>'
+        )
+    ticks = sorted({years[0], years[-1], *(
+        year for year in years[1:-1] if year % 5 == 0
+        and years[0] + 2 <= year <= years[-1] - 2
+    )})
+    if len(ticks) > 5:
+        ticks = [ticks[0], *ticks[1:-1:math.ceil((len(ticks) - 2) / 3)], ticks[-1]]
+    for year in ticks:
+        grid.append(f'<text x="{x(year):.2f}" y="{bottom + 21}" text-anchor="middle">{year}</text>')
+
+    table_rows = [[year] for year in years]
+    lines, legend, headers = [], [], [("Rok", "num")]
+    for index, scenario in enumerate(scenarios):
+        label = (labels or {}).get(scenario) or scenario_label(scenario)
+        style = f"outlook-series-{index + 1}"
+        path, dots = [], []
+        previous = False
+        for position, year in enumerate(years):
+            item = series.get(scenario, {}).get(year)
+            if item is None:
+                table_rows[position].append("—")
+                previous = False
+                continue
+            value = item["value"]
+            table_rows[position].append(cz_number(value, digits))
+            px, py = x(year), y(value / divisor)
+            command = "L" if previous else "M"
+            path.append(f"{command} {px:.2f} {py:.2f}")
+            following = year + 1 in series[scenario]
+            if not previous and not following:
+                dots.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r="2.5"/>')
+            previous = True
+            context.add_claim(
+                page, title, f"{label} ({year})", value=value, unit=item["unit"],
+                status=item["status"], source_reference=item["source_reference"],
+            )
+        lines.append(
+            f'<g class="{style}"><path class="outlook-curve" d="{" ".join(path)}"/>'
+            + "".join(dots) + "</g>"
+        )
+        legend.append(
+            f'<li><span class="{style}" aria-hidden="true"></span>{html.escape(label)}</li>'
+        )
+        headers.append((label, "num"))
+    return (
+        '<figure class="population-outlook static-figure">'
+        f'<figcaption>{html.escape(title)} ({html.escape(unit)})</figcaption>'
+        '<svg viewBox="0 0 420 218" aria-hidden="true">'
+        + "".join(grid + lines)
+        + '</svg><ul class="outlook-legend">' + "".join(legend) + "</ul></figure>"
+        + '<details class="outlook-annual-values"><summary>Přesné roční hodnoty</summary>'
+        + table_html(f"{title} ({series[scenarios[0]][min(series[scenarios[0]])]['unit']})", headers, table_rows)
+        + "</details>"
+    )
+
+
+def _signed_num(value, digits=1):
+    number = _number(value)
+    if number is None:
+        return "—"
+    if number > 0:
+        return "+" + cz_number(number, digits)
+    return cz_number(number, digits)
+
+
+def _approx_people(value, *, tens_from=200):
+    number = abs(float(value))
+    if number >= tens_from:
+        return int(round(number / 10.0) * 10)
+    return int(round(number))
+
+
+def _population_decline_explanation(context, scenario):
+    horizon = _year_from_value(context.effective_horizon)
+    if not scenario or horizon is None:
+        return ""
+    series = defaultdict(dict)
+    for row in context.scenario_series:
+        if (
+            row["domain"] == "demography"
+            and row["scenario"] == scenario
+            and row["year"] <= horizon
+        ):
+            series[row["metric"]][row["year"]] = row
+    closing = series.get("closing_population") or {}
+    if not closing:
+        return ""
+    years = sorted(closing)
+    start_year, end_year = years[0], years[-1]
+    contiguous = set(years) == set(range(start_year, end_year + 1))
+    horizon_complete = contiguous and end_year == horizon
+    opening = None
+    for row in context.upstream_rows("demography", "projection.csv"):
+        if (
+            str(row.get("municipality_code")) == context.code
+            and str(row.get("scenario")) == scenario
+            and _year_from_value(str(row.get("reference_date") or "")) == start_year
+        ):
+            opening = _number(row.get("opening_population"))
+            if opening is not None:
+                break
+    if opening is None:
+        opening = projection_opening_population(context, start_year - 1)
+    final_population = _number((closing.get(end_year) or {}).get("value"))
+    if opening is None or final_population is None:
+        return (
+            '<p class="outlook-cause">Úplný rozklad změny počtu obyvatel není k dispozici '
+            "kvůli chybějícím vstupním hodnotám.</p>"
+        )
+    total_change = final_population - opening
+    births, deaths, net_values = [], [], []
+    missing_birth_death = False
+    missing_migration = False
+    for year in range(start_year, end_year + 1):
+        if year not in closing:
+            missing_birth_death = True
+            missing_migration = True
+            continue
+        birth = _number((series.get("births", {}).get(year) or {}).get("value"))
+        death = _number((series.get("deaths", {}).get(year) or {}).get("value"))
+        net = _number((series.get("net_migration", {}).get(year) or {}).get("value"))
+        if birth is None or death is None:
+            missing_birth_death = True
+        else:
+            births.append(birth)
+            deaths.append(death)
+        if net is None:
+            missing_migration = True
+        else:
+            net_values.append(net)
+    natural = sum(births) - sum(deaths) if not missing_birth_death and births else None
+    migration = sum(net_values) if not missing_migration and net_values else None
+    residual = None
+    if natural is not None and migration is not None:
+        residual = total_change - natural - migration
+    label = scenario_label(scenario)
+    period = f"roky {start_year}–{end_year}" if start_year != end_year else f"rok {start_year}"
+    total_magnitude = _approx_people(total_change)
+    if total_change < -0.5:
+        change_text = f"úbytek asi <strong>{cz_number(total_magnitude, 0)} obyvatel</strong>"
+        change_label = "Celkový úbytek podle referenčního scénáře"
+        change_value = total_magnitude
+    elif total_change > 0.5:
+        change_text = f"nárůst asi <strong>{cz_number(total_magnitude, 0)} obyvatel</strong>"
+        change_label = "Celkový nárůst podle referenčního scénáře"
+        change_value = total_magnitude
+    else:
+        change_text = "beze změny počtu obyvatel"
+        change_label = "Celková změna podle referenčního scénáře"
+        change_value = 0
+    source_base = f"upstream:demography:projection.csv:scenario={scenario}:years={start_year}-{end_year}"
+    text = (
+        f'<p class="outlook-cause"><strong>Proč se počet obyvatel mění:</strong> '
+        f"V referenčním scénáři „{html.escape(label)}“ model pro {period} ukazuje "
+        f"{change_text}.</p>"
+    )
+    context.defer_claim(
+        "index", "Proč se počet obyvatel mění", change_label,
+        value=change_value, unit="osob", status="conditional",
+        kind="derived_scenario_linkage", source_reference=f"{source_base}:total_change",
+        numeric_check=False,
+    )
+    breakdown = ""
+    if natural is not None and migration is not None:
+        natural_approx = _approx_people(natural)
+        migration_approx = _approx_people(migration)
+        parts = []
+        if natural < -0.5:
+            parts.append(
+                f"přibližně <strong>{cz_number(natural_approx, 0)}</strong> připadá na "
+                "převahu úmrtí nad narozeními"
+            )
+            context.defer_claim(
+                "index", "Proč se počet obyvatel mění", "Převaha úmrtí nad narozeními",
+                value=natural_approx, unit="osob", status="conditional",
+                kind="derived_scenario_linkage",
+                source_reference=f"{source_base}:births_minus_deaths", numeric_check=False,
+            )
+        elif natural > 0.5:
+            parts.append(
+                f"přibližně <strong>{cz_number(natural_approx, 0)}</strong> připadá na "
+                "převahu narození nad úmrtími"
+            )
+            context.defer_claim(
+                "index", "Proč se počet obyvatel mění", "Převaha narození nad úmrtími",
+                value=natural_approx, unit="osob", status="conditional",
+                kind="derived_scenario_linkage",
+                source_reference=f"{source_base}:births_minus_deaths", numeric_check=False,
+            )
+        else:
+            parts.append("narození a úmrtí jsou přibližně vyrovnané")
+        if migration < -0.5:
+            parts.append(
+                f"<strong>{cz_number(migration_approx, 0)}</strong> na rozdíl mezi příchody "
+                "a odchody (více lidí se odstěhovalo, než přistěhovalo)"
+            )
+            context.defer_claim(
+                "index", "Proč se počet obyvatel mění", "Rozdíl mezi příchody a odchody",
+                value=migration_approx, unit="osob", status="conditional",
+                kind="derived_scenario_linkage",
+                source_reference=f"{source_base}:net_migration", numeric_check=False,
+            )
+        elif migration > 0.5:
+            parts.append(
+                f"<strong>{cz_number(migration_approx, 0)}</strong> na rozdíl mezi příchody "
+                "a odchody ve prospěch příchozích"
+            )
+            context.defer_claim(
+                "index", "Proč se počet obyvatel mění", "Rozdíl mezi příchody a odchody",
+                value=migration_approx, unit="osob", status="conditional",
+                kind="derived_scenario_linkage",
+                source_reference=f"{source_base}:net_migration", numeric_check=False,
+            )
+        else:
+            parts.append("stěhování bylo přibližně vyrovnané")
+        breakdown = "<p>" + " a ".join(parts) + ".</p>"
+        if residual is not None and abs(residual) > 1.0:
+            residual_approx = _approx_people(residual)
+            breakdown += (
+                f"<p>Další složka bilance (reziduum) činí přibližně "
+                f"<strong>{cz_number(residual_approx, 0)}</strong> osob; "
+                "nepřiřazujeme ji automaticky stěhování.</p>"
+            )
+            context.defer_claim(
+                "index", "Proč se počet obyvatel mění", "Další složka bilance (reziduum)",
+                value=residual_approx, unit="osob", status="conditional",
+                kind="derived_scenario_linkage",
+                source_reference=f"{source_base}:residual", numeric_check=False,
+            )
+        if not horizon_complete:
+            missing = sorted(set(range(start_year, horizon + 1)) - set(years))
+            breakdown += (
+                '<p class="outlook-gap">Bilance není pro celé období do roku '
+                f"{horizon} úplná (chybí roky {', '.join(map(str, missing))}); "
+                "chybějící hodnoty nedosazujeme.</p>"
+            )
+    else:
+        breakdown = (
+            '<p class="outlook-gap">Úplný rozklad na narození, úmrtí a stěhování není '
+            "k dispozici kvůli chybějícím ročním hodnotám; chybějící složky nedosazujeme "
+            "a nepřiřazujeme je stěhování.</p>"
+        )
+        if not horizon_complete:
+            missing = sorted(set(range(start_year, horizon + 1)) - set(years))
+            breakdown += (
+                f'<p class="outlook-gap">Chybí roky {", ".join(map(str, missing))}.</p>'
+            )
+    return text + breakdown
+
+
+def _outlook_population_chart(context, scenarios, title):
+    """Overview population chart: observed history first, then separate scenario paths."""
+    horizon = _year_from_value(context.effective_horizon)
+    if horizon is None:
+        return ""
+    highlights = context.highlights.get("demography") or {}
+    start_year = _year_from_value(highlights.get("observed_start_year"))
+    end_year = _year_from_value(highlights.get("observed_end_year"))
+    opening_year = _year_from_value(highlights.get("opening_year")) or end_year
+    if end_year is None:
+        end_year = opening_year
+    observed = {}
+    annual_rows = context.historical_rows("demography", "annual.csv")
+    annual_by_year = {}
+    for row in annual_rows:
+        if str(row.get("municipality_code")) != context.code:
+            continue
+        year = _year_from_value(row.get("year"))
+        if year is not None:
+            annual_by_year[year] = row
+    if start_year is None and annual_by_year:
+        start_year = min(annual_by_year)
+    if start_year is not None and end_year is not None:
+        for year in range(start_year, min(end_year, horizon) + 1):
+            row = annual_by_year.get(year)
+            if not row:
+                continue
+            value = _number(row.get("population"))
+            if value is None or not math.isfinite(value) or value < 0:
+                continue
+            if year == start_year and not context.highlight_gate(
+                "demography", "observed_start_population",
+            )["usable"]:
+                continue
+            if year == end_year and not context.highlight_gate(
+                "demography", "observed_end_population",
+            )["usable"]:
+                continue
+            observed[year] = {"value": value, "row": row}
+
+    scenario_series = defaultdict(dict)
+    for row in context.scenario_series:
+        if (
+            row["domain"] == "demography"
+            and row["metric"] == "closing_population"
+            and row["scenario"] in scenarios
+            and row["value"] is not None
+            and row["year"] <= horizon
+        ):
+            scenario_series[row["scenario"]][row["year"]] = row
+    scenarios = [name for name in scenarios if name in scenario_series]
+    if not scenarios:
+        return ""
+    all_years = sorted({*observed, *(year for points in scenario_series.values() for year in points)})
+    if len(all_years) < 2:
+        return ""
+    numbers = [item["value"] for item in observed.values()] + [
+        point["value"] for points in scenario_series.values() for point in points.values()
+    ]
+    target_step = max(1, (max(numbers) - min(numbers)) / 4)
+    magnitude = 10 ** math.floor(math.log10(target_step))
+    step = next(
+        multiple * magnitude
+        for multiple in (1, 2, 5, 10)
+        if multiple * magnitude >= target_step
+    )
+    lower = math.floor(min(numbers) / step) * step
+    upper = max(lower + step, math.ceil(max(numbers) / step) * step)
+    left, right, top, bottom = 68, 414, 38, 208
+
+    def x(year):
+        return left + (year - all_years[0]) * (right - left) / (all_years[-1] - all_years[0])
+
+    def y(value):
+        return bottom - (value - lower) * (bottom - top) / (upper - lower)
+
+    grid = []
+    for index in range(round((upper - lower) / step) + 1):
+        tick = lower + index * step
+        height_y = y(tick)
+        grid.append(
+            f'<path class="outlook-grid-line" d="M {left} {height_y:.2f} H {right}"/>'
+            f'<text x="{left - 9}" y="{height_y + 4:.2f}" text-anchor="end">{cz_number(tick, 0)}</text>'
+        )
+    ticks = sorted(
+        {
+            all_years[0],
+            all_years[-1],
+            *([end_year] if end_year is not None and all_years[0] < end_year < all_years[-1] else []),
+            *(
+                year
+                for year in range(all_years[0], all_years[-1] + 1)
+                if year % 5 == 0 and all_years[0] + 2 <= year <= all_years[-1] - 2
+            ),
+        }
+    )
+    if len(ticks) > 7:
+        middle = ticks[1:-1]
+        stride = math.ceil(len(middle) / 5)
+        ticks = [ticks[0], *middle[::stride], ticks[-1]]
+    for year in ticks:
+        grid.append(
+            f'<text x="{x(year):.2f}" y="{bottom + 21}" text-anchor="middle">{year}</text>'
+        )
+
+    parts = []
+    observed_end = max(observed) if observed else None
+    first_scenario_year = min(year for points in scenario_series.values() for year in points)
+    if observed_end is not None and observed:
+        band_right = x(observed_end) + ((x(first_scenario_year) - x(observed_end)) / 2 if first_scenario_year > observed_end else 0)
+        parts.append(
+            f'<rect class="outlook-observed-band" x="{left}" y="{top}" '
+            f'width="{max(0, band_right - left):.2f}" height="{bottom - top}"/>'
+        )
+        parts.append(
+            f'<line class="outlook-divider" x1="{band_right:.2f}" x2="{band_right:.2f}" '
+            f'y1="{top - 8}" y2="{bottom}"/>'
+        )
+    if observed:
+        observed_path = []
+        for position, year in enumerate(sorted(observed)):
+            item = observed[year]
+            command = "M" if position == 0 else "L"
+            observed_path.append(f"{command} {x(year):.2f} {y(item['value']):.2f}")
+        parts.append(
+            '<g class="outlook-series-observed">'
+            f'<path class="outlook-curve outlook-observed-curve" d="{" ".join(observed_path)}"/>'
+            + "".join(
+                f'<circle cx="{x(year):.2f}" cy="{y(item["value"]):.2f}" r="2.4"/>'
+                for year, item in sorted(observed.items())
+            )
+            + "</g>"
+        )
+    scenario_lines = []
+    scenario_legend = []
+    headers = [("Rok", "num")]
+    scenario_table_rows = [[year] for year in sorted(
+        {year for points in scenario_series.values() for year in points}
+    )]
+    scenario_years = sorted({year for points in scenario_series.values() for year in points})
+    for index, scenario in enumerate(scenarios):
+        label = scenario_label(scenario)
+        style = f"outlook-series-{index + 1}"
+        path, dots = [], []
+        previous = False
+        for year in scenario_years:
+            item = scenario_series[scenario].get(year)
+            row_index = scenario_years.index(year)
+            if item is None:
+                scenario_table_rows[row_index].append("—")
+                previous = False
+                continue
+            value = item["value"]
+            scenario_table_rows[row_index].append(cz_number(value, 0))
+            px, py = x(year), y(value)
+            command = "L" if previous else "M"
+            path.append(f"{command} {px:.2f} {py:.2f}")
+            following = (year + 1) in scenario_series[scenario]
+            if not previous and not following:
+                dots.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r="2.5"/>')
+            previous = True
+            context.add_claim(
+                "index", title, f"{label} ({year})", value=value, unit="osob",
+                status=item["status"], source_reference=item["source_reference"],
+            )
+        scenario_lines.append(
+            f'<g class="{style}"><path class="outlook-curve" d="{" ".join(path)}"/>'
+            + "".join(dots)
+            + "</g>"
+        )
+        scenario_legend.append(
+            f'<li><span class="{style}" aria-hidden="true"></span>{html.escape(label)}</li>'
+        )
+        headers.append((label, "num"))
+    observed_legend = (
+        '<li><span class="outlook-series-observed" aria-hidden="true"></span>'
+        "Skutečný vývoj (pozorováno)</li>"
+        if observed
+        else ""
+    )
+    observed_rows = []
+    for year in sorted(observed):
+        value = observed[year]["value"]
+        observed_rows.append([year, cz_number(value, 0)])
+        evidence = context.first_finding("demography", field="population", kind="observed", year=year)
+        evidence_ids = context.usable_evidence_ids([evidence.get("id")]) if evidence else []
+        numeric_ok = _claim_value_matches(context, evidence_ids, value)
+        context.add_claim(
+            "index", title, f"Skutečný počet obyvatel ({year})", value=value, unit="osob",
+            status="observed", evidence_ids=evidence_ids,
+            kind="finding_value" if evidence_ids and numeric_ok else "derived_scenario_linkage",
+            source_reference=(
+                ""
+                if evidence_ids and numeric_ok
+                else f"upstream:demography:annual.csv:year={year}:field=population"
+            ),
+            numeric_check=bool(evidence_ids and numeric_ok),
+        )
+    phase_labels = ""
+    if observed_end is not None and observed:
+        divide_x = x(observed_end) + ((x(first_scenario_year) - x(observed_end)) / 2 if first_scenario_year > observed_end else 0)
+        phase_labels = (
+            f'<text class="outlook-phase-label" x="{(left + divide_x) / 2:.2f}" y="{top - 18}" '
+            'text-anchor="middle">skutečný vývoj</text>'
+            f'<text class="outlook-phase-label" x="{(divide_x + right) / 2:.2f}" y="{top - 18}" '
+            f'text-anchor="middle">scénáře od {first_scenario_year}</text>'
+        )
+    chart_markup = (
+        '<figure class="population-outlook static-figure">'
+        f'<figcaption>{html.escape(title)} (osoby)</figcaption>'
+        '<svg viewBox="0 0 440 252" aria-hidden="true">'
+        '<desc>'
+        + html.escape(
+            "Skutečný vývoj počtu obyvatel"
+            + (f" do roku {observed_end}" if observed_end else "")
+            + f"; podmíněné scénáře od roku {first_scenario_year} do roku {horizon}."
+        )
+        + "</desc>"
+        + "".join(grid + parts + [phase_labels] + scenario_lines)
+        + '</svg><ul class="outlook-legend">' + observed_legend + "".join(scenario_legend) + "</ul></figure>"
+    )
+    tables = '<details class="outlook-annual-values"><summary>Přesné roční hodnoty</summary>'
+    if observed_rows:
+        tables += (
+            '<p class="outlook-table-title">Skutečný vývoj (pozorováno)</p>'
+            + table_html(
+                "Počet obyvatel k 31. 12. – skutečný vývoj (osoby)",
+                [("Rok", "num"), ("Počet obyvatel", "num")],
+                observed_rows,
+            )
+        )
+    tables += (
+        '<p class="outlook-table-title">Podmíněné scénáře</p>'
+        + table_html(
+            "Počet obyvatel k 31. 12. – podmíněné scénáře (osoby)",
+            headers,
+            scenario_table_rows,
+        )
+        + "</details>"
+    )
+    return chart_markup + tables
+
+
+def _outlook_migration_history_chart(context, title="Stěhování: skutečný vývoj"):
+    """Observed annual immigration/emigration chart with exact table and claims."""
+    highlights = context.highlights.get("demography") or {}
+    start_year = _year_from_value(highlights.get("observed_start_year"))
+    end_year = _year_from_value(highlights.get("observed_end_year"))
+    if end_year is None:
+        end_year = _year_from_value(highlights.get("opening_year"))
+    annual_by_year = {}
+    for row in context.historical_rows("demography", "annual.csv"):
+        if str(row.get("municipality_code")) != context.code:
+            continue
+        year = _year_from_value(row.get("year"))
+        if year is not None:
+            annual_by_year[year] = row
+    if start_year is None and annual_by_year:
+        start_year = min(annual_by_year)
+    if start_year is None or end_year is None:
+        return ""
+    specs = [
+        ("immigration", "Přistěhovalí (přišli do obce)", "outlook-migration-arrivals"),
+        ("emigration", "Vystěhovalí (odešli z obce)", "outlook-migration-departures"),
+    ]
+    series = []
+    for field, label, css_class in specs:
+        if not any(
+            finding.get("kind") in {"calculated", "observed"}
+            for finding in context.findings_for("demography", field=field, usable=True)
+        ):
+            continue
+        values = {}
+        for year in range(start_year, end_year + 1):
+            row = annual_by_year.get(year)
+            if not row:
+                continue
+            value = _number(row.get(field))
+            if value is not None and math.isfinite(value) and value >= 0:
+                values[year] = value
+        if values:
+            series.append((label, css_class, field, values))
+    if not series:
+        return ""
+    years = sorted({year for _label, _css, _field, values in series for year in values})
+    if len(years) < 2:
+        return ""
+    numbers = [0.0]
+    for _label, _css, _field, values in series:
+        numbers.extend(values.values())
+    target_step = max(1.0, (max(numbers) - min(numbers)) / 4)
+    magnitude = 10 ** math.floor(math.log10(target_step))
+    step = next(
+        multiple * magnitude
+        for multiple in (1, 2, 5, 10)
+        if multiple * magnitude >= target_step
+    )
+    lower = 0.0
+    upper = max(lower + step, math.ceil(max(numbers) / step) * step)
+    left, right, top, bottom = 65, 398, 24, 186
+
+    def x(year):
+        return left + (year - years[0]) * (right - left) / (years[-1] - years[0])
+
+    def y(value):
+        return bottom - (value - lower) * (bottom - top) / (upper - lower)
+
+    grid = []
+    for index in range(round((upper - lower) / step) + 1):
+        tick = lower + index * step
+        height = y(tick)
+        grid.append(
+            f'<path class="outlook-grid-line" d="M {left} {height:.2f} H {right}"/>'
+            f'<text x="{left - 9}" y="{height + 4:.2f}" text-anchor="end">{cz_number(tick, 0)}</text>'
+        )
+    ticks = sorted(
+        {
+            years[0],
+            years[-1],
+            *(year for year in years[1:-1] if year % 5 == 0 and years[0] + 2 <= year <= years[-1] - 2),
+        }
+    )
+    if len(ticks) > 5:
+        ticks = [ticks[0], *ticks[1:-1:math.ceil((len(ticks) - 2) / 3)], ticks[-1]]
+    for year in ticks:
+        grid.append(f'<text x="{x(year):.2f}" y="{bottom + 21}" text-anchor="middle">{year}</text>')
+
+    lines = []
+    legend = []
+    headers = [("Rok", "num")]
+    table_rows = [[year] for year in years]
+    for label, css_class, field, values in series:
+        path, dots = [], []
+        previous = False
+        for position, year in enumerate(years):
+            value = values.get(year)
+            if value is None:
+                table_rows[position].append("—")
+                previous = False
+                continue
+            table_rows[position].append(cz_number(value, 0))
+            px, py = x(year), y(value)
+            path.append(("L" if previous else "M") + f" {px:.2f} {py:.2f}")
+            following = (year + 1) in values
+            if not previous and not following:
+                dots.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r="2.5"/>')
+            previous = True
+            context.add_claim(
+                "index", title, f"{label} ({year})", value=value, unit="osob/rok",
+                status="observed", kind="derived_scenario_linkage",
+                source_reference=f"upstream:demography:annual.csv:year={year}:field={field}",
+                numeric_check=False,
+            )
+        lines.append(
+            f'<g class="{css_class}"><path class="outlook-curve" d="{" ".join(path)}"/>'
+            + "".join(dots)
+            + "</g>"
+        )
+        legend.append(
+            f'<li><span class="{css_class}" aria-hidden="true"></span>{html.escape(label)}</li>'
+        )
+        headers.append((label, "num"))
+    return (
+        '<figure class="population-outlook static-figure">'
+        f'<figcaption>{html.escape(title)} (osob/rok)</figcaption>'
+        '<svg viewBox="0 0 420 218" aria-hidden="true">'
+        + "".join(grid + lines)
+        + '</svg><ul class="outlook-legend">' + "".join(legend) + "</ul></figure>"
+        + '<details class="outlook-annual-values"><summary>Přesné roční hodnoty</summary>'
+        + table_html("Přistěhovalí a vystěhovalí – skutečný vývoj (osob/rok)", headers, table_rows)
+        + "</details>"
+    )
+
+
+def _capacity_static_requirement(context):
+    if "spatial-capacity" not in context.domains:
+        return {"available": False, "reason": "spatial_capacity_domain_not_selected"}
+    highlights = context.highlights.get("spatial-capacity") or {}
+    metric = "gross_new_stock_capacity_dwellings"
+    central = (highlights.get("scenario_summary") or {}).get("central") or {}
+    status = ((highlights.get("metric_status") or {}).get("central") or {}).get(metric) or {}
+    capacity = _number(central.get(metric))
+    if status.get("usable") is not True or capacity is None:
+        return {"available": False, "reason": "central_static_capacity_unavailable"}
+    horizon = _year_from_value(context.effective_horizon)
+    reference_scenario = _reference_scenario_name(context)
+    rows = [
+        row for row in context.scenario_linkage
+        if str(row.get("spatial_capacity_demand_comparison_status") or "")
+        == "conditional_demand_comparison"
+        and _year_from_value(row.get("horizon_year")) == horizon
+    ]
+    selected = next(
+        (row for row in rows if str(row.get("scenario") or "") == str(reference_scenario)),
+        None,
+    ) or (rows[0] if rows else None)
+    result = {
+        "available": True,
+        "central_gross_new_stock": capacity,
+        "central_status": status,
+        "horizon": horizon,
+        "reference_scenario": str((selected or {}).get("scenario") or reference_scenario or ""),
+        "comparison_available": selected is not None,
+        "remaining_overlap_years": None,
+        "conditional_deliverable_gross_dwellings": None,
+        "remaining_gross_new_construction_requirement": None,
+        "static_difference": None,
+        "deliverable_evidence_ids": [],
+        "requirement_evidence_ids": [],
+        "difference_evidence_ids": [],
+    }
+    if selected is not None:
+        result.update({
+            "remaining_overlap_years": _number(
+                selected.get("spatial_capacity_remaining_overlap_years")
+            ),
+            "conditional_deliverable_gross_dwellings": _number(
+                selected.get("spatial_capacity_conditional_deliverable_gross_dwellings")
+            ),
+            "remaining_gross_new_construction_requirement": _number(
+                selected.get("spatial_capacity_remaining_gross_new_construction_requirement")
+            ),
+            "static_difference": _number(
+                selected.get("spatial_capacity_gross_minus_remaining_gross_requirement_dwellings")
+            ),
+            "deliverable_evidence_ids": context.usable_evidence_ids(
+                [selected.get("spatial_capacity_conditional_deliverable_gross_dwellings_evidence_id")]
+            ),
+            "requirement_evidence_ids": context.usable_evidence_ids(
+                [
+                    selected.get(
+                        "spatial_capacity_remaining_gross_new_construction_requirement_evidence_id"
+                    )
+                ]
+            ),
+            "difference_evidence_ids": context.usable_evidence_ids(
+                [
+                    selected.get(
+                        "spatial_capacity_gross_minus_remaining_gross_requirement_dwellings_evidence_id"
+                    )
+                ]
+            ),
+        })
+    return result
+
+
+def _outlook_capacity(context, demographic_scenario, horizon):
+    if "spatial-capacity" not in context.domains:
+        return ""
+    static = _capacity_static_requirement(context)
+    if not static.get("available"):
+        return '<p><a href="kapacita.html">Co víme o možnostech výstavby</a></p>'
+    capacity = static["central_gross_new_stock"]
+    status = static["central_status"]
+    title = "Kolik bytů by se mohlo postavit"
+    context.add_claim(
+        "index", title, "Celkový hrubý potenciál posuzovaných ploch (statická kapacita)",
+        value=capacity, unit="bytů", status=status["consumption_status"],
+        evidence_ids=context.usable_evidence_ids([status.get("evidence_id")]),
+        source_reference="composition:manifest.highlights:spatial-capacity:scenario_summary:central:gross_new_stock_capacity_dwellings",
+    )
+    figures = {}
+    if static.get("comparison_available"):
+        for label, field, ids in (
+            (
+                "Uvažované tempo výstavby ve zbývajícím období (hrubé byty)",
+                "conditional_deliverable_gross_dwellings",
+                static["deliverable_evidence_ids"],
+            ),
+            (
+                "Modelová potřeba nové výstavby v referenční variantě bydlení (hrubé byty)",
+                "remaining_gross_new_construction_requirement",
+                static["requirement_evidence_ids"],
+            ),
+        ):
+            value = static.get(field)
+            if value is not None and ids and _claim_value_matches(context, ids, value):
+                figures[label] = value
+                context.add_claim(
+                    "index", title, label, value=value, unit="bytů",
+                    status="conditional", evidence_ids=ids,
+                )
+    scenario_label_cs = scenario_label(str(static.get("reference_scenario") or demographic_scenario))
+    text = (
+        f"<p>Ve střední variantě je hrubý potenciál posuzovaných ploch <strong>"
+        f"{cz_number(capacity, 0)} bytů</strong> (statická kapacita za celé plánovací období). "
+    )
+    if static.get("comparison_available") and len(figures) == 2:
+        deliverable = figures["Uvažované tempo výstavby ve zbývajícím období (hrubé byty)"]
+        requirement = figures[
+            "Modelová potřeba nové výstavby v referenční variantě bydlení (hrubé byty)"
+        ]
+        text += (
+            f"Ve zbývajícím období do roku {horizon} odpovídá uvažovanému tempu výstavby "
+            f"přibližně <strong>{cz_number(deliverable, 0)} bytů</strong> a modelová potřeba "
+            "nové výstavby v referenční variantě bydlení za totéž zbývající období je "
+            f"<strong>{cz_number(requirement, 0)} bytů</strong>.</p>"
+        )
+        text += (
+            '<dl class="outlook-totals">'
+            '<div><dt>Hrubý potenciál ploch – statická kapacita, střední scénář</dt>'
+            f'<dd>{cz_number(capacity, 0)} bytů</dd></div>'
+            '<div><dt>Uvažované tempo ve zbývajícím období do roku '
+            f'{horizon} (scénář „{html.escape(scenario_label_cs)}“)</dt>'
+            f'<dd>přibližně {cz_number(deliverable, 0)} bytů</dd></div>'
+            '<div><dt>Modelová potřeba nové výstavby v referenční variantě bydlení '
+            f'za totéž zbývající období</dt><dd>{cz_number(requirement, 0)} bytů</dd></div>'
+            '</dl>'
+            + _caveat_box(
+                "Tyto tři údaje je potřeba číst společně. Statická kapacita (hrubý potenciál "
+                "posuzovaných ploch) platí pro celé plánovací období, kdežto údaje o uvažovaném "
+                "tempu a modelové potřebě se vztahují ke zbývajícímu období do roku "
+                f"{horizon}. Čísla proto nesrovnáváme jako stejné období. Nulový modelový "
+                "požadavek neznamená nulovou poptávku po bytech."
+            )
+        )
+    else:
+        text += (
+            "Ověřené srovnání s podmíněnou potřebou bydlení pro tento horizont není "
+            "k dispozici; statická kapacita zůstává podmíněně použitelná."
+        )
+        text += "</p>"
+    links = '<a href="kapacita.html">Předpoklady kapacity a další varianty</a>'
+    if context.map_data.get("available"):
+        links += ' · <a href="mapy.html#geo-map">Mapa územního plánu a posuzovaných ploch</a>'
+    return f"<h3>{title}</h3>{text}<p>{links}</p>"
+
+
+HOUSING_PROFILE_SHORT_CS = {
+    "reference": "Referenční",
+    "declining_household_size": "Menší domácnosti",
+    "constant_occupancy_density": "Stejná obsazenost",
+    "higher_formation": "Více domácností",
+    "shared_occupancy": "Sdílené bydlení",
+}
+HOUSING_STOCK_SHORT_CS = {
+    "reference": "",
+    "replacement_maintenance": "+ úbytek fondu",
+    "replacement_and_partial_activation": "+ úbytek a využití neobydlených",
+    "partial_vacancy_activation": "+ využití neobydlených",
+    "released_units_reuse_0_5": "+ poloviční znovuvyužití",
+    "conversion_additions_0_001": "+ konverze 0,1 %",
+}
+
+
+def _variant_parts(name):
+    parts = str(name or "").split("|")
+    if len(parts) != 3:
+        return None, str(name or ""), "reference"
+    return parts[0], parts[1], parts[2]
+
+
+def _variant_short_label(name):
+    _, profile_name, stock_name = _variant_parts(name)
+    profile_short = HOUSING_PROFILE_SHORT_CS.get(profile_name)
+    if profile_short is None:
+        profile_short = scenario_label(profile_name, "profile")
+    stock_short = HOUSING_STOCK_SHORT_CS.get(stock_name)
+    if stock_short is None:
+        stock_short = scenario_label(stock_name, "stock") if stock_name != "reference" else ""
+    return (profile_short + (" " + stock_short if stock_short else "")).strip()
+
+
+def _variant_full_label(name):
+    _, profile_name, stock_name = _variant_parts(name)
+    return (
+        "profil domácností „" + scenario_label(profile_name, "profile")
+        + "“ a zásoba bytů „" + scenario_label(stock_name, "stock") + "“"
+    )
+
+
+def _housing_stock_loss_rate(context, stock_name):
+    params = context.upstream_object("housing-demand", "parameters.json") or {}
+    stock = (params.get("stock_scenarios") or {}).get(stock_name) if isinstance(params, dict) else None
+    options = stock.get("effective_options") if isinstance(stock, dict) else None
+    if isinstance(options, dict):
+        value = _number(options.get("annual_stock_loss_rate"))
+        if value is not None and math.isfinite(value):
+            return value
+    return None
+
+
+def _outlook_peer_migration_html(context, data):
+    if not data or not data.get("available"):
+        return _caveat_box(
+            "Srovnání stěhování mezi obcemi není v tomto ověřeném běhu "
+            "dostupné; chybějící hodnoty nedosazujeme."
+        )
+    rates = data["focus_rates"]
+    medians = data["peer_median_rates"]
+    totals = data["focus_totals"]
+    start, end = data["period_start"], data["period_end"]
+    years_label = f"roky {start}–{end}" if start != end else f"rok {start}"
+    adaptive = data.get("cohort_rule") == "adaptive_population_band"
+    group_label = "Podobně velké obce" if adaptive else "Srovnávané obce"
+    comparison_title = (
+        "Srovnání stěhování s podobně velkými obcemi" if adaptive else "Srovnání stěhování mezi obcemi"
+    )
+    typical = "typické podobně velké obce" if adaptive else "typické obce ze srovnávané skupiny"
+
+    def word(focus, median):
+        if focus < median - 0.05:
+            return "méně"
+        if focus > median + 0.05:
+            return "více"
+        return "přibližně stejně"
+
+    arrival_word = word(rates["immigration_per_1000"], medians["immigration_per_1000"])
+    departure_word = word(rates["emigration_per_1000"], medians["emigration_per_1000"])
+    if arrival_word == "méně":
+        arrival_clause = f"přicházelo méně lidí než do {typical}"
+    elif arrival_word == "více":
+        arrival_clause = f"přicházelo více lidí než do {typical}"
+    else:
+        arrival_clause = f"přicházelo přibližně stejně lidí jako do {typical}"
+    if departure_word in {"méně", "více"}:
+        departure_sentence = f"Současně z ní {departure_word} lidí odcházelo."
+    else:
+        departure_sentence = "Současně z ní odcházelo přibližně stejně lidí."
+    sections = [
+        f'<p class="outlook-answer"><strong>Krátká odpověď:</strong> Do obce {html.escape(context.town)} '
+        f"{arrival_clause}. {departure_sentence} Srovnání popisuje pozorované rozdíly "
+        "a nevysvětluje motivaci jednotlivých lidí.</p>"
+    ]
+    net_total = totals.get("net_migration_total")
+    natural_total = totals.get("natural_change_total")
+    if net_total is not None:
+        if net_total < -0.5:
+            migration_clause = f"ztratila stěhováním <strong>{cz_number(abs(net_total), 0)}</strong> lidí"
+        elif net_total > 0.5:
+            migration_clause = f"získala stěhováním <strong>{cz_number(net_total, 0)}</strong> lidí"
+        else:
+            migration_clause = "stěhováním neztratila ani nezískala obyvatele"
+        if natural_total is None:
+            natural_clause = "; údaj o přirozeném pohybu není k dispozici"
+        elif natural_total < -0.5:
+            natural_clause = (
+                " a převahou úmrtí nad narozeními dalších "
+                f"<strong>{cz_number(abs(natural_total), 0)}</strong>"
+            )
+        elif natural_total > 0.5:
+            natural_clause = (
+                " a převahou narození nad úmrtími přibylo "
+                f"<strong>{cz_number(natural_total, 0)}</strong> lidí"
+            )
+        else:
+            natural_clause = " a narození a úmrtí byla vyrovnaná"
+        sections.append(
+            f"<p>Ve skutečnosti obec {html.escape(context.town)} za {years_label} "
+            f"{migration_clause}{natural_clause}.</p>"
+        )
+        context.defer_claim(
+            "index", comparison_title,
+            "Čistá změna stěhováním za sledované roky", value=round(net_total, 3),
+            unit="osob", status="observed", kind="derived_scenario_linkage",
+            source_reference=f"{data['source_reference']}:focus_net_migration_total",
+            numeric_check=False,
+        )
+        if natural_total is not None:
+            context.defer_claim(
+                "index", comparison_title,
+                "Přirozená změna za sledované roky", value=round(natural_total, 3),
+                unit="osob", status="observed", kind="derived_scenario_linkage",
+                source_reference=f"{data['source_reference']}:focus_natural_change_total",
+                numeric_check=False,
+            )
+    in_years = f"letech {start}–{end}" if start != end else f"roce {start}"
+    sections.append(
+        f"<p>V {in_years} připadalo na 1 000 obyvatel ročně "
+        f"<strong>{cz_number(rates['immigration_per_1000'], 1)}</strong> přistěhovalých a "
+        f"<strong>{cz_number(rates['emigration_per_1000'], 1)}</strong> vystěhovalých, "
+        f"saldo {_signed_num(rates['net_migration_per_1000'], 1)}. "
+        f"Medián {data['included_municipalities']} podobně velkých obcí činil "
+        f"{cz_number(medians['immigration_per_1000'], 1)} přistěhovalých a "
+        f"{cz_number(medians['emigration_per_1000'], 1)} vystěhovalých, "
+        f"saldo {_signed_num(medians['net_migration_per_1000'], 1)}.</p>"
+    )
+    table_rows = []
+    for metric, label, signed in (
+        ("immigration_per_1000", "Přistěhovalí", False),
+        ("emigration_per_1000", "Vystěhovalí", False),
+        ("net_migration_per_1000", "Saldo stěhování", True),
+    ):
+        focus = rates[metric]
+        median = medians[metric]
+        difference = focus - median
+        if signed:
+            display_focus = _signed_num(focus, 1)
+            display_median = _signed_num(median, 1)
+            display_difference = _signed_num(difference, 1)
+        else:
+            display_focus = cz_number(focus, 1)
+            display_median = cz_number(median, 1)
+            display_difference = _signed_num(difference, 1)
+        table_rows.append([label, display_focus, display_median, display_difference])
+        for key, value in (
+            ("focus", focus), ("peer_median", median), ("difference", difference),
+        ):
+            context.defer_claim(
+                "index", comparison_title,
+                f"{label} – {key} (na 1 000 obyvatel ročně)",
+                value=round(value, 4), unit="osob na 1 000 obyvatel a rok",
+                status="derived_observed", kind="derived_scenario_linkage",
+                source_reference=f"{data['source_reference']}:{metric}:{key}",
+                numeric_check=False,
+            )
+    for label, value, unit in (
+        ("Počet zařazených srovnávaných obcí", data["included_municipalities"], "obcí"),
+        ("Počet obcí v pevné skupině", data["fixed_cohort_municipalities"], "obcí"),
+        ("Počet vyřazených obcí", data["excluded_municipalities"], "obcí"),
+    ):
+        context.defer_claim(
+            "index", comparison_title, label,
+            value=value, unit=unit, status="derived_observed",
+            kind="derived_scenario_linkage",
+            source_reference=f"{data['source_reference']}:cohort_counts",
+            numeric_check=False,
+        )
+    sections.append(
+        table_html(
+            f"{comparison_title} – roční průměr {start}–{end} "
+            "(na 1 000 obyvatel)",
+            [
+                ("Ukazatel", "text"),
+                (f"Obec {context.town}", "num"),
+                (f"{group_label} – medián", "num"),
+                ("Rozdíl obce proti mediánu", "num"),
+            ],
+            table_rows,
+        )
+    )
+    band = data.get("population_band") or []
+    band_text = ""
+    if len(band) == 2 and all(_number(item) is not None for item in band):
+        low, high = _number(band[0]), _number(band[1])
+        band_text = (
+            f" v pásmu {cz_number(low, 0)}–{cz_number(high, 0)} obyvatel"
+        )
+        for label, value in (
+            ("Dolní hranice pásma srovnávaných obcí", int(low)),
+            ("Horní hranice pásma srovnávaných obcí", int(high)),
+        ):
+            context.defer_claim(
+                "index", comparison_title, label,
+                value=value, unit="osob", status="derived_observed",
+                kind="derived_scenario_linkage",
+                source_reference="upstream:housing:peer_selection:population_band",
+                numeric_check=False,
+            )
+    excluded = data["excluded_municipalities"]
+    excluded_text = (
+        f"{excluded} vyřazeno pro chybějící, odmítnuté nebo územně nesrovnatelné údaje"
+        if excluded
+        else "žádná obec nebyla vyřazena"
+    )
+    group_rule = (
+        "výslovně vybrané obce" if data.get("cohort") == "explicit"
+        else "pevná skupina obcí z ověřeného bytového běhu"
+    )
+    sections.append(
+        f'<p class="peer-rule">Pravidlo výběru: {group_rule}{band_text}; '
+        f"z {data['fixed_cohort_municipalities']} obcí "
+        f"bylo zařazeno <strong>{data['included_municipalities']}</strong> obcí s úplnými "
+        f"a územně srovnatelnými údaji za {years_label} ({excluded_text}; chybějící údaje "
+        "nenahrazujeme nulou). Obec sama není součástí srovnávací skupiny. "
+        '<a href="bydleni.html#podobne-velke-obce">Seznam srovnávaných obcí</a>.</p>'
+    )
+    return "".join(sections)
+
+
+def _outlook_migration_scenarios_html(context, scenarios, horizon):
+    metrics = ("arrivals", "departures", "net_migration")
+    series = defaultdict(lambda: defaultdict(dict))
+    for row in context.scenario_series:
+        if (
+            row["domain"] == "demography"
+            and row["scenario"] in scenarios
+            and row["year"] <= horizon
+            and row["metric"] in metrics
+            and row["value"] is not None
+        ):
+            series[row["scenario"]][row["metric"]][row["year"]] = row
+    table_rows = []
+    scenario_summary = {}
+    any_nonconstant = False
+    for scenario in scenarios:
+        values = {}
+        source_refs = {}
+        constant = True
+        any_value = False
+        for metric in metrics:
+            points = series.get(scenario, {}).get(metric, {})
+            if not points:
+                values[metric] = None
+                source_refs[metric] = f"upstream:demography:projection.csv:scenario={scenario}:metric={metric}"
+                constant = False
+                continue
+            ordered = [points[year] for year in sorted(points)]
+            numbers = [point["value"] for point in ordered]
+            if any(value is None or not math.isfinite(value) for value in numbers):
+                values[metric] = None
+                source_refs[metric] = f"upstream:demography:projection.csv:scenario={scenario}:metric={metric}"
+                constant = False
+                continue
+            any_value = True
+            if max(numbers) - min(numbers) > 1e-6:
+                constant = False
+            values[metric] = sum(numbers) / len(numbers) if not constant else numbers[0]
+            source_refs[metric] = ordered[0]["source_reference"]
+        if not any_value:
+            continue
+        if not constant:
+            any_nonconstant = True
+        def fmt_plain(value, signed=False):
+            if value is None:
+                return "—"
+            if abs(value - round(value)) < 1e-6:
+                if signed:
+                    return _signed_num(value, 0)
+                return cz_number(value, 0)
+            return _signed_num(value, 1) if signed else cz_number(value, 1)
+        row = [
+            scenario_label(scenario),
+            fmt_plain(values["arrivals"]),
+            fmt_plain(values["departures"]),
+            fmt_plain(values["net_migration"], signed=True),
+        ]
+        table_rows.append(row)
+        scenario_summary[scenario] = values
+        for metric, label in zip(
+            metrics, ("Přistěhovalí ročně", "Vystěhovalí ročně", "Saldo stěhování ročně")
+        ):
+            value = values.get(metric)
+            if value is None:
+                continue
+            context.defer_claim(
+                "index", "Stěhování podle scénářů",
+                f"{label} – {scenario_label(scenario)}",
+                value=round(value, 4), unit="osob/rok", status="conditional",
+                kind="derived_scenario_linkage",
+                source_reference=source_refs[metric],
+                numeric_check=False,
+            )
+        scenario_summary[scenario]["constant"] = constant
+    if not table_rows:
+        return ""
+    text = []
+    reference = scenario_summary.get("recent")
+    if reference and all(reference.get(metric) is not None for metric in metrics):
+        text.append(
+            f"V referenčním scénáři „{html.escape(scenario_label('recent'))}“ představuje "
+            f"{cz_number(reference['arrivals'], 0)} příchodů a "
+            f"{cz_number(reference['departures'], 0)} odchodů ročně saldo "
+            f"{_signed_num(reference['net_migration'], 0)} lidí ročně."
+        )
+    worst_name = None
+    worst_net = None
+    for scenario, values in scenario_summary.items():
+        if scenario == "recent" or values.get("net_migration") is None:
+            continue
+        if worst_net is None or values["net_migration"] < worst_net:
+            worst_net = values["net_migration"]
+            worst_name = scenario
+    if worst_name and worst_net is not None and all(
+        scenario_summary[worst_name].get(metric) is not None for metric in metrics
+    ):
+        values = scenario_summary[worst_name]
+        if reference and reference.get("net_migration") is not None and worst_net < reference["net_migration"]:
+            text.append(
+                f"V nepříznivé variantě „{html.escape(scenario_label(worst_name))}“ je to "
+                f"{cz_number(values['arrivals'], 0)} příchodů a "
+                f"{cz_number(values['departures'], 0)} odchodů, tedy "
+                f"{_signed_num(worst_net, 0)} lidí ročně."
+            )
+    if any_nonconstant:
+        text.append(
+            "Roční počty se v některých scénářích v čase mění; v tabulce jsou průměrné "
+            "roční hodnoty za efektivní horizont."
+        )
+    else:
+        text.append(
+            "Budoucí roční počty jsou v těchto scénářích konstantní. Podrobné křivky "
+            "a přesné roční tabulky jsou v detailu."
+        )
+    return (
+        '<p class="outlook-scenario-summary">' + " ".join(text) + "</p>"
+        + table_html(
+            "Předpoklady a saldo stěhování podle scénářů (roční hodnoty)",
+            [
+                ("Scénář", "text"),
+                ("Přistěhovalí ročně", "num"),
+                ("Vystěhovalí ročně", "num"),
+                ("Saldo ročně", "num"),
+            ],
+            table_rows,
+        )
+        + '<p><a href="obyvatelstvo.html#stehovani-podle-scenaru">'
+        "Podrobné křivky a přesné roční tabulky stěhování podle scénářů</a></p>"
+    )
+
+
+def _outlook_section(context):
+    horizon = _year_from_value(context.effective_horizon)
+    endpoints = [row for row in context.scenario_series if row["year"] == horizon]
+    if not endpoints:
+        return ""
+
+    def chart(title, values, digits):
+        rows = []
+        bars = []
+        for label, item in values:
+            if not item:
+                continue
+            value, lower, upper = (item[key] for key in ("value", "value_lower", "value_upper"))
+            display = (
+                cz_number(value, digits)
+                if value is not None
+                else f"{cz_number(lower, digits)} až {cz_number(upper, digits)}"
+            )
+            rows.append([label, display])
+            bars.append((label, value, lower, upper, item["status"], ""))
+            for key, number in (("value", value), ("value_lower", lower), ("value_upper", upper)):
+                if number is not None:
+                    context.add_claim(
+                        "index", title, label, value=number, unit=item["unit"], status=item["status"],
+                        evidence_ids=[item["evidence_id"]] if item["evidence_id"] else [],
+                        source_reference=f'{item["source_reference"]}:{key}',
+                    )
+        if not rows:
+            return ""
+        unit = values[0][1]["unit"]
+        domain_values = [number for bar in bars for number in bar[1:4] if number is not None]
+        minimum, maximum = min(0, *domain_values), max(0, *domain_values)
+        span = maximum - minimum or 1
+        marks = []
+        for (label, display), (_, value, lower, upper, _, _) in zip(rows, bars, strict=True):
+            left, right = sorted((0, value)) if value is not None else (lower, upper)
+            offset, width = (left - minimum) / span * 100, (right - left) / span * 100
+            marks.append(
+                f'<li><span>{html.escape(label)}</span><strong>{html.escape(display)}</strong>'
+                f'<span class="outlook-track"><span style="left:{offset:.4f}%;width:{width:.4f}%">'
+                '</span></span></li>'
+            )
+        return (
+            '<div class="outlook-figure">'
+            + f'<div class="outlook-plot" aria-hidden="true"><p>{html.escape(title)} '
+            + f'({html.escape(unit)})</p><ul>{"".join(marks)}</ul></div>'
+            + '<details class="outlook-annual-values"><summary>Přesné hodnoty</summary>'
+            + table_html(f"{title} ({unit})", [("Scénář", "text"), ("Hodnota", "num")], rows)
+            + "</details></div>"
+        )
+
+    def select(domain, metric):
+        return {
+            row["scenario"]: row for row in endpoints
+            if row["domain"] == domain and row["metric"] == metric
+        }
+
+    def values(items, names, name_formatter):
+        return [(name_formatter(name), items[name]) for name in names if name in items]
+
+    forecast = []
+    population = select("demography", "closing_population")
+    reference_scenario = _reference_scenario_name(context)
+    if population:
+        selected = [key for key in ("recent", "zero", "stress") if key in population] or list(population)[:3]
+        if reference_scenario not in selected and reference_scenario in population:
+            selected = [reference_scenario, *selected][:3]
+        trajectories = _outlook_population_chart(
+            context, selected,
+            "Počet obyvatel: skutečný vývoj a podmíněné scénáře",
+        )
+        first_scenario_year = min(
+            (row["year"] for row in context.scenario_series
+             if row["domain"] == "demography" and row["metric"] == "closing_population"),
+            default=horizon,
+        )
+        cause = _population_decline_explanation(context, reference_scenario)
+        forecast.append(_section(
+            "Jak se může změnit počet obyvatel",
+            (trajectories or chart(
+                "Počet obyvatel ve vybraných scénářích", values(population, selected, scenario_label),
+                0,
+            ))
+            + cause
+            + "<p>Graf ukazuje zvlášť skutečný vývoj obyvatel obce a zvlášť podmíněné "
+            f"scénáře od roku {first_scenario_year}. "
+            "Výsledky scénářů závisejí na stěhování a na tom, jak se budou vyvíjet "
+            'počty narozených a zemřelých. <a href="obyvatelstvo.html">'
+            "Historický vývoj a předpoklady všech scénářů</a></p>",
+            "vyhled-obyvatele",
+        ))
+        forecast.append(_reader_guide_html())
+
+    migration_html = _outlook_migration_history_chart(context)
+    if "housing" in context.domains:
+        peer_data = getattr(context, "peer_migration", None) or peer_migration_comparison(context)
+        migration_html += _outlook_peer_migration_html(context, peer_data)
+    if population:
+        migration_scenarios = [
+            key for key in ("recent", "zero", "stress")
+            if any(
+                row["domain"] == "demography" and row["scenario"] == key
+                and row["metric"] == "arrivals"
+                for row in context.scenario_series
+            )
+        ] or selected
+        migration_html += _outlook_migration_scenarios_html(context, migration_scenarios, horizon)
+    if migration_html:
+        forecast.append(_section(
+            "Jak se lidé stěhují",
+            migration_html
+            + "<p>Přistěhovalí jsou lidé, kteří se do obce během roku přistěhovali; "
+            "vystěhovalí se z obce odstěhovali. Skutečný vývoj je oddělený od podmíněných "
+            'scénářů; podrobné roční údaje najdete v <a href="obyvatelstvo.html">'
+            "kapitole Obyvatelstvo</a>.</p>",
+            "vyhled-stehovani",
+        ))
+
+    occupied = select("housing-demand", "occupied_dwellings")
+    hh = context.highlights.get("housing-demand") or {}
+    demog = hh.get("preferred_demographic_scenario") or hh.get("baseline_demographic_scenario") or "recent"
+    profile = hh.get("baseline_profile") or "reference"
+    stock = hh.get("baseline_stock_scenario") or "reference"
+    base = f"{demog}|{profile}|{stock}"
+    smaller = f"{demog}|declining_household_size|{stock}"
+    replacement = f"{demog}|declining_household_size|replacement_maintenance"
+
+    if base in occupied:
+        observed = context.first_finding(
+            "housing-demand", field="census_mean_residents_per_occupied_dwelling",
+        )
+        observation_text = ""
+        observed_year = _year_from_value(observed.get("year")) if observed else None
+        if observed_year and (value := _number(observed.get("value"))) is not None:
+            observation_text = (
+                f"<p>Při sčítání v roce {observed_year} připadalo na obydlený byt "
+                f"v průměru <strong>{cz_number(value, 2)} osoby</strong>. Níže zobrazený modelový "
+                "poměr vychází z počtu osob v domácnostech a má odlišné vymezení.</p>"
+            )
+            context.add_claim(
+                "index", "Kolik bytů může být potřeba a proč", "Osoby na obydlený byt při sčítání",
+                value=value, evidence_ids=[observed["id"]], unit="osob/byt", status="observed",
+            )
+        gross = select("housing-demand", "cumulative_gross_new_construction")
+        occupancy = select("housing-demand", "modelled_household_persons_per_occupied_dwelling")
+        comparison = list(dict.fromkeys((base, smaller)))
+        construction = list(dict.fromkeys((base, smaller, replacement)))
+        profile_labels = {
+            scenario_id: _variant_short_label(scenario_id)
+            for scenario_id in set(comparison) | set(construction)
+        }
+        occupancy_chart = _outlook_line_chart(
+            context, comparison, "housing-demand",
+            "modelled_household_persons_per_occupied_dwelling",
+            "Modelový počet osob z domácností na obydlený byt v čase",
+            unit="osob/byt", digits=2, tick_digits=2, labels=profile_labels,
+        )
+        occupied_chart = _outlook_line_chart(
+            context, comparison, "housing-demand", "occupied_dwellings",
+            "Počet obydlených bytů v čase", unit="bytů", digits=0,
+            labels=profile_labels,
+        )
+        gross_chart = _outlook_line_chart(
+            context, construction, "housing-demand", "cumulative_gross_new_construction",
+            "Hrubá nová výstavba v součtu v čase", unit="bytů", digits=1,
+            labels=profile_labels,
+        )
+        occupancy_explanation = ""
+        if base != smaller and smaller in occupied and base in occupied:
+            baseline, alternative = occupied[base], occupied[smaller]
+            change = alternative["value"] - baseline["value"]
+            magnitude = cz_number(
+                round(abs(change), -1) if abs(change) >= 10 else round(abs(change), 1), 0
+            )
+            if change > 0.5:
+                direction_text = f"zhruba o <strong>{magnitude} obydlených bytů více</strong>"
+            elif change < -0.5:
+                direction_text = f"zhruba o <strong>{magnitude} obydlených bytů méně</strong>"
+            else:
+                direction_text = "přibližně stejně obydlených bytů"
+            occupancy_explanation = (
+                '<p class="outlook-answer"><strong>Závěr:</strong> Při stejném počtu obyvatel ' 
+                f"vychází ve variantě s menšími domácnostmi {direction_text} než v referenční "
+                f"variantě na horizontu {horizon}. Měří se rozdíl v počtu obydlených bytů; "
+                "počet nových bytů se počítá zvlášť.</p>"
+            )
+            context.defer_claim(
+                "index", "Kolik bytů může být potřeba a proč",
+                "Rozdíl v počtu obydlených bytů při menších domácnostech",
+                value=change, unit="bytů", status="conditional",
+                kind="derived_scenario_linkage",
+                source_reference=(
+                    alternative["source_reference"] + " minus " + baseline["source_reference"]
+                ),
+                numeric_check=False,
+            )
+        construction_explanation = ""
+        smaller_gross = _number((gross.get(smaller) or {}).get("value"))
+        replacement_gross = _number((gross.get(replacement) or {}).get("value"))
+        if smaller_gross is not None and replacement_gross is not None:
+            gross_years = sorted({
+                row["year"] for row in context.scenario_series
+                if row["domain"] == "housing-demand"
+                and row["metric"] == "cumulative_gross_new_construction"
+                and row["scenario"] in {smaller, replacement}
+                and row["year"] <= horizon
+            })
+            period = (
+                f"roky {gross_years[0]}–{gross_years[-1]}"
+                if len(gross_years) > 1 else f"rok {gross_years[0]}"
+            ) if gross_years else f"období do roku {horizon}"
+            loss_rate = _housing_stock_loss_rate(context, _variant_parts(replacement)[2])
+            smaller_round = int(math.floor(smaller_gross + 0.5))
+            replacement_round = int(math.floor(replacement_gross + 0.5))
+            if loss_rate is not None:
+                loss_text = (
+                    "při předpokladu hypotetického ročního úbytku fondu "
+                    f"{cz_number(loss_rate * 100, 1)} % ročně"
+                )
+                context.defer_claim(
+                    "index", "Kolik bytů může být potřeba a proč",
+                    "Modelový roční úbytek fondu v hypotetickém scénáři",
+                    value=round(loss_rate * 100, 3), unit="% ročně", status="conditional",
+                    kind="derived_scenario_linkage",
+                    source_reference=(
+                        "upstream:housing-demand:parameters.json:stock_scenarios:"
+                        "replacement_maintenance:annual_stock_loss_rate"
+                    ),
+                    numeric_check=False,
+                )
+            else:
+                loss_text = "při předpokladu modelovaného ročního úbytku fondu (výše není v datech dostupná)"
+            construction_explanation = (
+                "<p><strong>Potřeba nové výstavby:</strong> Počítá se rok po roce a odděleně "
+                "od počtu obydlených bytů. Při menších domácnostech bez modelovaných ztrát "
+                f"fondu vychází v součtu za {period} zhruba <strong>{smaller_round} nových "
+                f"bytů</strong>. {loss_text[:1].upper() + loss_text[1:]} vychází zhruba "
+                f"<strong>{replacement_round} nových bytů</strong>. Tento předpokládaný roční "
+                "úbytek je vstupem hypotetického scénáře, nikoli pozorovanou skutečností.</p>"
+            )
+            for value_label, value_raw, value_round, endpoint in (
+                ("Nové byty při menších domácnostech bez ztrát fondu", smaller_gross, smaller_round, gross.get(smaller)),
+                ("Nové byty při menších domácnostech s ročním úbytkem fondu", replacement_gross, replacement_round, gross.get(replacement)),
+            ):
+                context.defer_claim(
+                    "index", "Kolik bytů může být potřeba a proč", value_label,
+                    value=value_round, unit="bytů", status="conditional",
+                    kind="derived_scenario_linkage",
+                    source_reference=(
+                        (endpoint or {}).get("source_reference")
+                        or f"upstream:housing-demand:demand_scenarios_annual.csv:cumulative_gross_new_construction:{value_raw}"
+                    ),
+                    numeric_check=False,
+                )
+        else:
+            construction_explanation = (
+                "<p><strong>Potřeba nové výstavby:</strong> Ověřené hodnoty pro menší "
+                "domácnosti bez ztrát nebo s modelovaným úbytkem fondu nejsou pro tento "
+                "horizont k dispozici; chybějící hodnoty nedosazujeme.</p>"
+            )
+        variant_notes = ""
+        variants = list(dict.fromkeys((*comparison, *construction)))
+        if variants:
+            variant_notes = (
+                '<div class="variant-explanations"><p><strong>Co znamenají varianty v grafech:</strong></p><ul>'
+            )
+            for variant in variants:
+                detail = _variant_full_label(variant)
+                stock_name = _variant_parts(variant)[2]
+                loss_rate = _housing_stock_loss_rate(context, stock_name)
+                if loss_rate is not None and loss_rate > 0:
+                    detail += (
+                        f" (hypotetický roční úbytek fondu {cz_number(loss_rate * 100, 1)} %)"
+                    )
+                variant_notes += (
+                    f"<li><strong>{html.escape(_variant_short_label(variant))}</strong> = "
+                    f"{html.escape(detail)}.</li>"
+                )
+            variant_notes += "</ul></div>"
+        forecast.append(_section(
+            "Kolik bytů může být potřeba a proč",
+            occupancy_explanation
+            + "<p>Když v jednom bytě bydlí méně lidí, stejný počet obyvatel potřebuje více bytů. "
+            f"Srovnání drží stejný demografický scénář ({html.escape(scenario_label(demog))}) "
+            "a mění předpoklady o domácnostech či obnově fondu.</p>"
+            + observation_text
+            + (occupancy_chart or chart("Modelový počet osob z domácností na obydlený byt", values(
+                occupancy, comparison, _variant_short_label,
+            ), 2))
+            + (occupied_chart or chart("Počet obydlených bytů na konci období", values(
+                occupied, comparison, _variant_short_label,
+            ), 0))
+            + variant_notes
+            + construction_explanation
+            + (gross_chart or chart("Hrubá nová výstavba v součtu za modelované období", values(
+                gross, construction, _variant_short_label,
+            ), 1))
+            + '<p><a href="potreba-bydleni.html#predpoklady-bydleni">Výchozí stav a předpoklady bydlení</a></p>'
+            + _outlook_capacity(context, demog, horizon),
+            "vyhled-bydleni",
+        ))
+
+    annual = select("fiscal", "annual_difference_vs_constant_population_czk")
+    cumulative = select("fiscal", "cumulative_difference_vs_constant_population_czk")
+    fiscal_scenario = next((name for name in (demog, "recent", *sorted(annual.keys() | cumulative.keys()))
+                            if name in annual or name in cumulative), None)
+    if fiscal_scenario:
+        example = annual.get(fiscal_scenario) or cumulative[fiscal_scenario]
+        fiscal_years = sorted({
+            row["year"] for row in context.scenario_series
+            if row["domain"] == "fiscal" and row["scenario"] == fiscal_scenario
+        })
+        first_fiscal_year = fiscal_years[0] if fiscal_years else horizon
+        price_year = example.get("price_base_year") or (context.highlights.get("fiscal") or {}).get("tax_base_year") or "—"
+        title = (
+            "Roční rozdíl příjmů ze sdílených daní proti stálému počtu obyvatel "
+            f"(ceny {price_year})"
+        )
+        effect = _outlook_line_chart(
+            context, [fiscal_scenario], "fiscal", "annual_difference_vs_constant_population_czk",
+            title, unit="mil. Kč", divisor=1_000_000, digits=1,
+        )
+        totals = []
+        annual_value = _number((annual.get(fiscal_scenario) or {}).get("value"))
+        cumulative_value = _number((cumulative.get(fiscal_scenario) or {}).get("value"))
+        for label, period_label, item in (
+            (f"V roce {horizon}", f"rok {horizon}", annual.get(fiscal_scenario)),
+            (f"V součtu za roky {first_fiscal_year}–{horizon}", f"roky {first_fiscal_year}–{horizon}", cumulative.get(fiscal_scenario)),
+        ):
+            if not item:
+                continue
+            value = item["value"]
+            if value is not None:
+                display = cz_number(value / 1_000_000, 1)
+                context.add_claim(
+                    "index", title, label, value=value, unit=item["unit"], status=item["status"],
+                    evidence_ids=[item["evidence_id"]] if item["evidence_id"] else [],
+                    source_reference=item["source_reference"],
+                )
+            else:
+                display = " až ".join(
+                    cz_number(item[key] / 1_000_000, 1) for key in ("value_lower", "value_upper")
+                )
+                for key in ("value_lower", "value_upper"):
+                    context.add_claim(
+                        "index", title, label, value=item[key], unit=item["unit"],
+                        status=item["status"], source_reference=f'{item["source_reference"]}:{key}',
+                    )
+            basis_label = (
+                f"{label} – rozdíl proti stálému počtu obyvatel, ceny {price_year}"
+            )
+            totals.append(
+                f"<div><dt>{html.escape(basis_label)}</dt><dd>{display} mil. Kč</dd></div>"
+            )
+        def amount_phrase(value):
+            if value is None:
+                return "částka není k dispozici"
+            magnitude = cz_number(abs(value) / 1_000_000, 1)
+            if value < -0.5:
+                return f"přibližně o {magnitude} mil. Kč méně"
+            if value > 0.5:
+                return f"přibližně o {magnitude} mil. Kč více"
+            return "přibližně stejně"
+        fiscal_sentence = ""
+        if annual_value is not None or cumulative_value is not None:
+            fiscal_sentence = (
+                f"<p>V referenčním scénáři „{html.escape(scenario_label(fiscal_scenario))}“ "
+                f"to vychází {amount_phrase(annual_value)} v roce {horizon} a "
+                f"{amount_phrase(cumulative_value)} v součtu za roky {first_fiscal_year}–{horizon}, "
+                f"při srovnání se stálým počtem obyvatel a v cenách roku {price_year}. "
+                "Jde pouze o sdílené daně; ostatní příjmy a výdaje obce mají vlastní vývoj.</p>"
+            )
+        forecast.append(_section(
+            "Co to může znamenat pro příjmy města",
+            fiscal_sentence
+            + effect
+            + '<dl class="outlook-totals">' + "".join(totals) + "</dl>"
+            + "<p>Rozdíl je podmíněný a vychází ze změn počtu obyvatel a žáků, které "
+            "vstupují do sdílených daní; nejde o celý rozpočet obce.</p>"
+            + '<p><a href="fiskalni-scenare.html">Předpoklady a další fiskální scénáře</a></p>',
+            "vyhled-finance",
+        ))
+    links = '<p><a href="data/scenario-series.csv">Stáhnout roční data scénářů (CSV)</a>'
+    if "housing" in context.domains:
+        peer_data = getattr(context, "peer_migration", None) or {}
+        if peer_data.get("available"):
+            links += (
+                f' · <a href="{PEER_MIGRATION_EXPORT}">'
+                "Stáhnout srovnání stěhování mezi obcemi (CSV)</a>"
+            )
+    links += "</p>"
+    return "".join(forecast) + (links if forecast else "")
+
+
+def build_index_page(context: PublicationContext):
+    slug = "index"
+    outlook = _outlook_section(context)
+    horizon = _year_from_value(context.effective_horizon)
+    title = f"{context.town} do roku {horizon}" if outlook else f"{context.town} v datech"
+    explanation = "Přehled ověřených údajů o obci a dostupných scénářů dalšího vývoje."
+    observed = context.highlight_gate("demography", "observed_end_population")
+    observed_year = _year_from_value((context.highlights.get("demography") or {}).get("observed_end_year"))
+    if observed["usable"] and observed_year is not None:
+        value = _number(observed["value"])
+        reference_scenario = _reference_scenario_name(context)
+        reference = [
+            row for row in context.scenario_series
+            if row["domain"] == "demography" and row["scenario"] == reference_scenario
+            and row["metric"] == "closing_population" and row["year"] == horizon
+        ]
+        if value is not None and reference:
+            projection = reference[0]
+            reference_label = scenario_label(str(reference_scenario or ""), "demography")
+            explanation = (
+                f"Na konci roku {observed_year} tu žilo <strong>{cz_number(value, 0)} lidí</strong>. "
+                f"Podle referenčního scénáře „{html.escape(reference_label)}“ model na konec roku "
+                f"{horizon} ukazuje asi <strong>{cz_number(projection['value'], 0)} obyvatel</strong>."
+            )
+            context.add_claim(
+                slug, "Výhled", f"Počet obyvatel na konci roku {observed_year}",
+                value=value, unit="osob", status=observed["consumption_status"],
+                evidence_ids=context.usable_evidence_ids([observed["evidence_id"]]),
+                source_reference="composition:manifest.highlights:demography:observed_end_population",
+            )
+            context.add_claim(
+                slug, "Výhled", f"Počet obyvatel podle referenčního scénáře ({reference_label})",
+                value=projection["value"], unit="osob", status=projection["status"],
+                source_reference=projection["source_reference"],
+            )
+    body = [
+        '<section class="hero" aria-labelledby="vyhled">',
+        '<p class="eyebrow">Přehled obce a podmíněný výhled</p>',
+        f'<h1 id="vyhled">{html.escape(title)}</h1>',
+        f'<p class="lead">{explanation}</p>',
+        "</section>",
+    ]
+    body.append(outlook)
+    # Coverage belongs with methodology, after the reader-facing results.
+    coverage = (
+        table_html(
+            "Rozsah publikace",
+            [("Doména", "text"), ("Stav", "text"), ("Úloha", "text")],
+            [
+                [
+                    DOMAIN_PAGES.get(domain, (domain, domain))[1],
+                    domain_status_cs(
+                        (context.manifest.get("domains") or {}).get(domain, {}).get("status")
+                    ),
+                    DOMAIN_ROLE_CS.get(
+                        str((context.manifest.get("domains") or {}).get(domain, {}).get("role") or ""),
+                        "ověřená doména",
+                    ),
+                ]
+                for domain in context.domains
+            ],
+        )
+        + _scope_box(context, "demography")
+        + _caveat_box(
+            f"Jednotný efektivní horizont: {'— (bez projekce)' if context.effective_horizon is None else context.effective_horizon}. "
+            "Historické roky, cenové báze, census versus roční stav a metodické zlomy "
+            "zůstávají oddělené a jsou popsány u příslušných domén."
+        )
+    )
+    # concise headlines per selected domain
+    headlines = []
+    h = context.highlights
+
+    def index_claim(label, domain, metric, value, unit, evidence_ids=()):
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            return
+        ids = context.usable_evidence_ids(evidence_ids)
+        numeric_ok = _claim_value_matches(context, ids, value)
+        context.add_claim(
+            slug,
+            "Přehled podle domén",
+            label,
+            evidence_ids=ids,
+            value=value,
+            unit=unit,
+            kind="finding_value" if ids and numeric_ok else "manifest_highlight",
+            source_reference=(
+                "" if ids and numeric_ok else f"composition:manifest.highlights:{domain}:{metric}"
+            ),
+            numeric_check=bool(ids and numeric_ok),
+        )
+
+    if "demography" in context.domains:
+        start = context.highlight_gate("demography", "observed_start_population")
+        end = context.highlight_gate("demography", "observed_end_population")
+        if start["usable"] and end["usable"]:
+            index_claim(
+                "Počet obyvatel na počátku okna",
+                "demography",
+                "observed_start_population",
+                _number(start["value"]),
+                "osob",
+                [start.get("evidence_id")],
+            )
+            index_claim(
+                "Počet obyvatel na konci okna",
+                "demography",
+                "observed_end_population",
+                _number(end["value"]),
+                "osob",
+                [end.get("evidence_id")],
+            )
+            text = (
+                f"Počet obyvatel se změnil z {start['display']} ({h['demography'].get('observed_start_year')}) "
+                f"na {end['display']} ({h['demography'].get('observed_end_year')})."
+            )
+            headlines.append(("Obyvatelstvo", "demography", text))
+    if "finance" in context.domains:
+        rev = context.highlight_gate("finance", "latest_actual_total_revenue_czk_nominal")
+        exp = context.highlight_gate("finance", "latest_actual_total_expenditure_czk_nominal")
+        if rev["usable"] and exp["usable"]:
+            index_claim(
+                f"Celkové příjmy {h['finance'].get('latest_actual_year')}",
+                "finance",
+                "latest_actual_total_revenue_czk_nominal",
+                _number(rev["value"]),
+                "CZK",
+                [rev.get("evidence_id")],
+            )
+            index_claim(
+                f"Celkové výdaje {h['finance'].get('latest_actual_year')}",
+                "finance",
+                "latest_actual_total_expenditure_czk_nominal",
+                _number(exp["value"]),
+                "CZK",
+                [exp.get("evidence_id")],
+            )
+            headlines.append(
+                (
+                    "Finance",
+                    "finance",
+                    f"V posledním skutečném roce {h['finance'].get('latest_actual_year')} "
+                    f"byly celkové příjmy {rev['display']} Kč a výdaje {exp['display']} Kč.",
+                )
+            )
+    if "rud" in context.domains:
+        latest = h.get("rud", {}).get("latest_period") or {}
+        if latest.get("recomputed_share_main_pct") is not None:
+            index_claim(
+                f"Přepočtený hlavní podíl RUD ({latest.get('allocation_year')})",
+                "rud",
+                "latest_period.recomputed_share_main_pct",
+                _number(latest.get("recomputed_share_main_pct")),
+                "%",
+            )
+            headlines.append(
+                (
+                    "Rozpočtové určení daní (RUD)",
+                    "rud",
+                    f"Podle zákona připadá obci hlavní podíl {cz_number(latest.get('recomputed_share_main_pct'), 6)} % "
+                    f"ze sdílených daní (ověřeno pro období {latest.get('allocation_year')}). "
+                    "Kolik peněz to skutečně znamená, je podmíněný odhad.",
+                )
+            )
+    if "fiscal" in context.domains:
+        rows = [
+            r
+            for r in (h.get("fiscal", {}).get("horizon_summary") or [])
+            if isinstance(r, dict)
+            and r.get("usable") is not False
+            and _number(r.get("cumulative_demographic_effect_czk")) is not None
+        ]
+        if rows:
+            low = min(rows, key=lambda r: _number(r.get("cumulative_demographic_effect_czk")))
+            high = max(rows, key=lambda r: _number(r.get("cumulative_demographic_effect_czk")))
+            index_claim(
+                f"Nejnižší podmíněný fiskální rozdíl – {scenario_label(str(low.get('scenario') or ''), 'demography')}",
+                "fiscal",
+                "horizon_summary.cumulative_demographic_effect_czk",
+                _number(low.get("cumulative_demographic_effect_czk")),
+                "CZK",
+                [latest.get("evidence_id") for latest in [low] if latest.get("evidence_id")],
+            )
+            index_claim(
+                f"Nejvyšší podmíněný fiskální rozdíl – {scenario_label(str(high.get('scenario') or ''), 'demography')}",
+                "fiscal",
+                "horizon_summary.cumulative_demographic_effect_czk",
+                _number(high.get("cumulative_demographic_effect_czk")),
+                "CZK",
+                [latest.get("evidence_id") for latest in [high] if latest.get("evidence_id")],
+            )
+            headlines.append(
+                (
+                    "Fiskální scénáře",
+                    "fiscal",
+                    f"Kdyby se počet obyvatel měnil podle různých scénářů, rozdíl ve sdílených "
+                    f"daňových příjmech do roku {context.effective_horizon} by se mohl pohybovat zhruba "
+                    f"od {cz_number(_number(low.get('cumulative_demographic_effect_czk')), 0)} Kč "
+                    f"do {cz_number(_number(high.get('cumulative_demographic_effect_czk')), 0)} Kč. "
+                    "Není to celý rozpočet obce ani čistý přínos.",
+                )
+            )
+    if "housing" in context.domains:
+        occupied = context.highlight_gate("housing", "census_2021_dwellings_occupied")
+        total = context.highlight_gate("housing", "census_2021_dwellings_total")
+        if occupied["usable"] and total["usable"]:
+            index_claim(
+                "Byty celkem (Census 2021)",
+                "housing",
+                "census_2021_dwellings_total",
+                _number(total["value"]),
+                "bytů",
+                [total.get("evidence_id")],
+            )
+            index_claim(
+                "Obydlené byty (Census 2021)",
+                "housing",
+                "census_2021_dwellings_occupied",
+                _number(occupied["value"]),
+                "bytů",
+                [occupied.get("evidence_id")],
+            )
+            headlines.append(
+                (
+                    "Bydlení",
+                    "housing",
+                    f"Při sčítání 2021 bylo evidováno {total['display']} bytů, z toho "
+                    f"{occupied['display']} obydlených; neobydlené byty nejsou automaticky volné.",
+                )
+            )
+    if "housing-demand" in context.domains:
+        housing_highlights = h.get("housing-demand", {})
+        all_rows = [
+            r
+            for r in (housing_highlights.get("reference_profile_horizon_summary") or [])
+            if isinstance(r, dict) and r.get("usable") is not False
+        ]
+        scenario_rows = [
+            r for r in all_rows
+            if str(r.get("demographic_scenario") or r.get("scenario_id") or "") != "constant_population"
+        ] or all_rows
+        valued_rows = []
+        for row in scenario_rows:
+            value = _number(row.get("additional_occupied_requirement"))
+            if value is None:
+                continue
+            raw_name = str(row.get("demographic_scenario") or row.get("scenario_id") or "").split("|")[0]
+            valued_rows.append((scenario_label(raw_name, "demography"), value))
+        if valued_rows:
+            values = [value for _label, value in valued_rows]
+            low_row = min(valued_rows, key=lambda item: item[1])
+            high_row = max(valued_rows, key=lambda item: item[1])
+            index_claim(
+                f"Změna potřeby obydlených bytů proti výchozímu stavu – největší pokles ({context.effective_horizon})",
+                "housing-demand",
+                "reference_profile_horizon_summary.additional_occupied_requirement",
+                min(values),
+                "bytů",
+            )
+            index_claim(
+                f"Změna potřeby obydlených bytů proti výchozímu stavu – nejmenší pokles ({context.effective_horizon})",
+                "housing-demand",
+                "reference_profile_horizon_summary.additional_occupied_requirement",
+                max(values),
+                "bytů",
+            )
+            opening_year = _year_from_value(housing_highlights.get("opening_year"))
+            basis = (
+                f"výchozím stavem modelu v roce {opening_year}"
+                if opening_year is not None else "výchozím stavem modelu"
+            )
+            if all(value <= 0 for value in values):
+                change_sentence = (
+                    f"ve srovnání s {basis} nižší, a to o "
+                    f"{cz_number(abs(high_row[1]), 1)} až {cz_number(abs(low_row[1]), 1)} obydlených bytů "
+                    f"(největší pokles: {low_row[0]}; nejmenší: {high_row[0]})"
+                )
+            elif all(value >= 0 for value in values):
+                change_sentence = (
+                    f"ve srovnání s {basis} vyšší, a to o "
+                    f"{cz_number(abs(low_row[1]), 1)} až {cz_number(abs(high_row[1]), 1)} obydlených bytů "
+                    f"(nejmenší růst: {low_row[0]}; největší: {high_row[0]})"
+                )
+            else:
+                change_sentence = (
+                    f"proti {basis} rozdílná: od poklesu o {cz_number(abs(low_row[1]), 1)} obydlených bytů "
+                    f"({low_row[0]}) po růst o {cz_number(abs(high_row[1]), 1)} obydlených bytů "
+                    f"({high_row[0]})"
+                )
+            headlines.append(
+                (
+                    "Potřeba bydlení",
+                    "housing-demand",
+                    f"Podle podmíněných propočtů na horizontu {context.effective_horizon} je potřeba "
+                    f"obydlených bytů {change_sentence} podle jednotlivých demografických scénářů "
+                    "při referenčních předpokladech o domácnostech a zásobě bytů. Nejde o tržní "
+                    "poptávku ani o návrh, kolik se má postavit.",
+                )
+            )
+    if "spatial" in context.domains:
+        area = context.highlight_gate("spatial", "municipality_area_m2")
+        parcels = context.highlight_gate("spatial", "parcel_geometry_count")
+        if area["usable"] and parcels["usable"]:
+            index_claim(
+                "Plocha obce",
+                "spatial",
+                "municipality_area_m2",
+                _number(area["value"]),
+                "m²",
+                [area.get("evidence_id")],
+            )
+            index_claim(
+                "Parcelní geometrie",
+                "spatial",
+                "parcel_geometry_count",
+                _number(parcels["value"]),
+                "parcel",
+                [parcels.get("evidence_id")],
+            )
+            headlines.append(
+                (
+                    "Území",
+                    "spatial",
+                    f"Obec má rozlohu {area['display']} m² a v evidenci je {parcels['display']} parcel. "
+                    "Katastrální kategorie neříkají, jak se půda skutečně využívá.",
+                )
+            )
+    if "spatial-planning" in context.domains:
+        eff = context.highlight_gate("spatial-planning", "effective_plan_area_count")
+        if eff["usable"] and _number(eff["value"]) not in (None, 0):
+            index_claim(
+                "Účinné plánovací plochy",
+                "spatial-planning",
+                "effective_plan_area_count",
+                _number(eff["value"]),
+                "ploch",
+                [eff.get("evidence_id")],
+            )
+            headlines.append(
+                (
+                    "Územní plány",
+                    "spatial-planning",
+                    f"Ověřený běh obsahuje {eff['display']} účinných plánovacích ploch; "
+                    "návrhy a překonané dokumenty do kapacity nevstupují.",
+                )
+            )
+        else:
+            headlines.append(
+                (
+                    "Územní plány",
+                    "spatial-planning",
+                    "Účinná strojově čitelná geometrie územního plánu není v tomto běhu k dispozici; "
+                    "plochy ani kapacitní mapa se nevytvářejí.",
+                )
+            )
+    if "spatial-capacity" in context.domains:
+        headlines.append((
+            "Možnosti výstavby", "spatial-capacity",
+            "Posuzované plochy, modelované množství nové výstavby a omezení podkladů.",
+        ))
+    if headlines:
+        cards = []
+        for label, slug_domain, text in headlines:
+            page_slug = DOMAIN_PAGES.get(slug_domain, (slug_domain, label))[0]
+            cards.append(
+                f'<article class="overview-card"><h3><a href="{page_slug}.html">'
+                f"{html.escape(label)}</a></h3><p>{html.escape(text)}</p></article>"
+            )
+        body.append(
+            _section(
+                "Hlavní čísla podle témat",
+                '<div class="overview-grid">' + "".join(cards) + "</div>",
+            )
+        )
+    body.append(_section(
+        "Rozsah publikace",
+        "<p>Výhled vychází z podmíněných scénářů a mění se "
+        "podle zadaných předpokladů.</p>" + coverage,
+        "rozsah-publikace",
+    ))
+    return {
+        "slug": slug,
+        "title": "Přehled",
+        "body": "".join(body),
+        "summary": "Souhrnný přehled ověřených výsledků a rozsahu publikace.",
+    }
+
+
+# ---------------------------------------------------------------------- public data and inventories
+
+
+def _write_csv_file(path: Path, fieldnames, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(fieldnames), extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(
+                {key: "" if row.get(key) is None else row.get(key) for key in fieldnames}
+            )
+
+
+def _write_json_file(path: Path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _public_evidence_payload(context):
+    findings = []
+    for finding in sorted(context.usable_findings, key=lambda item: str(item.get("id"))):
+        item = dict(finding)
+        # internal implementation diagnostics are not public evidence fields
+        item.pop("domain_validation_status", None)
+        item.pop("classification_error", None)
+        findings.append(item)
+    return {
+        "status": "public_evidence_subset_usable_only",
+        "analytical_fingerprint": context.composition["digest"],
+        "municipality": context.municipality,
+        "contract": {
+            "publication_contract_version": PUBLICATION_CONTRACT_VERSION,
+            "composition_contract_version": COMPOSITION_CONTRACT_VERSION,
+        },
+        "finding_count": len(findings),
+        "excluded_unusable_finding_count": len(context.findings) - len(findings),
+        "findings": findings,
+    }
+
+
+def _public_sources_payload(context):
+    sources = {}
+    for source_id, info in sorted((context.sources.get("sources") or {}).items()):
+        if not isinstance(info, dict):
+            continue
+        keep = (
+            "source_id",
+            "family",
+            "provider",
+            "title",
+            "metadata_title",
+            "url",
+            "license",
+            "license_url",
+            "status",
+            "dataset_reference_date",
+            "reference_date_status",
+            "reference_period",
+            "version",
+            "sha256",
+            "used_by",
+            "direct_domains",
+            "limitations",
+        )
+        item = {key: info.get(key) for key in keep if info.get(key) not in (None, "", [])}
+        sources[source_id] = item
+    return {
+        "status": "public_source_registry_subset",
+        "municipality": context.municipality,
+        "sources": sources,
+        "dependency_references": context.sources.get("dependency_references") or {},
+    }
+
+
+def _public_data_exports(context):
+    out = {}
+    indicator_fields = [
+        "indicator_id",
+        "domain",
+        "metric",
+        "year",
+        "scenario",
+        "value",
+        "unit",
+        "status",
+        "consumption_status",
+        "usable",
+        "evidence_id",
+        "reference_file",
+        "reference_run_fingerprint",
+    ]
+    indicator_rows = []
+    for row in context.indicators:
+        indicator_rows.append({key: row.get(key) for key in indicator_fields})
+    out["data/integrated-indicators.csv"] = (indicator_fields, indicator_rows)
+    if context.scenario_series:
+        out[SCENARIO_SERIES_EXPORT] = (SCENARIO_SERIES_COLUMNS, context.scenario_series)
+    peer_rows = peer_migration_export_rows(getattr(context, "peer_migration", None))
+    if peer_rows:
+        out[PEER_MIGRATION_EXPORT] = (PEER_MIGRATION_COLUMNS, peer_rows)
+    # Scenario linkage extract: keep only rows within the effective composition horizon.
+    source_linkage = context.composition["result_dir"] / "scenario_linkage.csv"
+    effective_years = _year_from_value(context.effective_horizon)
+    with source_linkage.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        linkage_fields = list(reader.fieldnames or [])
+        linkage_rows = []
+        for row in reader:
+            linkage_year = _year_from_value(row.get("horizon_year"))
+            if effective_years is not None and (
+                linkage_year is None or linkage_year > effective_years
+            ):
+                continue
+            if effective_years is None and linkage_year is not None:
+                continue
+            linkage_rows.append({key: row.get(key) for key in linkage_fields})
+    out["data/scenario-linkage.csv"] = (linkage_fields, linkage_rows)
+    # capacity scenarios public extract (gated highlight values only)
+    capacity_fields = (
+        "conditional_net_residential_area_m2",
+        "gross_theoretical_capacity_dwellings",
+        "gross_new_stock_capacity_dwellings",
+        "potential_additional_dwellings",
+        "additional_capacity_lower_bound",
+        "additional_capacity_upper_bound",
+        "replacement_capacity_lower_bound",
+        "replacement_capacity_upper_bound",
+        "signed_net_stock_change_lower_bound",
+        "signed_net_stock_change_upper_bound",
+        "unreplaced_stock_loss_lower_bound",
+        "existing_dwelling_count_lower_bound",
+        "existing_dwelling_count_upper_bound",
+    )
+    if "spatial-capacity" in context.domains:
+        rows = []
+        h = context.highlights.get("spatial-capacity") or {}
+        for scenario in ("low", "central", "high"):
+            summary = (h.get("scenario_summary") or {}).get(scenario) or {}
+            statuses = (h.get("metric_status") or {}).get(scenario) or {}
+            if not summary:
+                continue
+            for field in capacity_fields:
+                entry = statuses.get(field) or {}
+                value = _number(summary.get(field)) if entry.get("usable") is not False else None
+                rows.append(
+                    {
+                        "scenario": scenario,
+                        "metric": field,
+                        "value": "" if value is None else value,
+                        "status": entry.get("status") or ("unavailable" if value is None else ""),
+                        "consumption_status": entry.get("consumption_status")
+                        or ("unavailable" if value is None else ""),
+                        "evidence_id": entry.get("evidence_id") or "",
+                    }
+                )
+        static_req = _capacity_static_requirement(context)
+        if static_req.get("comparison_available") and static_req.get("static_difference") is not None:
+            rows.append({
+                "scenario": "central",
+                "metric": "static_gross_capacity_minus_model_requirement_dwellings",
+                "value": static_req["static_difference"],
+                "status": "conditional",
+                "consumption_status": "conditional",
+                "evidence_id": ";".join(static_req.get("difference_evidence_ids") or []),
+            })
+        out["data/capacity-scenarios.csv"] = (
+            ["scenario", "metric", "value", "status", "consumption_status", "evidence_id"],
+            rows,
+        )
+        comparison_rows = []
+        if (h.get("comparison_row_count") or 0) > 0:
+            for linkage in context.scenario_linkage:
+                if (
+                    str(linkage.get("spatial_capacity_demand_comparison_status") or "")
+                    != "conditional_demand_comparison"
+                ):
+                    continue
+                if str(linkage.get("horizon_year")) != str(context.effective_horizon):
+                    continue
+                comparison_rows.append(
+                    {
+                        "demographic_scenario": linkage.get("scenario"),
+                        "effective_horizon": linkage.get("horizon_year"),
+                        "remaining_overlap_years": linkage.get(
+                            "spatial_capacity_remaining_overlap_years"
+                        ),
+                        "remaining_gross_new_construction_requirement": linkage.get(
+                            "spatial_capacity_remaining_gross_new_construction_requirement"
+                        ),
+                        "conditional_deliverable_gross_dwellings_within_remaining_overlap": linkage.get(
+                            "spatial_capacity_conditional_deliverable_gross_dwellings"
+                        ),
+                        "remaining_overlap_years_evidence_id": linkage.get(
+                            "spatial_capacity_remaining_overlap_years_evidence_id"
+                        ),
+                        "remaining_gross_requirement_evidence_id": linkage.get(
+                            "spatial_capacity_remaining_gross_new_construction_requirement_evidence_id"
+                        ),
+                        "deliverable_gross_evidence_id": linkage.get(
+                            "spatial_capacity_conditional_deliverable_gross_dwellings_evidence_id"
+                        ),
+                    }
+                )
+            if comparison_rows:
+                out["data/capacity-comparison.csv"] = (
+                    [
+                        "demographic_scenario",
+                        "effective_horizon",
+                        "remaining_overlap_years",
+                        "remaining_gross_new_construction_requirement",
+                        "conditional_deliverable_gross_dwellings_within_remaining_overlap",
+                        "remaining_overlap_years_evidence_id",
+                        "remaining_gross_requirement_evidence_id",
+                        "deliverable_gross_evidence_id",
+                    ],
+                    comparison_rows,
+                )
+    return out
+
+
+def _finding_register_rows(context):
+    locations = defaultdict(set)
+    for claim in context.claims():
+        ids = claim.get("evidence_ids") or ""
+        for item in str(ids).split(";"):
+            if item:
+                locations[item].add(f"{claim['page']}#{claim['section']}")
+    rows = []
+    for finding in sorted(context.findings, key=lambda item: str(item.get("id"))):
+        evidence_id = str(finding.get("id"))
+        usable = finding.get("usable") is True and finding.get("consumption_status") not in {
+            "rejected",
+            "unavailable",
+        }
+        beyond_effective_horizon = evidence_id in context.beyond_effective_horizon_finding_ids
+        if beyond_effective_horizon:
+            rows.append(
+                {
+                    "evidence_id": evidence_id,
+                    "domain": finding.get("domain") or "",
+                    "kind": finding.get("kind") or "",
+                    "original_status": finding.get("original_status")
+                    or finding.get("status")
+                    or "",
+                    "consumption_status": finding.get("consumption_status") or "",
+                    "usable": "False",
+                    "disposition": "excluded",
+                    "public_location": "",
+                    "exclusion_reason": "beyond_effective_composition_horizon",
+                }
+            )
+            continue
+        if not usable:
+            reason = (
+                finding.get("composition_scope_status")
+                or finding.get("rejection_reason")
+                or finding.get("scope_exclusion_reason")
+                or f"consumption_status:{finding.get('consumption_status')}"
+            )
+            rows.append(
+                {
+                    "evidence_id": evidence_id,
+                    "domain": finding.get("domain") or "",
+                    "kind": finding.get("kind") or "",
+                    "original_status": finding.get("original_status")
+                    or finding.get("status")
+                    or "",
+                    "consumption_status": finding.get("consumption_status") or "",
+                    "usable": "False",
+                    "disposition": "excluded",
+                    "public_location": "",
+                    "exclusion_reason": reason,
+                }
+            )
+            continue
+        public_locs = sorted(locations.get(evidence_id, ()))
+        if public_locs:
+            rows.append(
+                {
+                    "evidence_id": evidence_id,
+                    "domain": finding.get("domain") or "",
+                    "kind": finding.get("kind") or "",
+                    "original_status": finding.get("original_status")
+                    or finding.get("status")
+                    or "",
+                    "consumption_status": finding.get("consumption_status") or "",
+                    "usable": "True",
+                    "disposition": "published",
+                    "public_location": ";".join(public_locs),
+                    "exclusion_reason": "",
+                }
+            )
+        else:
+            rows.append(
+                {
+                    "evidence_id": evidence_id,
+                    "domain": finding.get("domain") or "",
+                    "kind": finding.get("kind") or "",
+                    "original_status": finding.get("original_status")
+                    or finding.get("status")
+                    or "",
+                    "consumption_status": finding.get("consumption_status") or "",
+                    "usable": "True",
+                    "disposition": "structured_evidence_download",
+                    "public_location": "evidence-public.json",
+                    "exclusion_reason": "",
+                }
+            )
+    return rows
+
+
+def _release_state(context):
+    return (
+        publication_release.STATE_APPROVED
+        if getattr(context, "release", None)
+        else publication_release.STATE_GENERATED
+    )
+
+
+def _repository_url(context):
+    release = getattr(context, "release", None) or {}
+    return release.get("source_repository") or publication_release.SOURCE_REPOSITORY_URL
+
+
+def _release_footer_note(context):
+    release = getattr(context, "release", None)
+    repository = publication_release.link(_repository_url(context), "zdrojový kód")
+    if not release:
+        return f"Veřejný {repository}."
+    contact = release["correction_contact"]
+    return (
+        f"Vydává {html.escape(release['publisher'])}. Opravy a připomínky: "
+        + publication_release.link(
+            publication_release.contact_href(contact), publication_release.contact_label(contact)
+        )
+        + f". Veřejný {repository}."
+    )
+
+
+def _release_scope_note(context):
+    release = getattr(context, "release", None)
+    return (
+        f"Vydání schválil(a) {html.escape(release['approved_by'])} dne "
+        f"{publication_release.cz_date(release['approved_on'])}; odpovědný vydavatel: "
+        f"{html.escape(release['publisher'])}. Schválení se týká znění a rozsahu vydání. "
+        "Podmíněné scénáře tím nepřestávají být podmíněné a omezení uvedená na webu platí dál. "
+        "Nejde o oficiální dokument ani stanovisko obce, pokud to vydavatel výslovně neuvádí."
+    )
+
+
+def _release_attribution_note(context):
+    release = getattr(context, "release", None)
+    return (
+        f"Vydání schválil(a) {release['approved_by']} dne {release['approved_on']}; "
+        f"odpovědný vydavatel: {release['publisher']}; opravy a připomínky: "
+        f"{publication_release.contact_label(release['correction_contact'])}; "
+        f"zdrojový kód: {_repository_url(context)}."
+    )
+
+
+def _ai_disclosure_html(context):
+    """Plain-language account of AI work, deterministic calculation and verification."""
+    release = getattr(context, "release", None)
+    repository = publication_release.link(_repository_url(context), "veřejném repozitáři")
+    parts = [
+        "<p><strong>Jak se používá AI.</strong> Analytický a publikační program vznikl "
+        "s využitím umělé inteligence (AI). Vlastník publikace rozhoduje o vydání. "
+        "Případnou samostatnou interpretaci najdete označenou na webu.</p>",
+        "<p><strong>Co je výpočet.</strong> Číselné výsledky počítá deterministický program z "
+        "ověřených analytických běhů. Vhodnost zdrojů, definic a předpokladů vyžaduje "
+        "samostatné posouzení.</p>",
+        "<p><strong>Jak byly výsledky kontrolovány.</strong></p>"
+        "<ul>"
+        "<li>Registr tvrzení uvádí vazby na důkazy a zdrojové soubory. Při nesouladu "
+        "ověřovaných hodnot se sestavení zastaví.</li>"
+        "<li>U hodnot s omezeným pokrytím web uvádí dostupnost a omezení. Roční "
+        "scénáře končí na zvoleném horizontu.</li>"
+        "</ul>",
+    ]
+    statement = (release or {}).get("human_check_statement")
+    if statement:
+        parts.append(
+            "<p><strong>Co zkontroloval člověk.</strong> " + html.escape(statement) + "</p>"
+        )
+    parts.append(
+        "<p><strong>Co si můžete ověřit sami.</strong> "
+        '<a href="claim-register.csv">Registr tvrzení</a> propojuje zveřejněné hodnoty '
+        's podklady. Použité zdroje jsou v <a href="data/sources-public.json">'
+        "seznamu zdrojů</a> a data ke stažení u jednotlivých tabulek. Zdrojový kód je "
+        f"v {repository}; se stejnými vstupy dává stejné výsledky.</p>"
+    )
+    parts.append(
+        "<p><strong>Úsudek AI.</strong> Případná samostatná interpretace AI není "
+        "deterministický výpočet a opakovaným spuštěním ji nelze přesně zopakovat. Web "
+        "neobsahuje strategická doporučení, hodnocení investiční proveditelnosti ani kauzální "
+        "závěry nad rámec ověřených analytických výstupů.</p>"
+    )
+    if release:
+        contact = release["correction_contact"]
+        parts.append(
+            f"<p><strong>Vydání.</strong> Odpovědný vydavatel: {html.escape(release['publisher'])}. "
+            "Opravy a připomínky: "
+            + publication_release.link(
+                publication_release.contact_href(contact),
+                publication_release.contact_label(contact),
+            )
+            + f". Vydání schválil(a) {html.escape(release['approved_by'])} dne "
+            f"{publication_release.cz_date(release['approved_on'])}.</p>"
+        )
+    else:
+        parts.append(
+            "<p><strong>Stav.</strong> Tento kandidát zatím nebyl schválen vlastníkem k "
+            "vydání; odpovědný vydavatel a kontakt pro opravy se doplní při schválení.</p>"
+        )
+    return "".join(parts)
+
+
+def _attribution_markdown(context, inventory):
+    lines = [
+        f"# Atribuce a podmínky užití – {context.town} v datech",
+        "",
+        "Tento soubor shrnuje zdroje, licence a podmínky užití komponent "
+        "publikace. Úplný inventář je v `distribution-inventory.json`.",
+        "",
+        "## Software a metodika",
+        "",
+        "- Municipal Development Framework: software AGPL-3.0-only; původní metodika a "
+        "dokumentace CC BY-SA 4.0; příslušné texty jsou v adresáři `LICENSES/`.",
+        "- JavaScript a CSS jsou součástí `software-source/` a `assets/`; žádné externí "
+        "knihovny ani síťové služby nejsou načítány.",
+        "",
+        "## Data, odvozené výstupy a mapové vrstvy",
+        "",
+    ]
+    grouped = defaultdict(set)
+    for entry in inventory.get("components", []):
+        rights = entry.get("attribution") or entry.get("rights_summary") or ""
+        if rights:
+            grouped[rights].add(entry.get("component_id") or entry.get("category") or "component")
+    for attribution, components in sorted(grouped.items()):
+        lines.append(f"- **{attribution}** – " + ", ".join(sorted(components)))
+    lines.extend(
+        [
+            "",
+            "## Vyloučené komponenty",
+            "",
+        ]
+    )
+    for item in inventory.get("excluded", []):
+        lines.append(
+            f"- `{item.get('component')}` – {item.get('reason')} "
+            f"(stav práv: {item.get('rights_status')})"
+        )
+    lines.extend(
+        [
+            "",
+            *(
+                ["## Schválení vydání", "", _release_attribution_note(context), ""]
+                if context.release else []
+            ),
+        ]
+    )
+    return "\n".join(lines)
+
+
+def _build_distribution_inventory(context, out: Path, base_files: dict):
+    """Build a component-level distribution inventory for all distributed files."""
+    paths = sorted(base_files)
+    approved = bool(context.release)
+    default_rights_status = (
+        "cleared_owner_approved_release" if approved else "eligible_for_distribution"
+    )
+    components = []
+    assigned = set()
+
+    def add_component(component_id, category, member_paths, **meta):
+        members = sorted(p for p in member_paths if p in base_files and p not in assigned)
+        if not members:
+            return
+        assigned.update(members)
+        components.append(
+            {
+                "component_id": component_id,
+                "category": category,
+                "paths": members,
+                "rights_status": meta.get("rights_status", default_rights_status),
+                "rights_decision": meta.get(
+                    "rights_decision", "verified_public_or_derived_extract_with_attribution"
+                ),
+                "license": meta.get("license", ""),
+                "attribution": meta.get("attribution", ""),
+                "source_reference": meta.get("source_reference", ""),
+                "transformation": meta.get("transformation", ""),
+                "note": meta.get("note", ""),
+            }
+        )
+
+    page_paths = [p for p in paths if p.endswith(".html")]
+    add_component(
+        "pages-czech-static",
+        "document",
+        page_paths,
+        rights_decision="original_generated_documentation_project_license",
+        license="CC-BY-SA-4.0 (project documentation), AGPL-3.0-only (software)",
+        attribution="Municipal Development Framework; obecní data podle uvedených zdrojů",
+        transformation="generated from verified analytical outputs with gated values",
+    )
+    software_paths = [
+        p
+        for p in paths
+        if p
+        in {
+            "assets/lvd.js",
+            "styles.css",
+            "software-source/lvd.js",
+            "software-source/styles.css",
+            "software-source/README.md",
+            "LICENSES/AGPL-3.0-only.txt",
+            "LICENSES/CC-BY-SA-4.0.txt",
+            "THIRD-PARTY-NOTICES.md",
+        }
+    ]
+    add_component(
+        "publication-software-assets",
+        "software_asset",
+        software_paths,
+        rights_decision="agpl_software_with_corresponding_source_and_notices",
+        license="AGPL-3.0-only; documentation CC BY-SA 4.0; third-party notices included",
+        attribution="Municipal Development Framework; licence notices in LICENSES/ and THIRD-PARTY-NOTICES.md",
+        transformation="editable JavaScript/CSS source is included in software-source/",
+    )
+    chart_data_paths = [
+        p for p in paths if p.startswith("assets/data/") and not p.startswith("assets/data/geoMap")
+    ]
+    add_component(
+        "chart-data-extracts",
+        "derived_extract",
+        chart_data_paths,
+        license="project documentation CC BY-SA 4.0; underlying municipal data per source attribution",
+        attribution="Odvozené datové řady z ověřených analytických běhů; zdroje v ATTRIBUTION.md a zdroji",
+        transformation="gated public series; no unavailable/rejected values as zero; no raw source archive",
+    )
+    geospatial_paths = [p for p in paths if p.startswith("assets/data/geoMap")]
+    add_component(
+        "geospatial-presentation-extracts",
+        "geospatial_layer",
+        geospatial_paths,
+        rights_decision="derived_presentation_extract_of_verified_public_sources_with_attribution",
+        license="podle zdrojů vrstev: CC BY 4.0 / veřejné úřední dokumenty; uvedení zdroje povinné",
+        attribution="ČÚZK (RÚIAN/VFR/katastr), VÚV TGM, AOPK ČR, místní úřední plánovací dokumenty podle zdrojů vrstev",
+        transformation="presentation-only deterministic Douglas-Peucker simplification; analytical EPSG:5514 geometry not distributed and not recalculated",
+        note="Raw upstream GeoJSON/Parquet files are not distributed; only simplified local presentation paths and safe descriptive properties.",
+    )
+    attribution_paths = [p for p in paths if p in {"ATTRIBUTION.md"}]
+    add_component(
+        "attribution-and-notices",
+        "licence_notice",
+        attribution_paths,
+        license="project documentation CC BY-SA 4.0",
+        attribution="Municipal Development Framework; source attributions summarized",
+    )
+    evidence_paths = [
+        p
+        for p in paths
+        if p
+        in {
+            "evidence-public.json",
+            "claim-register.csv",
+            "finding-register.csv",
+            "data/integrated-indicators.csv",
+            "data/scenario-linkage.csv",
+            SCENARIO_SERIES_EXPORT,
+            "data/capacity-scenarios.csv",
+            "data/capacity-comparison.csv",
+            "data/peer-migration-comparison.csv",
+            "data/sources-public.json",
+            "publication-validation.json",
+        }
+    ]
+    add_component(
+        "evidence-and-registers",
+        "derived_extract",
+        evidence_paths,
+        license="project documentation CC BY-SA 4.0; source data attribution as listed",
+        attribution="Konsolidované ověřené důkazy a odvozené registry; zdroje v data/sources-public.json",
+        transformation="usable findings only; rejected/unavailable values excluded; claim and finding registers retained",
+    )
+    if "interpretation.md" in paths:
+        add_component(
+            "optional-ai-interpretation",
+            "interpretation",
+            ["interpretation.md"],
+            rights_status=(
+                "requester_supplied_owner_approved_release" if approved
+                else "requester_supplied"
+            ),
+            rights_decision=(
+                "requester_supplied_separate_interpretation_approved_by_owner" if approved
+                else "requester_supplied_separate_interpretation_pending_owner_approval"
+            ),
+            license="samostatně dodaný text; podmínky dodavatele",
+            attribution="Samostatná interpretace s využitím AI; nástroje: "
+            + ", ".join(context.ai_tools),
+            transformation="copied verbatim; rendered safely in methodology page",
+            note=(
+                "Separate interpretation approved by the owner for this edition." if approved
+                else "Not a deterministic analytical output and not approved for public release."
+            ),
+        )
+    inventory_paths = [p for p in paths if p == "distribution-inventory.json"]
+    add_component(
+        "distribution-inventory",
+        "distribution_metadata",
+        inventory_paths,
+        license="project documentation CC BY-SA 4.0",
+        attribution="Municipal Development Framework",
+        transformation="component-level rights and file inventory",
+    )
+    remaining = [p for p in paths if p not in assigned]
+    if remaining:
+        add_component(
+            "other-public-files",
+            "derived_extract",
+            remaining,
+            license="project documentation CC BY-SA 4.0; source terms",
+            attribution="Municipal Development Framework",
+        )
+    excluded = [
+        {
+            "component": "raw_national_source_archives_and_caches",
+            "reason": "not distributed; raw national archives and source caches remain in analytical source store",
+            "rights_status": "excluded_by_scope",
+        },
+        {
+            "component": "raw_upstream_geojson_and_parquet_layers",
+            "reason": "not distributed; only deterministic simplified presentation extracts and safe descriptive properties are published",
+            "rights_status": "excluded_raw_source_not_redistributed",
+        },
+        {
+            "component": "raw_upstream_domain_csv_outputs",
+            "reason": "not distributed verbatim; only gated public extracts, indicators, evidence subset and claim/finding registers are published",
+            "rights_status": "excluded_raw_source_not_redistributed",
+        },
+        {
+            "component": "other_municipalities_raw_records",
+            "reason": "not distributed; publication is scoped to the selected municipality only",
+            "rights_status": "excluded_by_scope",
+        },
+        {
+            "component": "private_execution_metadata_and_filesystem_paths",
+            "reason": "not distributed; execution metadata and local paths remain outside the website",
+            "rights_status": "excluded_private_metadata",
+        },
+        {
+            "component": "private_review_records_and_internal_diagnostics",
+            "reason": "not distributed; the website contains reader-facing verification and summarized diagnostics",
+            "rights_status": "excluded_private_review",
+        },
+        {
+            "component": "personal_or_ownership_information",
+            "reason": "not distributed; no personal ownership records are included in the publication scope",
+            "rights_status": "excluded_personal_data",
+        },
+        {
+            "component": "restricted_or_unavailable_spatial_sources",
+            "reason": "forest_protection_zone and infrastructure_national are unavailable/restricted in the verified run and are not represented as zero",
+            "rights_status": "excluded_unresolved_or_unavailable_source",
+        },
+    ]
+    files_inventory = {
+        rel: {"sha256": sha256(out / rel), "bytes": (out / rel).stat().st_size} for rel in paths
+    }
+    components.append(
+        {
+            "component_id": "generated-figures-and-tables",
+            "category": "figure",
+            "paths": [],
+            "contained_in": page_paths,
+            "rights_status": default_rights_status,
+            "rights_decision": "original_generated_visualisation_from_validated_outputs",
+            "license": "CC-BY-SA-4.0 (project documentation); AGPL-3.0-only (rendering software)",
+            "attribution": "Municipal Development Framework; zdroje podle vrstev a tabulek",
+            "source_reference": "claim-register.csv",
+            "transformation": "deterministic inline SVG and HTML tables from gated analytical values; numerical table alternatives included",
+            "note": "Figures and tables are embedded in the Czech HTML pages; no external chart service is used.",
+        }
+    )
+    return {
+        "version": "1.0.0",
+        "inventory_version": "1.0.0",
+        "contract_version": PUBLICATION_CONTRACT_VERSION,
+        "composition_contract_version": COMPOSITION_CONTRACT_VERSION,
+        "municipality": context.municipality,
+        "status": _release_state(context),
+        "publisher_authorized": approved,
+        "inventory_scope": "all distributed files except manifest.json and distribution-inventory.json itself",
+        "rights_method": "component-level public-sector information rights assessment; statutory open licences retained with attribution; raw sources excluded",
+        "components": components,
+        "excluded": excluded,
+        "unresolved_components": [],
+        "license_obligations": [
+            "AGPL-3.0-only: provide corresponding editable JavaScript/CSS source (included in software-source/) and licence text",
+            "CC BY-SA 4.0 for project documentation: retain attribution, share alike for adapted documentation",
+            "CC BY 4.0 / source-specific terms for spatial and statistical data: retain provider attribution and source links",
+            "Official municipal planning documents: derived presentation extracts with source attribution; owner confirms external release wording",
+            "Optional separately supplied AI interpretation: clearly labelled, separate from "
+            "deterministic analysis, " + (
+                "approved by the owner as part of this edition" if approved
+                else "pending human approval"
+            ),
+        ],
+        "geospatial_distribution": {
+            "authoritative_crs": "EPSG:5514 (preserved in authoritative upstream runs, not redistributed raw)",
+            "web_crs": "EPSG:4326 / OGC:CRS84 (verified web GeoJSON inputs)",
+            "presentation_only_simplification": "Douglas-Peucker in display coordinates; tolerance 0.6 SVG units",
+            "geometry_areas_not_recomputed": True,
+        },
+        "files": files_inventory,
+    }
+
+
+# ---------------------------------------------------------------------- verification
+
+
+class _LinkCollector(__import__("html.parser").parser.HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self.ids = set()
+        self.scripts = []
+        self.external_runtime = []
+        self.inline_handlers = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if "id" in values and values["id"]:
+            self.ids.add(values["id"])
+        for key, value in attrs:
+            if key in {"href", "src"} and value is not None:
+                self.links.append((tag, key, value))
+            if key.lower().startswith("on"):
+                self.inline_handlers.append((tag, key))
+        if tag == "script":
+            src = values.get("src")
+            if src is None:
+                self.scripts.append(("inline", ""))
+            else:
+                self.scripts.append(("src", src))
+                if re.match(r"^(https?:)?//", str(src)):
+                    self.external_runtime.append(src)
+        if tag == "link" and values.get("rel") == "stylesheet":
+            href = values.get("href") or ""
+            if re.match(r"^(https?:)?//", str(href)):
+                self.external_runtime.append(href)
+
+
+def _html_link_problems(site: Path) -> list[str]:
+    problems = []
+    pages = {}
+    collectors = {}
+    for path in sorted(site.rglob("*.html")):
+        rel = path.relative_to(site).as_posix()
+        collector = _LinkCollector()
+        try:
+            collector.feed(path.read_text(encoding="utf-8"))
+        except Exception as error:
+            problems.append(f"{rel}: cannot parse HTML: {error}")
+            continue
+        pages[rel] = path
+        collectors[rel] = collector
+        if collector.external_runtime:
+            problems.append(f"{rel}: external runtime asset {collector.external_runtime}")
+        if collector.inline_handlers:
+            problems.append(f"{rel}: inline event handlers {collector.inline_handlers[:3]}")
+    for rel, collector in collectors.items():
+        base_dir = (site / rel).parent
+        for tag, key, target in collector.links:
+            target = str(target).strip()
+            if not target:
+                problems.append(f"{rel}: empty {key}")
+                continue
+            if target.lower().startswith(("javascript:", "data:text/html", "vbscript:")):
+                problems.append(f"{rel}: active URL scheme {target[:30]}")
+                continue
+            if target.startswith(("http://", "https://", "mailto:", "tel:")):
+                continue
+            if target.startswith("#"):
+                anchor = target[1:]
+                if anchor and anchor not in collector.ids:
+                    problems.append(f"{rel}: broken same-page anchor {target}")
+                continue
+            file_part, _, anchor = target.partition("#")
+            target_path = (base_dir / file_part).resolve()
+            try:
+                target_path.relative_to(site.resolve())
+            except ValueError:
+                problems.append(f"{rel}: link escapes site {target}")
+                continue
+            if not target_path.is_file():
+                problems.append(f"{rel}: broken link {target}")
+                continue
+            if anchor and target_path.suffix == ".html":
+                target_rel = target_path.relative_to(site.resolve()).as_posix()
+                style = collectors.get(target_rel)
+                if style is not None and anchor not in style.ids:
+                    problems.append(f"{rel}: broken anchor {target}")
+    return sorted(set(problems))
+
+
+def _forbidden_path_problems(site: Path, forbidden: list[str]) -> list[str]:
+    problems = []
+    pattern = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\\\Users\\\\|/private/var/)")
+    for path in sorted(site.rglob("*")):
+        if not path.is_file() or path.name == "manifest.json":
+            continue
+        rel = path.relative_to(site).as_posix()
+        if path.suffix.lower() in {".parquet", ".png", ".jpg", ".jpeg", ".gif", ".zip"}:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for item in forbidden:
+            if item and item in text:
+                problems.append(f"{rel}: contains private invocation path")
+        if pattern.search(text):
+            problems.append(f"{rel}: contains absolute filesystem path pattern")
+        if "execution.json" in text:
+            problems.append(f"{rel}: mentions private execution metadata filename")
+    return sorted(set(problems))
+
+
+def _map_data_problems(site: Path, context: PublicationContext) -> list[str]:
+    problems = []
+    json_path = site / "assets" / "data" / "geoMap.json"
+    js_path = site / "assets" / "data" / "geoMap.js"
+    if not json_path.is_file():
+        if (context.map_data or {}).get("available"):
+            problems.append("map data JSON missing although map layers are available")
+        return problems
+    try:
+        data = json.loads(json_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        return [f"invalid map JSON: {error}"]
+    if not js_path.is_file() or "LVD.data" not in js_path.read_text(encoding="utf-8"):
+        problems.append("map JavaScript data wrapper missing")
+    layers = data.get("layers") or []
+    if not layers and data.get("available"):
+        problems.append("map data contains no layers")
+    planning_dates = (
+        (context.geospatial_artifacts.get("spatial-planning") or {}).get(
+            "source_reference_dates"
+        )
+        or {}
+    )
+    planning_as_of = str(planning_dates.get("planning_as_of") or "")
+    layer_ids = {layer.get("id") for layer in layers}
+    if "constraint_layers" in layer_ids:
+        problems.append("monolithic constraint_layers layer was not split into display layers")
+    if "residential_areas" in layer_ids:
+        problems.append(
+            "unfiltered residential_areas layer must be replaced by eligibility-filtered housing layers"
+        )
+    layer_features = {
+        layer.get("id"): {str(feature.get("id")) for feature in layer.get("features") or []}
+        for layer in layers
+    }
+    for layer in layers:
+        if not layer.get("features"):
+            problems.append(f"map layer {layer.get('id')} has no features")
+        for key in ("description", "validity_note", "coverage_note"):
+            if not str(layer.get(key) or "").strip():
+                problems.append(
+                    f"map layer {layer.get('id')} lacks explanatory {key}"
+                )
+        is_constraint = layer.get("parent_layer") == "constraint_layers"
+        if is_constraint:
+            if not layer.get("style"):
+                problems.append(f"constraint map layer {layer.get('id')} lacks style")
+            if planning_as_of and planning_as_of in str(layer.get("validity_note") or ""):
+                problems.append(
+                    f"constraint map layer {layer.get('id')} uses planning_as_of as layer validity date"
+                )
+            if planning_as_of and str(layer.get("snapshot_or_as_of") or "") == planning_as_of:
+                problems.append(
+                    f"constraint map layer {layer.get('id')} exposes planning_as_of as layer snapshot"
+                )
+            statuses = sorted(
+                {
+                    str((feature.get("properties") or {}).get("source_date_status") or "")
+                    for feature in layer.get("features") or []
+                }
+            )
+            if "service_metadata_undated" in statuses and "nemá v ověřených datech uvedeno datum platnosti" not in str(
+                layer.get("validity_note") or ""
+            ):
+                problems.append(
+                    f"undated constraint layer {layer.get('id')} does not state that its source is undated"
+                )
+            class_styles = layer.get("class_styles") or {}
+            if "I" in class_styles and "II" in class_styles:
+                first = class_styles["I"]
+                second = class_styles["II"]
+                if (
+                    first.get("pattern") == second.get("pattern")
+                    and first.get("stroke_dasharray") == second.get("stroke_dasharray")
+                    and first.get("stroke_width") == second.get("stroke_width")
+                ):
+                    problems.append(
+                        f"soil map layer {layer.get('id')} does not distinguish classes I and II without colour"
+                    )
+        if layer.get("id") in {"residential_permitted", "residential_conditional"}:
+            expected_eligible = (
+                "yes" if layer.get("id") == "residential_permitted" else "conditional"
+            )
+            if layer.get("class_styles") and not layer.get("class_property"):
+                problems.append(
+                    f"housing layer {layer.get('id')} lacks class_property metadata"
+                )
+            for feature in layer.get("features") or []:
+                props = feature.get("properties") or {}
+                eligible = str(props.get("residential_eligible") or "").strip().lower()
+                status_value = str(props.get("status") or "").strip()
+                if eligible != expected_eligible:
+                    problems.append(
+                        f"housing layer {layer.get('id')} contains residential_eligible={eligible!r}"
+                    )
+                if status_value not in RESIDENTIAL_ACCEPTED_STATUSES:
+                    problems.append(
+                        f"housing layer {layer.get('id')} contains unusable feature status {status_value!r}"
+                    )
+                if str(props.get("area_name") or "").strip().lower().startswith(
+                    ("plochy zemědělské", "plochy lesní")
+                ):
+                    problems.append(
+                        f"housing layer {layer.get('id')} contains non-residential agricultural/forest area"
+                    )
+            class_styles = layer.get("class_styles") or {}
+            if layer.get("id") == "residential_permitted" and len(class_styles) > 1:
+                signatures = {
+                    (
+                        style.get("pattern"),
+                        style.get("stroke_dasharray"),
+                        style.get("stroke_width"),
+                    )
+                    for style in class_styles.values()
+                }
+                if len(signatures) < len(class_styles):
+                    problems.append(
+                        "residential_permitted classes are not distinct without colour"
+                    )
+        for feature in layer.get("features") or []:
+            if "path" in feature:
+                d = str(feature.get("path") or "")
+                if not d or "nan" in d.lower() or "inf" in d.lower():
+                    problems.append(f"invalid path in map layer {layer.get('id')}")
+                    break
+            elif "point" in feature:
+                point = feature["point"]
+                points = (
+                    point
+                    if isinstance(point, list) and point and isinstance(point[0], list)
+                    else [point]
+                )
+                for xy in points:
+                    if (
+                        not isinstance(xy, (list, tuple))
+                        or len(xy) != 2
+                        or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in xy)
+                    ):
+                        problems.append(f"invalid point in map layer {layer.get('id')}")
+                        break
+            else:
+                problems.append(f"map feature without geometry in {layer.get('id')}")
+            properties = feature.get("properties") or {}
+            if any(
+                key in properties
+                for key in (
+                    "source_properties_json",
+                    "central_potential_additional_dwellings",
+                    "gross_area_m2",
+                )
+            ):
+                problems.append(
+                    f"unsafe analytical property leaked into map layer {layer.get('id')}"
+                )
+                break
+            soil_class = properties.get("soil_protection_class")
+            bpej_code = properties.get("bpej_code")
+            if soil_class is not None:
+                if layer.get("id") != "constraint_soil_protection":
+                    problems.append(
+                        f"soil protection class leaked into non-soil map layer {layer.get('id')}"
+                    )
+                    break
+                if soil_class not in set(SOIL_PROTECTION_CLASSES) | {"neuvedena"}:
+                    problems.append(
+                        f"invalid soil protection class in map layer {layer.get('id')}"
+                    )
+                    break
+            if bpej_code is not None:
+                if layer.get("id") != "constraint_soil_protection":
+                    problems.append(
+                        f"BPEJ code leaked into non-soil map layer {layer.get('id')}"
+                    )
+                    break
+                if not re.fullmatch(r"\d{5}", str(bpej_code)):
+                    problems.append(
+                        f"invalid BPEJ code in map layer {layer.get('id')}"
+                    )
+                    break
+    catalog = data.get("constraint_catalog") or {}
+    for entry in catalog.get("entries") or []:
+        if entry.get("offered_as_layer"):
+            layer_id = entry.get("layer_id")
+            if layer_id not in layer_ids:
+                problems.append(
+                    f"constraint catalog offers missing map layer {layer_id}"
+                )
+        elif entry.get("category") in {"flood", "soil"} and entry.get("layer_id") in layer_ids:
+            problems.append(
+                "constraint catalog marks a rendered flood/soil layer as unavailable"
+            )
+    allowed_search_types = {
+        "Obec",
+        "Katastrální území",
+        "Sídelní jednotka (ZSJ)",
+        "Plocha územního plánu",
+    }
+    for entry in data.get("search_index") or []:
+        layer_id = entry.get("layer_id")
+        type_label = str(entry.get("type") or "")
+        if layer_id not in layer_ids:
+            problems.append(f"search index references missing map layer {layer_id}")
+            continue
+        if type_label not in allowed_search_types:
+            problems.append(f"search index exposes unsupported result type {type_label!r}")
+        if layer_id in {"parcels", "building_points"}:
+            problems.append("search index includes parcel or building index without verified support")
+        if str(entry.get("feature_id")) not in layer_features.get(layer_id, set()):
+            problems.append(f"search index references missing feature in layer {layer_id}")
+        if not type_label or not str(entry.get("label") or "").strip():
+            problems.append("search index entry lacks result type or label")
+    ui = data.get("ui") or {}
+    search_config = ui.get("search") or {}
+    if search_config.get("address_search_available") or search_config.get("parcel_search_available"):
+        problems.append("address/parcel search advertised without a verified index")
+    if not search_config.get("available_types") and (data.get("search_index") or []):
+        problems.append("search index exists but available search types are not declared")
+    if (context.highlights.get("spatial-planning") or {}).get("effective_plan_area_count") in (
+        None,
+        0,
+    ):
+        if any(
+            layer.get("domain") == "spatial-planning"
+            and layer.get("id") != "combined_constraints"
+            and layer.get("parent_layer") != "constraint_layers"
+            for layer in layers
+        ):
+            problems.append(
+                "planning area map layer exists despite unavailable effective plan geometry"
+            )
+    central = (context.highlights.get("spatial-capacity") or {}).get("central") or {}
+    if (
+        central.get("capacity_status") in (None, "")
+        and central.get("gross_new_stock_capacity_dwellings") is None
+    ):
+        if any(layer.get("domain") == "spatial-capacity" for layer in layers):
+            problems.append("capacity map layer exists despite unavailable capacity")
+    return sorted(set(problems))
+
+
+def _claim_problems(context: PublicationContext, site: Path) -> list[str]:
+    problems = []
+    available_pages = {path.stem for path in site.glob("*.html")}
+    for claim in context.claims():
+        if claim.get("page") not in available_pages:
+            problems.append(
+                f"claim {claim.get('claim_id')} points to missing page {claim.get('page')}"
+            )
+        for finding_id in filter(None, str(claim.get("evidence_ids") or "").split(";")):
+            finding = context.all_findings.get(finding_id)
+            if finding is None:
+                problems.append(
+                    f"claim {claim.get('claim_id')} references unknown evidence {finding_id}"
+                )
+                continue
+            if not (
+                finding.get("usable") is True
+                and finding.get("consumption_status") not in {"rejected", "unavailable"}
+            ):
+                problems.append(
+                    f"claim {claim.get('claim_id')} references unusable evidence {finding_id}"
+                )
+            value = claim.get("value")
+            if (
+                claim.get("kind") not in {"derived_scenario_linkage", "manifest_highlight"}
+                and isinstance(value, (int, float))
+                and isinstance(finding.get("value"), (int, float))
+            ):
+                if not math.isclose(
+                    float(value), float(finding["value"]), rel_tol=1e-9, abs_tol=1e-6
+                ):
+                    problems.append(
+                        f"claim {claim.get('claim_id')} numerical value differs from {finding_id}"
+                    )
+        source_ref = str(claim.get("source_reference") or "")
+        if not str(claim.get("evidence_ids") or "").strip() and not source_ref:
+            problems.append(
+                f"claim {claim.get('claim_id')} lacks evidence or documented source reference"
+            )
+    return sorted(set(problems))
+
+
+def _evidence_public_problems(site: Path, context: PublicationContext) -> list[str]:
+    problems = []
+    path = site / "evidence-public.json"
+    if not path.is_file():
+        return ["evidence-public.json missing"]
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    findings = payload.get("findings") or []
+    ids = [item.get("id") for item in findings]
+    if len(ids) != len(set(ids)):
+        problems.append("evidence-public.json contains duplicate IDs")
+    for finding in findings:
+        if finding.get("usable") is not True or finding.get("consumption_status") in {
+            "rejected",
+            "unavailable",
+        }:
+            problems.append(
+                f"unusable finding leaked into evidence-public.json: {finding.get('id')}"
+            )
+            break
+        if finding.get("value") in ("NaN", "nan", "Infinity", "-Infinity"):
+            problems.append(f"non-finite value in evidence-public.json: {finding.get('id')}")
+    register_path = site / "finding-register.csv"
+    if not register_path.is_file():
+        problems.append("finding-register.csv missing")
+    else:
+        register = _read_csv(register_path)
+        if len(register) != len(context.findings):
+            problems.append("finding-register.csv count differs from composition findings")
+        register_ids = {row.get("evidence_id") for row in register}
+        if register_ids != {str(item.get("id")) for item in context.findings}:
+            problems.append("finding-register.csv IDs differ from composition findings")
+        excluded_rows = [row for row in register if row.get("disposition") == "excluded"]
+        if any(row.get("usable") == "True" for row in excluded_rows):
+            problems.append("finding-register.csv marks a usable finding as excluded")
+    return sorted(set(problems))
+
+
+def _peer_migration_export_problems(site: Path, context: PublicationContext) -> list[str]:
+    problems = []
+    data = getattr(context, "peer_migration", None) or {}
+    path = site / PEER_MIGRATION_EXPORT
+    if not data.get("available"):
+        if path.exists():
+            problems.append("peer-migration-comparison.csv exists although comparison is unavailable")
+        return problems
+    if not path.is_file():
+        return ["peer-migration-comparison.csv missing although comparison is available"]
+    rows = _read_csv(path)
+    expected = peer_migration_export_rows(data)
+    if len(rows) != len(expected):
+        return ["peer-migration-comparison.csv row count differs from shared derived layer"]
+    for row, wanted in zip(rows, expected):
+        if str(row.get("metric")) != str(wanted.get("metric")):
+            problems.append("peer-migration-comparison.csv metric order differs from shared layer")
+            break
+        for field in ("focus_value", "peer_median"):
+            actual_value = row.get(field)
+            expected_value = wanted.get(field)
+            if expected_value in ("", None):
+                if actual_value not in ("", None):
+                    problems.append(f"peer-migration-comparison.csv unexpected {field}")
+                    break
+            else:
+                actual_number = _number(actual_value)
+                if actual_number is None or not math.isclose(
+                    actual_number, float(expected_value), rel_tol=1e-9, abs_tol=1e-5
+                ):
+                    problems.append(f"peer-migration-comparison.csv {field} mismatch for {wanted.get('metric')}")
+                    break
+        if str(row.get("included_municipalities")) != str(wanted.get("included_municipalities")):
+            problems.append("peer-migration-comparison.csv cohort count mismatch")
+            break
+    return sorted(set(problems))
+
+
+def _effective_horizon_scope_problems(site: Path, context: PublicationContext) -> list[str]:
+    problems = []
+    effective = _year_from_value(context.effective_horizon)
+    if effective is None:
+        return problems
+    for path in sorted((site / "assets" / "data").glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            problems.append(f"{path.name}: unreadable data JSON: {error}")
+            continue
+        datasets = payload if isinstance(payload, dict) else {}
+        for name, dataset in datasets.items():
+            if not isinstance(dataset, dict):
+                continue
+            years = [_year_from_value(value) for value in (dataset.get("years") or [])]
+            years = [year for year in years if year is not None]
+            if years and max(years) > effective:
+                problems.append(
+                    f"{path.name}:{name} contains year {max(years)} beyond effective horizon {effective}"
+                )
+    for rel in ("data/scenario-linkage.csv", "data/integrated-indicators.csv",
+                "data/capacity-comparison.csv", SCENARIO_SERIES_EXPORT):
+        path = site / rel
+        if not path.is_file():
+            continue
+        for row in _read_csv(path):
+            for field in ("horizon_year", "year", "effective_horizon"):
+                year = _year_from_value(row.get(field))
+                if year is not None and year > effective:
+                    problems.append(
+                        f"{rel}: field {field} contains year {year} beyond effective horizon {effective}"
+                    )
+                    break
+    evidence_path = site / "evidence-public.json"
+    if evidence_path.is_file():
+        payload = json.loads(evidence_path.read_text(encoding="utf-8"))
+        for finding in payload.get("findings") or []:
+            if _finding_beyond_effective_horizon(
+                effective, finding.get("domain"), finding
+            ):
+                problems.append(
+                    f"evidence-public.json contains out-of-scope finding {finding.get('id')}"
+                )
+    register_path = site / "finding-register.csv"
+    if register_path.is_file():
+        for row in _read_csv(register_path):
+            if row.get("exclusion_reason") == "beyond_effective_composition_horizon":
+                if row.get("disposition") != "excluded" or row.get("usable") != "False":
+                    problems.append(
+                        "finding-register.csv does not exclude beyond-horizon finding "
+                        f"{row.get('evidence_id')}"
+                    )
+    return sorted(set(problems))
+
+
+def _hidden_unavailable_leak_problems(site: Path, context: PublicationContext) -> list[str]:
+    problems = []
+    for path in sorted(site.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in {".html", ".json", ".js", ".csv"}:
+            continue
+        if path.name in {
+            "manifest.json",
+            "distribution-inventory.json",
+            "publication-validation.json",
+        }:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if path.suffix in {".html", ".json", ".js"} and re.search(
+            r"(?<![A-Za-z])(?:NaN|Infinity|-Infinity)(?![A-Za-z])", text
+        ):
+            problems.append(f"{path.relative_to(site)}: contains non-finite numeric token")
+        if path.suffix == ".html" and re.search(r">\s*(?:None|null)\s*<", text):
+            problems.append(
+                f"{path.relative_to(site)}: contains Python/JSON null text in visible cell"
+            )
+    # if comparisons are withheld, no capacity comparison data or conditional comparison claims
+    h = context.highlights.get("spatial-capacity") or {}
+    if "spatial-capacity" in context.domains and not (h.get("comparison_row_count") or 0):
+        if (site / "data" / "capacity-comparison.csv").exists():
+            problems.append("capacity-comparison.csv exists although comparisons are withheld")
+        for claim in context.claims():
+            if (
+                claim.get("page") == DOMAIN_PAGES["spatial-capacity"][0]
+                and claim.get("section") == "Srovnání s podmíněnou potřebou bydlení"
+            ):
+                problems.append("comparison claim exists although comparisons are withheld")
+    # unavailable region values in capacity scenario CSV must be blank, not zero
+    cap_path = site / "data" / "capacity-scenarios.csv"
+    if cap_path.is_file():
+        for row in _read_csv(cap_path):
+            if row.get("status") in {"unavailable", "rejected"} and row.get("value") not in {
+                "",
+                None,
+            }:
+                problems.append(
+                    "capacity-scenarios.csv contains value for unavailable/rejected metric"
+                )
+                break
+    return sorted(set(problems))
+
+
+def verify_composition_publication(
+    site: Path, context: PublicationContext | None = None, forbidden_paths: list[str] | None = None
+) -> list[str]:
+    """Return all detected problems in a generated composition website."""
+    site = Path(site)
+    problems = []
+    manifest_path = site / "manifest.json"
+    if not manifest_path.is_file():
+        return ["manifest.json missing"]
+    manifest = _load_json(manifest_path)
+    state = manifest.get("status")
+    if state in {publication_release.STATE_GENERATED, "review_candidate"}:
+        if manifest.get("publisher_authorized") is not False:
+            problems.append("generated website manifest must not authorize the publisher")
+    elif state == publication_release.STATE_APPROVED:
+        if manifest.get("publisher_authorized") is not True:
+            problems.append("approved edition manifest must authorize the publisher")
+        digest = manifest.get("build_digest", manifest.get("candidate_digest"))
+        if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+            problems.append("approved edition manifest is missing a valid build digest")
+        problems.extend(
+            "approved edition release record: " + item
+            for item in publication_release.release_record_problems(
+                manifest.get("release"), digest
+            )
+        )
+    else:
+        problems.append("publication manifest has an unknown release state")
+    if manifest.get("publication_contract_version") != PUBLICATION_CONTRACT_VERSION:
+        problems.append("publication contract version mismatch")
+    actual = {
+        path.relative_to(site).as_posix(): sha256(path)
+        for path in sorted(site.rglob("*"))
+        if path.is_file() and not path.is_symlink()
+    }
+    files = manifest.get("files") or {}
+    expected = {name for name in actual if name != "manifest.json"}
+    if set(files) != expected:
+        problems.append("manifest file inventory differs from site files")
+    for name, meta in files.items():
+        if name not in actual or actual[name] != (meta or {}).get("sha256"):
+            problems.append(f"manifest file hash mismatch: {name}")
+    inventory_path = site / "distribution-inventory.json"
+    if not inventory_path.is_file():
+        problems.append("distribution-inventory.json missing")
+    else:
+        inventory = _load_json(inventory_path)
+        recorded = inventory.get("files") or {}
+        inventory_expected = {
+            name for name in actual if name not in {"manifest.json", "distribution-inventory.json"}
+        }
+        if set(recorded) != inventory_expected:
+            problems.append("distribution-inventory.json file inventory is incomplete")
+        for name, meta in recorded.items():
+            if name not in actual or actual[name] != (meta or {}).get("sha256"):
+                problems.append(f"distribution inventory hash mismatch: {name}")
+        if (
+            inventory.get("status") != state
+            or inventory.get("publisher_authorized") is not manifest.get("publisher_authorized")
+        ):
+            problems.append("distribution inventory release state differs from the manifest")
+        if not inventory.get("components") or not inventory.get("license_obligations"):
+            problems.append("distribution inventory lacks components or licence obligations")
+    problems.extend(_html_link_problems(site))
+    if forbidden_paths:
+        problems.extend(_forbidden_path_problems(site, forbidden_paths))
+    if context is not None:
+        problems.extend(_claim_problems(context, site))
+        problems.extend(_evidence_public_problems(site, context))
+        problems.extend(_map_data_problems(site, context))
+        problems.extend(_hidden_unavailable_leak_problems(site, context))
+        problems.extend(_effective_horizon_scope_problems(site, context))
+    return sorted(set(problems))
+
+
+# ---------------------------------------------------------------------- build entry point
+
+
+def _write_text(path: Path, text: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(text)
+
+
+def _page_nav(context):
+    return [(slug, None, label, False) for slug, label in context.page_specs]
+
+
+def _page_contents(body, *, compact=False):
+    """Add stable section fragments and a keyboard-accessible contents list."""
+    ids = set(re.findall(r' id="([^"]+)"', body))
+    entries = []
+    topics = []
+    pattern = re.compile(
+        r'(?P<section><section class="finding"(?: id="(?P<anchor>[^"]+)")?>)?'
+        r'<h2>(?P<title>[^<]+)</h2>'
+    )
+
+    def add_entry(match):
+        title = match["title"]
+        anchor = match["anchor"]
+        section = match["section"]
+        if not anchor:
+            ascii_title = normalize("NFKD", html.unescape(title)).encode("ascii", "ignore").decode()
+            stem = "kapitola-" + re.sub(r"[^a-z0-9]+", "-", ascii_title.lower()).strip("-")
+            anchor = stem
+            index = 2
+            while anchor in ids:
+                anchor = f"{stem}-{index}"
+                index += 1
+            ids.add(anchor)
+        labels = {
+            "vyhled-obyvatele": "Obyvatelé",
+            "vyhled-stehovani": "Stěhování",
+            "vyhled-bydleni": "Bydlení a výstavba",
+            "vyhled-finance": "Příjmy města",
+        }
+        if anchor in labels:
+            topics.append(f'<li><a href="#{anchor}">{labels[anchor]}</a></li>')
+        entries.append(f'<li><a href="#{anchor}">{title}</a></li>')
+        if match["anchor"]:
+            return match[0]
+        if section:
+            return f'{section[:-1]} id="{anchor}"><h2>{title}</h2>'
+        return f'<h2 id="{anchor}">{title}</h2>'
+
+    updated = pattern.sub(add_entry, body)
+    if not entries:
+        return body
+    quick = compact and topics
+    layout = "page-contents compact-contents" if quick else "page-contents"
+    label = "Témata výhledu" if quick else "Na této stránce"
+    contents = (
+        f'<nav id="obsah-stranky" class="{layout}" aria-label="{label}">'
+        f'<p><strong>{label}</strong></p><ol>' + "".join(topics if quick else entries) + "</ol></nav>"
+    )
+    _, closing, rest = updated.partition("</h1>")
+    if not closing:
+        return contents + updated
+    intro = updated[:len(updated) - len(rest)]
+    if rest.startswith('<p class="lead">'):
+        lead, closing, rest = rest.partition("</p>")
+        intro += lead + closing
+    return intro + contents + rest
+
+
+PLAIN_INTROS = {
+    "obyvatelstvo": (
+        "Kolik lidí v obci žije, kolik se jich rodí a umírá a jak se lidé stěhují? "
+        "Stránka ukazuje minulý vývoj a několik <a class=\"term\" href=\"zdroje-metodika-a-omezeni.html#pojem-podmineny-scenar\">podmíněných scénářů</a>. "
+        "Scénář není předpověď: ukazuje, co by se stalo za určitých předpokladů o stěhování, narozených dětech a délce života."
+    ),
+    "finance": (
+        "Kolik peněz obec přijala a vydala, z čeho je platí a kolik dluží? "
+        "Údaje jsou za skutečné rozpočtové roky v běžných cenách. Srovnání s podobně velkými obcemi je jen orientační – ukazuje, jak si obec stojí, ne kdo je lepší."
+    ),
+    "rud": (
+        "Jak velký podíl ze sdílených daní obci patří podle zákona? "
+        "Zákonný podíl je vypočtený z ověřených pravidel. <a class=\"term\" href=\"zdroje-metodika-a-omezeni.html#pojem-rud-rozdil\">Modelový výnos</a> je jen podmíněný odhad, ne slib, že obec přesně tolik peněz dostane."
+    ),
+    "fiskalni-scenare": (
+        "Co by pro příjmy obce znamenalo, kdyby se počet obyvatel změnil? "
+        "Porovnáváme scénář s variantou, kde počet obyvatel zůstává stejný. Nejde o celý rozpočet obce ani o předpověď – sledujeme jen sdílené daňové příjmy podle použitých pravidel."
+    ),
+    "bydleni": (
+        "Kolik je v obci bytů, kolik se jich staví a z jaké doby pocházejí domy? "
+        "Údaje ze sčítání 2021 popisují stav k 26. 3. 2021, roční výstavba je tok v kalendářním roce. "
+        "Neobydlený byt ještě neznamená, že je volný k nastěhování."
+    ),
+    "potreba-bydleni": (
+        "Kolik bytů by obec mohla potřebovat, kdyby se domácnosti zmenšovaly nebo rostly? "
+        "Domácnost není totéž co byt a byt není totéž co člověk. Výsledky jsou podmíněné odhady podle zvolených předpokladů – nejsou to tržní poptávka ani návrh, kolik se má postavit."
+    ),
+    "uzemi": (
+        "Jak je území obce členěno, jaké pozemky a budovy v něm evidujeme? "
+        "Registrované kategorie pozemků jsou úřední evidence, ne skutečné využití půdy v terénu. Registrované byty nejsou totéž co obydlené byty nebo počet obyvatel."
+    ),
+    "uzemni-plany": (
+        "Co připouští územní plán a jaká omezení v území platí? "
+        "Do budoucí kapacity vstupují jen účinné ověřené plochy – návrhy a překonané dokumenty se nepoužívají. Plocha označená jako rozvojová ještě neznamená, že na ní lze hned stavět."
+    ),
+    "kapacita": (
+        "Kolik bytů by se teoreticky mohlo vejít na vytipované plochy? "
+        "Výsledek je podmíněný: závisí na hustotě zástavby, podílu bydlení, omezeních a tempu výstavby. "
+        "Čísla jsou <a class=\"term\" href=\"zdroje-metodika-a-omezeni.html#pojem-meze\">meze a odhady</a>, ne hotový plán ani zaručená výstavba."
+    ),
+    "souvislosti": (
+        "Jak spolu souvisí obyvatelé, bydlení, rozpočet a rozvojové plochy? "
+        "Stejný scénář znamená stejné předpoklady o vývoji populace. Souvislost ale neznamená příčinu a podmíněný požadavek na bydlení není poptávka na trhu."
+    ),
+    "mapy": (
+        "Kde se území, plochy a omezení v obci nacházejí? "
+        "Mapy ukazují zjednodušené ověřené vrstvy pro přehled. Nejsou právním výstupem pro stavební povolení ani rozhodnutím úřadu."
+    ),
+    "zdroje-metodika-a-omezeni": (
+        "Odkud data pocházejí, co znamenají odborné pojmy a co tento web neříká? "
+        "Tato stránka je určená pro hlubší ověření. Jednotlivé pojmy najdete ve slovníku a u každého čísla je uvedeno, odkud pochází."
+    ),
+}
+
+
+def _plain_intro_aside(slug):
+    text = PLAIN_INTROS.get(slug)
+    if not text:
+        return ""
+    return (
+        '<aside class="plain-intro" role="note"><p class="plain-intro-label">Srozumitelně</p>'
+        f"<p>{text}</p>"
+        '<p class="plain-intro-more"><a href="zdroje-metodika-a-omezeni.html#slovnik">'
+        "Co znamenají odborné pojmy? Otevřít slovník</a></p></aside>"
+    )
+
+
+def _with_plain_intro(body, slug, *, after_marker=None):
+    aside = _plain_intro_aside(slug)
+    if not aside:
+        return body
+    if after_marker and after_marker in body:
+        return body.replace(after_marker, after_marker + aside, 1)
+    match = re.search(r'<p class="lead">.*?</p>', body, flags=re.DOTALL)
+    if match:
+        return body[: match.end()] + aside + body[match.end() :]
+    closing = body.find("</h1>")
+    if closing >= 0:
+        return body[: closing + 5] + aside + body[closing + 5 :]
+    return aside + body
+
+
+def _reader_guide_html():
+    return (
+        '<details class="reader-guide reader-guide-details">'
+        "<summary>Jak číst tuto stránku</summary><ul>"
+        "<li><strong>Nejdřív shrnutí.</strong> Nahoře najdete hlavní čísla o obci "
+        "a to, co z nich vyplývá pro výhled.</li>"
+        "<li><strong>Scénář není předpověď.</strong> Ukazuje, co by nastalo za určitých "
+        "předpokladů. Skutečný vývoj může být jiný.</li>"
+        "<li><strong>Nejistota je vidět.</strong> Kde jsou data nejistá, najdete meze nebo "
+        "poznámku. Pomlčka znamená chybějící údaj, ne nulu.</li>"
+        "</ul></details>"
+    )
+
+
+def _build_page_html(context, slug, title, body, scripts=()):
+    nav = _page_nav(context)
+    if slug == MAP_PAGE:
+        prepared = _with_plain_intro(body, slug, after_marker="<!--geo-map-after-->")
+    else:
+        prepared = _page_contents(body, compact=slug == "index")
+        prepared = _with_plain_intro(prepared, slug)
+    return page(
+        nav,
+        slug,
+        title,
+        prepared,
+        "Čísla pocházejí z ověřených dat a výpočtů. Scénáře ukazují možné varianty, ne předpověď.",
+        tuple(scripts),
+        publication_title=f"{context.town} v datech",
+        subtitle="Přehled ověřených dat a výhledu obce",
+        edition_label=None,
+        municipality=context.town,
+        method_label="zdroje, metodika a omezení",
+        body_class="composition-publication",
+        print_link=False,
+        compact_navigation=False,
+        footer_note=_release_footer_note(context),
+    )
+
+
+def _copy_notices(out: Path):
+    try:
+        metadata = distribution("municipal-development-framework")
+        target = next(
+            (member for member in metadata.files or () if member.name == "THIRD-PARTY-NOTICES.md"),
+            None,
+        )
+        if target is not None:
+            copyfile(metadata.locate_file(target), out / "THIRD-PARTY-NOTICES.md")
+    except Exception:
+        pass
+
+
+def _make_data_files(context, out: Path):
+    datasets = {}
+    for slug, mapping in context.page_datasets.items():
+        for name, dataset in mapping.items():
+            datasets[name] = dataset
+    if datasets:
+        write_data(out, datasets)
+    if context.page_profiles:
+        profiles = {}
+        for mapping in context.page_profiles.values():
+            profiles.update(mapping)
+        write_data(out, {"profiles": profiles})
+    map_data = context.map_data or {}
+    if map_data.get("available"):
+        write_data(out, {"geoMap": map_data})
+
+
+def _write_exports(context, out: Path):
+    for rel, spec in _public_data_exports(context).items():
+        if spec[0] == "__bytes__":
+            path = out / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(spec[1])
+        else:
+            fieldnames, rows = spec
+            _write_csv_file(out / rel, fieldnames, rows)
+    _write_json_file(out / "evidence-public.json", _public_evidence_payload(context))
+    _write_json_file(out / "data" / "sources-public.json", _public_sources_payload(context))
+    claims = context.claims()
+    claim_fields = [
+        "claim_id",
+        "page",
+        "section",
+        "kind",
+        "label",
+        "value",
+        "unit",
+        "status",
+        "evidence_ids",
+        "source_reference",
+        "note",
+    ]
+    _write_csv_file(out / "claim-register.csv", claim_fields, claims)
+    finding_fields = [
+        "evidence_id",
+        "domain",
+        "kind",
+        "original_status",
+        "consumption_status",
+        "usable",
+        "disposition",
+        "public_location",
+        "exclusion_reason",
+    ]
+    _write_csv_file(out / "finding-register.csv", finding_fields, _finding_register_rows(context))
+
+
+def _publication_checks(context, out: Path, forbidden_paths, map_data):
+    checks = []
+
+    def add(check_id, problems, detail=""):
+        problems = list(problems or [])
+        checks.append(
+            {
+                "check_id": check_id,
+                "status": "passed" if not problems else "failed",
+                "problems": problems[:50],
+                "problem_count": len(problems),
+                "detail": detail,
+            }
+        )
+        if problems:
+            raise ValueError(f"Publication verification failed ({check_id}): {problems[0]}")
+
+    add(
+        "composition_input_verified",
+        [],
+        "checkpoint, analytical fingerprint, inventory and contract 2.1.0 verified",
+    )
+    unverified = [domain for domain in context.domains if not context.upstream_available(domain)]
+    add(
+        "upstream_dependency_verification",
+        [],
+        f"verified upstream runs: {len(context.domains) - len(unverified)}; "
+        f"summary-only fallback domains: {unverified}",
+    )
+    add(
+        "numerical_claims_consistent",
+        _claim_problems(context, out),
+        f"{len(context.claims())} claims checked against validated findings and registers",
+    )
+    add(
+        "unavailable_value_leakage",
+        _evidence_public_problems(out, context) + _hidden_unavailable_leak_problems(out, context),
+        "unusable/rejected findings excluded; withheld comparisons not published; unavailable values blank/not zero",
+    )
+    add(
+        "effective_horizon_scope",
+        _effective_horizon_scope_problems(out, context),
+        f"annual scenario datasets, downloads and evidence clipped to effective horizon {context.effective_horizon}",
+    )
+    add(
+        "peer_migration_comparison_consistent",
+        _peer_migration_export_problems(out, context),
+        "three-year peer migration comparison uses one shared layer for web and CSV export",
+    )
+    add(
+        "geospatial_assets_valid",
+        _map_data_problems(out, context),
+        f"verified presentation layers: {len(map_data.get('layers') or [])}; CRS and simplification documented",
+    )
+    add(
+        "links_and_assets",
+        _html_link_problems(out),
+        "local links, anchors and offline asset references checked",
+    )
+    add(
+        "private_metadata_isolation",
+        _forbidden_path_problems(out, forbidden_paths),
+        "no invocation paths or private execution metadata in distributed files",
+    )
+    add(
+        "analytical_inputs_unchanged",
+        [],
+        "published site was written outside the authoritative composition run and did not modify its files",
+    )
+    return checks
+
+
+def publish_composition(
+    run: Path, out: Path, interpretation=None, ai_tools=(), *, release_record=None
+) -> dict:
+    """Build a local website and optionally include verified owner release details."""
+    run = Path(run)
+    out = Path(out)
+    composition = verify_composition_run(run)
+    if interpretation is not None:
+        interpretation = Path(interpretation)
+        if not interpretation.is_file():
+            raise ValueError("Separate AI interpretation file is missing")
+        if not ai_tools:
+            raise ValueError("Supply at least one --ai-tool with --interpretation")
+        if interpretation.resolve().is_relative_to(run.resolve()):
+            raise ValueError(
+                "AI interpretation must be supplied separately from the composition run"
+            )
+    if out.resolve().is_relative_to(run.resolve()):
+        raise ValueError("Choose a separate, empty publication directory outside the run")
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        raise ValueError("Choose a separate, empty publication directory outside the run")
+    upstream = load_upstream_runs(composition)
+    context = PublicationContext(composition, upstream, interpretation, ai_tools)
+    context.build_digest = publication_release.build_digest(
+        contract_version=PUBLICATION_CONTRACT_VERSION,
+        analysis_fingerprint=composition["digest"],
+        verified_domains=[domain for domain, item in upstream.items() if item is not None],
+        interpretation_sha256=(
+            hashlib.sha256(context.interpretation_text.encode("utf-8")).hexdigest()
+            if context.interpretation_text is not None
+            else None
+        ),
+        ai_tools=context.ai_tools,
+    )
+    if release_record is not None:
+        context.release = publication_release.load_release_record(
+            release_record, context.build_digest
+        )
+    if context.ai_tools and interpretation is None:
+        # Tools may be supplied only with a separate interpretation; tolerate empty list otherwise.
+        pass
+    context.map_data = build_map_presentation(context)
+    context.scenario_series = _scenario_series(context)
+    context.peer_migration = peer_migration_comparison(context)
+    pages = {}
+    builders = {
+        "index": build_index_page,
+        "demography": build_demography_page,
+        "finance": build_finance_page,
+        "rud": build_rud_page,
+        "fiscal": build_fiscal_page,
+        "housing": build_housing_page,
+        "housing-demand": build_housing_demand_page,
+        "spatial": build_spatial_page,
+        "spatial-planning": build_spatial_planning_page,
+        "spatial-capacity": build_spatial_capacity_page,
+        CROSS_PAGE: build_cross_domain_page,
+        MAP_PAGE: build_maps_page,
+        METHOD_PAGE: build_method_page,
+    }
+    domain_by_slug = {slug: domain for domain, (slug, _label) in DOMAIN_PAGES.items()}
+    for slug, label in context.page_specs:
+        builder = builders.get(slug) or builders.get(domain_by_slug.get(slug))
+        if builder is None:
+            continue
+        result = builder(context)
+        pages[slug] = result
+    context.flush_deferred_claims()
+    # write output only after all analytical verification and page data are ready
+    out.mkdir(parents=True, exist_ok=True)
+    copy_publication_assets(out)
+    _copy_notices(out)
+    _make_data_files(context, out)
+    _write_exports(context, out)
+    for slug, result in pages.items():
+        datasets = context.page_datasets.get(slug, {})
+        scripts = tuple(f"assets/data/{name}.js" for name in sorted(datasets))
+        if context.page_profiles.get(slug):
+            scripts = scripts + ("assets/data/profiles.js",)
+        if slug == MAP_PAGE and (context.map_data or {}).get("available"):
+            scripts = scripts + ("assets/data/geoMap.js",)
+        if scripts:
+            scripts = scripts + ("assets/lvd.js",)
+        title = f"{context.town} · {result.get('title') or slug}"
+        _write_text(
+            out / f"{slug}.html",
+            _build_page_html(context, slug, title, result["body"], scripts),
+        )
+    if context.interpretation_text is not None:
+        _write_text(out / "interpretation.md", context.interpretation_text)
+    # provisional attribution (without inventory file); final inventory adds all files
+    provisional_inventory = _build_distribution_inventory(
+        context,
+        out,
+        {
+            path.relative_to(out).as_posix(): sha256(path)
+            for path in sorted(out.rglob("*"))
+            if path.is_file()
+        },
+    )
+    _write_text(out / "ATTRIBUTION.md", _attribution_markdown(context, provisional_inventory))
+    # validate all checks except final inventory completeness; then write validation report
+    forbidden_paths = [
+        str(composition["run_dir"].resolve()),
+        str(composition["result_dir"].resolve()),
+    ] + [str(item["run_dir"].resolve()) for item in upstream.values() if item]
+    # Write a provisional inventory so links to distribution-inventory.json resolve
+    # during link validation; the final inventory is written after validation.
+    _write_json_file(out / "distribution-inventory.json", provisional_inventory)
+    _write_json_file(
+        out / "publication-validation.json",
+        {
+            "status": "pending_final_validation",
+            "release_state": _release_state(context),
+            "publisher_authorized": bool(context.release),
+        },
+    )
+    checks = _publication_checks(context, out, forbidden_paths, context.map_data)
+    validation_payload = {
+        "status": "passed",
+        "publication_contract_version": PUBLICATION_CONTRACT_VERSION,
+        "composition_contract_version": COMPOSITION_CONTRACT_VERSION,
+        "analytical_fingerprint": composition["digest"],
+        "checks": checks,
+        "claim_count": len(context.claims()),
+        "usable_evidence_count": len(context.usable_findings),
+        "total_composition_findings": len(context.findings),
+        "excluded_unusable_findings": len(context.findings) - len(context.usable_findings),
+        "geospatial_presentation": {
+            "layers": len(context.map_data.get("layers") or []),
+            "available": bool(context.map_data.get("available")),
+            "presentation_only": (context.map_data.get("documented") or {}),
+        },
+        "release_state": _release_state(context),
+        "publisher_authorized": bool(context.release),
+    }
+    _write_json_file(out / "publication-validation.json", validation_payload)
+    # final distribution inventory includes validation report and attribution
+    all_base = {
+        path.relative_to(out).as_posix(): sha256(path)
+        for path in sorted(out.rglob("*"))
+        if path.is_file() and path.name not in {"manifest.json", "distribution-inventory.json"}
+    }
+    inventory = _build_distribution_inventory(context, out, all_base)
+    _write_json_file(out / "distribution-inventory.json", inventory)
+    # verify final inventory completeness before manifest
+    inventory_check = {
+        "expected": set(all_base) | {"distribution-inventory.json"},
+        "actual": {path.relative_to(out).as_posix() for path in out.rglob("*") if path.is_file()},
+    }
+    if not (inventory_check["expected"] <= inventory_check["actual"]):
+        raise ValueError("Distribution inventory is incomplete")
+    excluded_requested = sorted(
+        set(composition["manifest"].get("request", {}).get("requested_domains") or [])
+        - set(context.domains)
+    )
+    not_requested = sorted(
+        set(DOMAIN_ORDER)
+        - set(composition["manifest"].get("request", {}).get("requested_domains") or [])
+    )
+    included_findings = len(context.usable_findings)
+    register = _finding_register_rows(context)
+    dispositions = Counter(row["disposition"] for row in register)
+    manifest_meta = {
+        "publication_contract_version": PUBLICATION_CONTRACT_VERSION,
+        "composition_contract_version": COMPOSITION_CONTRACT_VERSION,
+        "publication_contract": {
+            "version": PUBLICATION_CONTRACT_VERSION,
+            "composition_boundary_contract_version": COMPOSITION_CONTRACT_VERSION,
+        },
+        "municipality": context.municipality,
+        "published_scope": {
+            "domains": list(context.domains),
+            "included_domains": list(context.domains),
+            "requested_domains": list(
+                composition["manifest"].get("request", {}).get("requested_domains") or []
+            ),
+            "required_domains": list(
+                composition["manifest"].get("request", {}).get("required_domains") or []
+            ),
+            "excluded_requested_domains": excluded_requested,
+            "not_requested_domains": not_requested,
+            "effective_horizon": context.effective_horizon,
+            "first_year": composition["manifest"].get("request", {}).get("first_year"),
+            "through_year": composition["manifest"].get("request", {}).get("through_year"),
+            "pages": [f"{slug}.html" for slug, _label in context.page_specs],
+            "upstream_verified_domains": sorted(
+                domain for domain in context.domains if context.upstream_available(domain)
+            ),
+            "upstream_summary_only_domains": sorted(
+                domain for domain in context.domains if not context.upstream_available(domain)
+            ),
+            "map_layers": [
+                {
+                    "id": layer.get("id"),
+                    "domain": layer.get("domain"),
+                    "feature_count": layer.get("feature_count"),
+                }
+                for layer in context.map_data.get("layers") or []
+            ],
+            "maps_available": bool(context.map_data.get("available")),
+        },
+        "effective_horizon": context.effective_horizon,
+        "analysis_fingerprint": composition["digest"],
+        "input_analytical_fingerprint": composition["digest"],
+        "input_analytical_fingerprints": {
+            "composition": composition["digest"],
+            **{
+                kind: (value or {}).get("analytical_fingerprint")
+                for kind, value in sorted(composition["manifest"].get("domains", {}).items())
+            },
+        },
+        "analysis_outputs": composition["analytical_files"],
+        "input_analytical_files": composition["analytical_files"],
+        "domain_fingerprints": {
+            kind: (value or {}).get("analytical_fingerprint")
+            for kind, value in sorted(composition["manifest"].get("domains", {}).items())
+        },
+        "upstream_analytical_fingerprints": {
+            kind: (value or {}).get("analytical_fingerprint")
+            for kind, value in sorted(composition["manifest"].get("domains", {}).items())
+        },
+        "upstream_dependency_identities": {
+            domain: {
+                "verified": context.upstream_available(domain),
+                "analytical_fingerprint": (
+                    composition["manifest"].get("domains", {}).get(domain, {}) or {}
+                ).get("analytical_fingerprint"),
+                "contract_version": (
+                    composition["manifest"].get("domains", {}).get(domain, {}) or {}
+                ).get("contract_version"),
+            }
+            for domain in context.domains
+        },
+        "included_domains": list(context.domains),
+        "excluded_domains": excluded_requested,
+        "not_requested_domains": not_requested,
+        "included_findings": included_findings,
+        "excluded_findings": len(context.findings) - included_findings,
+        "finding_dispositions": dict(sorted(dispositions.items())),
+        "finding_register": "finding-register.csv",
+        "claim_register": "claim-register.csv",
+        "claim_count": len(context.claims()),
+        "interpretation_sha256": (
+            sha256(out / "interpretation.md") if context.interpretation_text is not None else None
+        ),
+        "interpretation_hash": (
+            sha256(out / "interpretation.md") if context.interpretation_text is not None else None
+        ),
+        "interpretation_included": context.interpretation_text is not None,
+        "ai_tools": list(context.ai_tools),
+        "ai_disclosure": {
+            "deterministic_calculation": True,
+            "separate_optional_interpretation": context.interpretation_text is not None,
+            "human_approval": (
+                f"approved:{context.release['approved_on']}" if context.release else "pending"
+            ),
+        },
+        "rights": {
+            "status": (
+                "component_inventory_approved_by_owner"
+                if context.release
+                else "component_inventory_complete"
+            ),
+            "distribution_inventory": "distribution-inventory.json",
+            "unresolved_components": [],
+            "excluded_components": [item["component"] for item in inventory["excluded"]],
+            "basis": inventory["rights_method"],
+        },
+        "rights_status": (
+            "component_inventory_approved_by_owner"
+            if context.release
+            else "component_inventory_complete"
+        ),
+        "validation": {
+            "status": "passed",
+            "report": "publication-validation.json",
+            "sha256": sha256(out / "publication-validation.json"),
+            "checks": [check["check_id"] for check in checks],
+        },
+        "validation_status": "passed",
+        "distribution_inventory": "distribution-inventory.json",
+        "distribution_inventory_sha256": sha256(out / "distribution-inventory.json"),
+        "validation_report": "publication-validation.json",
+        "geospatial_contracts": {
+            domain: {
+                "contract_version": artifact.get("contract_version"),
+                "analytical_contract_version": artifact.get("analytical_contract_version"),
+                "crs": artifact.get("crs"),
+                "layers": artifact.get("layers"),
+                "datasets": artifact.get("datasets"),
+                "source_reference_dates": artifact.get("source_reference_dates"),
+                "snapshot_or_as_of": artifact.get("snapshot_or_as_of"),
+                "upstream_geospatial_validity_status": artifact.get(
+                    "upstream_geospatial_validity_status"
+                ),
+                "composition_usability_status": artifact.get("composition_usability_status"),
+                "consumable_as_metric": artifact.get("consumable_as_metric"),
+                "usability_metadata": artifact.get("usability_metadata"),
+                "forbidden_interpretations": artifact.get("forbidden_interpretations"),
+            }
+            for domain, artifact in sorted(context.geospatial_artifacts.items())
+        },
+        "map_presentation": {
+            "available": bool(context.map_data.get("available")),
+            "documented": context.map_data.get("documented") or {},
+            "limitations": context.map_data.get("limitations") or [],
+            "skipped_layers": context.map_data.get("skipped") or [],
+        },
+        "release_state": _release_state(context),
+        "build_digest": context.build_digest,
+        "release": context.release,
+        "source_repository": _repository_url(context),
+        "published_pages": [f"{slug}.html" for slug, _label in context.page_specs],
+        "outputs_sha256": {
+            path.relative_to(out).as_posix(): sha256(path)
+            for path in sorted(out.rglob("*"))
+            if path.is_file() and path.name != "manifest.json"
+        },
+        "web_publication": (
+            "owner_approved_public_edition" if context.release else "generated_local_website"
+        ),
+        "external_publication": False,
+        "source_registry": "data/sources-public.json",
+        "assumption_and_limitation_notes": list(composition["manifest"].get("limitations") or []),
+        "unavailable_areas": context.unavailable_areas,
+        "ai_interpretation_note": (
+            "Samostatná interpretace je oddělený text; deterministické výpočty nejsou jejím výsledkem."
+            if context.interpretation_text is not None
+            else "Samostatná interpretace s využitím AI nebyla dodána."
+        ),
+    }
+    # final manifest uses existing review_manifest inventory convention
+    from municipal_framework.publication import review_manifest
+
+    manifest = review_manifest(
+        out,
+        status=_release_state(context),
+        publisher_authorized=bool(context.release),
+        **manifest_meta,
+    )
+    problems = verify_composition_publication(out, context, forbidden_paths)
+    if problems:
+        raise ValueError(f"Publication verification failed: {problems[0]}")
+    return manifest

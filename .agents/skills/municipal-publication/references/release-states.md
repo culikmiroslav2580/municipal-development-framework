@@ -2,20 +2,18 @@
 
 Rules for a public distribution and its separate release record.
 
-## Two build states
+## Generate, check and publish
 
-- **Review candidate** (default): the release record and manifest identify the pending
-  state. Readers and reviewers see the intended public wording in the distribution,
-  including its substantive uncertainty and documented verification. Keep approval
-  queues, reviewer instructions, draft notices and placeholders in technical metadata
-  or a separate private review package.
-- **Approved public edition**: contains only items the owner approved for inclusion, a
+- **Generate and check:** generate the website with its intended public wording, including
+  substantive uncertainty and documented verification. Check this website before
+  publication. Keep the owner approval record and reviewer instructions separate.
+- **Publish the approved edition:** contains only items the owner approved for inclusion, a
   truthful description of verification, current limits and uncertainty, a working correction
   contact, the responsible publisher, licences and source references.
 
 Keep the state in one owner-edited file.
-Exclude that file from the input digest, so an approval can name the digest of the exact
-candidate the owner read. The builder refuses an approved build with missing owner fields or
+Exclude that file from the input digest, so an approval can name the build digest of the website
+the owner checked. The builder refuses an approved build with missing owner fields or
 decisions; a separate gate also
 checks the digest, committed inputs and the visible text for review-only phrases and
 internal identifiers.
@@ -51,11 +49,11 @@ Say in plain language:
 Name AI tools only in this section; elsewhere public pages describe the current edition, not
 the work history.
 
-## Candidate content check
+## Check the website
 
-Inspect the actual candidate ZIP before approval. Check its HTML, print edition and
+Inspect the generated website and ZIP before approval. Check its HTML, print edition and
 downloadable narrative for internal release language, placeholder publisher or contact
 instructions and claims about what a human has or has not checked. Test this in the pending
-state as well as the approved state. Confirm separately that the pending candidate still
+state as well as the approved state. Confirm separately that the generated website without an owner record still
 fails the release gate and that the public method retains the AI disclosure and material
 limits of verification.

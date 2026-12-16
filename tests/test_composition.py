@@ -117,9 +117,11 @@ def make_demography(
     execution_metadata=None,
     state="complete_with_projection_limitations",
     municipality=None,
+    population_by_year=None,
 ):
     municipality = municipality or MUNICIPALITY
     code = municipality["code"]
+    population_by_year = population_by_year or {}
     if findings is None:
         findings = [
             {
@@ -146,10 +148,10 @@ def make_demography(
             {
                 "municipality_code": code,
                 "year": year,
-                "population": 1000.0,
+                "population": population_by_year.get(year, 1000.0),
                 "territorial_break": "False",
                 "census_break": "False",
-                "rate_population": 1000.0,
+                "rate_population": population_by_year.get(year, 1000.0),
                 "denominator_basis": "published_midyear",
             }
         )

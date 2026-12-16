@@ -19,9 +19,21 @@ pinned historical profiles and retain their original numerical behavior. Keep th
 deterministic outputs, agent interpretation and human approval as separate records.
 When the user requests a web presentation, read municipal-publication and run
 `municipal-framework publish-demography RUN --out SITE` on the verified autonomous
-run, adding `--interpretation FILE --ai-tool NAME` for the separate AI narrative.
-Use the actual AI tool name. Build and verify a local review candidate in the municipality
-workspace; external publication or deployment requires explicit authorization.
+demographic run or `municipal-framework publish-composition RUN --out SITE` on a
+validated cross-domain composition run (composition contract 2.1.0, any meaningful
+subset of the nine domains), adding `--interpretation FILE --ai-tool NAME` for a separate
+AI narrative where supported. Use the actual AI tool name. Publication must consume
+verified analytical outputs only, gate values through the composition consumption policy,
+respect the effective horizon for capacity-demand comparisons, integrate verified map
+layers offline without fabricating unavailable geometry, maintain claim/finding and
+component-level distribution/rights registers and keep deterministic analysis, AI
+interpretation and human approval distinct. Generate and verify the local website in
+the municipality workspace; clip every annual scenario chart, dataset, and export
+to the effective composition horizon, publish a verified Czech scenario
+catalogue/glossary from pinned inputs, provide honest non-script exact tables for every
+material chart, and perform actual rendered browser acceptance at mobile/tablet/desktop,
+keyboard, disabled JavaScript and offline before delivery (not static CSS
+inspection alone). External publication or deployment requires explicit authorization.
 
 When a user asks about the finances of a Czech municipality, read municipal-analysis
 and carry the analysis through to a local, source-linked result in the current turn.
@@ -484,8 +496,12 @@ failure outcomes, selected upstream analytical fingerprints and analytical file
 inventories, contract, code and runtime) from execution-only metadata and verify
 checkpoint reuse/tamper detection and offline reproducibility. Do not
 implement new analytical domains, land-availability determinations, strategic
-recommendations, investment feasibility or web publication from a composition run; keep
-composition outputs conditional, non-causal and traceable to validated domain runs.
+recommendations, investment feasibility or web publication inside a composition run; keep
+composition outputs conditional, non-causal and traceable to validated domain runs. A web
+presentation is a separate local website produced by the existing
+`publish-composition RUN --out SITE` publication workflow consuming the verified
+composition run; no external deployment, publication approval or strategic
+recommendation is performed by that workflow.
 Write a separate interpretation answering the question. Report the workflows and checks
 actually executed. Keep municipality-specific findings and narratives in the
 municipality workspace.

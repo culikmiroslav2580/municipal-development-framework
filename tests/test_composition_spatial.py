@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -2702,7 +2703,9 @@ def test_l1_terminal_contradiction_clears_capacity_across_outputs(tmp_path):
     ]
     assert capacity_indicators
     assert all(row["value"] == "" and row["usable"] == "False" for row in capacity_indicators)
-    assert "700" not in report and "500" not in report
+    # Hex fingerprints/hashes may contain these digits by chance; check numbers only.
+    report_numbers = set(re.findall(r"(?<![0-9a-f])[0-9][0-9 \u00a0]*(?![0-9a-f])", re.sub(r"\b[0-9a-f]{16,}\b", "", report)))
+    assert not {"700", "500"} & {value.replace(" ", "").replace("\u00a0", "") for value in report_numbers}
     assert "nesmějí být použity" in report
 
 

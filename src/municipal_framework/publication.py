@@ -43,14 +43,16 @@ def copy_publication_assets(out: Path):
     )
 
 
-def review_manifest(out: Path, **metadata):
+def review_manifest(
+    out: Path, *, status: str = "review_candidate", publisher_authorized: bool = False, **metadata
+):
     inventory = {
         p.relative_to(out).as_posix(): {"sha256": sha256(p), "bytes": p.stat().st_size}
         for p in sorted(out.rglob("*"))
         if p.is_file()
     }
     manifest = {
-        **metadata, "status": "review_candidate", "publisher_authorized": False,
+        **metadata, "status": status, "publisher_authorized": publisher_authorized,
         "files": inventory,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")

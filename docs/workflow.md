@@ -262,10 +262,55 @@ should remain outside it. Markdown rendering supports simple headings, tables, l
 emphasis and safe links, not embedded scripts or arbitrary HTML.
 
 The manifest pins the input fingerprint, copied analysis hashes, optional interpretation
-hash and all generated files. The same inputs produce the same site bytes. Both
-publication commands generate local review candidates only; they do not approve or deploy
-an edition. Review the exact candidate, rights, AI disclosure and publisher details before
-external distribution.
+hash and all generated files. The same inputs produce the same site bytes. Review
+the generated site, rights, AI disclosure and publisher details before external
+distribution. See [composition publication and release](autonomous-composition.md#publication-of-a-validated-composition).
+
+### Generate a composition website
+
+```sh
+municipal-framework publish-composition runs/composition --out site/composition
+```
+
+`publish-composition RUN --out SITE` builds a local Czech website from a
+validated `compose` run supporting any meaningful subset of the nine analytical domains.
+Pass the composition run directory containing `checkpoint.json`, not its fingerprinted
+result directory. The publication verifies the composition contract `2.1.0`, checkpoint
+and analytical hashes/fingerprint, selected domain identities, geospatial contracts and
+any located validated upstream runs before writing a new or empty directory outside RUN.
+It never downloads sources, executes analytical workflows or recalculates indicators.
+
+Pages and navigation are generated only for the selected domains, with a municipal
+overview, domain sections, optional cross-domain scenario linkage, methodology/rights page and an offline interactive map when verified EPSG:4326 web
+layers from phases 8A–8D are available. Charts and tables are generated from usable gated
+values; rejected/unavailable/unknown values are blank or omitted, observed zero is
+preserved, conditional bounds remain bounds, and unavailable plan geometry/capacity never
+produces fabricated development areas or capacity maps. Annual scenario charts, JSON/JS
+datasets, exact tables and exports are clipped to the effective composition horizon
+even when retained upstream dependencies run longer. The site uses a reusable wide layout,
+readable wrapping tables with keyboard-accessible local scrolling, compact Czech
+cross-domain tables, collapsed verification details, non-script exact tables for every
+material chart, and scenario catalogues/glossary from pinned inputs (raw IDs stay in
+registers and technical details). Capacity-demand comparisons are published only for
+compatible selected validated housing-demand identities and the effective composition
+horizon; on shorter horizons upstream comparisons are withheld without transplanting or
+rescaling while static capacity stays usable. Rendered browser acceptance at 390, 768 and
+1280/1440 px, keyboard, disabled JavaScript and offline is required before
+delivery.
+
+An optional separate AI interpretation can be attached with the actual tool name:
+
+```sh
+municipal-framework publish-composition runs/composition --out site/composition   --interpretation analysis/interpretation.md --ai-tool Codex
+```
+
+The deterministic analysis, optional AI interpretation and pending human approval remain
+separate. The site includes `manifest.json`, `distribution-inventory.json` (component
+rights, licence obligations, excluded raw/private/unresolved components), `ATTRIBUTION.md`,
+`publication-validation.json`, `claim-register.csv`, `finding-register.csv`,
+`evidence-public.json` and gated data extracts. By default the manifest records
+`status: generated` and `publisher_authorized: false`. Check the website in this form
+before supplying the owner record for release. Deployment is separate.
 
 ### Common setup errors
 

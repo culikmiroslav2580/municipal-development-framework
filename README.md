@@ -56,7 +56,7 @@ You can also [install the agent skills in another project](docs/skills.md).
 | Analyse land-use plans and spatial development constraints | `municipal-framework spatial-planning` (aliases `spatial-plans`, `spatial-constraints`) | NGÚP plan-document metadata with conflict/supersession resolution, documented local plan/regulation/constraint adapters, official VÚV flood/water, RÚIAN BPEJ classification by as-of date, AOPK nature and phase 8A forest-land overlays, fail-closed constraint coverage policy and descriptor-level intersections with dissolved combined coverage, GeoParquet/GeoJSON, validation, evidence and Czech report |
 | Compose cross-domain municipal analysis | `municipal-framework compose` (alias `cross-domain`) | Any subset or all of demography, finance, RUD, housing, fiscal, housing-demand, spatial, spatial-planning and spatial-capacity domains (contract `2.1.0`) with automatic dependency acquisition/reuse, spatial options and exact local adapter inventory propagation, dependency consumption-contract validation, cross-domain consistency checks, fail-closed spatial/planning/capacity consumer and effective-horizon comparison gating, preserved geospatial artifact metadata, consolidated evidence/source lineage, scenario linkage with evidence IDs and Czech report |
 | Reproduce an existing analysis | `municipal-framework analyse` | Pinned input profile, peer comparisons and conditional population projections |
-| Present an analysis for review | `municipal-framework publish-demography` or `publish` (prepared profile) | Local static site with a chart explorer, tables, a print page and downloadable evidence |
+| Present an analysis for review | `municipal-framework publish-demography`, `publish-composition` or `publish` (prepared profile) | Local static review site with a responsive legible Czech layout, horizon-clipped scenario charts/data with exact non-script tables, verified scenario catalogues and glossary, print edition, verified maps, claim/finding and distribution-rights registers, evidence downloads and optional separate AI interpretation |
 | Review source documents | `municipal-framework audit-extract` or `audit-compare` | Statements or passage matches with source locations for independent verification |
 | Build a wider municipal study or strategy | Python modules and agent skills | Reusable calculations for housing, finance and spatial capacity, plus checks for strategy and implementation registers |
 
@@ -92,9 +92,11 @@ municipal-framework publish-demography runs/telc --out site/telc
 ```
 
 Open `site/telc/index.html` for a local Czech review website. No prepared profile
-or network access is needed for publication. The agent can also include its separate
-AI interpretation; see the [publication workflow](docs/workflow.md#build-a-site-from-autonomous-demography).
-External release remains subject to human approval.
+or network access is needed for publication. For a validated cross-domain composition
+run use `municipal-framework publish-composition runs/composition --out site/composition`;
+see the [publication workflow](docs/workflow.md#publish-a-composition-review-candidate).
+The agent can also include its separate AI interpretation; external release remains
+subject to human approval.
 
 Optional dependencies:
 

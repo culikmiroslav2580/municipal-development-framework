@@ -247,3 +247,71 @@ Do not implement new analytical models, land-availability determinations, strate
 recommendations, investment feasibility or web publication from a composition run;
 external publication requires explicit human authorization and remains a separate
 record. Report the workflows and checks actually executed.
+
+## Publication of a validated composition
+
+A separate local website is produced by
+`municipal-framework publish-composition RUN --out SITE` from a verified composition
+run (contract `2.1.0`), optionally with `--interpretation FILE --ai-tool NAME`. The
+publisher never downloads or reruns analytics: it verifies the composition checkpoint,
+analytical hashes/fingerprints, selected domain identities, geospatial contracts and
+located upstream validated runs; publishes only usable gated values and effective-horizon
+capacity comparisons (withholding longer-horizon comparisons on shorter horizons while
+keeping static capacity usable); clips every annual scenario chart, dataset, table,
+and export to the effective horizon; renders only selected Czech domain pages
+with offline charts, exact non-script tables, scenario catalogues and glossary from
+pinned inputs, legible responsive layout and verified maps; makes the
+map the main page content with map-first desktop/mobile layout, compact layer/detail
+panels, offline verified-name search with typed results (no address/parcel index unless
+verified), filtered plan/housing layers (verified eligible vs conditional, existing/
+development/redevelopment), capacity-model inclusion explanation, all-visible-features
+click list, “vizuální překryv” wording, status/source/date detail order with codes in
+collapsible details, focus return, unified 15–20 % zoom step for buttons/keys/double-click
+with reciprocal zoom-out, movement-derived wheel/trackpad zoom active while the pointer is
+over the map stage (no toggle button; page scrolls normally outside the map), macOS
+trackpad ctrl+wheel/Safari gesture pinch support, cursor/pinch-midpoint anchoring and
+rAF batching, and splits verified constraint layers into
+independent flood-active, Q100, collapsible Q5/Q20, soil-protection class I–V and
+preserved other-constraint switches with a dynamic enabled-layer legend, pattern-based
+non-colour distinction, selected-feature source/validity/coverage detail and no-JS
+static map/legend/availability catalogue; omits fabricated geometry/capacity when
+unavailable; and writes claim/finding registers,
+component-level distribution rights inventory, licence attribution and a manifest
+with `status: generated` and `publisher_authorized: false`. Inspect the generated site
+at 390/768/1280–1440 px, by keyboard and offline, with and without JavaScript. The website uses public-facing wording from the first build.
+
+To build an approved edition locally, the owner supplies a separate JSON record with
+`release_state` set to `approved_public_edition`, the `build_digest` from the checked
+website's manifest, `publisher`, `correction_contact` (HTTPS or email),
+`approved_by` and `approved_on` (YYYY-MM-DD). The `decisions` object records `approved`
+for `ai_disclosure`, `principal_findings`, `rights_and_distribution` and `final_release`.
+Optional public fields are `source_repository` and `human_check_statement`. The approver
+name and correction contact appear in the generated edition.
+
+Use the same run and publication options and add `--release-record FILE` with a new
+output directory. Changes to package code, analytical inputs, available verified
+upstream runs, AI tools or interpretation require another build and owner record.
+`municipal-framework publication-release-gate SITE` checks the resulting files and
+record locally. Deployment is a separate action.
+
+### Annual scenario data for publication
+
+`publish-composition` writes `data/scenario-series.csv` when verified annual scenario
+inputs are available within the effective horizon. The overview reads the same data
+for its population, housing and shared-tax explanations. The export can also be used
+directly in a spreadsheet or another presentation.
+
+The long-form key is `municipality_code, domain, scenario, year, metric`. Housing
+rows carry the demographic scenario, household profile and housing stock variant
+separately. Fiscal rows identify the population input's reference date and the
+constant-price base year. Direct values use `value`, bounded estimates use
+`value_lower` and `value_upper`, and unsupported metrics are omitted. Each row
+records the selected run fingerprint and source table. An evidence ID is present
+when an in-scope finding directly supports the value.
+
+Housing occupancy is the modelled household population divided by modelled occupied
+dwellings. The ratio has a different statistical definition from the observed census
+mean per occupied dwelling. Cumulative gross construction is a stock-flow result
+and differs from the change in occupied dwellings. Fiscal differences use a constant
+population reference and cover shared taxes. The export does not estimate the
+budget impact of a housing project.

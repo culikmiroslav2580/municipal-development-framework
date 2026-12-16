@@ -1,5 +1,7 @@
 """Shared components extracted from edition."""
 
+# ruff: noqa: E501
+
 from __future__ import annotations
 
 import csv
@@ -46,21 +48,37 @@ def inline(text: str) -> str:
 
 
 def table_html(caption: str, columns: list, rows: list, ident: str = "") -> str:
+    """Render an accessible data table with a locally scrollable wrapper.
+
+    Numeric cells stay on one line; numeric headers may wrap at word boundaries. The
+    wrapper is keyboard-focusable and named for assistive technology, and a visible
+    hint explains horizontal scrolling without relying on JavaScript.
+    """
     head = "".join(
-        f'<th scope="col"{" class=num" if kind == "num" else ""}>{html.escape(name)}</th>'
+        f'<th scope="col"{" class=\"num-head\"" if kind == "num" else ""}'
+        f">{html.escape(name)}</th>"
         for name, kind in columns
     )
     body = []
     for row in rows:
         cells = []
         for i, (cell, (_, kind)) in enumerate(zip(row, columns, strict=True)):
-            cls = ' class="num"' if kind == "num" else ""
-            text = _inline(str(cell))
+            if kind == "num":
+                cls = ' class="num"'
+                text = _inline(str(cell))
+            else:
+                cls = ' class="text-cell"'
+                text = f'<span class="cell-text">{_inline(str(cell))}</span>'
             cells.append(f'<th scope="row"{cls}>{text}</th>' if i == 0 else f"<td{cls}>{text}</td>")
         body.append("<tr>" + "".join(cells) + "</tr>")
     attr = f' id="{ident}"' if ident else ""
+    wide = len(columns) >= 6
+    wrap_class = "table-wrap wide-wrap" if wide else "table-wrap"
     return (
-        f'<div class="table-wrap"><table{attr}><caption>{html.escape(caption)}</caption>'
+        '<p class="table-hint">Širší tabulku lze posouvat vodorovně (klávesy ← →).</p>'
+        f'<div class="{wrap_class}" tabindex="0" role="region" '
+        f'aria-label="{html.escape(caption)} – posuvná tabulka">'
+        f"<table{attr}><caption>{html.escape(caption)}</caption>"
         f"<thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table></div>"
     )
 
@@ -97,12 +115,24 @@ def page(
     *,
     publication_title: str,
     subtitle: str,
-    edition_label: str,
+    edition_label: str | None,
     municipality: str,
     method_label: str = "oddíl 10",
     body_class: str = "",
+    compact_navigation: bool = False,
+    footer_note: str | None = None,
+    print_link: bool = True,
 ) -> str:
+    """Render one edition page; ``footer_note`` is trusted HTML replacing the draft notice."""
     items = []
+    if footer_note is None:
+        footer_note = (
+            "Toto je pracovní verze k připomínkám, nikoli oficiální dokument obce "
+            f"{html.escape(municipality)}."
+        )
+    brand_subtitle = html.escape(subtitle)
+    if edition_label:
+        brand_subtitle += f" · {html.escape(edition_label)}"
     for slug, number, label, proposal in nav:
         cur = ' aria-current="page"' if slug == current else ""
         cls = ' class="proposal"' if proposal else ""
@@ -110,6 +140,16 @@ def page(
         items.append(f'<li{cls}><a href="{slug}.html"{cur}>{prefix}{html.escape(label)}</a></li>')
     tags = "".join(f'\n<script src="{src}" defer></script>' for src in scripts)
     body_attr = f' class="{html.escape(body_class)}"' if body_class else ""
+    print_navigation = (
+        '<p class="links"><a class="print-link" href="tisk.html">Verze k tisku</a></p>'
+        if print_link else ""
+    )
+    sections = f'<nav class="sections" aria-label="Oddíly vydání"><ol>{"".join(items)}</ol></nav>'
+    if compact_navigation:
+        sections = (
+            '<details class="site-navigation"><summary>Všechny oddíly</summary>'
+            + sections + "</details>"
+        )
     return f"""<!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -120,16 +160,17 @@ def page(
 </head>
 <body{body_attr}>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
-<header class="site"><a class="name" href="index.html">{html.escape(publication_title)}</a>
-<p>{html.escape(subtitle)}. {html.escape(edition_label)}.</p>
-<p class="links"><a href="tisk.html">Verze k tisku</a></p></header>
-<nav class="sections" aria-label="Oddíly vydání"><ol>{"".join(items)}</ol></nav>
+<header class="site"><div class="site-inner">
+<a class="name" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="brand-text"><span class="brand-title">{html.escape(publication_title)}</span><span class="brand-sub">{brand_subtitle}</span></span></a>
+{print_navigation}
+</div></header>
+{sections}
 <main id="obsah">
 {body}
 </main>
-<footer><p>{identity}</p><p>Zdroje, podmínky užití a postup ověření:
+<footer><div class="footer-inner"><p>{identity}</p><p>Zdroje, podmínky užití a postup ověření:
 <a href="zdroje-metodika-a-omezeni.html">{html.escape(method_label)}</a>.
-Vydání nevydává obec {html.escape(municipality)} a není jeho oficiálním dokumentem.</p></footer>
+{footer_note}</p></div></footer>
 </body>
 </html>
 """

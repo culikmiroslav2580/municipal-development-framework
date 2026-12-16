@@ -247,3 +247,23 @@ Do not implement new analytical models, land-availability determinations, strate
 recommendations, investment feasibility or web publication from a composition run;
 external publication requires explicit human authorization and remains a separate
 record. Report the workflows and checks actually executed.
+
+## Publication of a validated composition
+
+A separate local review candidate is produced by
+`municipal-framework publish-composition RUN --out SITE` from a verified composition
+run (contract `2.1.0`), optionally with `--interpretation FILE --ai-tool NAME`. The
+publisher never downloads or reruns analytics: it verifies the composition checkpoint,
+analytical hashes/fingerprints, selected domain identities, geospatial contracts and
+located upstream validated runs; publishes only usable gated values and effective-horizon
+capacity comparisons (withholding longer-horizon comparisons on shorter horizons while
+keeping static capacity usable); clips every annual scenario chart, dataset, table,
+export and print view to the effective horizon; renders only selected Czech domain pages
+with offline charts, exact non-script tables, scenario catalogues and glossary from
+pinned inputs, legible responsive layout, print edition and verified maps; omits
+fabricated geometry/capacity when unavailable; and writes claim/finding registers,
+component-level distribution rights inventory, licence attribution and an unauthorized
+`review_candidate` manifest. Rendered browser acceptance at 390/768/1280–1440 px,
+keyboard, disabled JavaScript, offline and A4 print/PDF is required before delivery; no
+deployment, publication approval or external release is performed; see the
+`municipal-publication` skill procedure.

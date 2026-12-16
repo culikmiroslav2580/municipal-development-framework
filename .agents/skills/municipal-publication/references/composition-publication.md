@@ -1,0 +1,237 @@
+# Composition publication procedure
+
+## Input boundary
+
+`municipal-framework publish-composition RUN --out SITE` consumes an existing validated
+`compose` run (contract `2.1.0`), never raw downloads or analytical execution. Verify the
+checkpoint, analytical fingerprint and file inventory, manifest/validation/evidence/run
+identity agreement, zero hard contradictions, evidence integrity, selected domain
+fingerprints, geospatial contracts and any located upstream validated domain runs before
+rendering. Reject a terminally failed, tampered or inconsistent input. Build only into a
+new or empty directory outside RUN.
+
+The composition fail-closed policy is authoritative. Publish only usable findings and
+gated highlights/indicators/linkage; rejected/unavailable/unknown values never become
+facts or zero. Preserve observed zero, conditional and bounded status, effective horizon,
+original evidence IDs, source lineage, limitations and unavailable areas. Capacity-demand
+comparisons are shown only when the composition manifest admits consumable matching rows
+at the effective horizon; for a shorter effective horizon withhold upstream comparisons
+and do not transplant or rescale them, while static capacity stays usable. Never publish
+raw upstream CSV rows that could contain rejected values not admitted by composition.
+
+## Pages, figures and maps
+
+Generate a coherent Czech static site only for selected domains, plus overview, optional
+cross-domain scenario page, maps when verified geospatial layers exist, and methodology. Use the shared page/table/explorer/static-SVG/browser assets; no external
+framework, tiles, CDN or network service is needed. Every chart and map has an exact
+numerical or text alternative. Label observations, reconstructed inputs, conditional
+scenarios, bounds and contextual comparisons distinctly. Do not list thousands of raw
+findings in the reading flow; provide summaries, claim and finding registers and a usable
+evidence subset download.
+
+Maps use verified upstream EPSG:4326 web GeoJSON layers only after upstream checkpoint and
+contract verification. Presentation geometry may be deterministically simplified in SVG
+coordinates with documented tolerance; authoritative EPSG:5514 geometry stays untouched
+and areas are never recomputed from simplified geometry. Show layer controls, legend,
+feature metadata, source/reference dates, coverage limitations and methodology. If
+effective plan geometry or capacity is unavailable, omit those layers and explain why;
+never fabricate development areas or capacity maps. When verified constraint geometry is
+available even without an effective plan, show the verified constraint layers while
+omitting only unverified plan/capacity layers and explaining the edition's actual scope.
+
+Make the map the main page content: short title/lead immediately followed by the map,
+with long intros, full catalogues, source tables and descriptions below it or in
+collapsible details. On desktop the map takes most width with the layer panel and detail
+beside it; on mobile (breakpoint 959 px) show the map first with a visible “Vrstvy”
+button, at least 300 px of the map visible at 390×844 px, a compact legend of enabled
+layers, and layers/detail panels opening as a compact stack beside/below the map; layer
+toggles and opening/closing panels must preserve map view/zoom. Keep page scrolling
+normal around the map on touch devices. Provide offline search “Najít místo nebo plochu”
+generated from actually available verified names: territorial units (municipality,
+cadastral districts, settlement units) and verified plan-area names/codes; always name
+the result type in the suggestion list; selecting a result enables its layer, zooms and
+highlights the feature. Never present address or parcel-number search without a verified
+index (here explicitly unavailable, not fabricated).
+
+Derive plan/housing presentation layers from verified data at build time: “Územní plán”
+shows all applicable plan areas; “Plochy s přípustným bydlením” contains only features
+with verified residential eligibility (`yes`) and usable accepted status; conditional
+eligibility is a separate layer (“Plochy s podmíněnou přípustností bydlení”); within
+permitted housing distinguish existing stabilized residential areas, development and
+redevelopment by pattern/outline and legend labels; never show non-eligible/agricultural
+or rejected/unavailable features under the housing switch. “Plochy posuzované pro
+výstavbu” comes from the verified capacity model layer and, where the verified inventory
+documents it, the selected feature detail explains why the area entered the capacity
+model. Read verified inventory enrichment (eligibility status, conditions, capacity
+inclusion reason, coverage status) without exposing private paths.
+
+Split the monolithic `constraint_layers` presentation layer at build time from existing
+verified source/layer identifiers for every municipality: top-of-panel controls offer
+housing/construction, “Aktivní zóna záplavového území”, “Záplavové území Q100” and
+agricultural soil protection; Q5/Q20 and all other constraints live in a collapsible
+advanced offer. Never offer a switch for a layer without verified features; distinguish
+missing/unavailable/partial coverage from verified absence using verified coverage
+metadata, and never substitute build date or planning as-of date for a constraint
+layer's validity. Flood layers with undated sources must explicitly say so; soil
+features show the protection class (“třída ochrany půdy”) and BPEJ code only where
+documented in that feature's data. Layers toggle independently and combine with plan,
+housing and capacity areas using translucent fills and distinct SVG patterns/outline
+dash/width (including soil classes I/II) so plan outlines and overlays remain visible.
+The legend near the map is brief and lists only currently enabled layers (with per-class
+soil/housing entries). Clicking the map must list all visible verified features at that
+point (including a plan area beneath flood layers) in a clear selectable list; feature
+detail order is name and area kind, what is shown here, input/coverage status, source and
+date, with official codes/methodical data inside collapsed details. Call overlap
+“vizuální překryv” (not a legal conclusion); legal conclusions/buildability must come
+from the verified inputs. Keyboard users get one map tab stop (no per-polygon tab stops),
+search results and hit-list buttons, keyboard map selection (Enter at map centre), and
+focus return when closing detail/layers panels; verify Tab traversal and focus return.
+Use one zoom-in step for +/− buttons, +/− keys and double-click (scale +15–20 %; use the
+reciprocal view-width factor for zoom-out so + then − restores the view). Derive wheel and
+trackpad zoom from movement magnitude (including `deltaMode` lines/pages), clamp and batch
+rapid events in `requestAnimationFrame` for smooth small changes without jumps, and keep
+the map point under the cursor for wheel/trackpad or the gesture midpoint for two-finger
+pinch. Enable wheel/trackpad zoom whenever the pointer is over the map stage, without a
+toggle button; outside the map the wheel scrolls the page normally and leaves the map view
+unchanged. Support macOS trackpad pinch (ctrl+wheel) and Safari gesture events, and keep
+touch pinch responsive. Verify hover wheel zoom with cursor anchoring, page scrolling
+outside the map, small trackpad deltas, buttons/keys/double-click and pinch midpoint in
+a rendered browser.
+Server-render the static no-JS map with a legend matching displayed layers, readable
+availability overview, descriptions and catalogue. Add regressions for housing flag/
+status filtering (Litovel 396 yes / 412 conditional / 689 no; agricultural area excluded),
+search-index scope (no address/parcel index), splitting existing constraint features,
+missing/absent layers, BPEJ code conditional display and pattern/legend contracts; verify
+rendered Litovel and Mohelnice (missing plan geometry) at 390/768/1440 px offline.
+
+## Effective horizon, legibility and reader explanation
+
+Apply one shared effective-horizon and accepted scenario/row/metric scope filter to every
+projection or scenario series emitted by the publisher: demography and housing-demand
+annual charts, JSON/JS datasets, exact tables, data exports, evidence references,
+captions and scope boxes. Never group annual upstream rows from the entire
+dependency run when the effective composition horizon is shorter. Keep unavailable
+values null, preserve genuine zeros and keep independent static capacity and historical
+observations available. Add regressions that render retained longer-horizon dependencies
+into a shorter-horizon publication as well as positive same-horizon and history-only cases.
+
+Pages must stay legible at ordinary desktop and mobile widths. Do not apply page-wide
+arbitrary word breaking or squeeze text cells into one-character columns. Keep prose
+within a comfortable measure in a wider data container; let text wrap naturally while
+numeric cells stay nowrap; give numeric headers a separate wrapping class; provide a
+keyboard-focusable, named, locally scrollable table wrapper with a visible scroll hint;
+and give wide or long-text tables readable minimum column widths. Split cross-domain
+scenario content into compact domain-specific tables sharing scenario identity, label
+static capacity as independent of demographic scenarios and name the selected capacity
+scenario explicitly (central). Keep reader-facing consistency summaries concise and
+Czech; put raw check IDs, English policies and technical diagnostics inside collapsed
+verification details or downloadable registers.
+
+Every material chart needs an honest non-script alternative: a readable summary and an
+exact scoped table (including all displayed annual series), not only endpoint rows.
+
+Explain scenarios beside results and controls using one verified Czech catalogue that
+reuses the canonical demographic labels and reads the actual pinned inputs
+(`scenario_parameters.json`, housing-demand `parameters.json`/definitions, fiscal
+parameters/legislative basis and capacity assumptions). Distinguish demographic, housing
+assumption/stock, fiscal legal/tax-base sensitivity and capacity families; provide
+purpose, reference case, opening population/date, calibration years, migration inputs,
+fertility/mortality/age-structure changes, numeric household/stock/legislation/tax-base/
+capacity parameters, realization/delivery/residents-per-dwelling values and
+effective-horizon results; state explicitly when an input is missing. Define specialist
+terms in plain Czech and keep raw scenario identifiers in registers, data or optional
+collapsed technical details rather than primary narrative. Preserve separate AI
+interpretation and do not invent parameters or municipality-specific text.
+
+## Reading experience for non-experts
+
+Present the evidence as a modern, calm municipal data portal rather than a bare
+document: branded sticky header and visible navigation (wrapping on desktop,
+horizontally scrollable on mobile), a clear overview hero with the most important
+plain-language result and topic links, a short "How to read this page" guide
+(summary first, scenarios are not forecasts, uncertainty and missing values are
+marked), modern cards for results/overviews/scenarios/caveats, rounded readable
+tables and charts, and clear focus states. On each domain page give
+a short visible "Srozumitelně" box answering the basic question in everyday Czech,
+stating what the figures do and do not mean, with a direct link to the glossary;
+use meaning-based scope labels, humanize technical statuses, and keep expert detail
+available through topic chips, collapsed verification details and the methodology
+page. Do not depend on external fonts, CDNs, scripts or network requests. On the
+overview, the first population chart must show actual observed history first and
+keep conditional scenarios visually separate (distinct band/divider, solid
+observed line versus scenario lines, separate exact tables). Also show observed
+immigration/emigration history and scenario arrivals/departures in separate line
+charts with exact tables, and use time-series line charts for housing occupancy,
+occupied dwellings and cumulative new construction instead of end-state bar
+charts. Interactive maps
+must zoom toward the pointer and smoothly support drag/pinch pan and zoom with
+clear instructions; map detail property names/values stay translated or wrapped
+so left/right detail columns never overlap.
+
+## Ordinary-reader homepage and derived indicators
+
+The overview should answer ordinary residents' questions immediately after the hero:
+show the headline observed state and reference scenario, four topic links, and the
+first population chart visible without scrolling on a 390x844 viewport (move the
+"How to read" guide below the first chart or collapse it). Keep observed history
+visually separate from scenarios. Under the population chart explain the reference
+scenario change from annual data (natural change, net migration and any residual or
+missing components separately; never assign a residual or missing value to
+migration automatically).
+
+Compare internal migration with similar-sized municipalities using the validated
+housing `annual_construction.csv` panel and the fixed cohort in
+`peer_membership.csv`: take the latest three common complete observed years,
+compute each municipality's sum of arrivals, departures and net migration divided
+by the sum of midyear populations per 1,000, take the median of municipal rates,
+exclude the focus municipality, incomplete/rejected/territorially incomparable
+observations (never zero-substitute), and disclose period, selection rule and
+included count. Compute this in one shared layer used by both the web page and a
+CSV export and cover all new numbers with claims. Keep detailed scenario migration
+curves and exact tables on the demography detail page rather than the overview.
+
+In the housing section put the occupancy conclusion before the charts, use short
+variant names in legends with full meanings beside the charts, and explain new
+construction need separately (including whether stock-loss assumptions are
+hypothetical). Fix direction wording relative to the stated baseline; never omit
+the sign/direction. On the overview and capacity detail explain static gross
+potential, conditional deliverable within the remaining overlap period and
+remaining model new-construction requirement together, label their different
+periods, keep "gross capacity minus requirement" with static capacity rather than
+as a remaining-period comparison, and state that zero model requirement is not zero
+demand. In the income section attach comparison basis, period and price year
+directly to amounts.
+
+## Evidence, rights and release
+
+Create a claim register linking public figures/tables/findings to evidence IDs or
+documented provenance, and a finding disposition register mapping all findings to public
+locations or exclusion reasons. Include a component-level `distribution-inventory.json`
+covering documents, derived datasets, geospatial presentation extracts, figures, software
+assets, licences and obligations; record excluded raw archives, other municipalities,
+private metadata/paths, personal data and unresolved/restricted components. Copy licence
+texts and attribution. Generate the local website with public-facing wording. The manifest records
+`status: generated` and `publisher_authorized: false` until owner approval.
+
+## Interpretation and verification
+
+Keep deterministic analysis, optional `--interpretation FILE --ai-tool NAME` and human
+approval separate. Render the interpretation with the safe Markdown renderer; never inject
+active HTML/script/URL schemes or invent recommendations, causal claims or feasibility
+assessments.
+
+Before delivery verify: composition/upstream hashes and identity; numerical claim
+reconciliation against evidence; genuine reader-visible values covered by the claim
+register (including annual tables, not only generic figure descriptions); effective-
+horizon clipping across charts, datasets, exports and evidence; scenario catalogue
+and specialist-term completeness against pinned inputs; no unusable/unavailable leakage
+or withheld comparisons; resolved local links/anchors and offline assets; no external
+runtime dependencies; no private paths/execution metadata; valid geospatial presentation
+assets and availability gating; complete distribution inventory; and byte-identical
+publication artifacts on
+repeated generation and installed-wheel replay from equivalent analytical inputs. Then
+perform actual rendered browser acceptance at 390/768/1280–1440 px, keyboard, disabled
+JavaScript and offline, checking viewport overflow, narrow text columns,
+inaccessible table content and clipped SVG labels on Litovel and Mohelnice 2040/2030 and
+restricted subsets; record the rendered checks and never pass visual acceptance based on
+static source inspection alone.
