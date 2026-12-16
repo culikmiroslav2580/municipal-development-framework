@@ -559,3 +559,54 @@ offline/wheel replay reproduces analytical identity.
   findings. Confirm no new analytical model, land-availability determination or
   web publication claim arises from the composition run, and publication approval
   remains pending.
+
+
+## Composition publication verification
+
+Verify `municipal-framework publish-composition RUN --out SITE` (publication contract
+`1.0.0`, composition contract `2.1.0`) as a separate consumer of a validated composition
+run: verify checkpoint/analytical fingerprint/file inventory, contract agreement,
+manifest/validation/evidence identity, selected domain fingerprints, geospatial contracts
+and located upstream validated runs; reject tampered, inconsistent or terminally failed
+inputs before output creation. Confirm publication values come only from usable gated
+evidence/highlights/indicators/scenario linkage, rejected/unavailable/unknown values are
+absent or blank (never zero), observed zero is preserved, effective-horizon capacity
+comparisons are withheld when longer upstream rows exist (no transplant/rescale; static
+capacity remains), and raw upstream CSV rows are not republished unchecked. Verify Czech
+pages/navigation only for selected domains, accessible charts/tables, print edition
+without scripts, offline local assets, deterministic maps from verified EPSG:4326 layers
+with presentation-only simplification documented and unavailable plan/capacity geometry
+omitted, safe optional AI interpretation separated from deterministic calculation and
+pending human approval, and `publisher_authorized=false`/review-candidate state.
+Inspect `distribution-inventory.json` for component-level rights, licence obligations,
+excluded raw archives/other municipalities/private metadata/paths/personal data and
+unresolved components; confirm no private invocation paths or execution metadata leak.
+Verify claim and finding registers cover genuine reader-visible values (including
+visible annual tables, not only generic figure descriptions), source attribution and
+licences, numerical claim reconciliation, local links/anchors, geospatial asset validity,
+distribution inventory completeness and byte-identical repeated/offline/installed-wheel
+outputs.
+
+Verify the effective horizon boundary across every emitted scenario artifact: demography
+and housing-demand annual JSON/JS data, static and interactive charts, exact tables,
+data exports, captions, scope metadata, evidence references and the print edition must
+all end at the effective composition horizon even when retained upstream dependencies
+run longer; historical observations and independent static capacity remain. Check that
+no annual scenario dataset or download groups rows beyond the horizon and that
+beyond-horizon findings are excluded from public evidence and marked excluded in the
+finding register.
+
+Treat rendered layout and editorial completeness as release-candidate criteria. Inspect
+actual browser renders at 390 px, 768 px and 1280/1440 px with JavaScript both enabled and
+disabled, keyboard table scrolling and A4 print/PDF, not only static HTML/CSS source.
+Detect viewport overflow, squeezed text columns or one-character table columns,
+inaccessible tables, clipped localized SVG/chart labels and script leakage or
+interactive-only blocks in print. Confirm reusable table layout, wide data container,
+natural word wrapping, nowrap numeric cells, wrapping numeric headers, locally scrollable
+focusable wrappers with visible hints, compact Czech cross-domain tables with explicit
+static central capacity, concise Czech consistency summary with raw diagnostics in
+collapsed details/downloads, and honest non-script exact tables for every material chart.
+Confirm scenario catalogues reuse canonical Czech labels and pinned numeric inputs,
+distinguish demographic/housing/fiscal/capacity families, disclose missing inputs,
+define specialist terms in Czech and keep raw scenario IDs out of primary reading text;
+validate claim coverage of actual displayed values against authoritative evidence.

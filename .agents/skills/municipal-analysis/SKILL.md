@@ -254,7 +254,16 @@ official-strategy audit or a publication.
    requirements as market demand, financially feasible construction or legally available
    development capacity.
 5. If a web presentation is requested, follow municipal-publication and build a local
-   review site directly from a supported autonomous run. Do not deploy or approve it.
+   review site from a supported autonomous run (`publish-demography`) or a validated
+   cross-domain composition run (`publish-composition`, contract 2.1.0, any meaningful
+   subset of the nine domains). Keep the local review candidate unauthorized; do not
+   deploy, approve or externally publish it. Composition publication consumes only
+   verified analytical outputs, gates all values through the composition consumption
+   policy, respects the effective horizon for capacity-demand comparisons, integrates
+   verified map layers (splitting verified constraints such as flood zones and BPEJ
+   soil-protection classes into independent, pattern-distinguished display layers with
+   a dynamic enabled-layer legend and no-JS descriptions/coverage), and maintains
+   claim/finding and distribution registers.
 
 For exact historical reproduction with prepared inputs, use the profile contract and
 `municipal-framework analyse <municipality.yaml>`.

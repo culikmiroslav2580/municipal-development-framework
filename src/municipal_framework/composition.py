@@ -6342,6 +6342,15 @@ def _scenario_linkage(
     return rows
 
 
+def population_summary_matches_period(finding, year, baseline_year=None):
+    """Match a population summary item to the exact observation period it describes."""
+    return (
+        year is not None
+        and _int(finding.get("year")) == year
+        and _int(finding.get("baseline_year")) == baseline_year
+    )
+
+
 def _domain_highlights(
     kind, candidate, data, policy, scope_plan, effective_horizon, selected=None
 ):
@@ -6358,14 +6367,11 @@ def _domain_highlights(
         observed_years = [
             year
             for year in sorted(observations)
-            if year <= (dem["opening_year"] or year)
+            if observations[year].get("population") is not None
+            and year <= (dem["opening_year"] or year)
             and (window_first is None or year >= window_first)
             and (window_through is None or year <= window_through)
         ]
-        if not observed_years:
-            observed_years = [
-                year for year in sorted(observations) if year <= (dem["opening_year"] or year)
-            ]
         start = observed_years[0] if observed_years else None
         end = observed_years[-1] if observed_years else None
         highlight = {
@@ -6374,17 +6380,25 @@ def _domain_highlights(
             "opening_year": dem["opening_year"],
             "breaks": dem["breaks"],
         }
+        by_key = policy.get("by_key", {})
+
+        def matching_id(original_id, year, baseline_year=None):
+            finding = by_key.get(("demography", original_id), {})
+            if population_summary_matches_period(finding, year, baseline_year):
+                return original_id
+            return None
+
         start_gate = _gate_value(
             policy,
             "demography",
             observations.get(start, {}).get("population"),
-            original_id="POP-START",
+            original_id=matching_id("POP-START", start),
         )
         end_gate = _gate_value(
             policy,
             "demography",
             observations.get(end, {}).get("population"),
-            original_id="POP-END",
+            original_id=matching_id("POP-END", end),
         )
         _set_gated(highlight, statuses, "observed_start_population", start_gate)
         _set_gated(highlight, statuses, "observed_end_population", end_gate)
@@ -6400,7 +6414,7 @@ def _domain_highlights(
             policy,
             "demography",
             change_value,
-            original_id="POP-CHANGE",
+            original_id=matching_id("POP-CHANGE", end, start),
             raw_status=None if change_value is not None else "unavailable",
         )
         _set_gated(highlight, statuses, "observed_population_change", change_gate)
@@ -9707,7 +9721,6 @@ def _integrated_indicators(selected, highlights, findings_by_original):
             "people",
             year=h.get("observed_start_year"),
             reference_file="annual.csv",
-            original_id="POP-START",
             metric_status_key="observed_start_population",
         )
         add(
@@ -9717,7 +9730,6 @@ def _integrated_indicators(selected, highlights, findings_by_original):
             "people",
             year=h.get("observed_end_year"),
             reference_file="annual.csv",
-            original_id="POP-END",
             metric_status_key="observed_end_population",
         )
         for scenario, info in sorted((h.get("scenarios") or {}).items()):

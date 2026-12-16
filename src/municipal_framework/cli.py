@@ -737,6 +737,35 @@ def main(argv=None):
     demo_site.add_argument(
         "--ai-tool", action="append", default=[], help="AI tool name; repeatable"
     )
+    composition_site = commands.add_parser(
+        "publish-composition",
+        help="Build a local review site from a completed cross-domain composition run",
+    )
+    composition_site.add_argument(
+        "run", type=Path, help="Composition run directory containing checkpoint.json"
+    )
+    composition_site.add_argument(
+        "--out", type=Path, required=True, help="New or empty site directory outside the run"
+    )
+    composition_site.add_argument(
+        "--interpretation", type=Path, help="Separate optional AI Markdown interpretation"
+    )
+    composition_site.add_argument(
+        "--ai-tool", action="append", default=[], help="AI tool name; repeatable"
+    )
+    composition_site.add_argument(
+        "--release-record",
+        type=Path,
+        help=(
+            "Owner-edited release record (JSON) naming the approved build digest, "
+            "publisher, correction contact and decisions; builds an approved public edition"
+        ),
+    )
+    release_gate = commands.add_parser(
+        "publication-release-gate",
+        help="Check that a built composition publication may be released externally",
+    )
+    release_gate.add_argument("site", type=Path, help="Built publication directory")
     review = commands.add_parser("audit-extract")
     review.add_argument("pdf", type=Path)
     review.add_argument("--document-id", required=True)
@@ -1035,6 +1064,29 @@ def main(argv=None):
         except (ValueError, KeyError, OSError) as error:
             parser.exit(2, f"{error}\n")
         print(json.dumps(manifest, ensure_ascii=False))
+    elif args.command == "publish-composition":
+        from municipal_framework.publication_composition import publish_composition
+
+        try:
+            manifest = publish_composition(
+                args.run,
+                args.out,
+                args.interpretation,
+                args.ai_tool,
+                release_record=args.release_record,
+            )
+        except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+            parser.exit(2, f"{error}\n")
+        print(json.dumps(manifest, ensure_ascii=False))
+    elif args.command == "publication-release-gate":
+        from municipal_framework.publication_release import release_gate
+
+        problems = release_gate(args.site)
+        print(json.dumps(
+            {"release_allowed": not problems, "problems": problems}, ensure_ascii=False
+        ))
+        if problems:
+            return 1
     elif args.command == "audit-extract":
         audit(args.pdf, args.document_id, args.sha256, args.out)
     else:

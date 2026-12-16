@@ -43,7 +43,7 @@ Package module paths below are relative to [`src/municipal_framework/`](../src/m
 | Additional models | `cohort_*.py`, `housing_*.py`, `fiscal_*.py`, `finance_metrics.py`, `spatial_layers.py`, `spatial_capacity.py`, `flood_models.py`, `mobility_diagnostics.py` | Provide domain calculations used with data and assumptions supplied by the calling project |
 | Strategy | `strategic_framework.py`, `strategic_implementation.py`, `implementation_programme.py` | Check evidence and objective references and compile an implementation programme from local registers |
 | Evidence and document review | `document_text.py`, `claim_candidates.py`, `text_similarity.py`, `strategy_audit*.py` | Extract and match passages and support a separate review of an official strategy |
-| Publication | `publication.py`, `publication_demography.py`, `publication_edition*.py`, `assets/` | Build the standalone candidate and supply reusable static rendering, browser assets, distribution and release checks |
+| Publication | `publication.py`, `publication_demography.py`, `publication_composition.py`, `publication_edition*.py`, `assets/` | Generate local websites from verified autonomous demography or cross-domain composition runs, with reusable static rendering, explorer/map/profile assets, distribution inventories and release checks |
 
 `finance` runs from a separate municipality workspace and writes a checkpoint, annual
 and functional expenditure tables, evidence, validation, run identity and a Markdown
@@ -105,9 +105,22 @@ evidence IDs and Czech report. See
 assemble their own inputs. Likewise, the `publish` command calls
 `publication.publish` for prepared profiles. `publish-demography` calls
 `publication_demography.publish_demography` on a verified autonomous checkpoint and
-shares static assets and renderers without changing the model. The separate `publish.py`
-module provides a DuckDB-based
-publication function for callers with their own assembly workflow.
+shares static assets and renderers without changing the model. `publish-composition`
+calls `publication_composition.publish_composition` on a validated composition run
+(contract 2.1.0) and any meaningful subset of the nine domains: it verifies the
+composition checkpoint, fingerprints, inventory, domain identities, geospatial contracts
+and located upstream validated runs; consumes only gated public analytical values;
+renders Czech overview/domain/cross-domain/map/methodology/print pages with a wide
+responsive layout, locally scrollable accessible tables, exact non-script tables,
+scenario catalogues and glossary from pinned inputs, and offline browser assets; clips
+annual scenario datasets/tables/print to the effective horizon; withholds longer-horizon
+capacity-demand comparisons on shorter effective horizons; preserves unavailable values
+without inventing capacity; writes claim/finding registers, component-level distribution
+rights inventory and a review-candidate manifest; and verifies numerical claims,
+effective-horizon scope, links, map assets, private-path isolation and byte-identical
+replay. Rendered browser acceptance at mobile/tablet/desktop, keyboard, no-JS and A4
+print is required before delivery. The separate `publish.py` module provides a
+DuckDB-based publication function for callers with their own assembly workflow.
 
 The schemas and Czech source catalogue ship with the package. The municipality profile schema is applied by
 `profile.load`. The evidence and project-state schemas describe proposed formats.
