@@ -81,4 +81,4 @@ Verify:
 Do not implement land-use plan acquisition, legally designated development-area
 inventories, flood/soil/constraint overlays, available-land estimates, future residential
 capacity, housing-demand versus spatial-capacity comparisons, strategic recommendations or
-web publication from a spatial run. Spatial composition is deferred to phase 8D.
+web publication from a spatial run. Spatial domain composition is provided by the existing `compose` workflow; do not implement new analytical models, land-availability determinations or publication from a spatial run.

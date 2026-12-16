@@ -1076,8 +1076,26 @@ def test_dependency_graph_closure_topological_order_and_cycle_detection():
         "demography",
         "housing-demand",
     )
+    assert dependencies.normalize_domains(["spatial", "spatial_planning", "spatial_capacity"]) == (
+        "spatial",
+        "spatial-planning",
+        "spatial-capacity",
+    )
+    assert dependencies.dependency_closure(["spatial-capacity"]) == (
+        "spatial",
+        "spatial-planning",
+        "spatial-capacity",
+    )
+    assert dependencies.dependency_closure(["spatial-capacity", "housing-demand"]) == (
+        "demography",
+        "housing",
+        "housing-demand",
+        "spatial",
+        "spatial-planning",
+        "spatial-capacity",
+    )
     with pytest.raises(ValueError, match="Unsupported analytical domain"):
-        dependencies.normalize_domains(["spatial"])
+        dependencies.normalize_domains(["unknown-domain"])
     graph = {
         "a": {"dependencies": ("b",)},
         "b": {"dependencies": ("a",)},
@@ -1183,7 +1201,7 @@ def test_all_domain_composition_links_scenarios_and_checks_consistency(tmp_path)
     checkpoint, reused = composition.run(
         NAME,
         district=DISTRICT,
-        domains="all",
+        domains=("demography", "finance", "rud", "housing", "fiscal", "housing-demand"),
         runs_root=tmp_path / "runs",
         out=tmp_path / "composed",
         offline=True,
@@ -2456,7 +2474,7 @@ def test_one_year_horizon_is_consistent_across_composed_outputs(tmp_path):
     checkpoint, _ = composition.run(
         NAME,
         district=DISTRICT,
-        domains="all",
+        domains=("demography", "finance", "rud", "housing", "fiscal", "housing-demand"),
         runs_root=tmp_path / "runs",
         out=tmp_path / "out",
         to=2026,
@@ -2846,7 +2864,7 @@ def test_shorter_requested_horizon_clips_multidomain_scenario_outputs(tmp_path):
     checkpoint, _ = composition.run(
         NAME,
         district=DISTRICT,
-        domains="all",
+        domains=("demography", "finance", "rud", "housing", "fiscal", "housing-demand"),
         runs_root=tmp_path / "runs",
         out=tmp_path / "out",
         to=2028,

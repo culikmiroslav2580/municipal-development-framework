@@ -216,4 +216,4 @@ unbuilt parcels are not interchangeable; none implies available development land
 Registered VFR dwellings are not occupied dwellings or population, completion year is
 not technical condition, and the morphological grid class is not a planning designation.
 The output contract is versioned for future planning/constraint/capacity composition;
-spatial domain composition is deferred to phase 8D.
+spatial domain composition is provided by the existing `compose` workflow; this workflow does not implement new analytical models, land-availability determinations or publication.

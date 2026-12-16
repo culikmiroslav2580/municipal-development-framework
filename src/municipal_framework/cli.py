@@ -534,8 +534,9 @@ def main(argv=None):
         "--domains",
         default=None,
         help=(
-            "Comma-separated domains: demography,finance,rud,housing,fiscal,housing-demand "
-            "or all (default: all). Required dependencies are added automatically."
+            "Comma-separated domains: demography,finance,rud,housing,fiscal,housing-demand,"
+            "spatial,spatial-planning,spatial-capacity or all (default: all). Required "
+            "dependencies are added automatically."
         ),
     )
     compose.add_argument(
@@ -618,6 +619,77 @@ def main(argv=None):
     compose.add_argument("--finance-cache", type=Path, help="Finance/RUD source cache override")
     compose.add_argument("--housing-cache", type=Path, help="Housing source cache override")
     compose.add_argument(
+        "--spatial-cache",
+        type=Path,
+        help="Spatial source cache override (default: CACHE/cz-spatial)",
+    )
+    compose.add_argument(
+        "--snapshot",
+        help="Optional spatial reference date YYYY-MM-DD for archived VFR/ÚHDP selection",
+    )
+    compose.add_argument(
+        "--planning-as-of",
+        dest="planning_as_of",
+        help=(
+            "As-of date YYYY-MM-DD for effective plan versions and BPEJ validity "
+            "(default: --as-of or today)"
+        ),
+    )
+    compose.add_argument(
+        "--plan-data",
+        type=Path,
+        help="Documented local plan adapter GeoJSON/GeoPackage forwarded to spatial-planning",
+    )
+    compose.add_argument(
+        "--regulations",
+        type=Path,
+        help="Documented local planning regulations adapter JSON/CSV forwarded to spatial-planning",
+    )
+    compose.add_argument(
+        "--constraint-data",
+        type=Path,
+        action="append",
+        help=(
+            "Documented local constraint adapter GeoJSON/GeoPackage forwarded to "
+            "spatial-planning; repeatable"
+        ),
+    )
+    compose.add_argument(
+        "--capacity-assumptions",
+        type=Path,
+        help="Optional versioned capacity scenario assumptions JSON forwarded to spatial-capacity",
+    )
+    compose.add_argument(
+        "--capacity-demand-comparison",
+        action="store_true",
+        help=(
+            "Request capacity comparison against housing-demand and include its "
+            "dependency closure"
+        ),
+    )
+    compose.add_argument(
+        "--grid-size-m", type=float, help="Spatial gross density grid cell size in metres"
+    )
+    compose.add_argument(
+        "--grid-min-buildings", type=int, help="Spatial minimum residential buildings per cell"
+    )
+    compose.add_argument(
+        "--grid-min-dwelling-coverage",
+        type=float,
+        help="Spatial minimum observed dwelling-attribute coverage in cell",
+    )
+    compose.add_argument(
+        "--grid-family-threshold", type=float, help="Spatial family-dominant cell share threshold"
+    )
+    compose.add_argument(
+        "--core-density-threshold", type=float, help="Spatial morphological core density threshold"
+    )
+    compose.add_argument(
+        "--dominant-settlement-share",
+        type=float,
+        help="Spatial dominant municipality-part share threshold",
+    )
+    compose.add_argument(
         "--peers",
         default="auto",
         help=(
@@ -638,6 +710,17 @@ def main(argv=None):
     compose.add_argument("--fiscal-run", type=Path, help="Explicit validated fiscal scenario run")
     compose.add_argument(
         "--housing-demand-run", type=Path, help="Explicit validated housing-demand run"
+    )
+    compose.add_argument(
+        "--spatial-run", type=Path, help="Explicit validated phase 8A spatial run"
+    )
+    compose.add_argument(
+        "--spatial-planning-run",
+        type=Path,
+        help="Explicit validated phase 8B spatial-planning run",
+    )
+    compose.add_argument(
+        "--spatial-capacity-run", type=Path, help="Explicit validated phase 8C spatial-capacity run"
     )
     paper = commands.add_parser("publish")
     paper.add_argument("profile", type=Path)
@@ -894,6 +977,9 @@ def main(argv=None):
             "housing": args.housing_run,
             "fiscal": args.fiscal_run,
             "housing-demand": args.housing_demand_run,
+            "spatial": args.spatial_run,
+            "spatial-planning": args.spatial_planning_run,
+            "spatial-capacity": args.spatial_capacity_run,
         }
         try:
             result, reused = compose_run(
@@ -919,6 +1005,20 @@ def main(argv=None):
                 peers=args.peers,
                 peer_min=args.peer_min,
                 peer_max=args.peer_max,
+                snapshot=args.snapshot,
+                planning_as_of=args.planning_as_of,
+                plan_data=args.plan_data,
+                regulations=args.regulations,
+                constraint_data=args.constraint_data,
+                capacity_assumptions=args.capacity_assumptions,
+                capacity_demand_comparison=args.capacity_demand_comparison,
+                spatial_cache=args.spatial_cache,
+                grid_size_m=args.grid_size_m,
+                grid_min_buildings=args.grid_min_buildings,
+                grid_min_dwelling_coverage=args.grid_min_dwelling_coverage,
+                grid_family_threshold=args.grid_family_threshold,
+                core_density_threshold=args.core_density_threshold,
+                dominant_settlement_share=args.dominant_settlement_share,
             )
         except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
             parser.exit(2, f"{error}\n")

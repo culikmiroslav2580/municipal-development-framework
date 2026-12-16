@@ -33,9 +33,12 @@ official-strategy audit or a publication.
    or the [composable cross-domain procedure](references/autonomous-composition.md) when a
    question spans several domains (for example demographic and financial development,
    or demographic scenarios with fiscal and housing implications). Any meaningful subset
-   of demography, finance, rud, housing, fiscal and housing-demand can be composed; use
-   the official municipality name/code, any district context and the requested year
-   window or horizon. Spatial domain composition is deferred to phase 8D.
+   of demography, finance, rud, housing, fiscal, housing-demand, spatial,
+   spatial-planning and spatial-capacity can be composed; use the official municipality
+   name/code, any district context, the requested year window or horizon, and relevant
+   spatial options and local adapters. Spatial capacity remains usable standalone
+   without housing-demand; housing-demand is included when a capacity-demand comparison
+   or housing-demand domain is requested.
 2. From a separate municipality workspace, run `municipal-framework demography <name-or-code>`
    for ordinary Czech demographic questions, `municipal-framework finance <name-or-code>`
    for municipal finance questions, `municipal-framework rud <name-or-code>` for
@@ -50,9 +53,16 @@ official-strategy audit or a publication.
    <name-or-code>` for residential development capacity reusing validated spatial,
    spatial-planning and optional housing-demand runs, or
    `municipal-framework compose <name-or-code> --domains ...` (alias
-   `cross-domain`) for a composed subset/all of those domains. Include `--to YEAR` for
-   a requested horizon/projection endpoint. For composition, required analytical
-   dependencies are added automatically and missing compatible domain runs are acquired
+   `cross-domain`) for a composed subset/all of those domains; pass relevant spatial
+   options and local adapters through `compose` (`--snapshot`, `--planning-as-of`,
+   `--plan-data`, `--regulations`, `--constraint-data`, `--capacity-assumptions`,
+   spatial grid options, `--spatial-cache` and `--spatial-run`/
+   `--spatial-planning-run`/`--spatial-capacity-run`). Explicit planning adapter files
+   must be readable; specified adapter roles require exact content-identity inventories
+   (including the repeatable constraint list) while unspecified roles reuse/disclose
+   actual adapters. Include `--to YEAR` for a requested horizon/projection endpoint. For
+   composition (contract `2.1.0`), required analytical dependencies are added
+   automatically and missing compatible domain runs are acquired
    through the standard workflows with shared verified source caches; offline mode
    reuses only existing validated runs, and nested internal workflow runs are excluded
    from independent discovery. For fiscal,
@@ -120,7 +130,16 @@ official-strategy audit or a publication.
    requested-vs-actual scope coverage (historical bounds, peer settings, statutory
    as-of, population targets, effective horizon and finance baseline-vs-full-history
    distinction), fail-closed propagation of rejected/unavailable/unknown statuses into
-   all consumer outputs, normalized partial-failure identity/reuse, history-only
+   all consumer outputs (including nested spatial/planning rows, land-category
+   indicators, bounds only after accepted status, no arbitrary first capacity scenario,
+   terminal clearing with labelled non-consumable provenance and separate upstream
+   artifact validity vs composition usability), validated planning/capacity consumption
+   contracts and recorded dependency analytical inventories, capacity-demand comparisons
+   consumed only for a selected validated matching housing-demand dependency and exact
+   scenario/profile/stock/opening/effective-horizon/status/units/annual-slice row (with
+   shorter horizons withholding comparisons without rescaling and static capacity
+   remaining usable, applied consistently to no-year comparison evidence, highlights,
+   consistency, linkage and report), normalized partial-failure identity/reuse, history-only
    demography versus required projection horizon for scenario-dependent subsets, and
    analytical identity independent of workspace/execution mode/upstream
    `execution.json`. For spatial structure check official source discovery/snapshot
@@ -221,7 +240,8 @@ official-strategy audit or a publication.
    excess capacity; stable evidence IDs, exact source provenance, consumption
    statuses, analytical/execution identity separation, checkpoint tamper/reuse,
    terminal `validation_failed` consumption gating and nonzero CLI, and offline/wheel
-   reproducibility; reject phase 8D composition, web publication, strategic
+   reproducibility; composition integration is provided by the existing `compose`
+   workflow without new analytical models; reject web publication, strategic
    recommendations or investment feasibility modelling.
    Distinguish forecast error from deterministic
    replay and use the rolling-origin backtest when model accuracy is in scope. Retry

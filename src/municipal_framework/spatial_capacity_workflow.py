@@ -7799,6 +7799,7 @@ def run(
     housing_demand_run=None,
     assumptions=None,
     offline=False,
+    discover_housing_demand=True,
 ):
     """Run autonomous phase 8C capacity analysis and conditional demand comparison."""
     runs_root = Path(runs_root)
@@ -7840,10 +7841,12 @@ def run(
             Path(housing_demand_run), query=query, district=district
         )
         demand_run_path = Path(housing_demand_run)
-    else:
+    elif discover_housing_demand:
         demand_info = _discover_housing_demand_run(query, district, runs_root)
         if demand_info is not None:
             demand_run_path = Path(demand_info["path"])
+    else:
+        demand_info = None
     municipality = planning_info["municipality"]
     code = str(municipality["code"])
     issues = []

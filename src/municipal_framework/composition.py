@@ -50,7 +50,7 @@ REQUIRED_OUTPUT_FILES = ANALYTICAL_OUTPUT_FILES | {EXECUTION_METADATA_FILE}
 ACCEPTED_COMPOSITION_STATES = {"complete", "complete_with_limitations", "partial_failure"}
 COMPOSITION_CONTRACT = {
     "name": "municipal-cross-domain-composition",
-    "version": "1.0.0",
+    "version": "2.1.0",
     "dependency_contract_versions": {
         kind: spec["analytical_contract_version"]
         for kind, spec in dependencies.DOMAIN_CONTRACTS.items()
@@ -60,7 +60,19 @@ DEFAULT_LIMITATIONS = [
     "cross_domain_findings_are_consistency_and_conditional_cooccurrence_not_causality",
     "cross_domain_peers_are_descriptive_context_not_controls",
     "conditional_scenario_results_are_not_forecasts_or_legal_entitlements",
-    "no_spatial_capacity_land_availability_or_web_publication",
+    "spatial_registered_land_category_is_not_physical_land_use_or_available_land",
+    "spatial_mapped_occupation_is_not_available_land",
+    "spatial_effective_plans_only_not_draft_or_superseded",
+    "spatial_verified_constraints_are_not_standalone_prohibitions_or_analytical_assumptions",
+    "spatial_stabilized_areas_are_not_development_opportunities",
+    "spatial_capacity_gross_new_build_additional_replacement_signed_net_and_bounds_remain_distinct",
+    "spatial_capacity_theoretical_and_conditional_delivery_not_guaranteed_supply",
+    "spatial_resident_capacity_not_demographic_forecast_or_fiscal_revenue_basis",
+    "spatial_capacity_requirements_not_market_demand_or_legal_entitlement",
+    "spatial_capacity_demand_comparisons_require_selected_validated_housing_demand_identity_effective_horizon_and_valid_contract",
+    "explicit_planning_adapter_inputs_require_exact_content_identity_per_requested_role",
+    "spatial_consumer_values_fail_closed_on_rejected_unavailable_or_unknown_status",
+    "no_web_publication",
     "publication_approval_remains_pending",
 ]
 CONSISTENCY_FIELDS = (
@@ -104,6 +116,12 @@ DOMAIN_SUMMARY_FIELDS = (
     "issues_count",
     "limitations_count",
     "unavailable_areas",
+    "geospatial_contract_version",
+    "geospatial_analytical_contract_version",
+    "geospatial_crs",
+    "source_snapshot_or_as_of",
+    "capacity_scenario_version",
+    "capacity_bounds_status",
 )
 SCENARIO_LINKAGE_FIELDS = (
     "scenario",
@@ -129,6 +147,41 @@ SCENARIO_LINKAGE_FIELDS = (
     "housing_demand_historical_mean_intensity_per_1000",
     "housing_demand_summary_status",
     "housing_demand_finding_id",
+    "spatial_capacity_planning_as_of",
+    "spatial_capacity_scenario_version",
+    "spatial_capacity_conditional_gross_dwellings",
+    "spatial_capacity_conditional_gross_dwellings_evidence_id",
+    "spatial_capacity_gross_new_stock_dwellings",
+    "spatial_capacity_gross_new_stock_dwellings_evidence_id",
+    "spatial_capacity_additional_exact_dwellings",
+    "spatial_capacity_additional_exact_dwellings_evidence_id",
+    "spatial_capacity_additional_lower_bound",
+    "spatial_capacity_additional_lower_bound_evidence_id",
+    "spatial_capacity_additional_upper_bound",
+    "spatial_capacity_additional_upper_bound_evidence_id",
+    "spatial_capacity_replacement_lower_bound",
+    "spatial_capacity_replacement_lower_bound_evidence_id",
+    "spatial_capacity_replacement_upper_bound",
+    "spatial_capacity_replacement_upper_bound_evidence_id",
+    "spatial_capacity_signed_net_lower_bound",
+    "spatial_capacity_signed_net_lower_bound_evidence_id",
+    "spatial_capacity_signed_net_upper_bound",
+    "spatial_capacity_signed_net_upper_bound_evidence_id",
+    "spatial_capacity_existing_stock_data_complete",
+    "spatial_capacity_stock_flow_accounting_status",
+    "spatial_capacity_stock_flow_accounting_status_evidence_id",
+    "spatial_capacity_demand_comparison_status",
+    "spatial_capacity_remaining_overlap_years",
+    "spatial_capacity_remaining_overlap_years_evidence_id",
+    "spatial_capacity_remaining_gross_new_construction_requirement",
+    "spatial_capacity_remaining_gross_new_construction_requirement_evidence_id",
+    "spatial_capacity_remaining_additional_occupied_requirement",
+    "spatial_capacity_remaining_additional_occupied_requirement_evidence_id",
+    "spatial_capacity_conditional_deliverable_gross_dwellings",
+    "spatial_capacity_conditional_deliverable_gross_dwellings_evidence_id",
+    "spatial_capacity_gross_minus_remaining_gross_requirement_dwellings",
+    "spatial_capacity_gross_minus_remaining_gross_requirement_dwellings_evidence_id",
+    "spatial_capacity_conditionality",
     "conditionality",
     "interpretation_boundary",
 )
@@ -248,7 +301,9 @@ def _inventory_digest(files):
 
 
 def _recorded_dependency_fingerprints(candidate):
-    kind = candidate["kind"]
+    kind = candidate.get("kind")
+    if not kind:
+        return {}
     parameters = candidate.get("parameters") or {}
     recorded = {}
     if kind == "fiscal":
@@ -266,17 +321,225 @@ def _recorded_dependency_fingerprints(candidate):
         record = dependencies._recorded_dependencies(
             kind, parameters, candidate.get("result_dir")
         )
-        if kind == "housing":
-            # The housing workflow records its internal demography dependency.
-            for name, item in record.items():
-                recorded[name] = item
+        for name, item in record.items():
+            recorded[name] = item
     return recorded
+
+
+def _recorded_dependency_analytical_inventories(candidate):
+    """Return recorded upstream analytical inventories keyed by canonical dependency."""
+    if not isinstance(candidate, dict) or not candidate.get("kind"):
+        return {}
+    metadata = candidate.get("upstream_dependency_metadata") or {}
+    result = {}
+    if isinstance(metadata, dict):
+        for raw_name, item in metadata.items():
+            if not isinstance(item, dict):
+                continue
+            canonical = dependencies.DEPENDENCY_KEY_ALIASES.get(str(raw_name), str(raw_name))
+            files = item.get("analytical_files")
+            if isinstance(files, dict) and files:
+                result[canonical] = dict(files)
+    if result:
+        return result
+    parameters = candidate.get("parameters") or {}
+    identity = candidate.get("identity") or {}
+    payloads = [parameters]
+    if isinstance(identity.get("parameters"), dict):
+        payloads.append(identity["parameters"])
+    for payload in payloads:
+        dependencies_payload = payload.get("dependencies") if isinstance(payload, dict) else None
+        if not isinstance(dependencies_payload, dict):
+            continue
+        for raw_name, item in dependencies_payload.items():
+            if not isinstance(item, dict):
+                continue
+            canonical = dependencies.DEPENDENCY_KEY_ALIASES.get(str(raw_name), str(raw_name))
+            files = item.get("analytical_files")
+            if isinstance(files, dict) and files:
+                result.setdefault(canonical, dict(files))
+        if result:
+            break
+    return result
+
+
+def _candidate_analytical_files(candidate):
+    files = candidate.get("analytical_files")
+    if not isinstance(files, dict):
+        return {}
+    execution_name = candidate.get("execution_metadata_file") or "execution.json"
+    return {
+        str(name): str(digest)
+        for name, digest in files.items()
+        if str(name) != str(execution_name)
+    }
+
+
+def _recorded_inventory_matches(recorded_files, selected_candidate):
+    if not isinstance(recorded_files, dict) or not recorded_files:
+        return True
+    execution_names = {"execution.json"}
+    selected_execution = selected_candidate.get("execution_metadata_file")
+    if selected_execution:
+        execution_names.add(str(selected_execution))
+    recorded_filtered = {
+        str(name): str(digest)
+        for name, digest in recorded_files.items()
+        if str(name) not in execution_names
+    }
+    if not recorded_filtered:
+        return True
+    selected_files = _candidate_analytical_files(selected_candidate)
+    if not selected_files:
+        return not recorded_filtered
+    return recorded_filtered == selected_files
 
 
 def _domain_contract_version(candidate):
     return candidate.get("contract_version") or dependencies.DOMAIN_CONTRACTS[
         candidate["kind"]
     ]["analytical_contract_version"]
+
+
+SPATIAL_DOMAINS = ("spatial", "spatial-planning", "spatial-capacity")
+
+
+def _selected_dependency_kinds(kind, selected):
+    contract = dependencies.DOMAIN_CONTRACTS[kind]
+    result = list(contract.get("dependencies", ()))
+    for optional in contract.get("optional_dependencies", ()):
+        if optional in selected and optional not in result:
+            result.append(optional)
+    return tuple(result)
+
+
+def _normalize_requested_local_inputs(plan_data, regulations, constraint_data):
+    entries = []
+    values = []
+    if plan_data is not None:
+        values.append(("plan_data", plan_data))
+    if regulations is not None:
+        values.append(("regulations", regulations))
+    if constraint_data is not None:
+        if isinstance(constraint_data, (str, Path)):
+            constraint_values = [constraint_data]
+        else:
+            constraint_values = list(constraint_data)
+        values.extend(("constraint_data", item) for item in constraint_values)
+    for role, raw in values:
+        if raw is None:
+            continue
+        if not isinstance(raw, (str, Path)) or str(raw).strip() == "":
+            raise ValueError(f"Explicit planning adapter input for role {role!r} is invalid")
+        path = Path(raw)
+        if not path.is_file():
+            raise ValueError(
+                f"Explicit planning adapter input for role {role!r} is not a readable file: {raw}"
+            )
+        try:
+            digest = sha256(path)
+        except OSError as error:
+            raise ValueError(
+                f"Explicit planning adapter input for role {role!r} is not readable: {raw}"
+            ) from error
+        entries.append(
+            {
+                "role": role,
+                "sha256": digest,
+                "suffix": path.suffix.casefold(),
+            }
+        )
+    return sorted(
+        entries,
+        key=lambda item: (
+            item["role"],
+            str(item.get("sha256") or ""),
+            str(item.get("suffix") or ""),
+        ),
+    )
+
+
+def _requested_spatial_settings(options):
+    keys = (
+        "grid_size_m",
+        "grid_min_buildings",
+        "grid_min_dwelling_coverage",
+        "grid_family_threshold",
+        "core_density_threshold",
+        "dominant_settlement_share",
+    )
+    return {key: options.get(key) for key in keys if options.get(key) is not None}
+
+
+def _geospatial_artifacts(candidate):
+    metadata = candidate.get("geospatial_artifact_metadata")
+    contract = candidate.get("geospatial_contract") or {}
+    if not metadata:
+        return None
+    analytical_files = candidate.get("analytical_files") or {}
+    layers = {}
+    for name, spec in sorted((contract.get("layers") or {}).items()):
+        if not isinstance(spec, dict):
+            continue
+        files = spec.get("files") if isinstance(spec.get("files"), dict) else spec
+        layer_entry = {}
+        for key, value in sorted(files.items()):
+            if key not in {"metric", "web"}:
+                continue
+            file_name = Path(str(value)).name
+            layer_entry[key] = {
+                "file": file_name,
+                "sha256": analytical_files.get(file_name),
+            }
+        layers[name] = layer_entry
+    datasets = {}
+    for name in sorted((contract.get("datasets") or {}).keys()):
+        datasets[name] = {"file": name, "sha256": analytical_files.get(name)}
+    parameters = candidate.get("parameters") or {}
+    source_dates = (
+        parameters.get("spatial_reference_dates")
+        or (candidate.get("validation") or {}).get("spatial_reference_dates")
+        or {}
+    )
+    if not source_dates:
+        derived_dates = {}
+        if candidate.get("kind") == "spatial-planning" and candidate.get("as_of"):
+            derived_dates["planning_as_of"] = candidate.get("as_of")
+            if candidate.get("local_inputs"):
+                derived_dates["local_adapter_inputs"] = "sha256_verified_per_adapter"
+        if candidate.get("kind") == "spatial-capacity" and candidate.get("planning_as_of"):
+            derived_dates["planning_as_of"] = candidate.get("planning_as_of")
+            metadata_dependencies = candidate.get("upstream_dependency_metadata") or {}
+            planning_meta = metadata_dependencies.get("spatial-planning") or {}
+            if planning_meta.get("as_of"):
+                derived_dates["planning_dependency_as_of"] = planning_meta.get("as_of")
+            if candidate.get("local_inputs"):
+                derived_dates["capacity_assumptions_inputs"] = "sha256_verified_per_adapter"
+        source_dates = derived_dates
+    return {
+        "contract_file": "geospatial_contract.json",
+        "contract_sha256": analytical_files.get("geospatial_contract.json"),
+        "contract_version": metadata.get("contract_version"),
+        "analytical_contract_version": metadata.get("analytical_contract_version"),
+        "crs": metadata.get("crs"),
+        "layers": layers,
+        "datasets": datasets,
+        "source_reference_dates": source_dates,
+        "snapshot_or_as_of": (
+            candidate.get("snapshot")
+            or candidate.get("as_of")
+            or candidate.get("planning_as_of")
+        ),
+        "field_level_source_dates_preserved_in": "upstream datasets and sources.json",
+        "upstream_geospatial_validity_status": candidate.get("validation_status")
+        or candidate.get("state"),
+        "composition_usability_status": "provenance_only_not_analytical_consumer_value",
+        "consumable_as_metric": False,
+        "provenance_only": True,
+        "usability_status": candidate.get("validation_status") or candidate.get("state"),
+        "usability_metadata": metadata.get("usability") or {},
+        "forbidden_interpretations": metadata.get("forbidden_interpretations") or [],
+    }
 
 
 def _validate_explicit(kind, path):
@@ -392,6 +655,41 @@ def _rank_composite(candidate):
     )
 
 
+def _rank_spatial(candidate):
+    dates = [
+        str(value)
+        for value in (candidate.get("spatial_reference_dates") or {}).values()
+        if value
+    ]
+    return (
+        1 if candidate["state"] == "complete" else 0,
+        1 if dates else 0,
+        max(dates) if dates else "",
+        str(candidate.get("analytical_fingerprint")),
+    )
+
+
+def _rank_spatial_planning(candidate):
+    summary = candidate.get("planning_summary") or {}
+    areas = _int(summary.get("effective_plan_area_count")) or 0
+    return (
+        1 if candidate["state"] == "complete" else 0,
+        1 if areas > 0 else 0,
+        str(candidate.get("as_of") or ""),
+        str(candidate.get("analytical_fingerprint")),
+    )
+
+
+def _rank_spatial_capacity(candidate):
+    recorded = _recorded_dependency_fingerprints(candidate)
+    return (
+        1 if candidate["state"] == "complete" else 0,
+        1 if recorded.get("housing-demand") else 0,
+        str(candidate.get("planning_as_of") or ""),
+        str(candidate.get("analytical_fingerprint")),
+    )
+
+
 def _effective_horizon(selected, requested_to):
     demography = selected.get("demography")
     if demography is None or not demography.get("projection_available", True):
@@ -469,6 +767,106 @@ def _assumptions_match(candidate, options):
         return expected_value == actual
 
     return subset(expected, normalized_assumptions)
+
+
+def _capacity_assumptions_match(candidate, options):
+    requested = options.get("requested_capacity_assumptions")
+    if requested is None:
+        return True
+    parameters = candidate.get("parameters") or {}
+    requested_version = str(requested.get("scenario_version") or "")
+    requested_scenarios = requested.get("scenarios") or {}
+    if str(parameters.get("scenario_version") or candidate.get("scenario_version") or "") != requested_version:
+        return False
+    actual_scenarios = parameters.get("scenarios") or candidate.get("scenarios") or {}
+    return json.dumps(_json_ready(actual_scenarios), sort_keys=True) == json.dumps(
+        _json_ready(requested_scenarios), sort_keys=True
+    )
+
+
+def _local_input_role_inventory(entries):
+    counts = {}
+    for item in entries or []:
+        if not isinstance(item, dict):
+            continue
+        role = str(item.get("role") or "").strip()
+        digest = item.get("sha256")
+        if not role or not digest:
+            continue
+        key = (role, str(digest), item.get("suffix"))
+        counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
+def _local_inputs_exact_match(requested_entries, actual_entries):
+    """Match exact normalized identities for every explicitly requested role.
+
+    Unspecified roles may be supplied by reuse/discovery and are disclosed through
+    actual candidate local inputs; any explicitly requested role must match with exact
+    content identity and multiplicity (no omission and no additional content).
+    """
+    requested = _local_input_role_inventory(requested_entries)
+    if not requested:
+        return True
+    actual = _local_input_role_inventory(actual_entries)
+    requested_roles = {role for role, _digest, _suffix in requested}
+    for key, count in requested.items():
+        if actual.get(key, 0) != count:
+            return False
+    for role in requested_roles:
+        actual_role_keys = {
+            key for key in actual if key[0] == role
+        }
+        requested_role_keys = {
+            key for key in requested if key[0] == role
+        }
+        if actual_role_keys != requested_role_keys:
+            return False
+    return True
+
+
+def _planning_local_inputs_match(candidate, options):
+    requested = [
+        item
+        for item in (options.get("requested_local_inputs") or [])
+        if isinstance(item, dict)
+    ]
+    if not requested:
+        return True
+    if any(not item.get("sha256") for item in requested):
+        return False
+    return _local_inputs_exact_match(requested, candidate.get("local_inputs") or [])
+
+
+def _local_input_mismatch_detail(requested_entries, actual_entries):
+    requested = _local_input_role_inventory(requested_entries)
+    actual = _local_input_role_inventory(actual_entries)
+    roles = sorted({role for role, _digest, _suffix in requested})
+    details = []
+    for role in roles:
+        expected = {
+            {"sha256": digest, "suffix": suffix, "count": count}
+            for (item_role, digest, suffix), count in requested.items()
+            if item_role == role
+        }
+        found = {
+            {"sha256": digest, "suffix": suffix, "count": count}
+            for (item_role, digest, suffix), count in actual.items()
+            if item_role == role
+        }
+        if expected != found:
+            details.append(
+                {
+                    "role": role,
+                    "requested": sorted(
+                        expected, key=lambda item: (item["sha256"], str(item["suffix"]), item["count"])
+                    ),
+                    "actual": sorted(
+                        found, key=lambda item: (item["sha256"], str(item["suffix"]), item["count"])
+                    ),
+                }
+            )
+    return details
 
 
 def _normalized_date_text(value):
@@ -1341,6 +1739,337 @@ def _evaluate_domain_scope(kind, role, candidate, selected, options, requested_t
             scope["actual_scope"]["present_housing_demand_endpoints"] = sorted(
                 {str(item) for item in present if item}
             )
+    if kind == "spatial":
+        requested_snapshot = options.get("snapshot")
+        requested_settings = _requested_spatial_settings(options)
+        scope["requested_scope"]["snapshot"] = requested_snapshot
+        scope["requested_scope"]["density_settings"] = requested_settings
+        parameters = candidate.get("parameters") or {}
+        actual_settings = parameters.get("settings") or {}
+        relevant_settings = {
+            key: actual_settings.get(key) for key in requested_settings
+        }
+        reference_dates = candidate.get("spatial_reference_dates") or {}
+        resolved_dates = candidate.get("resolved_source_dates") or {}
+        known_dates = sorted(
+            {
+                str(value)
+                for value in [
+                    *reference_dates.values(),
+                    *resolved_dates.values(),
+                ]
+                if value
+            }
+        )
+        territory_rows = _read_csv_optional(candidate["result_dir"] / "territorial_structure.csv")
+        territory = territory_rows[0] if territory_rows else {}
+        source_state = parameters.get("source_state") or {}
+        status_counts = {}
+        for entry in source_state.values():
+            if isinstance(entry, dict):
+                status = str(entry.get("status") or entry.get("coverage_status") or "unknown")
+                status_counts[status] = status_counts.get(status, 0) + 1
+        scope["actual_scope"].update(
+            {
+                "snapshot": candidate.get("snapshot"),
+                "spatial_reference_dates": reference_dates,
+                "resolved_source_dates": resolved_dates,
+                "source_date_min": known_dates[0] if known_dates else None,
+                "source_date_max": known_dates[-1] if known_dates else None,
+                "density_settings": relevant_settings,
+                "effective_density_settings": {
+                    key: actual_settings.get(key)
+                    for key in (
+                        "grid_size_m",
+                        "grid_min_buildings",
+                        "grid_min_dwelling_coverage",
+                        "grid_family_threshold",
+                        "core_density_threshold",
+                        "dominant_settlement_share",
+                    )
+                },
+                "source_status_counts": status_counts,
+                "temporal_compatibility": territory.get("temporal_compatibility"),
+                "registration_category_boundary": "registered cadastral categories are not physical land cover or actual land use",
+            }
+        )
+        if requested_snapshot is not None and str(requested_snapshot) != str(candidate.get("snapshot") or ""):
+            scope["coverage"].setdefault("issues", []).append("requested_spatial_snapshot_differs")
+        for key, expected in requested_settings.items():
+            if actual_settings.get(key) != expected:
+                scope["coverage"].setdefault("issues", []).append(
+                    f"requested_spatial_setting_differs:{key}"
+                )
+        if candidate.get("validation_status") != "complete":
+            scope["coverage"].setdefault("issues", []).append("spatial_domain_partial_or_limited")
+        if any(key in {"unavailable", "rejected"} for key in status_counts):
+            scope["coverage"].setdefault("issues", []).append("spatial_sources_unavailable_or_rejected")
+        if "mixed" in str(territory.get("temporal_compatibility") or "") or "unknown" in str(
+            territory.get("temporal_compatibility") or ""
+        ):
+            scope["coverage"].setdefault("issues", []).append("mixed_or_unknown_spatial_source_dates")
+    if kind == "spatial-planning":
+        requested_as_of = options.get("planning_as_of")
+        requested_local_inputs = options.get("requested_local_inputs") or []
+        scope["requested_scope"]["as_of"] = requested_as_of
+        scope["requested_scope"]["local_inputs"] = requested_local_inputs
+        summary = candidate.get("planning_summary") or {}
+        actual_local_inputs = candidate.get("local_inputs") or []
+        summary_row_usable = _capacity_row_status_usable(summary)
+        effective_areas_value = _int(summary.get("effective_plan_area_count")) if summary_row_usable else None
+        effective_areas = effective_areas_value or 0
+        limitations = " ".join((candidate.get("validation") or {}).get("limitations") or [])
+        geometry_available = bool(summary_row_usable) and effective_areas > 0 and "no_effective_machine_readable_plan_geometry" not in limitations
+        requested_local_mismatches = []
+        if requested_local_inputs:
+            if any(
+                not isinstance(item, dict) or not item.get("sha256")
+                for item in requested_local_inputs
+            ) or not _local_inputs_exact_match(requested_local_inputs, actual_local_inputs):
+                requested_local_mismatches = _local_input_mismatch_detail(
+                    requested_local_inputs, actual_local_inputs
+                ) or [{"role": "explicit", "requested": "invalid_or_unmatched", "actual": actual_local_inputs}]
+        scope["actual_scope"].update(
+            {
+                "as_of": candidate.get("as_of"),
+                "effective_plan_date_max": max(
+                    [
+                        str(row.get("effective_date") or "")
+                        for row in _read_csv_optional(candidate["result_dir"] / "development_area_inventory.csv")
+                        if row.get("plan_status") == "effective"
+                        and row.get("applicable_as_of") in {"True", "true", "1"}
+                        and row.get("effective_date")
+                    ],
+                    default=None,
+                ),
+                "local_inputs": actual_local_inputs,
+                "specified_adapter_roles": sorted(
+                    {
+                        item.get("role")
+                        for item in requested_local_inputs
+                        if isinstance(item, dict) and item.get("role")
+                    }
+                ),
+                "unspecified_adapter_roles_disclosed_through_local_inputs": sorted(
+                    {
+                        item.get("role")
+                        for item in actual_local_inputs
+                        if isinstance(item, dict)
+                        and item.get("role")
+                        and item.get("role")
+                        not in {
+                            requested.get("role")
+                            for requested in requested_local_inputs
+                            if isinstance(requested, dict)
+                        }
+                    }
+                ),
+                "upstream_spatial_fingerprint": candidate.get("upstream_spatial_fingerprint"),
+                "plan_document_count": _int(summary.get("plan_document_count")) if summary_row_usable else None,
+                "effective_plan_document_count": _int(summary.get("effective_plan_document_count")) if summary_row_usable else None,
+                "draft_plan_document_count": _int(summary.get("draft_plan_document_count")) if summary_row_usable else None,
+                "superseded_plan_document_count": _int(summary.get("superseded_plan_document_count")) if summary_row_usable else None,
+                "effective_plan_area_count": effective_areas_value,
+                "effective_plan_geometry_status": (
+                    "available"
+                    if geometry_available
+                    else "unavailable"
+                    if summary_row_usable
+                    else "unavailable_rejected_or_unknown_status"
+                ),
+                "effective_plan_gross_area_sum_m2": _float(summary.get("effective_plan_gross_area_sum_m2")) if summary_row_usable else None,
+                "constraint_layer_count": _int(summary.get("constraint_layer_count")) if summary_row_usable else None,
+                "constraint_unavailable_layer_count": _int(summary.get("constraint_unavailable_layer_count")) if summary_row_usable else None,
+                "constraint_partial_layer_count": _int(summary.get("constraint_partial_layer_count")) if summary_row_usable else None,
+                "constraint_verified_absent_layer_count": _int(summary.get("constraint_verified_absent_layer_count")) if summary_row_usable else None,
+                "effective_plan_gross_area_m2": _float(summary.get("effective_plan_gross_area_sum_m2")) if summary_row_usable else None,
+                "planning_summary_row_status": summary.get("status"),
+                "planning_summary_row_usable": summary_row_usable,
+            }
+        )
+        if requested_as_of is not None and str(requested_as_of) != str(candidate.get("as_of")):
+            scope["coverage"].setdefault("issues", []).append("planning_as_of_differs_from_requested")
+        if requested_local_mismatches:
+            scope["coverage"].setdefault("issues", []).append("requested_planning_adapter_identity_differs")
+            scope["actual_scope"]["requested_adapter_mismatches"] = requested_local_mismatches
+        if not geometry_available:
+            scope["coverage"].setdefault("issues", []).append("no_effective_machine_readable_plan_geometry")
+            scope["actual_scope"].setdefault("unavailable_fields", {})["effective_plan_geometry"] = True
+        if candidate.get("validation_status") != "complete":
+            scope["coverage"].setdefault("issues", []).append("planning_domain_partial_or_limited")
+        if (_int(summary.get("constraint_unavailable_layer_count")) or 0) > 0 or (
+            _int(summary.get("constraint_partial_layer_count")) or 0
+        ) > 0:
+            scope["coverage"].setdefault("issues", []).append("constraint_coverage_partial_or_unavailable")
+    if kind == "spatial-capacity":
+        requested_assumptions = options.get("requested_capacity_assumptions")
+        requested_demand = bool(options.get("capacity_demand_comparison_requested"))
+        scope["requested_scope"]["capacity_assumptions"] = (
+            {
+                "scenario_version": (requested_assumptions or {}).get("scenario_version"),
+                "scenarios": copy.deepcopy((requested_assumptions or {}).get("scenarios")),
+            }
+            if requested_assumptions is not None
+            else None
+        )
+        scope["requested_scope"]["capacity_demand_comparison"] = requested_demand
+        summary_rows = candidate.get("capacity_summary_rows") or []
+        central_summary, central_summary_error = _capacity_central_row(
+            {"summary_rows": summary_rows}
+        )
+        summary = central_summary or {}
+        summary_row_usable = bool(
+            central_summary is not None and _capacity_row_status_usable(central_summary)
+        )
+        recorded = _recorded_dependency_fingerprints(candidate)
+        actual_scenarios = candidate.get("scenarios") or {}
+        actual_local_inputs = candidate.get("local_inputs") or []
+        raw_comparison_statuses = candidate.get("demand_comparison_statuses") or []
+        comparison_rows = candidate.get("capacity_demand_comparison_rows") or []
+        effective_horizon = _effective_horizon(selected, requested_to)
+        comparison_context = _capacity_comparison_context(
+            selected, candidate, effective_horizon
+        )
+        consumable_comparison_rows = []
+        comparison_withheld_reason = None
+        if central_summary is None:
+            comparison_withheld_reason = central_summary_error
+        elif not summary_row_usable:
+            comparison_withheld_reason = "central_capacity_summary_not_usable"
+        elif not comparison_context.get("available"):
+            comparison_withheld_reason = comparison_context.get("reason")
+        else:
+            for item in comparison_rows:
+                if not isinstance(item, dict):
+                    continue
+                row_scenario = str(item.get("demographic_scenario") or "") or str(
+                    item.get("demand_scenario_id") or ""
+                ).split("|")[0]
+                eligible, reason = _capacity_comparison_row_eligibility(
+                    comparison_context, item, row_scenario
+                )
+                if eligible:
+                    consumable_comparison_rows.append(item)
+                elif comparison_withheld_reason is None:
+                    comparison_withheld_reason = reason
+        if consumable_comparison_rows:
+            comparison_withheld_reason = None
+        comparison_statuses = sorted(
+            {
+                str(item.get("comparison_status") or "")
+                for item in consumable_comparison_rows
+            }
+        )
+        has_demand_dependency = bool(recorded.get("housing-demand"))
+        scope["actual_scope"].update(
+            {
+                "planning_as_of": candidate.get("planning_as_of"),
+                "scenario_version": candidate.get("scenario_version"),
+                "scenarios": actual_scenarios,
+                "local_inputs": actual_local_inputs,
+                "dependency_fingerprints": recorded,
+                "capacity_status": summary.get("capacity_status") if summary_row_usable else None,
+                "capacity_summary_status": summary.get("status") if summary_row_usable else None,
+                "capacity_summary_row_usable": summary_row_usable,
+                "capacity_summary_row_status": (
+                    central_summary.get("status") if central_summary is not None else None
+                ),
+                "capacity_candidate_area_count": _int(summary.get("capacity_candidate_area_count")) if summary_row_usable else None,
+                "capacity_evaluated_area_count": _int(summary.get("capacity_evaluated_area_count")) if summary_row_usable else None,
+                "capacity_unavailable_area_count": _int(summary.get("capacity_unavailable_area_count")) if summary_row_usable else None,
+                "capacity_scenario_ids_and_coverage_status": {
+                    str(row.get("capacity_scenario_id") or ""): {
+                        "row_status": row.get("status"),
+                        "row_usable": _capacity_row_status_usable(row),
+                        "capacity_status": row.get("capacity_status")
+                        if _capacity_row_status_usable(row)
+                        else None,
+                    }
+                    for row in summary_rows
+                },
+                "existing_dwelling_data_complete": _is_true(summary.get("existing_dwelling_data_complete")) if summary_row_usable else None,
+                "existing_dwelling_count_lower_bound": _float(summary.get("existing_dwelling_count_lower_bound")) if summary_row_usable else None,
+                "existing_dwelling_count_upper_bound": _float(summary.get("existing_dwelling_count_upper_bound")) if summary_row_usable else None,
+                "stock_flow_accounting_status": summary.get("stock_flow_accounting_status") if summary_row_usable else None,
+                "non_modelled_opportunity_count": _int(summary.get("non_modelled_opportunity_count")) if summary_row_usable else None,
+                "non_modelled_opportunity_gross_area_m2": _float(summary.get("non_modelled_opportunity_gross_area_m2")) if summary_row_usable else None,
+                "non_modelled_opportunity_unknown_geometry_count": _int(summary.get("non_modelled_opportunity_unknown_geometry_count")) if summary_row_usable else None,
+                "area_specific_rule_verified_area_count": _int(summary.get("area_specific_rule_verified_area_count")) if summary_row_usable else None,
+                "area_specific_rule_not_supplied_area_count": _int(summary.get("area_specific_rule_not_supplied_area_count")) if summary_row_usable else None,
+                "area_specific_rule_conflict_area_count": _int(summary.get("area_specific_rule_conflict_area_count")) if summary_row_usable else None,
+                "eligibility_coverage_status": summary.get("eligibility_coverage_status") if summary_row_usable else None,
+                "demand_comparison_present": bool(consumable_comparison_rows),
+                "demand_comparison_statuses": comparison_statuses,
+                "demand_comparison_consumable_row_count": len(consumable_comparison_rows),
+                "demand_comparison_recorded_row_count": len(comparison_rows),
+                "demand_comparison_withheld_reason": comparison_withheld_reason,
+                "demand_comparison_effective_horizon": effective_horizon,
+                "selected_housing_demand_horizon_year": comparison_context.get("horizon_year"),
+                "demand_dependency_recorded": has_demand_dependency,
+                "plan_geometry_coverage": (
+                    "unavailable_no_effective_plan_geometry"
+                    if str(summary.get("capacity_status") or "").startswith(
+                        "unavailable_no_effective_plan_geometry"
+                    )
+                    or (_int(summary.get("capacity_evaluated_area_count")) == 0
+                        and (_int(summary.get("capacity_candidate_area_count")) == 0))
+                    else "available_or_partial"
+                ),
+            }
+        )
+        issues = scope["coverage"].setdefault("issues", [])
+        if requested_assumptions is not None:
+            requested_version = str(requested_assumptions.get("scenario_version") or "")
+            requested_scenarios = requested_assumptions.get("scenarios") or {}
+            if str(candidate.get("scenario_version") or "") != requested_version or actual_scenarios != requested_scenarios:
+                issues.append("requested_capacity_assumptions_or_scenario_version_differ")
+        planning = selected.get("spatial-planning")
+        if planning is not None and str(candidate.get("planning_as_of") or "") != str(planning.get("as_of") or ""):
+            issues.append("capacity_planning_as_of_differs_from_selected_planning")
+        if requested_demand and not has_demand_dependency:
+            issues.append("capacity_demand_comparison_requested_but_not_linked")
+        if requested_demand and has_demand_dependency and not comparison_rows:
+            issues.append("capacity_demand_comparison_rows_unavailable")
+        if (
+            comparison_rows
+            and not consumable_comparison_rows
+        ):
+            if comparison_withheld_reason == "upstream_demand_horizon_beyond_effective_horizon":
+                issues.append("capacity_demand_comparison_withheld_for_effective_horizon")
+            elif any(
+                status != "conditional_demand_comparison"
+                for status in raw_comparison_statuses
+            ):
+                issues.append("capacity_demand_comparison_partial_or_incompatible")
+            else:
+                issues.append(
+                    "capacity_demand_comparison_withheld:"
+                    + str(comparison_withheld_reason or "no_consumable_rows")
+                )
+        elif any(
+            status != "conditional_demand_comparison"
+            for status in raw_comparison_statuses
+        ) and requested_demand:
+            issues.append("capacity_demand_comparison_partial_or_incompatible")
+        if str(summary.get("capacity_status") or "").startswith("unavailable_no_effective_plan_geometry") or (
+            (_int(summary.get("capacity_evaluated_area_count")) == 0)
+            and (_int(summary.get("capacity_candidate_area_count")) == 0)
+        ):
+            issues.append("no_effective_machine_readable_plan_geometry")
+            scope["actual_scope"].setdefault("unavailable_fields", {})["effective_plan_geometry"] = True
+        if (_int(summary.get("non_modelled_opportunity_count")) or 0) > 0:
+            issues.append("non_modelled_opportunities_excluded_from_capacity")
+        if (
+            (_int(summary.get("area_specific_rule_not_supplied_area_count")) or 0) > 0
+            or (_int(summary.get("area_specific_rule_conflict_area_count")) or 0) > 0
+        ):
+            issues.append("partial_area_specific_regulation_coverage")
+        if not _is_true(summary.get("existing_dwelling_data_complete")) and (
+            _int(summary.get("capacity_evaluated_area_count")) or 0
+        ) > 0:
+            issues.append("capacity_existing_stock_bounds_partial")
+        if candidate.get("validation_status") != "complete":
+            issues.append("capacity_domain_partial_or_limited")
     # Observation window requested for this composition role.
     if kind in {"demography", "finance", "housing", "rud"}:
         if explicit_first is not None or explicit_through is not None:
@@ -1483,6 +2212,46 @@ def _evaluate_domain_scope(kind, role, candidate, selected, options, requested_t
             )
             else "not_satisfied",
         }
+    elif kind == "spatial":
+        dependency_min = {
+            "purpose": "independent_spatial_base_domain",
+            "status": "not_applicable",
+        }
+    elif kind == "spatial-planning":
+        spatial = selected.get("spatial")
+        dependency_min = {
+            "required_upstream_spatial_fingerprint": spatial.get("fingerprint")
+            if spatial is not None
+            else None,
+            "actual_upstream_spatial_fingerprint": candidate.get("upstream_spatial_fingerprint"),
+            "purpose": "spatial_geometry_base_dependency",
+            "status": "satisfied"
+            if spatial is not None
+            and candidate.get("upstream_spatial_fingerprint") == spatial.get("fingerprint")
+            else "not_satisfied",
+        }
+    elif kind == "spatial-capacity":
+        spatial = selected.get("spatial")
+        planning = selected.get("spatial-planning")
+        recorded = _recorded_dependency_fingerprints(candidate)
+        requirements = {
+            "spatial": spatial.get("fingerprint") if spatial is not None else None,
+            "spatial-planning": planning.get("fingerprint") if planning is not None else None,
+        }
+        satisfied = all(
+            required is not None and recorded.get(name) == required
+            for name, required in requirements.items()
+        )
+        if "housing-demand" in options["closure"]:
+            housing_demand = selected.get("housing-demand")
+            if housing_demand is not None and recorded.get("housing-demand"):
+                satisfied = satisfied and recorded.get("housing-demand") == housing_demand.get("fingerprint")
+        dependency_min = {
+            "required_dependency_fingerprints": requirements,
+            "actual_dependency_fingerprints": recorded,
+            "purpose": "spatial_planning_capacity_dependency",
+            "status": "satisfied" if satisfied else "not_satisfied",
+        }
     else:
         dependency_min = {
             "purpose": "not_a_dependency_of_another_requested_domain",
@@ -1490,7 +2259,7 @@ def _evaluate_domain_scope(kind, role, candidate, selected, options, requested_t
         }
     scope["dependency_minimum_scope"] = dependency_min
     # Coverage aggregation.
-    issues = []
+    issues = list(scope["coverage"].get("issues") or [])
     omitted = scope["coverage"].get("omitted_requested_years") or []
     unsupported = scope["coverage"].get("unsupported_requested_years") or []
     partial_years = scope["coverage"].get("partially_covered_years") or []
@@ -1688,6 +2457,21 @@ def _build_scope_summary(selected, requested, failures, options, requested_to):
                 )
                 requested_scope["assumptions"] = copy.deepcopy(
                     options.get("assumptions") or {}
+                )
+            if kind == "spatial":
+                requested_scope["snapshot"] = options.get("snapshot")
+                requested_scope["density_settings"] = _requested_spatial_settings(options)
+            if kind == "spatial-planning":
+                requested_scope["as_of"] = options.get("planning_as_of")
+                requested_scope["local_inputs"] = copy.deepcopy(
+                    options.get("requested_local_inputs") or []
+                )
+            if kind == "spatial-capacity":
+                requested_scope["capacity_assumptions"] = copy.deepcopy(
+                    options.get("requested_capacity_assumptions")
+                )
+                requested_scope["capacity_demand_comparison"] = bool(
+                    options.get("capacity_demand_comparison_requested")
                 )
             plans[kind] = {
                 "domain": kind,
@@ -1910,6 +2694,123 @@ def _compatibility(kind, candidate, selected, options, requested_to):
                 reasons.append(
                     "housing-demand assumptions or population targets differ from requested options"
                 )
+    elif kind == "spatial":
+        requested_snapshot = options.get("snapshot")
+        if requested_snapshot is not None and str(requested_snapshot) != str(
+            candidate.get("snapshot") or ""
+        ):
+            reasons.append(
+                f"spatial requested snapshot {requested_snapshot!r} differs from selected run "
+                f"requested_snapshot {candidate.get('snapshot')!r}"
+            )
+        settings = (candidate.get("parameters") or {}).get("settings") or {}
+        for key, expected in sorted((options.get("requested_spatial_settings") or {}).items()):
+            if settings.get(key) != expected:
+                reasons.append(
+                    f"spatial setting {key}={settings.get(key)!r} differs from requested {expected!r}"
+                )
+    elif kind == "spatial-planning":
+        spatial = selected.get("spatial")
+        if spatial is None:
+            reasons.append("spatial-planning requires a selected spatial run")
+        elif candidate.get("upstream_spatial_fingerprint") != spatial.get("fingerprint"):
+            reasons.append(
+                "spatial-planning upstream spatial fingerprint "
+                f"{candidate.get('upstream_spatial_fingerprint')!r} differs from selected "
+                f"spatial {spatial.get('fingerprint')!r}"
+            )
+        requested_as_of = options.get("planning_as_of")
+        if requested_as_of is not None and str(candidate.get("as_of") or "") != str(requested_as_of):
+            reasons.append(
+                f"spatial-planning as_of {candidate.get('as_of')!r} differs from requested "
+                f"planning as-of {requested_as_of!r}"
+            )
+        if not _planning_local_inputs_match(candidate, options):
+            reasons.append(
+                "spatial-planning local plan/regulation/constraint adapter identities differ "
+                "from requested adapter inputs"
+            )
+    elif kind == "spatial-capacity":
+        spatial = selected.get("spatial")
+        planning = selected.get("spatial-planning")
+        if spatial is None or planning is None:
+            reasons.append(
+                "spatial-capacity requires selected spatial and spatial-planning runs"
+            )
+        else:
+            recorded = _recorded_dependency_fingerprints(candidate)
+            if recorded.get("spatial") != spatial.get("fingerprint"):
+                reasons.append(
+                    "spatial-capacity recorded spatial dependency fingerprint "
+                    f"{recorded.get('spatial')!r} differs from selected {spatial.get('fingerprint')!r}"
+                )
+            if recorded.get("spatial-planning") != planning.get("fingerprint"):
+                reasons.append(
+                    "spatial-capacity recorded spatial-planning dependency fingerprint "
+                    f"{recorded.get('spatial-planning')!r} differs from selected "
+                    f"{planning.get('fingerprint')!r}"
+                )
+            recorded_inventories = _recorded_dependency_analytical_inventories(candidate)
+            for dependency_name, selected_dependency in (
+                ("spatial", spatial),
+                ("spatial-planning", planning),
+            ):
+                recorded_inventory = recorded_inventories.get(dependency_name)
+                if recorded_inventory and not _recorded_inventory_matches(
+                    recorded_inventory, selected_dependency
+                ):
+                    reasons.append(
+                        f"spatial-capacity recorded {dependency_name} analytical file "
+                        "inventory differs from selected analytical files"
+                    )
+            metadata = candidate.get("upstream_dependency_metadata") or {}
+            planning_meta = metadata.get("spatial-planning") or {}
+            if planning_meta.get("as_of") is not None and str(planning_meta.get("as_of")) != str(
+                planning.get("as_of") or ""
+            ):
+                reasons.append(
+                    f"spatial-capacity recorded planning effective date {planning_meta.get('as_of')!r} "
+                    f"differs from selected spatial-planning as_of {planning.get('as_of')!r}"
+                )
+            if planning_meta.get("upstream_spatial_fingerprint") not in (None, "") and (
+                planning_meta.get("upstream_spatial_fingerprint") != spatial.get("fingerprint")
+            ):
+                reasons.append(
+                    "spatial-capacity recorded planning upstream spatial fingerprint differs "
+                    "from selected spatial run"
+                )
+            if str(candidate.get("planning_as_of") or "") != str(planning.get("as_of") or ""):
+                reasons.append(
+                    f"spatial-capacity planning_as_of {candidate.get('planning_as_of')!r} differs "
+                    f"from selected spatial-planning as_of {planning.get('as_of')!r}"
+                )
+            requested_as_of = options.get("planning_as_of")
+            if requested_as_of is not None and str(candidate.get("planning_as_of") or "") != str(
+                requested_as_of
+            ):
+                reasons.append(
+                    f"spatial-capacity planning_as_of {candidate.get('planning_as_of')!r} differs "
+                    f"from requested planning as-of {requested_as_of!r}"
+                )
+            if not _capacity_assumptions_match(candidate, options):
+                reasons.append(
+                    "spatial-capacity scenario version or assumptions differ from requested capacity assumptions"
+                )
+            housing_demand = selected.get("housing-demand")
+            recorded_demand = recorded.get("housing-demand")
+            # Demand comparisons are optional and never a reason to reject otherwise
+            # valid static planning capacity. Mismatched optional demand identity or
+            # horizon is withheld by scope/linkage/evidence/consistency consumers.
+            if housing_demand is not None and recorded_demand:
+                if recorded_demand != housing_demand.get("fingerprint"):
+                    pass
+                demand_meta = metadata.get("housing-demand") or {}
+                demand_scope = demand_meta.get("domain_scope") or {}
+                _ = demand_scope
+            elif housing_demand is not None and not recorded_demand:
+                pass
+            elif housing_demand is None and recorded_demand:
+                pass
     return reasons
 
 
@@ -2085,6 +2986,134 @@ def _execute_domain(kind, query, district, options, selected, runs_root):
             to=requested_to,
             offline=False,
         )
+    elif kind == "spatial":
+        from municipal_framework import spatial
+
+        spatial_cache = Path(options["spatial_cache"])
+        requested_snapshot = options.get("snapshot")
+        grid_options = {
+            key: options.get(key)
+            for key in (
+                "grid_size_m",
+                "grid_min_buildings",
+                "grid_min_dwelling_coverage",
+                "grid_family_threshold",
+                "core_density_threshold",
+                "dominant_settlement_share",
+            )
+            if options.get(key) is not None
+        }
+        suffix_basis = json.dumps(
+            {"snapshot": requested_snapshot, "settings": grid_options},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        suffix = hashlib.sha256(suffix_basis.encode("utf-8")).hexdigest()[:12]
+        out = _auto_run_directory(runs_root, kind, suffix)
+        invocation = {
+            "snapshot": requested_snapshot,
+            "settings": grid_options,
+            "cache": _execution_path(spatial_cache),
+        }
+        spatial.run(
+            query,
+            district=district,
+            snapshot=requested_snapshot,
+            out=out,
+            cache=spatial_cache,
+            offline=False,
+            refresh=refresh,
+            **grid_options,
+        )
+    elif kind == "spatial-planning":
+        from municipal_framework import spatial_planning
+
+        spatial = selected.get("spatial")
+        if spatial is None:
+            raise ValueError("spatial-planning execution requires a selected spatial run")
+        spatial_cache = Path(options["spatial_cache"])
+        planning_as_of = options.get("planning_as_of") or date.today().isoformat()
+        plan_data = options.get("plan_data")
+        regulations = options.get("regulations")
+        constraint_data = options.get("constraint_data") or []
+        if isinstance(constraint_data, (str, Path)):
+            constraint_data = [constraint_data]
+        adapter_digest = _inventory_digest(
+            {
+                "plan_data": options.get("requested_local_inputs"),
+                "as_of": planning_as_of,
+                "upstream_spatial": spatial.get("fingerprint"),
+            }
+        )[:12]
+        suffix = f"asof-{planning_as_of}-adapters-{adapter_digest}"
+        out = _auto_run_directory(runs_root, kind, suffix)
+        invocation = {
+            "as_of": planning_as_of,
+            "spatial_run": _execution_path(spatial["path"]),
+            "plan_data": _execution_path(plan_data) if plan_data is not None else None,
+            "regulations": _execution_path(regulations) if regulations is not None else None,
+            "constraint_data": [
+                _execution_path(path) for path in constraint_data
+            ],
+            "cache": _execution_path(spatial_cache),
+        }
+        spatial_planning.run(
+            query,
+            district=district,
+            as_of=planning_as_of,
+            spatial_run=spatial["path"],
+            runs_root=Path(runs_root),
+            out=out,
+            cache=spatial_cache,
+            plan_data=Path(plan_data) if plan_data is not None else None,
+            regulations=Path(regulations) if regulations is not None else None,
+            constraint_data=[Path(path) for path in constraint_data] or None,
+            offline=False,
+            refresh=refresh,
+        )
+    elif kind == "spatial-capacity":
+        from municipal_framework import spatial_capacity_workflow
+
+        spatial = selected.get("spatial")
+        planning = selected.get("spatial-planning")
+        if spatial is None or planning is None:
+            raise ValueError(
+                "spatial-capacity execution requires selected spatial and spatial-planning runs"
+            )
+        assumptions_path = options.get("capacity_assumptions_path")
+        housing_demand = selected.get("housing-demand")
+        suffix_basis = {
+            "planning": planning.get("fingerprint"),
+            "spatial": spatial.get("fingerprint"),
+            "assumptions": options.get("capacity_assumptions_identity"),
+            "housing_demand": housing_demand.get("fingerprint") if housing_demand else None,
+        }
+        suffix = hashlib.sha256(
+            json.dumps(suffix_basis, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()[:12]
+        out = _auto_run_directory(runs_root, kind, suffix)
+        invocation = {
+            "spatial_run": _execution_path(spatial["path"]),
+            "planning_run": _execution_path(planning["path"]),
+            "housing_demand_run": _execution_path(housing_demand["path"])
+            if housing_demand is not None
+            else None,
+            "assumptions": _execution_path(assumptions_path)
+            if assumptions_path is not None
+            else None,
+        }
+        spatial_capacity_workflow.run(
+            query,
+            district=district,
+            runs_root=Path(runs_root),
+            out=out,
+            spatial_run=spatial["path"],
+            planning_run=planning["path"],
+            housing_demand_run=housing_demand["path"] if housing_demand is not None else None,
+            assumptions=Path(assumptions_path) if assumptions_path is not None else None,
+            discover_housing_demand=False,
+            offline=False,
+        )
     else:
         from municipal_framework import housing_demand
 
@@ -2195,6 +3224,7 @@ def _resolve_domains(
             1 if peers.get("satisfied", True) else 0,
             -len(coverage.get("omitted_requested_years") or []),
             -len(coverage.get("unsupported_requested_years") or []),
+            -len(coverage.get("issues") or []),
         )
         return priority, scope
 
@@ -2307,6 +3337,12 @@ def _resolve_domains(
                     return _rank_rud(item_candidate)
                 if item_kind == "housing":
                     return _rank_housing(item_candidate)
+                if item_kind == "spatial":
+                    return _rank_spatial(item_candidate)
+                if item_kind == "spatial-planning":
+                    return _rank_spatial_planning(item_candidate)
+                if item_kind == "spatial-capacity":
+                    return _rank_spatial_capacity(item_candidate)
                 return _rank_composite(item_candidate)
 
             best = max(scored, key=lambda entry: (entry[0], domain_rank(entry)))
@@ -2748,6 +3784,50 @@ def _load_housing_demand_data(candidate):
     }
 
 
+def _load_spatial_data(candidate):
+    result_dir = candidate["result_dir"]
+    territorial_rows = _read_csv_optional(result_dir / "territorial_structure.csv")
+    return {
+        "territorial_structure": territorial_rows[0] if territorial_rows else {},
+        "land_categories": _read_csv_optional(result_dir / "land_categories.csv"),
+        "residential_density": _read_csv_optional(result_dir / "residential_density.csv"),
+        "registered_building_statistics": _read_csv_optional(
+            result_dir / "registered_building_statistics.csv"
+        ),
+        "parcel_statistics": _read_csv_optional(result_dir / "parcel_statistics.csv"),
+        "source_dates": candidate.get("spatial_reference_dates") or {},
+        "resolved_source_dates": candidate.get("resolved_source_dates") or {},
+    }
+
+
+def _load_spatial_planning_data(candidate):
+    result_dir = candidate["result_dir"]
+    summary_rows = _read_csv_optional(result_dir / "planning_summary.csv")
+    return {
+        "summary": summary_rows[0] if summary_rows else {},
+        "inventory": _read_csv_optional(result_dir / "development_area_inventory.csv"),
+        "plan_documents": _read_csv_optional(result_dir / "plan_documents.csv"),
+        "constraint_coverage": _read_csv_optional(result_dir / "constraint_coverage.csv"),
+        "plan_regulations_count": len(_read_csv_optional(result_dir / "plan_regulations.csv")),
+    }
+
+
+def _load_spatial_capacity_data(candidate):
+    result_dir = candidate["result_dir"]
+    summary_rows = _read_csv_optional(result_dir / "capacity_summary.csv")
+    comparison_rows = _read_csv_optional(result_dir / "capacity_demand_comparison.csv")
+    return {
+        "summary_rows": summary_rows,
+        "summary_by_scenario": {
+            row.get("capacity_scenario_id"): row for row in summary_rows
+        },
+        "comparison_rows": comparison_rows,
+        "opportunity_coverage": _read_csv_optional(result_dir / "opportunity_coverage.csv"),
+        "assumptions": _read_csv_optional(result_dir / "capacity_assumptions.csv"),
+        "inventory": _read_csv_optional(result_dir / "residential_area_inventory.csv"),
+    }
+
+
 def _load_domain_data(selected, code):
     loaded = {}
     if "demography" in selected:
@@ -2762,14 +3842,22 @@ def _load_domain_data(selected, code):
         loaded["fiscal"] = _load_fiscal_data(selected["fiscal"])
     if "housing-demand" in selected:
         loaded["housing-demand"] = _load_housing_demand_data(selected["housing-demand"])
+    if "spatial" in selected:
+        loaded["spatial"] = _load_spatial_data(selected["spatial"])
+    if "spatial-planning" in selected:
+        loaded["spatial-planning"] = _load_spatial_planning_data(selected["spatial-planning"])
+    if "spatial-capacity" in selected:
+        loaded["spatial-capacity"] = _load_spatial_capacity_data(selected["spatial-capacity"])
     return loaded
 
 
 def _build_consistency(
-    selected, data, requested_to, closure, requested, failures
+    selected, data, requested_to, closure, requested, failures, options=None, policy=None
 ):
     checks = []
     present = set(selected)
+    consistency_policy = policy if policy is not None else _build_evidence_policy([])
+    effective_horizon = _effective_horizon(selected, requested_to)
 
     # 1. Municipality identity and territorial validity.
     municipalities = {
@@ -3712,19 +4800,23 @@ def _build_consistency(
     # 17. Dependency identity compatibility (exact fingerprints vs reconciled housing dependency).
     dependency_mismatches = []
     dependency_detail = {}
-    for kind in ("fiscal", "housing-demand"):
+    for kind in ("fiscal", "housing-demand", "spatial-planning", "spatial-capacity"):
         if kind not in selected:
             continue
         recorded = _recorded_dependency_fingerprints(selected[kind])
+        dependency_kinds = list(dependencies.DOMAIN_CONTRACTS[kind]["dependencies"])
+        for optional in dependencies.DOMAIN_CONTRACTS[kind].get("optional_dependencies", ()):
+            if optional in selected and recorded.get(optional):
+                dependency_kinds.append(optional)
         dependency_detail[kind] = {
             "recorded": recorded,
             "selected": {
                 dependency: selected[dependency]["fingerprint"]
-                for dependency in dependencies.DOMAIN_CONTRACTS[kind]["dependencies"]
+                for dependency in dependency_kinds
                 if dependency in selected
             },
         }
-        for dependency in dependencies.DOMAIN_CONTRACTS[kind]["dependencies"]:
+        for dependency in dependency_kinds:
             if dependency not in selected:
                 continue
             expected = selected[dependency]["fingerprint"]
@@ -3802,6 +4894,813 @@ def _build_consistency(
         )
     )
 
+    spatial_present = [kind for kind in SPATIAL_DOMAINS if kind in selected]
+    if spatial_present:
+        spatial_candidate = selected.get("spatial")
+        planning_candidate = selected.get("spatial-planning")
+        capacity_candidate = selected.get("spatial-capacity")
+        # 19. Spatial dependency identity, effective date and adapter consistency.
+        spatial_dep_mismatches = []
+        spatial_dep_detail = {}
+        if planning_candidate and spatial_candidate:
+            upstream_fp = planning_candidate.get("upstream_spatial_fingerprint")
+            spatial_dep_detail["planning_upstream_spatial_fingerprint"] = upstream_fp
+            spatial_dep_detail["selected_spatial_fingerprint"] = spatial_candidate.get("fingerprint")
+            if upstream_fp != spatial_candidate.get("fingerprint"):
+                spatial_dep_mismatches.append(
+                    {
+                        "domain": "spatial-planning",
+                        "dependency": "spatial",
+                        "recorded": upstream_fp,
+                        "selected": spatial_candidate.get("fingerprint"),
+                    }
+                )
+        if capacity_candidate:
+            recorded = _recorded_dependency_fingerprints(capacity_candidate)
+            spatial_dep_detail["capacity_recorded_dependencies"] = recorded
+            expected_dependencies = {}
+            if spatial_candidate:
+                expected_dependencies["spatial"] = spatial_candidate.get("fingerprint")
+            if planning_candidate:
+                expected_dependencies["spatial-planning"] = planning_candidate.get("fingerprint")
+            housing_demand = selected.get("housing-demand")
+            if housing_demand is not None and recorded.get("housing-demand"):
+                expected_dependencies["housing-demand"] = housing_demand.get("fingerprint")
+            spatial_dep_detail["capacity_selected_dependencies"] = expected_dependencies
+            capacity_optional_demand_issues = []
+            for dependency, expected in expected_dependencies.items():
+                if recorded.get(dependency) != expected:
+                    if dependency == "housing-demand":
+                        capacity_optional_demand_issues.append(
+                            {
+                                "domain": "spatial-capacity",
+                                "dependency": dependency,
+                                "recorded": recorded.get(dependency),
+                                "selected": expected,
+                                "affected_scope": "capacity_demand_comparison_only_static_capacity_preserved",
+                            }
+                        )
+                    else:
+                        spatial_dep_mismatches.append(
+                            {
+                                "domain": "spatial-capacity",
+                                "dependency": dependency,
+                                "recorded": recorded.get(dependency),
+                                "selected": expected,
+                            }
+                        )
+            if capacity_optional_demand_issues:
+                spatial_dep_detail["capacity_optional_housing_demand_identity_mismatches"] = (
+                    capacity_optional_demand_issues
+                )
+            recorded_inventories = _recorded_dependency_analytical_inventories(
+                capacity_candidate
+            )
+            for dependency_name, selected_dependency in (
+                ("spatial", spatial_candidate),
+                ("spatial-planning", planning_candidate),
+            ):
+                if selected_dependency is None:
+                    continue
+                inventory = recorded_inventories.get(dependency_name)
+                if inventory and not _recorded_inventory_matches(
+                    inventory, selected_dependency
+                ):
+                    spatial_dep_mismatches.append(
+                        {
+                            "domain": "spatial-capacity",
+                            "field": f"{dependency_name}_analytical_file_inventory",
+                            "recorded": "differs_from_selected_analytical_files",
+                            "selected": selected_dependency.get("fingerprint"),
+                        }
+                    )
+            if housing_demand is not None:
+                hd_inventory = recorded_inventories.get("housing-demand")
+                if hd_inventory and not _recorded_inventory_matches(
+                    hd_inventory, housing_demand
+                ):
+                    spatial_dep_limited_reasons = spatial_dep_detail.setdefault(
+                        "capacity_demand_comparison_withheld_reasons", []
+                    )
+                    spatial_dep_limited_reasons.append(
+                        "housing_demand_analytical_inventory_mismatch"
+                    )
+            metadata = capacity_candidate.get("upstream_dependency_metadata") or {}
+            planning_metadata = metadata.get("spatial-planning") or {}
+            if planning_candidate and planning_metadata.get("as_of") is not None:
+                if str(planning_metadata.get("as_of")) != str(planning_candidate.get("as_of") or ""):
+                    spatial_dep_mismatches.append(
+                        {
+                            "domain": "spatial-capacity",
+                            "field": "planning_effective_date",
+                            "recorded": planning_metadata.get("as_of"),
+                            "selected": planning_candidate.get("as_of"),
+                        }
+                    )
+            if planning_candidate and str(capacity_candidate.get("planning_as_of") or "") != str(
+                planning_candidate.get("as_of") or ""
+            ):
+                spatial_dep_mismatches.append(
+                    {
+                        "domain": "spatial-capacity",
+                        "field": "planning_as_of",
+                        "recorded": capacity_candidate.get("planning_as_of"),
+                        "selected": planning_candidate.get("as_of"),
+                    }
+                )
+            demand_metadata = metadata.get("housing-demand") or {}
+            demand_scope = demand_metadata.get("domain_scope") or {}
+            if housing_demand is not None and demand_scope:
+                for field in ("opening_year", "horizon_year"):
+                    if demand_scope.get(field) is not None and _int(demand_scope.get(field)) != _int(
+                        housing_demand.get(field)
+                    ):
+                        capacity_optional_demand_issues = spatial_dep_detail.setdefault(
+                            "capacity_optional_housing_demand_scope_mismatches", []
+                        )
+                        capacity_optional_demand_issues.append(
+                            {
+                                "domain": "spatial-capacity",
+                                "field": f"housing_demand_{field}",
+                                "recorded": demand_scope.get(field),
+                                "selected": housing_demand.get(field),
+                                "affected_scope": "capacity_demand_comparison_only_static_capacity_preserved",
+                            }
+                        )
+            if housing_demand is not None and not recorded.get("housing-demand"):
+                spatial_dep_detail["capacity_demand_comparison_not_linked"] = True
+            if housing_demand is None and recorded.get("housing-demand"):
+                spatial_dep_detail["recorded_housing_demand_not_selected"] = recorded.get(
+                    "housing-demand"
+                )
+        spatial_dep_limited = bool(
+            spatial_dep_detail.get("capacity_demand_comparison_not_linked")
+            or spatial_dep_detail.get("recorded_housing_demand_not_selected")
+            or spatial_dep_detail.get("capacity_optional_housing_demand_identity_mismatches")
+            or spatial_dep_detail.get("capacity_optional_housing_demand_scope_mismatches")
+            or spatial_dep_detail.get("capacity_demand_comparison_withheld_reasons")
+        )
+        checks.append(
+            _check(
+                "spatial_dependency_identity_compatibility",
+                [kind for kind in ("spatial-planning", "spatial-capacity", "housing-demand") if kind in present],
+                "spatial-planning/capacity upstream spatial and planning analytical fingerprints, planning effective date and optional housing-demand dependency identity",
+                "mismatch"
+                if spatial_dep_mismatches
+                else "limited"
+                if spatial_dep_limited
+                else "consistent",
+                is_contradiction=bool(spatial_dep_mismatches),
+                mismatch_count=len(spatial_dep_mismatches),
+                policy="spatial-planning requires the selected spatial analytical fingerprint; spatial-capacity requires selected spatial/spatial-planning identities and, when linked, the selected housing-demand identity and horizon",
+                detail={**spatial_dep_detail, "mismatches": spatial_dep_mismatches},
+            )
+        )
+
+        # 20. Snapshot, source dates, plan effective date and adapter identity.
+        spatial_dates = data.get("spatial", {}).get("source_dates", {})
+        planning_data = data.get("spatial-planning", {})
+        planning_summary = planning_data.get("summary", {})
+        planning_inventory = planning_data.get("inventory", [])
+        effective_dates = sorted(
+            {
+                str(row.get("effective_date"))
+                for row in planning_inventory
+                if row.get("plan_status") == "effective"
+                and row.get("applicable_as_of") in {"True", "true", "1"}
+                and row.get("effective_date")
+            }
+        )
+        date_mismatches = []
+        options = options or {}
+        requested_snapshot = options.get("snapshot")
+        requested_planning_as_of = options.get("planning_as_of")
+        requested_local_inputs = options.get("requested_local_inputs") or []
+        if requested_snapshot is not None and spatial_candidate is not None:
+            if str(requested_snapshot) != str(spatial_candidate.get("snapshot") or ""):
+                date_mismatches.append(
+                    {
+                        "field": "spatial_snapshot",
+                        "requested": requested_snapshot,
+                        "actual": spatial_candidate.get("snapshot"),
+                    }
+                )
+        if requested_planning_as_of is not None and planning_candidate is not None:
+            if str(requested_planning_as_of) != str(planning_candidate.get("as_of") or ""):
+                date_mismatches.append(
+                    {
+                        "field": "planning_as_of",
+                        "requested": requested_planning_as_of,
+                        "actual": planning_candidate.get("as_of"),
+                    }
+                )
+        if requested_local_inputs and planning_candidate is not None:
+            actual_inputs = planning_candidate.get("local_inputs") or []
+            if any(
+                not isinstance(item, dict) or not item.get("sha256")
+                for item in requested_local_inputs
+            ) or not _local_inputs_exact_match(requested_local_inputs, actual_inputs):
+                date_mismatches.append(
+                    {
+                        "field": "planning_adapter_identity",
+                        "mismatches": _local_input_mismatch_detail(
+                            requested_local_inputs, actual_inputs
+                        )
+                        or [
+                            {
+                                "role": "explicit",
+                                "requested": requested_local_inputs,
+                                "actual": actual_inputs,
+                            }
+                        ],
+                        "actual_local_inputs": actual_inputs,
+                    }
+                )
+        if planning_candidate and spatial_candidate:
+            if planning_candidate.get("upstream_spatial_fingerprint") != spatial_candidate.get("fingerprint"):
+                date_mismatches.append(
+                    {
+                        "field": "planning_upstream_spatial_fingerprint",
+                        "actual": planning_candidate.get("upstream_spatial_fingerprint"),
+                        "selected": spatial_candidate.get("fingerprint"),
+                    }
+                )
+        if planning_candidate and effective_dates:
+            planning_as_of_value = str(planning_candidate.get("as_of") or "")
+            if planning_as_of_value and effective_dates[-1] > planning_as_of_value:
+                date_mismatches.append(
+                    {
+                        "field": "effective_plan_date_after_planning_as_of",
+                        "effective_date_max": effective_dates[-1],
+                        "planning_as_of": planning_as_of_value,
+                    }
+                )
+        if capacity_candidate and planning_candidate:
+            if str(capacity_candidate.get("planning_as_of") or "") != str(planning_candidate.get("as_of") or ""):
+                date_mismatches.append(
+                    {
+                        "field": "capacity_planning_as_of",
+                        "actual": capacity_candidate.get("planning_as_of"),
+                        "selected": planning_candidate.get("as_of"),
+                    }
+                )
+            if effective_dates and str(capacity_candidate.get("planning_as_of") or "") and effective_dates[-1] > str(
+                capacity_candidate.get("planning_as_of") or ""
+            ):
+                date_mismatches.append(
+                    {
+                        "field": "effective_plan_date_after_capacity_planning_as_of",
+                        "effective_date_max": effective_dates[-1],
+                        "capacity_planning_as_of": capacity_candidate.get("planning_as_of"),
+                    }
+                )
+        spatial_dates_limited = False
+        if spatial_candidate is not None:
+            territory = data.get("spatial", {}).get("territorial_structure", {})
+            temporal = str(territory.get("temporal_compatibility") or "")
+            if "mixed" in temporal or "unknown" in temporal:
+                spatial_dates_limited = True
+            if spatial_candidate.get("validation_status") != "complete":
+                spatial_dates_limited = True
+        if planning_candidate is not None and planning_candidate.get("validation_status") != "complete":
+            spatial_dates_limited = True
+        if capacity_candidate is not None and capacity_candidate.get("validation_status") != "complete":
+            spatial_dates_limited = True
+        checks.append(
+            _check(
+                "spatial_source_dates_plan_effective_date_and_adapter_identity",
+                [kind for kind in SPATIAL_DOMAINS if kind in present],
+                "spatial snapshot and actual source dates, planning as-of/effective plan date, local plan/regulation/constraint adapter hashes and capacity planning cutoff",
+                "mismatch"
+                if date_mismatches
+                else "limited"
+                if spatial_dates_limited
+                else "consistent",
+                is_contradiction=bool(date_mismatches),
+                mismatch_count=len(date_mismatches),
+                reference_dates=(
+                    f"spatial snapshot={spatial_candidate.get('snapshot') if spatial_candidate else None}; "
+                    f"planning as_of={planning_candidate.get('as_of') if planning_candidate else None}; "
+                    f"effective plan date max={effective_dates[-1] if effective_dates else None}"
+                ),
+                policy="spatial snapshots, actual source dates, effective planning dates and local adapter identities are preserved exactly; mixed source vintages remain explicitly limited and never silently harmonized",
+                detail={
+                    "requested_snapshot": requested_snapshot,
+                    "spatial_requested_snapshot": spatial_candidate.get("snapshot") if spatial_candidate else None,
+                    "spatial_reference_dates": spatial_dates,
+                    "spatial_source_date_min": min(spatial_dates.values()) if spatial_dates else None,
+                    "spatial_source_date_max": max(spatial_dates.values()) if spatial_dates else None,
+                    "spatial_temporal_compatibility": data.get("spatial", {}).get("territorial_structure", {}).get("temporal_compatibility"),
+                    "planning_as_of": planning_candidate.get("as_of") if planning_candidate else None,
+                    "requested_planning_as_of": requested_planning_as_of,
+                    "planning_effective_date_max": effective_dates[-1] if effective_dates else None,
+                    "planning_summary_effective_plan_area_count": planning_summary.get("effective_plan_area_count"),
+                    "planning_local_inputs": planning_candidate.get("local_inputs") if planning_candidate else [],
+                    "requested_planning_local_inputs": requested_local_inputs,
+                    "capacity_planning_as_of": capacity_candidate.get("planning_as_of") if capacity_candidate else None,
+                    "capacity_scenario_version": capacity_candidate.get("scenario_version") if capacity_candidate else None,
+                    "capacity_assumptions_local_inputs": capacity_candidate.get("local_inputs") if capacity_candidate else [],
+                    "capacity_reference_cutoff_date": (
+                        next(
+                            (
+                                row.get("capacity_reference_cutoff_date")
+                                for row in data.get("spatial-capacity", {}).get("comparison_rows", [])
+                                if row.get("capacity_reference_cutoff_date")
+                            ),
+                            None,
+                        )
+                    ),
+                    "mismatches": date_mismatches,
+                },
+            )
+        )
+
+        # 21. Capacity stock-flow, exact values and bounds preservation.
+        if capacity_candidate is not None:
+            capacity_data = data.get("spatial-capacity", {})
+            summary_rows = capacity_data.get("summary_rows", [])
+            coverage_rows = capacity_data.get("opportunity_coverage", [])
+            arithmetic_violations = []
+            bounded_scenarios = []
+            unavailable_geometry = False
+            scenario_detail = {}
+            bound_pairs = (
+                ("additional_capacity_lower_bound", "additional_capacity_upper_bound", "potential_additional_dwellings"),
+                ("replacement_capacity_lower_bound", "replacement_capacity_upper_bound", "replacement_or_redevelopment_capacity_dwellings"),
+                ("signed_net_stock_change_lower_bound", "signed_net_stock_change_upper_bound", "signed_net_stock_change_dwellings"),
+                ("unreplaced_stock_loss_lower_bound", "unreplaced_stock_loss_upper_bound", "unreplaced_stock_loss_dwellings"),
+                ("resident_capacity_lower_bound", "resident_capacity_upper_bound", "potential_resident_capacity"),
+                ("existing_stock_affected_lower_bound", "existing_stock_affected_upper_bound", "existing_stock_affected_dwellings"),
+                ("removed_stock_lower_bound", "removed_stock_upper_bound", "removed_stock_dwellings"),
+            )
+            for row in summary_rows:
+                scenario = str(row.get("capacity_scenario_id") or "")
+                row_usable = _capacity_row_status_usable(row)
+                status_gate = _capacity_summary_gate(
+                    consistency_policy, row, "capacity_status", scenario=scenario
+                )
+                status = str(status_gate.get("value") or "")
+                scenario_entry = {
+                    "capacity_status": status_gate.get("value"),
+                    "row_status": row.get("status"),
+                    "row_usable": row_usable,
+                }
+                if row_usable and status.startswith("unavailable_no_effective_plan_geometry"):
+                    unavailable_geometry = True
+                gross_gate = _capacity_summary_gate(
+                    consistency_policy, row, "gross_new_stock_capacity_dwellings", scenario=scenario
+                )
+                conditional_gate = _capacity_summary_gate(
+                    consistency_policy, row, "conditional_gross_capacity_dwellings", scenario=scenario
+                )
+                gross_new = gross_gate.get("value")
+                conditional_gross = conditional_gate.get("value")
+                if (
+                    row_usable
+                    and gross_new is not None
+                    and conditional_gross is not None
+                    and not _close(gross_new, conditional_gross)
+                ):
+                    arithmetic_violations.append(
+                        f"{scenario}: gross new stock differs from conditional gross capacity"
+                    )
+                scenario_entry["gross_new_stock_capacity_dwellings"] = gross_new
+                scenario_entry["conditional_gross_capacity_dwellings"] = conditional_gross
+                for lower_field, upper_field, exact_field in bound_pairs:
+                    lower = _capacity_summary_gate(
+                        consistency_policy, row, lower_field, scenario=scenario
+                    ).get("value")
+                    upper = _capacity_summary_gate(
+                        consistency_policy, row, upper_field, scenario=scenario
+                    ).get("value")
+                    exact = _capacity_summary_gate(
+                        consistency_policy, row, exact_field, scenario=scenario
+                    ).get("value")
+                    scenario_entry[exact_field] = exact
+                    scenario_entry[lower_field] = lower
+                    scenario_entry[upper_field] = upper
+                    if row_usable and lower is not None and upper is not None and lower > upper + 1e-6:
+                        arithmetic_violations.append(
+                            f"{scenario}: {lower_field} exceeds {upper_field}"
+                        )
+                    if row_usable and exact is not None:
+                        if lower is None or upper is None or not _close(lower, exact) or not _close(upper, exact):
+                            arithmetic_violations.append(
+                                f"{scenario}: exact {exact_field} differs from published bounds"
+                            )
+                    elif row_usable and (lower is not None or upper is not None):
+                        bounded_scenarios.append(scenario)
+                        scenario_entry["exact_value_withheld_bounded"] = True
+                complete_gate = _capacity_summary_gate(
+                    consistency_policy, row, "existing_dwelling_data_complete", scenario=scenario
+                )
+                if complete_gate.get("value") is False:
+                    bounded_scenarios.append(scenario)
+                    scenario_entry["existing_dwelling_data_complete"] = False
+                    scenario_entry["existing_dwelling_count_lower_bound"] = _capacity_summary_gate(
+                        consistency_policy,
+                        row,
+                        "existing_dwelling_count_lower_bound",
+                        scenario=scenario,
+                    ).get("value")
+                    scenario_entry["existing_dwelling_count_upper_bound"] = _capacity_summary_gate(
+                        consistency_policy,
+                        row,
+                        "existing_dwelling_count_upper_bound",
+                        scenario=scenario,
+                    ).get("value")
+                elif complete_gate.get("value") is True:
+                    scenario_entry["existing_dwelling_data_complete"] = True
+                scenario_entry["stock_flow_accounting_status"] = _capacity_summary_gate(
+                    consistency_policy, row, "stock_flow_accounting_status", scenario=scenario
+                ).get("value")
+                scenario_entry["non_modelled_opportunity_count"] = _capacity_summary_gate(
+                    consistency_policy, row, "non_modelled_opportunity_count", scenario=scenario
+                ).get("value")
+                scenario_entry["area_specific_rule_not_supplied_area_count"] = _capacity_summary_gate(
+                    consistency_policy,
+                    row,
+                    "area_specific_rule_not_supplied_area_count",
+                    scenario=scenario,
+                ).get("value")
+                scenario_detail[scenario] = scenario_entry
+            non_modelled_types = {
+                "mixed_use_unknown_stage",
+                "territorial_reserve",
+                "unknown_residential_eligibility",
+                "conditional_restriction_not_modelled",
+                "other_residential_designation",
+            }
+            coverage_non_modelled_count = None
+            if not consistency_policy.get("terminal"):
+                coverage_non_modelled_count = sum(
+                    _int(row.get("count")) or 0
+                    for row in coverage_rows
+                    if row.get("opportunity_type") in non_modelled_types
+                )
+            capacity_summary_central, _central_error = _capacity_central_row(capacity_data)
+            summary_non_modelled = None
+            if capacity_summary_central is not None:
+                summary_non_modelled = _capacity_summary_gate(
+                    consistency_policy,
+                    capacity_summary_central,
+                    "non_modelled_opportunity_count",
+                    scenario="central",
+                ).get("value")
+            if (
+                coverage_rows
+                and summary_non_modelled is not None
+                and coverage_non_modelled_count is not None
+                and coverage_non_modelled_count != summary_non_modelled
+            ):
+                arithmetic_violations.append(
+                    "opportunity_coverage non-modelled count differs from capacity summary"
+                )
+            checks.append(
+                _check(
+                    "spatial_capacity_stock_flow_and_bounds",
+                    ["spatial-capacity"],
+                    "conditional capacity stock-flow identities, exact values, justified bounds, partial existing-stock status and non-modelled opportunity disclosure",
+                    "mismatch"
+                    if arithmetic_violations
+                    else "limited"
+                    if bounded_scenarios or unavailable_geometry or capacity_candidate.get("validation_status") != "complete"
+                    else "consistent",
+                    is_contradiction=bool(arithmetic_violations),
+                    mismatch_count=len(arithmetic_violations),
+                    policy="gross new-build capacity, exact additional/replacement/signed net values, conditional bounds, unavailable geometry and non-modelled opportunities remain distinct; bounded values are never promoted to exact and unavailable values are never zero",
+                    detail={
+                        "scenarios": scenario_detail,
+                        "bounded_scenarios": sorted(set(bounded_scenarios)),
+                        "unavailable_effective_plan_geometry": unavailable_geometry,
+                        "coverage_non_modelled_count": coverage_non_modelled_count,
+                        "summary_non_modelled_count": summary_non_modelled,
+                        "arithmetic_violations": arithmetic_violations,
+                        "distinctions": [
+                            "gross_construction_versus_additional_replacement_and_signed_net_stock_change",
+                            "exact_values_versus_conditional_bounds",
+                            "theoretical_capacity_versus_conditional_delivery",
+                            "housing_requirements_versus_market_demand",
+                            "resident_capacity_not_fiscal_revenue_basis_or_demographic_forecast",
+                        ],
+                    },
+                )
+            )
+
+        # 22. Plan geometry availability and overall planning/capacity coverage.
+        if planning_candidate is not None or capacity_candidate is not None:
+            planning_summary = data.get("spatial-planning", {}).get("summary", {})
+            planning_row_usable = _capacity_row_status_usable(planning_summary)
+            capacity_data = data.get("spatial-capacity", {})
+            capacity_central, _capacity_central_error = _capacity_central_row(capacity_data)
+            capacity_row_usable = bool(
+                capacity_central is not None
+                and _capacity_row_status_usable(capacity_central)
+            )
+
+            def planning_metric_value(field, original_id=None, dataset="planning_summary.csv", row_key="municipality"):
+                if planning_candidate is None:
+                    return None
+                raw = planning_summary.get(field)
+                value = _float(raw) if field.endswith("_m2") else _int(raw)
+                gate = _gate_value(
+                    consistency_policy,
+                    "spatial-planning",
+                    value,
+                    original_id=original_id,
+                    raw_status=str(planning_summary.get("status") or "").strip() or "unavailable",
+                    default_consumption="limited",
+                    default_status=str(planning_summary.get("status") or "").strip() or "unavailable",
+                    dataset=dataset,
+                    field=field,
+                    row_key=row_key,
+                )
+                return gate.get("value")
+
+            def capacity_metric_value(field):
+                if capacity_central is None:
+                    return None
+                return _capacity_summary_gate(
+                    consistency_policy, capacity_central, field, scenario="central"
+                ).get("value")
+
+            effective_areas = planning_metric_value(
+                "effective_plan_area_count",
+                original_id="PLAN-EFFECTIVE-GEOMETRY-COUNT",
+                dataset="development_area_inventory.csv",
+                row_key="effective_areas",
+            )
+            capacity_evaluated = capacity_metric_value("capacity_evaluated_area_count")
+            geometry_mismatches = []
+            if planning_candidate is not None and capacity_candidate is not None:
+                if effective_areas == 0 and capacity_evaluated and capacity_evaluated > 0:
+                    geometry_mismatches.append(
+                        "capacity evaluated areas exceed planning effective plan areas"
+                    )
+            limited = False
+            if planning_candidate is not None and effective_areas == 0:
+                limited = True
+            if planning_candidate is not None and (
+                not planning_row_usable or effective_areas is None
+            ):
+                limited = True
+            if capacity_candidate is not None:
+                if capacity_central is None or not capacity_row_usable:
+                    limited = True
+                if (capacity_metric_value("non_modelled_opportunity_count") or 0) > 0:
+                    limited = True
+                if (
+                    (capacity_metric_value("area_specific_rule_not_supplied_area_count") or 0) > 0
+                    or (capacity_metric_value("area_specific_rule_conflict_area_count") or 0) > 0
+                ):
+                    limited = True
+            if planning_candidate is not None:
+                if (planning_metric_value("constraint_unavailable_layer_count") or 0) > 0 or (
+                    planning_metric_value("constraint_partial_layer_count") or 0
+                ) > 0:
+                    limited = True
+            checks.append(
+                _check(
+                    "spatial_plan_geometry_and_regulatory_coverage",
+                    [kind for kind in ("spatial-planning", "spatial-capacity") if kind in present],
+                    "available effective plan geometry, partial area-specific regulation coverage and non-modelled opportunity disclosure",
+                    "mismatch" if geometry_mismatches else "limited" if limited else "consistent",
+                    is_contradiction=bool(geometry_mismatches),
+                    mismatch_count=len(geometry_mismatches),
+                    policy="unavailable effective plan geometry and partial area-specific regulation coverage are explicit coverage limitations; missing coverage is not verified absence and non-modelled opportunities are not zero",
+                    detail={
+                        "planning_effective_plan_area_count": effective_areas,
+                        "planning_document_counts": {
+                            key: planning_metric_value(
+                                key,
+                                original_id="PLAN-REGISTRY-COUNT" if key == "plan_document_count" else None,
+                                dataset="plan_documents.csv" if key == "plan_document_count" else "planning_summary.csv",
+                                row_key="municipality",
+                            )
+                            for key in (
+                                "plan_document_count",
+                                "effective_plan_document_count",
+                                "draft_plan_document_count",
+                                "superseded_plan_document_count",
+                            )
+                        },
+                        "planning_constraint_layers": {
+                            key: planning_metric_value(key)
+                            for key in (
+                                "constraint_layer_count",
+                                "constraint_available_layer_count",
+                                "constraint_unavailable_layer_count",
+                                "constraint_partial_layer_count",
+                                "constraint_verified_absent_layer_count",
+                            )
+                        },
+                        "capacity_geometry_status": capacity_metric_value("capacity_status") if capacity_candidate else None,
+                        "capacity_evaluated_area_count": capacity_evaluated,
+                        "capacity_unavailable_area_count": capacity_metric_value("capacity_unavailable_area_count"),
+                        "non_modelled_opportunity_count": capacity_metric_value("non_modelled_opportunity_count"),
+                        "non_modelled_opportunity_gross_area_m2": capacity_metric_value("non_modelled_opportunity_gross_area_m2"),
+                        "area_specific_rule_verified_area_count": capacity_metric_value("area_specific_rule_verified_area_count"),
+                        "area_specific_rule_not_supplied_area_count": capacity_metric_value("area_specific_rule_not_supplied_area_count"),
+                        "area_specific_rule_conflict_area_count": capacity_metric_value("area_specific_rule_conflict_area_count"),
+                        "mismatches": geometry_mismatches,
+                    },
+                )
+            )
+
+        # 23. Capacity demand-comparison scenario/horizon linkage.
+        if capacity_candidate is not None:
+            comparison_rows = data.get("spatial-capacity", {}).get("comparison_rows", [])
+            capacity_data = data.get("spatial-capacity", {})
+            comparison_context = _capacity_comparison_context(
+                selected, capacity_candidate, effective_horizon
+            )
+            central_row, central_error = _capacity_central_row(capacity_data)
+            consumable_rows = []
+            withheld_reasons = {}
+            relevant_comparison_rows = []
+            comparison_statuses = {}
+            if (
+                central_row is None
+                or not _capacity_row_status_usable(central_row)
+                or not comparison_context.get("available")
+            ):
+                withheld_reason = (
+                    central_error
+                    if central_row is None
+                    else "central_capacity_summary_not_usable"
+                    if not _capacity_row_status_usable(central_row)
+                    else comparison_context.get("reason")
+                    or "comparison_dependency_unavailable"
+                )
+            else:
+                profile = comparison_context.get("profile")
+                stock = comparison_context.get("stock_scenario")
+                relevant_comparison_rows = [
+                    row
+                    for row in comparison_rows
+                    if isinstance(row, dict)
+                    and str(row.get("capacity_scenario_id") or "") == "central"
+                    and str(row.get("assumption_profile") or profile) == str(profile)
+                    and str(row.get("stock_scenario") or stock) == str(stock)
+                ]
+                if not relevant_comparison_rows:
+                    withheld_reason = (
+                        "no_comparison_rows_for_selected_profile_stock"
+                        if comparison_rows
+                        else "no_comparison_rows"
+                    )
+                else:
+                    for row in relevant_comparison_rows:
+                        row_scenario = str(row.get("demographic_scenario") or "") or str(
+                            row.get("demand_scenario_id") or ""
+                        ).split("|")[0]
+                        eligible, reason = _capacity_comparison_row_eligibility(
+                            comparison_context, row, row_scenario
+                        )
+                        if not eligible:
+                            reason = reason or "comparison_row_not_eligible"
+                            withheld_reasons[reason] = withheld_reasons.get(reason, 0) + 1
+                            continue
+                        gated_row = _capacity_comparison_row_gated(
+                            consistency_policy,
+                            comparison_context,
+                            row,
+                            row_scenario,
+                        )
+                        if gated_row.get("usable"):
+                            consumable_rows.append(row)
+                            comparison_statuses["conditional_demand_comparison"] = (
+                                comparison_statuses.get("conditional_demand_comparison", 0) + 1
+                            )
+                        else:
+                            reason = str(
+                                gated_row.get("reason")
+                                or gated_row.get("status")
+                                or "comparison_evidence_not_usable"
+                            )
+                            withheld_reasons[reason] = withheld_reasons.get(reason, 0) + 1
+                    if not consumable_rows:
+                        withheld_reason = (
+                            sorted(
+                                withheld_reasons,
+                                key=lambda key: (-withheld_reasons[key], key),
+                            )[0]
+                            if withheld_reasons
+                            else "no_consumable_comparison_rows"
+                        )
+                    elif withheld_reasons:
+                        withheld_reason = sorted(
+                            withheld_reasons,
+                            key=lambda key: (-withheld_reasons[key], key),
+                        )[0]
+                    else:
+                        withheld_reason = None
+            limited = bool(
+                withheld_reason is not None
+                or not consumable_rows
+                or len(consumable_rows) != len(relevant_comparison_rows)
+                or any(
+                    status != "conditional_demand_comparison"
+                    for status in comparison_statuses
+                )
+            )
+            checks.append(
+                _check(
+                    "spatial_capacity_demand_scenario_horizon_compatibility",
+                    [kind for kind in ("spatial-capacity", "housing-demand") if kind in present],
+                    "capacity-demand comparison scenario ID, profile, stock, opening/effective horizon, units, annual-slice, evidence status and optional selected housing-demand dependency",
+                    "limited" if limited else "consistent",
+                    is_contradiction=False,
+                    mismatch_count=0,
+                    reference_dates=(
+                        "planning cutoff="
+                        + str(
+                            next(
+                                (
+                                    row.get("capacity_reference_cutoff_date")
+                                    for row in consumable_rows
+                                    if row.get("capacity_reference_cutoff_date")
+                                ),
+                                None,
+                            )
+                        )
+                    ),
+                    policy="capacity-demand comparisons are consumed only when the selected validated housing-demand dependency matches the capacity run recorded identity and the exact comparison row matches selected scenario ID, profile, stock scenario, opening year, effective composition horizon, units and validated annual overlap slice; otherwise comparisons are withheld as unavailable without transplanting or rescaling upstream horizons and static capacity remains usable",
+                    detail={
+                        "effective_horizon": effective_horizon,
+                        "comparison_row_count": len(consumable_rows),
+                        "comparison_status_counts": comparison_statuses,
+                        "comparison_withheld_reason": withheld_reason,
+                        "comparison_withheld_row_count": sum(withheld_reasons.values()),
+                        "comparison_dependency_context": {
+                            "available": bool(comparison_context.get("available")),
+                            "reason": comparison_context.get("reason"),
+                            "selected_housing_demand_horizon_year": comparison_context.get(
+                                "horizon_year"
+                            ),
+                            "selected_housing_demand_opening_year": comparison_context.get(
+                                "opening_year"
+                            ),
+                            "effective_horizon": effective_horizon,
+                        },
+                        "diagnostic_provenance": {
+                            "consumable": False,
+                            "provenance_only": True,
+                            "recorded_comparison_row_count": len(comparison_rows),
+                            "relevant_central_comparison_row_count": len(
+                                relevant_comparison_rows
+                            ),
+                        },
+                        "conditionality": "conditional planning capacity vs conditional housing-demand requirements; not market demand or satisfied demand",
+                    },
+                )
+            )
+
+        # 24. Geospatial artifact references, checksums, CRS, contracts and usability.
+        artifact_violations = []
+        artifact_detail = {}
+        for kind in spatial_present:
+            candidate = selected[kind]
+            artifacts = _geospatial_artifacts(candidate)
+            artifact_detail[kind] = artifacts
+            if not artifacts:
+                artifact_violations.append(f"{kind}: missing geospatial artifact metadata")
+                continue
+            if artifacts.get("contract_version") != _domain_contract_version(candidate):
+                artifact_violations.append(f"{kind}: contract version mismatch")
+            crs = artifacts.get("crs") or {}
+            if crs.get("analysis") != "EPSG:5514":
+                artifact_violations.append(f"{kind}: analytical CRS is not EPSG:5514")
+            web_crs = str(crs.get("web_geojson") or "").upper()
+            if "EPSG:4326" not in web_crs and "CRS84" not in web_crs:
+                artifact_violations.append(f"{kind}: web CRS is not EPSG:4326/CRS84")
+            for layer_name, layer in (artifacts.get("layers") or {}).items():
+                for key in ("metric", "web"):
+                    entry = layer.get(key)
+                    if not isinstance(entry, dict) or not entry.get("file") or not entry.get("sha256"):
+                        artifact_violations.append(
+                            f"{kind}: layer {layer_name} {key} artifact/checksum missing"
+                        )
+            for dataset_name, entry in (artifacts.get("datasets") or {}).items():
+                if not entry.get("sha256"):
+                    artifact_violations.append(
+                        f"{kind}: dataset {dataset_name} checksum missing"
+                    )
+        checks.append(
+            _check(
+                "spatial_geospatial_artifacts_and_usability_metadata",
+                spatial_present,
+                "geospatial artifact references, SHA-256 checksums, EPSG:5514/4326 CRS, contract versions, source dates and usability metadata preservation",
+                "mismatch" if artifact_violations else "consistent",
+                is_contradiction=bool(artifact_violations),
+                mismatch_count=len(artifact_violations),
+                policy="geospatial artifacts are referenced without geometry simplification or recalculation; checksums, CRS, contract versions, source dates and usability boundaries remain preserved and tampered inventories fail closed",
+                detail={
+                    "artifacts": artifact_detail,
+                    "violations": artifact_violations,
+                },
+            )
+        )
     return checks
 
 
@@ -3913,6 +5812,36 @@ def _scenario_linkage(
         set(fiscal.get("scenarios", [])) - {"constant_population_baseline"}
     ) if fiscal else []
     scenarios = sorted(set(demography_scenarios) | set(fiscal_scenarios))
+    capacity_selected = "spatial-capacity" in selected
+    capacity_data = data.get("spatial-capacity") or {}
+    capacity_candidate = selected.get("spatial-capacity") or {}
+    capacity_comparison_rows = capacity_data.get("comparison_rows") or []
+    capacity_summary, capacity_summary_error = _capacity_central_row(capacity_data)
+    capacity_static_gates = {}
+    if capacity_summary is not None:
+        for field in (
+            "conditional_gross_capacity_dwellings",
+            "gross_new_stock_capacity_dwellings",
+            "potential_additional_dwellings",
+            "additional_capacity_lower_bound",
+            "additional_capacity_upper_bound",
+            "replacement_capacity_lower_bound",
+            "replacement_capacity_upper_bound",
+            "signed_net_stock_change_lower_bound",
+            "signed_net_stock_change_upper_bound",
+            "existing_dwelling_data_complete",
+            "stock_flow_accounting_status",
+        ):
+            capacity_static_gates[field] = _capacity_summary_gate(
+                policy, capacity_summary, field
+            )
+    capacity_summary_row_usable = bool(
+        capacity_summary is not None
+        and _capacity_row_status_usable(capacity_summary)
+    )
+    capacity_comparison_context = _capacity_comparison_context(
+        selected, capacity_candidate, horizon
+    )
     rows = []
     for scenario in scenarios:
         row = {
@@ -3927,6 +5856,13 @@ def _scenario_linkage(
                 "Demographic, fiscal and housing-demand results share a scenario identity but remain "
                 "separate conditional outputs; additional RUD revenue is not net municipal fiscal "
                 "benefit and housing requirements are not market demand or legally available capacity."
+                + (
+                    " Spatial capacity is conditional planning capacity distinct from gross new-build, "
+                    "exact additional/replacement/signed-net values and conditional bounds; resident "
+                    "capacity is not a demographic forecast or fiscal revenue basis."
+                    if capacity_selected
+                    else ""
+                )
             ),
         }
         demography_finding_id = _scoped_finding_id(
@@ -4211,12 +6147,203 @@ def _scenario_linkage(
                         else None,
                     }
                 )
+        if capacity_selected:
+            comparison_values = {
+                field: None for field in CAPACITY_COMPARISON_CORE_FIELDS
+            }
+            comparison_evidence_ids = {
+                field: None for field in CAPACITY_COMPARISON_CORE_FIELDS
+            }
+            if capacity_summary is None:
+                comparison_status = f"unavailable_{capacity_summary_error}"
+            elif not capacity_summary_row_usable:
+                comparison_status = "unavailable_capacity_summary_rejected_or_unavailable"
+            elif not capacity_comparison_context.get("available"):
+                reason = capacity_comparison_context.get("reason") or "dependency_unavailable"
+                if reason == "housing_demand_not_selected":
+                    comparison_status = "unavailable_housing_demand_not_selected"
+                else:
+                    comparison_status = f"unavailable_{reason}"
+            else:
+                profile = capacity_comparison_context.get("profile")
+                stock = capacity_comparison_context.get("stock_scenario")
+                expected_scenario_id = f"{scenario}|{profile}|{stock}"
+                matching_rows = [
+                    item
+                    for item in capacity_comparison_rows
+                    if isinstance(item, dict)
+                    and str(item.get("capacity_scenario_id") or "") == "central"
+                    and str(item.get("demand_scenario_id") or "") == expected_scenario_id
+                ]
+                if len(matching_rows) == 1:
+                    gated_row = _capacity_comparison_row_gated(
+                        policy,
+                        capacity_comparison_context,
+                        matching_rows[0],
+                        scenario,
+                    )
+                    if gated_row.get("usable"):
+                        comparison_status = "conditional_demand_comparison"
+                        comparison_values = {
+                            field: gated_row["fields"][field]["value"]
+                            for field in CAPACITY_COMPARISON_CORE_FIELDS
+                        }
+                        comparison_evidence_ids = {
+                            field: gated_row["fields"][field].get("evidence_id")
+                            for field in CAPACITY_COMPARISON_CORE_FIELDS
+                        }
+                    else:
+                        reason = gated_row.get("reason") or "comparison_not_usable"
+                        comparison_status = f"unavailable_comparison_{reason}"
+                elif len(matching_rows) > 1:
+                    comparison_status = "unavailable_ambiguous_multiple_matching_comparison_rows"
+                else:
+                    diagnostic_row = next(
+                        (
+                            item
+                            for item in capacity_comparison_rows
+                            if isinstance(item, dict)
+                            and str(item.get("capacity_scenario_id") or "") == "central"
+                            and str(item.get("demographic_scenario") or "") == str(scenario)
+                            and str(item.get("assumption_profile") or profile) == str(profile)
+                            and str(item.get("stock_scenario") or stock) == str(stock)
+                        ),
+                        None,
+                    )
+                    if diagnostic_row is not None:
+                        _eligible, reason = _capacity_comparison_row_eligibility(
+                            capacity_comparison_context, diagnostic_row, scenario
+                        )
+                        comparison_status = f"unavailable_{reason or 'no_matching_baseline_comparison'}"
+                    else:
+                        any_central = next(
+                            (
+                                item
+                                for item in capacity_comparison_rows
+                                if isinstance(item, dict)
+                                and str(item.get("capacity_scenario_id") or "") == "central"
+                            ),
+                            None,
+                        )
+                        if any_central is not None:
+                            horizon_value = _int(any_central.get("demand_horizon_year"))
+                            if horizon_value is not None and horizon_value > horizon:
+                                comparison_status = (
+                                    "unavailable_upstream_demand_horizon_beyond_effective_horizon"
+                                )
+                            else:
+                                comparison_status = "unavailable_no_matching_baseline_comparison"
+                        else:
+                            comparison_status = "unavailable_no_matching_baseline_comparison"
+            row.update(
+                {
+                    "spatial_capacity_planning_as_of": capacity_candidate.get("planning_as_of"),
+                    "spatial_capacity_scenario_version": capacity_candidate.get("scenario_version"),
+                    "spatial_capacity_conditional_gross_dwellings": (
+                        capacity_static_gates.get("conditional_gross_capacity_dwellings", {}).get("value")
+                    ),
+                    "spatial_capacity_conditional_gross_dwellings_evidence_id": (
+                        capacity_static_gates.get("conditional_gross_capacity_dwellings", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_gross_new_stock_dwellings": (
+                        capacity_static_gates.get("gross_new_stock_capacity_dwellings", {}).get("value")
+                    ),
+                    "spatial_capacity_gross_new_stock_dwellings_evidence_id": (
+                        capacity_static_gates.get("gross_new_stock_capacity_dwellings", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_additional_exact_dwellings": (
+                        capacity_static_gates.get("potential_additional_dwellings", {}).get("value")
+                    ),
+                    "spatial_capacity_additional_exact_dwellings_evidence_id": (
+                        capacity_static_gates.get("potential_additional_dwellings", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_additional_lower_bound": (
+                        capacity_static_gates.get("additional_capacity_lower_bound", {}).get("value")
+                    ),
+                    "spatial_capacity_additional_lower_bound_evidence_id": (
+                        capacity_static_gates.get("additional_capacity_lower_bound", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_additional_upper_bound": (
+                        capacity_static_gates.get("additional_capacity_upper_bound", {}).get("value")
+                    ),
+                    "spatial_capacity_additional_upper_bound_evidence_id": (
+                        capacity_static_gates.get("additional_capacity_upper_bound", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_replacement_lower_bound": (
+                        capacity_static_gates.get("replacement_capacity_lower_bound", {}).get("value")
+                    ),
+                    "spatial_capacity_replacement_lower_bound_evidence_id": (
+                        capacity_static_gates.get("replacement_capacity_lower_bound", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_replacement_upper_bound": (
+                        capacity_static_gates.get("replacement_capacity_upper_bound", {}).get("value")
+                    ),
+                    "spatial_capacity_replacement_upper_bound_evidence_id": (
+                        capacity_static_gates.get("replacement_capacity_upper_bound", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_signed_net_lower_bound": (
+                        capacity_static_gates.get("signed_net_stock_change_lower_bound", {}).get("value")
+                    ),
+                    "spatial_capacity_signed_net_lower_bound_evidence_id": (
+                        capacity_static_gates.get("signed_net_stock_change_lower_bound", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_signed_net_upper_bound": (
+                        capacity_static_gates.get("signed_net_stock_change_upper_bound", {}).get("value")
+                    ),
+                    "spatial_capacity_signed_net_upper_bound_evidence_id": (
+                        capacity_static_gates.get("signed_net_stock_change_upper_bound", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_existing_stock_data_complete": (
+                        capacity_static_gates.get("existing_dwelling_data_complete", {}).get("value")
+                    ),
+                    "spatial_capacity_stock_flow_accounting_status": (
+                        capacity_static_gates.get("stock_flow_accounting_status", {}).get("value")
+                    ),
+                    "spatial_capacity_stock_flow_accounting_status_evidence_id": (
+                        capacity_static_gates.get("stock_flow_accounting_status", {}).get("evidence_id")
+                    ),
+                    "spatial_capacity_demand_comparison_status": comparison_status,
+                    "spatial_capacity_remaining_overlap_years": comparison_values.get(
+                        "remaining_overlap_years"
+                    ),
+                    "spatial_capacity_remaining_overlap_years_evidence_id": comparison_evidence_ids.get(
+                        "remaining_overlap_years"
+                    ),
+                    "spatial_capacity_remaining_gross_new_construction_requirement": comparison_values.get(
+                        "remaining_gross_new_construction_requirement"
+                    ),
+                    "spatial_capacity_remaining_gross_new_construction_requirement_evidence_id": comparison_evidence_ids.get(
+                        "remaining_gross_new_construction_requirement"
+                    ),
+                    "spatial_capacity_remaining_additional_occupied_requirement": comparison_values.get(
+                        "remaining_additional_occupied_requirement"
+                    ),
+                    "spatial_capacity_remaining_additional_occupied_requirement_evidence_id": comparison_evidence_ids.get(
+                        "remaining_additional_occupied_requirement"
+                    ),
+                    "spatial_capacity_conditional_deliverable_gross_dwellings": comparison_values.get(
+                        "conditional_deliverable_gross_dwellings_within_remaining_overlap"
+                    ),
+                    "spatial_capacity_conditional_deliverable_gross_dwellings_evidence_id": comparison_evidence_ids.get(
+                        "conditional_deliverable_gross_dwellings_within_remaining_overlap"
+                    ),
+                    "spatial_capacity_gross_minus_remaining_gross_requirement_dwellings": comparison_values.get(
+                        "gross_capacity_minus_gross_new_construction_requirement_dwellings"
+                    ),
+                    "spatial_capacity_gross_minus_remaining_gross_requirement_dwellings_evidence_id": comparison_evidence_ids.get(
+                        "gross_capacity_minus_gross_new_construction_requirement_dwellings"
+                    ),
+                    "spatial_capacity_conditionality": (
+                        "conditional_planning_capacity_and_housing_demand_remaining_slice_not_market_demand_or_satisfied_demand"
+                    ),
+                }
+            )
         rows.append(row)
     return rows
 
 
 def _domain_highlights(
-    kind, candidate, data, policy, scope_plan, effective_horizon
+    kind, candidate, data, policy, scope_plan, effective_horizon, selected=None
 ):
     result_dir = candidate["result_dir"]
     statuses = {}
@@ -4939,6 +7066,735 @@ def _domain_highlights(
                 "construction, legal development capacity or unoccupied-dwelling availability"
             ),
         }
+    if kind == "spatial":
+        spatial_data = data["spatial"]
+        territory = spatial_data.get("territorial_structure") or {}
+        territory_status = str(territory.get("status") or "").strip() or "unavailable"
+        territory_row_key = (
+            f"municipality:{territory.get('municipality_code') or (candidate.get('municipality') or {}).get('code') or ''}"
+        )
+        metric_status = {}
+        highlight = {}
+        metric_specs = (
+            ("municipality_area_m2", "SPATIAL-TERRITORY-MUNICIPALITY_AREA_M2"),
+            ("cadastral_district_count", "SPATIAL-TERRITORY-CADASTRAL_DISTRICT_COUNT"),
+            ("municipality_part_count", "SPATIAL-TERRITORY-MUNICIPALITY_PART_COUNT"),
+            ("basic_settlement_unit_count", "SPATIAL-TERRITORY-BASIC_SETTLEMENT_UNIT_COUNT"),
+            ("address_point_count", "SPATIAL-TERRITORY-ADDRESS_POINT_COUNT"),
+            ("registered_building_object_records", "SPATIAL-TERRITORY-REGISTERED_BUILDING_OBJECT_RECORDS"),
+            ("vfr_residential_building_count", "SPATIAL-TERRITORY-VFR_RESIDENTIAL_BUILDING_COUNT"),
+            ("vfr_registered_dwelling_count", "SPATIAL-TERRITORY-VFR_REGISTERED_DWELLING_COUNT"),
+            ("parcel_geometry_count", "SPATIAL-TERRITORY-PARCEL_GEOMETRY_COUNT"),
+            ("parcel_declared_area_m2", "SPATIAL-TERRITORY-PARCEL_DECLARED_AREA_M2"),
+            ("parcel_geometry_area_m2", "SPATIAL-TERRITORY-PARCEL_GEOMETRY_AREA_M2"),
+            (
+                "mapped_residential_footprint_coverage_pct",
+                "SPATIAL-TERRITORY-MAPPED_RESIDENTIAL_FOOTPRINT_COVERAGE_PCT",
+            ),
+            (
+                "net_residential_density_recorded_dwellings_per_ha",
+                "SPATIAL-TERRITORY-NET_RESIDENTIAL_DENSITY_RECORDED_DWELLINGS_PER_HA",
+            ),
+        )
+        for metric, evidence_key in metric_specs:
+            value = _float(territory.get(metric))
+            gate = _gate_value(
+                policy,
+                "spatial",
+                value,
+                original_id=evidence_key,
+                raw_status=territory_status,
+                default_consumption="limited",
+                default_status=territory_status,
+                dataset="territorial_structure.csv",
+                field=metric,
+                row_key=territory_row_key,
+            )
+            highlight[metric] = gate["value"]
+            metric_status[metric] = _status_entry(gate)
+        density_rows = spatial_data.get("residential_density") or []
+        density_all = next(
+            (
+                row
+                for row in density_rows
+                if row.get("metric") == "gross_grid_recorded_dwellings_per_gross_ha"
+                and row.get("geographic_group") == "all_eligible_cells"
+                and row.get("composition") == "all"
+            ),
+            None,
+        )
+        if density_all is not None:
+            density_metric = str(density_all.get("metric") or "")
+            density_group = str(density_all.get("geographic_group") or "")
+            density_composition = str(density_all.get("composition") or "")
+            density_raw = density_all.get("median")
+            if density_raw in (None, ""):
+                density_raw = density_all.get("value")
+            density_gate = _gate_value(
+                policy,
+                "spatial",
+                _float(density_raw),
+                original_id=(
+                    f"SPATIAL-DENSITY-{_spatial_metric_slug(density_group)}-"
+                    f"{_spatial_metric_slug(density_composition)}-{_spatial_metric_slug(density_metric)}"
+                ),
+                raw_status=str(density_all.get("status") or "").strip() or "unavailable",
+                default_consumption="contextual",
+                default_status=str(density_all.get("status") or "").strip() or "unavailable",
+                dataset="residential_density.csv",
+                field=density_metric,
+                row_key=f"{density_group}:{density_composition}:{density_metric}",
+            )
+            highlight["gross_grid_density_median_recorded_dwellings_per_ha"] = density_gate["value"]
+            metric_status["gross_grid_density_median_recorded_dwellings_per_ha"] = _status_entry(density_gate)
+
+        def gate_spatial_row(row, *, dataset, row_key, numeric_fields, original_prefix=None):
+            row_status = str(row.get("status") or "").strip() or "unavailable"
+            gated = {}
+            row_metric_status = {}
+            metadata = {}
+            for key, raw in row.items():
+                if key == "metric_status":
+                    continue
+                if key in numeric_fields:
+                    continue
+                metadata[key] = raw
+            gated.update(metadata)
+            for field in numeric_fields:
+                if field not in row:
+                    continue
+                raw = row.get(field)
+                value = _float(raw) if raw not in (None, "") else None
+                evidence_field = field
+                original_id = None
+                if original_prefix is not None:
+                    if original_prefix == "land":
+                        original_id = (
+                            f"SPATIAL-LAND-{_spatial_metric_slug(row.get('geography_level'))}-"
+                            f"{_spatial_metric_slug(row.get('cadastral_code') or 'municipality')}-"
+                            f"{_spatial_metric_slug(row.get('_category_key') or row.get('category_code') or 'missing')}-"
+                            f"{field.upper()}"
+                        )
+                    elif original_prefix == "building":
+                        original_id = (
+                            f"SPATIAL-BUILDING-{_spatial_metric_slug(row.get('geography_level'))}-"
+                            f"{_spatial_metric_slug(row.get('geography_code') or 'municipality')}-"
+                            f"{_spatial_metric_slug(row.get('residential_type'))}-{field.upper()}"
+                        )
+                    elif original_prefix == "density":
+                        evidence_field = str(row.get("metric") or field)
+                        original_id = (
+                            f"SPATIAL-DENSITY-{_spatial_metric_slug(row.get('geographic_group'))}-"
+                            f"{_spatial_metric_slug(row.get('composition'))}-"
+                            f"{_spatial_metric_slug(row.get('metric'))}"
+                        )
+                gate = _gate_value(
+                    policy,
+                    "spatial",
+                    value,
+                    original_id=original_id,
+                    raw_status=row_status,
+                    default_consumption="limited",
+                    default_status=row_status,
+                    dataset=dataset,
+                    field=evidence_field,
+                    row_key=row_key,
+                )
+                gated[field] = gate["value"]
+                row_metric_status[field] = _status_entry(gate)
+            gated["metric_status"] = row_metric_status
+            gated["upstream_row_status"] = row.get("status")
+            gated["row_consumable"] = any(
+                entry.get("usable") for entry in row_metric_status.values()
+            )
+            return gated
+
+        land_municipality_rows = [
+            row
+            for row in (spatial_data.get("land_categories") or [])
+            if row.get("geography_level") == "municipality"
+        ]
+        land_numeric_fields = (
+            "registered_parcel_count",
+            "registered_area_observed_count",
+            "registered_area_m2",
+            "registered_area_missing_count",
+            "mapped_parcel_count",
+            "geometry_area_m2",
+            "denominator_registered_area_m2",
+            "share_registered_area_pct",
+            "denominator_geometry_area_m2",
+            "share_geometry_area_pct",
+            "uhdp_parcel_count",
+            "uhdp_area_m2",
+            "parcel_count_delta",
+            "area_m2_delta",
+            "required_cadastral_district_count",
+            "registered_count_observed_district_count",
+            "registered_area_observed_district_count",
+            "geometry_count_observed_district_count",
+            "geometry_area_observed_district_count",
+            "registered_count_coverage_pct",
+            "registered_area_coverage_pct",
+            "geometry_count_coverage_pct",
+            "geometry_area_coverage_pct",
+            "inventory_complete_district_count",
+            "raw_geometry_record_count",
+            "accepted_geometry_record_count",
+            "raw_attribute_record_count",
+            "accepted_attribute_record_count",
+        )
+        gated_land_categories = []
+        for row in land_municipality_rows:
+            level = row.get("geography_level")
+            district = row.get("cadastral_code") or "municipality"
+            category = _spatial_metric_slug(
+                row.get("_category_key") or row.get("category_code") or "missing"
+            )
+            row_key = f"{level}:{district}:{category}"
+            gated_land_categories.append(
+                gate_spatial_row(
+                    row,
+                    dataset="land_categories.csv",
+                    row_key=row_key,
+                    numeric_fields=land_numeric_fields,
+                    original_prefix="land",
+                )
+            )
+        density_numeric_fields = (
+            "value",
+            "q25",
+            "median",
+            "q75",
+            "cell_count",
+            "denominator_m2",
+            "edge_cell_count",
+            "edge_cell_share_pct",
+            "mean_cell_boundary_area_share_pct",
+        )
+        gated_density_rows = []
+        for row in density_rows:
+            row_key = f"{row.get('geographic_group')}:{row.get('composition')}:{row.get('metric')}"
+            gated_density_rows.append(
+                gate_spatial_row(
+                    row,
+                    dataset="residential_density.csv",
+                    row_key=row_key,
+                    numeric_fields=density_numeric_fields,
+                    original_prefix="density",
+                )
+            )
+        building_numeric_fields = (
+            "building_count",
+            "completion_year_observed_count",
+            "completion_year_missing_count",
+            "completion_year_median",
+            "completion_year_min",
+            "completion_year_max",
+            "dwelling_count_observed_count",
+            "dwelling_count_missing_count",
+            "dwelling_count_sum",
+            "dwelling_count_median",
+            "dwelling_count_max",
+            "dwelling_count_0_buildings",
+            "dwelling_count_1_buildings",
+            "dwelling_count_2_4_buildings",
+            "dwelling_count_5_9_buildings",
+            "dwelling_count_10_plus_buildings",
+            "floor_count_observed_count",
+            "floor_count_missing_count",
+            "floor_count_sum",
+            "floor_count_median",
+            "registered_footprint_area_observed_count",
+            "registered_footprint_area_missing_count",
+            "registered_footprint_area_sum_m2",
+            "registered_footprint_area_median_m2",
+            "mapped_footprint_count",
+            "mapped_footprint_missing_count",
+            "mapped_footprint_sum_m2",
+            "mapped_footprint_dissolved_area_m2",
+            "mapped_footprint_object_sum_m2",
+            "mapped_footprint_original_object_sum_m2",
+            "mapped_footprint_overlap_area_m2",
+            "mapped_footprint_outside_boundary_area_m2",
+            "boundary_clipped_footprint_count",
+            "footprint_coverage_pct",
+            "geometry_status_verified_polygon_count",
+            "geometry_status_repaired_footprint_count",
+            "geometry_status_footprint_missing_count",
+            "geometry_status_curved_footprint_excluded_count",
+            "geometry_status_invalid_footprint_excluded_count",
+            "geometry_status_unsupported_footprint_excluded_count",
+            "geometry_status_outside_boundary_excluded_count",
+        )
+        building_rows = [
+            row
+            for row in (spatial_data.get("registered_building_statistics") or [])
+            if row.get("geography_level") == "municipality"
+        ]
+        gated_building_rows = []
+        for row in building_rows:
+            level = row.get("geography_level")
+            geocode = row.get("geography_code") or "municipality"
+            group = row.get("residential_type")
+            row_key = f"{level}:{geocode}:{group}"
+            gated_building_rows.append(
+                gate_spatial_row(
+                    row,
+                    dataset="registered_building_statistics.csv",
+                    row_key=row_key,
+                    numeric_fields=building_numeric_fields,
+                    original_prefix="building",
+                )
+            )
+        gated_territory = dict(territory)
+        for metric, _evidence_key in metric_specs:
+            gated_territory[metric] = highlight.get(metric)
+        extra_territory_metrics = (
+            "parcel_attribute_count",
+            "parcel_geometry_area_dissolved_m2",
+            "territory_component_count",
+        )
+        for metric in extra_territory_metrics:
+            if metric not in territory:
+                continue
+            raw = territory.get(metric)
+            gate = _gate_value(
+                policy,
+                "spatial",
+                _float(raw) if raw not in (None, "") else None,
+                original_id=f"SPATIAL-TERRITORY-{metric.upper()}",
+                raw_status=territory_status,
+                default_consumption="limited",
+                default_status=territory_status,
+                dataset="territorial_structure.csv",
+                field=metric,
+                row_key=territory_row_key,
+            )
+            gated_territory[metric] = gate["value"]
+            metric_status[metric] = _status_entry(gate)
+        gated_territory["metric_status"] = {
+            metric: metric_status[metric]
+            for metric, _evidence_key in metric_specs
+            if metric in metric_status
+        }
+        for metric in extra_territory_metrics:
+            if metric in metric_status:
+                gated_territory["metric_status"][metric] = metric_status[metric]
+        gated_territory["upstream_row_status"] = territory.get("status")
+        territory_status_gate = _gate_value(
+            policy,
+            "spatial",
+            territory.get("status") if territory.get("status") not in (None, "") else None,
+            raw_status=territory_status,
+            default_consumption="limited",
+            default_status=territory_status,
+            dataset="territorial_structure.csv",
+            field="status",
+            row_key=territory_row_key,
+        )
+        gated_territory["status"] = territory_status_gate["value"]
+        gated_territory["row_consumable"] = any(
+            entry.get("usable") for entry in metric_status.values()
+        )
+        highlight.update(
+            {
+                "requested_snapshot": candidate.get("snapshot"),
+                "spatial_reference_dates": spatial_data.get("source_dates") or {},
+                "resolved_source_dates": spatial_data.get("resolved_source_dates") or {},
+                "source_reference_dates": territory.get("source_reference_dates"),
+                "temporal_compatibility": territory.get("temporal_compatibility"),
+                "territorial_structure": gated_territory,
+                "land_categories": gated_land_categories,
+                "residential_density_context": gated_density_rows,
+                "registered_building_statistics": gated_building_rows,
+                "geospatial_artifacts": _geospatial_artifacts(candidate),
+                "metric_status": metric_status,
+                "interpretation_boundary": (
+                    "registered cadastral land categories are not physical land cover or actual land "
+                    "use; registered building/dwelling counts are not occupied dwellings or population; "
+                    "mapped building occupation is not available development land"
+                ),
+            }
+        )
+        return highlight
+    if kind == "spatial-planning":
+        planning_data = data["spatial-planning"]
+        summary = planning_data.get("summary") or {}
+        summary_status = str(summary.get("status") or "").strip() or "unavailable"
+        metric_status = {}
+        highlight = {}
+        planning_numeric_fields = (
+            "plan_document_count",
+            "effective_plan_document_count",
+            "draft_plan_document_count",
+            "superseded_plan_document_count",
+            "local_plan_feature_count",
+            "accepted_local_plan_feature_count",
+            "effective_plan_area_count",
+            "draft_plan_area_count",
+            "superseded_plan_area_count",
+            "excluded_plan_area_count",
+            "effective_plan_gross_area_sum_m2",
+            "effective_plan_dissolved_area_m2",
+            "effective_plan_overlap_area_m2",
+            "effective_plan_parcel_intersection_area_m2",
+            "effective_plan_occupied_footprint_area_m2",
+            "effective_plan_occupied_footprint_building_count",
+            "effective_plan_combined_constraint_area_m2",
+            "effective_plan_combined_legally_binding_area_m2",
+            "effective_plan_individual_constraint_sum_m2",
+            "effective_plan_constraint_overlap_double_count_m2",
+            "constraint_layer_count",
+            "constraint_available_layer_count",
+            "constraint_unavailable_layer_count",
+            "constraint_partial_layer_count",
+            "constraint_verified_absent_layer_count",
+            "constraint_overlap_layer_count",
+        )
+        summary_gates = {}
+        for metric in planning_numeric_fields:
+            if metric not in summary:
+                continue
+            raw = summary.get(metric)
+            value = _float(raw) if metric.endswith(("_m2",)) else _int(raw)
+            if metric == "plan_document_count":
+                original_id = "PLAN-REGISTRY-COUNT"
+                dataset = "plan_documents.csv"
+                row_key = "municipality"
+            elif metric == "effective_plan_area_count":
+                original_id = "PLAN-EFFECTIVE-GEOMETRY-COUNT"
+                dataset = "development_area_inventory.csv"
+                row_key = "effective_areas"
+            else:
+                original_id = None
+                dataset = "planning_summary.csv"
+                row_key = "municipality"
+            gate = _gate_value(
+                policy,
+                "spatial-planning",
+                value,
+                original_id=original_id,
+                raw_status=summary_status,
+                default_consumption="limited",
+                default_status=summary_status,
+                dataset=dataset,
+                field=metric,
+                row_key=row_key,
+            )
+            summary_gates[metric] = gate
+            highlight[metric] = gate["value"]
+            metric_status[metric] = _status_entry(gate)
+        gated_planning_summary = {}
+        for key, raw in summary.items():
+            if key in planning_numeric_fields:
+                gated_planning_summary[key] = summary_gates.get(key, {}).get("value")
+            elif key == "status":
+                status_gate = _gate_value(
+                    policy,
+                    "spatial-planning",
+                    raw if raw not in (None, "") else None,
+                    raw_status=summary_status,
+                    default_consumption="limited",
+                    default_status=summary_status,
+                    dataset="planning_summary.csv",
+                    field="status",
+                    row_key="municipality",
+                )
+                gated_planning_summary[key] = status_gate["value"]
+            else:
+                gated_planning_summary[key] = raw
+        gated_planning_summary["upstream_row_status"] = summary.get("status")
+        gated_planning_summary["metric_status"] = {
+            key: _status_entry(summary_gates[key])
+            for key in planning_numeric_fields
+            if key in summary_gates
+        }
+        effective_areas_gate = summary_gates.get("effective_plan_area_count")
+        if effective_areas_gate and effective_areas_gate.get("usable"):
+            geometry_status = (
+                "available"
+                if (effective_areas_gate.get("value") or 0) > 0
+                else "unavailable"
+            )
+        elif effective_areas_gate is None:
+            geometry_status = "unavailable"
+        else:
+            geometry_status = (
+                "unavailable_rejected"
+                if effective_areas_gate.get("consumption_status") == "rejected"
+                else "unavailable"
+            )
+        highlight.update(
+            {
+                "as_of": candidate.get("as_of"),
+                "effective_plan_date_max": max(
+                    [
+                        str(row.get("effective_date") or "")
+                        for row in planning_data.get("inventory", [])
+                        if row.get("plan_status") == "effective"
+                        and row.get("applicable_as_of") in {"True", "true", "1"}
+                        and row.get("effective_date")
+                    ],
+                    default=None,
+                ),
+                "upstream_spatial_fingerprint": candidate.get("upstream_spatial_fingerprint"),
+                "local_inputs": candidate.get("local_inputs") or [],
+                "planning_summary": gated_planning_summary,
+                "effective_plan_geometry_status": geometry_status,
+                "geospatial_artifacts": _geospatial_artifacts(candidate),
+                "metric_status": metric_status,
+                "interpretation_boundary": (
+                    "only effective plan areas contribute capacity; draft, superseded, rejected and "
+                    "unknown-status documents are excluded; verified constraints are not standalone "
+                    "legal prohibitions or analytical assumption deductions"
+                ),
+            }
+        )
+        return highlight
+    if kind == "spatial-capacity":
+        capacity_data = data["spatial-capacity"]
+        summary_rows = capacity_data.get("summary_rows") or []
+        comparison_rows = capacity_data.get("comparison_rows") or []
+        coverage_rows = capacity_data.get("opportunity_coverage") or []
+        budget_fields = {
+            "capacity_evaluated_area_count": "EVALUATED-COUNT",
+            "capacity_unavailable_area_count": "UNAVAILABLE-COUNT",
+            "gross_theoretical_capacity_dwellings": "GROSS-THEORETICAL",
+            "conditional_net_residential_area_m2": "CONDITIONAL-NET-AREA",
+            "potential_additional_dwellings": "ADDITIONAL-DWELLINGS",
+            "replacement_or_redevelopment_capacity_dwellings": "REPLACEMENT-POTENTIAL",
+            "potential_resident_capacity": "RESIDENT-CAPACITY",
+            "gross_new_stock_capacity_dwellings": "GROSS-NEW-STOCK",
+            "conditional_gross_capacity_dwellings": "GROSS-NEW-STOCK",
+            "signed_net_stock_change_dwellings": "SIGNED-NET-STOCK",
+            "positive_additional_dwellings": "POSITIVE-ADDITIONAL",
+            "unreplaced_stock_loss_dwellings": "UNREPLACED-LOSS",
+            "existing_stock_affected_dwellings": "EXISTING-STOCK-AFFECTED",
+            "removed_stock_dwellings": "REMOVED-STOCK",
+            "additional_capacity_lower_bound": "ADDITIONAL-LOWER-BOUND",
+            "additional_capacity_upper_bound": "ADDITIONAL-UPPER-BOUND",
+            "replacement_capacity_lower_bound": "REPLACEMENT-LOWER-BOUND",
+            "replacement_capacity_upper_bound": "REPLACEMENT-UPPER-BOUND",
+            "signed_net_stock_change_lower_bound": "SIGNED-NET-LOWER-BOUND",
+            "signed_net_stock_change_upper_bound": "SIGNED-NET-UPPER-BOUND",
+            "modeled_opportunity_area_count": "MODELED-OPPORTUNITY-COUNT",
+            "non_modelled_opportunity_count": "NON-MODELED-OPPORTUNITY-COUNT",
+            "non_modelled_opportunity_gross_area_m2": "NON-MODELED-OPPORTUNITY-GROSS-AREA",
+            "non_modelled_opportunity_unknown_geometry_count": "NON-MODELED-OPPORTUNITY-UNKNOWN-GEOMETRY-COUNT",
+            "existing_dwelling_data_complete": "EXISTING-DATA-COMPLETE",
+            "existing_dwelling_count_lower_bound": "EXISTING-COUNT-LOWER-BOUND",
+            "existing_dwelling_count_upper_bound": "EXISTING-COUNT-UPPER-BOUND",
+            "existing_dwelling_missing_attribute_count": "EXISTING-MISSING-ATTRIBUTES",
+            "existing_dwelling_missing_geometry_count": "EXISTING-MISSING-GEOMETRY",
+            "area_specific_rule_verified_area_count": "AREA-SPECIFIC-RULE-VERIFIED",
+            "area_specific_rule_not_supplied_area_count": "AREA-SPECIFIC-RULE-NOT-SUPPLIED",
+            "area_specific_rule_conflict_area_count": "AREA-SPECIFIC-RULE-CONFLICT",
+            "eligibility_coverage_status": "ELIGIBILITY-COVERAGE-STATUS",
+            "stock_flow_accounting_status": "STOCK-FLOW-ACCOUNTING-STATUS",
+        }
+        bounded_fields = set(CAPACITY_BOUNDED_FIELDS)
+        numeric_fields = {
+            *budget_fields.keys(),
+            *bounded_fields,
+            "gross_designated_area_m2",
+            "unique_allocated_area_m2",
+            "overlap_excluded_area_m2",
+            "existing_mapped_footprint_area_m2",
+            "conditional_gross_resident_capacity",
+            "theoretical_gross_resident_capacity",
+            "resident_capacity_lower_bound",
+            "resident_capacity_upper_bound",
+            "unreplaced_stock_loss_lower_bound",
+            "unreplaced_stock_loss_upper_bound",
+            "existing_stock_affected_lower_bound",
+            "existing_stock_affected_upper_bound",
+            "removed_stock_lower_bound",
+            "removed_stock_upper_bound",
+        }
+        all_row_fields = (
+            set(numeric_fields)
+            | set(CAPACITY_SUMMARY_EVIDENCE_SUFFIXES)
+            | {
+                "capacity_status",
+                "capacity_scenario_id",
+                "capacity_scenario_version",
+                "summary_scope",
+                "status",
+            }
+        )
+        scenarios_highlight = {}
+        metric_status = {}
+        for row in summary_rows:
+            scenario = str(row.get("capacity_scenario_id") or "")
+            parsed = {}
+            row_statuses = {}
+            for field in sorted(all_row_fields):
+                if field == "capacity_scenario_id":
+                    parsed[field] = row.get(field)
+                    continue
+                if field not in row and field not in numeric_fields and field not in budget_fields:
+                    continue
+                gate = _capacity_summary_gate(policy, row, field)
+                parsed[field] = gate["value"]
+                row_statuses[field] = _status_entry(gate)
+            parsed["upstream_row_status"] = row.get("status")
+            if scenario:
+                scenarios_highlight[scenario] = parsed
+                metric_status[scenario] = row_statuses
+        central_rows = [
+            row
+            for row in summary_rows
+            if isinstance(row, dict)
+            and str(row.get("capacity_scenario_id") or "") == "central"
+        ]
+        central = scenarios_highlight.get("central", {}) if len(central_rows) == 1 else {}
+        central_row = central_rows[0] if len(central_rows) == 1 else None
+        context = _capacity_comparison_context(
+            selected or {}, candidate, effective_horizon
+        )
+        comparison_counts = {}
+        withheld_count = 0
+        withheld_reasons = {}
+        if selected is None:
+            withheld_reason = "comparison_context_unavailable"
+        elif central_row is None:
+            withheld_reason = (
+                "missing_central_capacity_scenario"
+                if not central_rows
+                else "ambiguous_multiple_central_capacity_scenarios"
+            )
+        elif not _capacity_row_status_usable(central_row):
+            withheld_reason = "central_capacity_summary_not_usable"
+        elif not context.get("available"):
+            withheld_reason = context.get("reason") or "comparison_dependency_unavailable"
+        else:
+            for row in comparison_rows:
+                if not isinstance(row, dict):
+                    continue
+                if str(row.get("capacity_scenario_id") or "") != "central":
+                    continue
+                scenario_value = str(row.get("demographic_scenario") or "")
+                if not scenario_value:
+                    scenario_value = str(row.get("demand_scenario_id") or "").split("|")[0]
+                gated_row = _capacity_comparison_row_gated(
+                    policy, context, row, scenario_value
+                )
+                if gated_row.get("usable"):
+                    comparison_counts["conditional_demand_comparison"] = (
+                        comparison_counts.get("conditional_demand_comparison", 0) + 1
+                    )
+                else:
+                    withheld_count += 1
+                    reason = str(gated_row.get("reason") or gated_row.get("status") or "withheld")
+                    withheld_reasons[reason] = withheld_reasons.get(reason, 0) + 1
+            if not comparison_counts:
+                if withheld_reasons:
+                    withheld_reason = sorted(
+                        withheld_reasons,
+                        key=lambda key: (-withheld_reasons[key], key),
+                    )[0]
+                elif comparison_rows:
+                    withheld_reason = "no_matching_central_comparison_rows"
+                else:
+                    withheld_reason = "no_comparison_rows"
+            else:
+                withheld_reason = None
+        coverage_usable = bool(
+            not policy.get("terminal")
+            and central_row is not None
+            and _capacity_row_status_usable(central_row)
+        )
+        if coverage_usable:
+            opportunity_summary = {
+                "rows": len(coverage_rows),
+                "total_count": sum(_int(row.get("count")) or 0 for row in coverage_rows),
+                "total_gross_area_m2": sum(
+                    _float(row.get("gross_area_m2")) or 0.0 for row in coverage_rows
+                ),
+                "total_unique_allocated_area_m2": sum(
+                    _float(row.get("unique_allocated_area_m2")) or 0.0
+                    for row in coverage_rows
+                ),
+            }
+        else:
+            opportunity_summary = {
+                "rows": None,
+                "total_count": None,
+                "total_gross_area_m2": None,
+                "total_unique_allocated_area_m2": None,
+            }
+        raw_comparison_counts = {}
+        for row in comparison_rows:
+            status = str((row or {}).get("comparison_status") or "")
+            raw_comparison_counts[status] = raw_comparison_counts.get(status, 0) + 1
+        highlight = {
+            "planning_as_of": candidate.get("planning_as_of"),
+            "scenario_version": candidate.get("scenario_version"),
+            "effective_horizon": effective_horizon,
+            "scenario_summary": scenarios_highlight,
+            "summary_by_scenario": scenarios_highlight,
+            **{name: scenarios_highlight.get(name, {}) for name in ("low", "central", "high")},
+            "central": central,
+            "capacity_status": central.get("capacity_status"),
+            "capacity_summary_status": central.get("status"),
+            "comparison_row_count": sum(comparison_counts.values()) if withheld_reason is None else sum(comparison_counts.values()),
+            "comparison_status_counts": comparison_counts,
+            "comparison_statuses": sorted(comparison_counts),
+            "comparison_withheld_reason": withheld_reason,
+            "comparison_withheld_row_count": (
+                None if withheld_reason is not None and not comparison_counts else withheld_count + len(comparison_rows) - sum(1 for row in comparison_rows if isinstance(row, dict) and str(row.get("capacity_scenario_id") or "") == "central")
+            ),
+            "opportunity_coverage_summary": opportunity_summary,
+            "geospatial_artifacts": _geospatial_artifacts(candidate),
+            "diagnostic_provenance": {
+                "consumable": False,
+                "provenance_only": True,
+                "scenario_parameters": candidate.get("scenarios") or {},
+                "local_inputs": candidate.get("local_inputs") or [],
+                "dependency_fingerprints": _recorded_dependency_fingerprints(candidate),
+                "raw_comparison_row_count": len(comparison_rows),
+                "raw_comparison_status_counts": raw_comparison_counts,
+                "raw_coverage_row_count": len(coverage_rows),
+            },
+            "metric_status": metric_status,
+            "interpretation_boundary": (
+                "conditional planning capacity and conditional housing-demand comparison — not legally "
+                "available land, construction readiness, market demand, satisfied demand, guaranteed "
+                "delivery or fiscal revenue; gross new-build, exact additional/replacement/signed net, "
+                "conditional bounds and unavailable values remain distinct"
+            ),
+        }
+        for field in (
+            "gross_designated_area_m2",
+            "unique_allocated_area_m2",
+            "conditional_net_residential_area_m2",
+            "gross_theoretical_capacity_dwellings",
+            "conditional_gross_capacity_dwellings",
+            "gross_new_stock_capacity_dwellings",
+            "potential_additional_dwellings",
+            "positive_additional_dwellings",
+            "replacement_or_redevelopment_capacity_dwellings",
+            "unreplaced_stock_loss_dwellings",
+            "signed_net_stock_change_dwellings",
+            "potential_resident_capacity",
+            "additional_capacity_lower_bound",
+            "additional_capacity_upper_bound",
+            "replacement_capacity_lower_bound",
+            "replacement_capacity_upper_bound",
+            "signed_net_stock_change_lower_bound",
+            "signed_net_stock_change_upper_bound",
+            "existing_dwelling_count_lower_bound",
+            "existing_dwelling_count_upper_bound",
+            "existing_dwelling_data_complete",
+            "stock_flow_accounting_status",
+            "non_modelled_opportunity_count",
+            "area_specific_rule_verified_area_count",
+            "area_specific_rule_not_supplied_area_count",
+            "area_specific_rule_conflict_area_count",
+        ):
+            highlight[f"central_{field}"] = central.get(field)
+        return highlight
     return {}
 
 
@@ -4985,6 +7841,10 @@ def _collect_unavailable_areas(kind, candidate):
         unavailable.extend(f"source:{name}" for name in sorted(source_unavailable))
     elif isinstance(source_unavailable, list):
         unavailable.extend(f"source:{item}" for item in source_unavailable)
+    if kind in SPATIAL_DOMAINS:
+        rejected_sources = sources.get("rejected_or_unavailable")
+        if isinstance(rejected_sources, dict):
+            unavailable.extend(f"source:{name}" for name in sorted(rejected_sources))
     for issue in validation.get("issues") or []:
         if not isinstance(issue, dict):
             continue
@@ -5103,6 +7963,8 @@ def _classify_metric_status(raw_status, *, default_consumption="validated"):
 def _build_evidence_policy(findings, *, terminal=False):
     by_key = {}
     by_id = {}
+    by_metric = {}
+    by_field_row = {}
     unclassified = []
     for finding in findings:
         domain = finding.get("domain")
@@ -5110,6 +7972,13 @@ def _build_evidence_policy(findings, *, terminal=False):
         if original_id is not None:
             by_key[(domain, original_id)] = finding
         by_id[finding.get("id")] = finding
+        dataset = finding.get("dataset")
+        field = finding.get("field")
+        row_key = finding.get("row_key")
+        if field is not None and row_key is not None:
+            if dataset is not None:
+                by_metric[(domain, str(dataset), str(field), str(row_key))] = finding
+            by_field_row.setdefault((domain, str(field), str(row_key)), finding)
         error = finding.get("classification_error")
         if error:
             unclassified.append(
@@ -5122,9 +7991,29 @@ def _build_evidence_policy(findings, *, terminal=False):
     return {
         "by_key": by_key,
         "by_id": by_id,
+        "by_metric": by_metric,
+        "by_field_row": by_field_row,
         "unclassified": unclassified,
         "terminal": bool(terminal),
     }
+
+
+def _policy_finding_for_metric(
+    policy, domain, original_id=None, *, dataset=None, field=None, row_key=None
+):
+    if original_id is not None:
+        finding = policy.get("by_key", {}).get((domain, original_id))
+        if finding is not None:
+            return finding
+    if field is None or row_key is None:
+        return None
+    if dataset is not None:
+        finding = policy.get("by_metric", {}).get(
+            (domain, str(dataset), str(field), str(row_key))
+        )
+        if finding is not None:
+            return finding
+    return policy.get("by_field_row", {}).get((domain, str(field), str(row_key)))
 
 
 def _gate_value(
@@ -5136,8 +8025,18 @@ def _gate_value(
     raw_status=None,
     default_consumption="validated",
     default_status="validated",
+    dataset=None,
+    field=None,
+    row_key=None,
 ):
-    finding = policy["by_key"].get((domain, original_id)) if original_id else None
+    finding = _policy_finding_for_metric(
+        policy,
+        domain,
+        original_id,
+        dataset=dataset,
+        field=field,
+        row_key=row_key,
+    )
     result = {
         "value": value,
         "status": default_status,
@@ -5250,6 +8149,467 @@ def _gate_value(
     return result
 
 
+def _spatial_metric_slug(value):
+    text = re.sub(r"[^0-9A-Za-z_.-]+", "_", str(value if value is not None else "unknown"))
+    return text.strip("_") or "unknown"
+
+
+CAPACITY_SUMMARY_EVIDENCE_SUFFIXES = {
+    "capacity_evaluated_area_count": "EVALUATED-COUNT",
+    "capacity_unavailable_area_count": "UNAVAILABLE-COUNT",
+    "gross_theoretical_capacity_dwellings": "GROSS-THEORETICAL",
+    "conditional_net_residential_area_m2": "CONDITIONAL-NET-AREA",
+    "potential_additional_dwellings": "ADDITIONAL-DWELLINGS",
+    "replacement_or_redevelopment_capacity_dwellings": "REPLACEMENT-POTENTIAL",
+    "potential_resident_capacity": "RESIDENT-CAPACITY",
+    "gross_new_stock_capacity_dwellings": "GROSS-NEW-STOCK",
+    "conditional_gross_capacity_dwellings": "GROSS-NEW-STOCK",
+    "signed_net_stock_change_dwellings": "SIGNED-NET-STOCK",
+    "positive_additional_dwellings": "POSITIVE-ADDITIONAL",
+    "unreplaced_stock_loss_dwellings": "UNREPLACED-LOSS",
+    "existing_stock_affected_dwellings": "EXISTING-STOCK-AFFECTED",
+    "removed_stock_dwellings": "REMOVED-STOCK",
+    "additional_capacity_lower_bound": "ADDITIONAL-LOWER-BOUND",
+    "additional_capacity_upper_bound": "ADDITIONAL-UPPER-BOUND",
+    "replacement_capacity_lower_bound": "REPLACEMENT-LOWER-BOUND",
+    "replacement_capacity_upper_bound": "REPLACEMENT-UPPER-BOUND",
+    "signed_net_stock_change_lower_bound": "SIGNED-NET-LOWER-BOUND",
+    "signed_net_stock_change_upper_bound": "SIGNED-NET-UPPER-BOUND",
+    "unreplaced_stock_loss_lower_bound": "UNREPLACED-LOSS-LOWER-BOUND",
+    "unreplaced_stock_loss_upper_bound": "UNREPLACED-LOSS-UPPER-BOUND",
+    "existing_stock_affected_lower_bound": "EXISTING-STOCK-AFFECTED-LOWER-BOUND",
+    "existing_stock_affected_upper_bound": "EXISTING-STOCK-AFFECTED-UPPER-BOUND",
+    "removed_stock_lower_bound": "REMOVED-STOCK-LOWER-BOUND",
+    "removed_stock_upper_bound": "REMOVED-STOCK-UPPER-BOUND",
+    "resident_capacity_lower_bound": "RESIDENT-CAPACITY-LOWER-BOUND",
+    "resident_capacity_upper_bound": "RESIDENT-CAPACITY-UPPER-BOUND",
+    "modeled_opportunity_area_count": "MODELED-OPPORTUNITY-COUNT",
+    "non_modelled_opportunity_count": "NON-MODELED-OPPORTUNITY-COUNT",
+    "non_modelled_opportunity_gross_area_m2": "NON-MODELED-OPPORTUNITY-GROSS-AREA",
+    "non_modelled_opportunity_unknown_geometry_count": "NON-MODELED-OPPORTUNITY-UNKNOWN-GEOMETRY-COUNT",
+    "existing_dwelling_data_complete": "EXISTING-DATA-COMPLETE",
+    "existing_dwelling_count_lower_bound": "EXISTING-COUNT-LOWER-BOUND",
+    "existing_dwelling_count_upper_bound": "EXISTING-COUNT-UPPER-BOUND",
+    "existing_dwelling_missing_attribute_count": "EXISTING-MISSING-ATTRIBUTES",
+    "existing_dwelling_missing_geometry_count": "EXISTING-MISSING-GEOMETRY",
+    "area_specific_rule_verified_area_count": "AREA-SPECIFIC-RULE-VERIFIED",
+    "area_specific_rule_not_supplied_area_count": "AREA-SPECIFIC-RULE-NOT-SUPPLIED",
+    "area_specific_rule_conflict_area_count": "AREA-SPECIFIC-RULE-CONFLICT",
+    "eligibility_coverage_status": "ELIGIBILITY-COVERAGE-STATUS",
+    "stock_flow_accounting_status": "STOCK-FLOW-ACCOUNTING-STATUS",
+}
+
+CAPACITY_BOUNDED_FIELDS = {
+    "additional_capacity_lower_bound",
+    "additional_capacity_upper_bound",
+    "replacement_capacity_lower_bound",
+    "replacement_capacity_upper_bound",
+    "signed_net_stock_change_lower_bound",
+    "signed_net_stock_change_upper_bound",
+    "unreplaced_stock_loss_lower_bound",
+    "unreplaced_stock_loss_upper_bound",
+    "existing_stock_affected_lower_bound",
+    "existing_stock_affected_upper_bound",
+    "removed_stock_lower_bound",
+    "removed_stock_upper_bound",
+    "resident_capacity_lower_bound",
+    "resident_capacity_upper_bound",
+    "existing_dwelling_count_lower_bound",
+    "existing_dwelling_count_upper_bound",
+}
+
+CAPACITY_STRING_FIELDS = {
+    "eligibility_coverage_status",
+    "stock_flow_accounting_status",
+    "capacity_status",
+    "capacity_scenario_version",
+    "summary_scope",
+    "status",
+}
+
+CAPACITY_BOOL_FIELDS = {"existing_dwelling_data_complete"}
+
+CAPACITY_COMPARISON_CORE_FIELDS = (
+    "remaining_overlap_years",
+    "remaining_gross_new_construction_requirement",
+    "remaining_additional_occupied_requirement",
+    "conditional_deliverable_gross_dwellings_within_remaining_overlap",
+    "gross_capacity_minus_gross_new_construction_requirement_dwellings",
+)
+
+
+def _capacity_row_status(row):
+    if not isinstance(row, dict):
+        return "unavailable"
+    raw = str(row.get("status") or "").strip()
+    return raw or "unavailable"
+
+
+def _capacity_row_status_usable(row):
+    consumption, _display, error = _classify_metric_status(
+        _capacity_row_status(row), default_consumption="limited"
+    )
+    return not error and consumption not in {"rejected", "unavailable"}
+
+
+def _capacity_summary_gate(policy, row, field, *, scenario=None, bounded=None):
+    if not isinstance(row, dict):
+        return {
+            "value": None,
+            "status": "unavailable",
+            "consumption_status": "unavailable",
+            "usable": False,
+            "evidence_id": None,
+            "reason": "missing_capacity_summary_row",
+        }
+    scenario = str(scenario or row.get("capacity_scenario_id") or "")
+    row_status = _capacity_row_status(row)
+    raw = row.get(field)
+    if field in CAPACITY_STRING_FIELDS:
+        value = raw if raw not in (None, "") else None
+    elif field in CAPACITY_BOOL_FIELDS:
+        value = _is_true(raw) if raw not in (None, "") else None
+    else:
+        value = _float(raw) if raw not in (None, "") else None
+    suffix = CAPACITY_SUMMARY_EVIDENCE_SUFFIXES.get(field)
+    original_id = (
+        f"CAP-SUMMARY-{scenario.upper()}-{suffix}" if suffix and scenario else None
+    )
+    row_key = f"scenario:{scenario}" if scenario else None
+    gate = _gate_value(
+        policy,
+        "spatial-capacity",
+        value,
+        original_id=original_id,
+        raw_status=row_status,
+        default_consumption="limited",
+        default_status=row_status,
+        dataset="capacity_summary.csv",
+        field=field,
+        row_key=row_key,
+    )
+    is_bounded = field in CAPACITY_BOUNDED_FIELDS if bounded is None else bool(bounded)
+    if is_bounded:
+        if gate.get("usable") and gate.get("value") is not None:
+            gate = {
+                **gate,
+                "status": "bounded",
+                "consumption_status": "bounded",
+                "usable": True,
+            }
+        elif not gate.get("usable"):
+            # A rejected/unavailable summary row or metric finding must never be
+            # overridden into a consumable bound.
+            gate = dict(gate)
+    return gate
+
+
+def _capacity_central_row(data):
+    rows = [
+        row
+        for row in (data.get("summary_rows") or [])
+        if isinstance(row, dict)
+        and str(row.get("capacity_scenario_id") or "") == "central"
+    ]
+    if len(rows) == 1:
+        return rows[0], None
+    if len(rows) > 1:
+        return None, "ambiguous_multiple_central_capacity_scenarios"
+    by_scenario = data.get("summary_by_scenario") or {}
+    if isinstance(by_scenario, dict) and isinstance(by_scenario.get("central"), dict):
+        return by_scenario["central"], None
+    return None, "missing_central_capacity_scenario"
+
+
+def _capacity_comparison_context(selected, candidate, effective_horizon):
+    context = {
+        "available": False,
+        "reason": None,
+        "effective_horizon": effective_horizon,
+        "selected_housing_demand": None,
+        "recorded_dependency": None,
+        "opening_year": None,
+        "horizon_year": None,
+        "profile": None,
+        "stock_scenario": None,
+    }
+    hd_candidate = selected.get("housing-demand") if isinstance(selected, dict) else None
+    if not hd_candidate:
+        context["reason"] = "housing_demand_not_selected"
+        return context
+    hd_state = (
+        hd_candidate.get("validation_status")
+        or hd_candidate.get("state")
+        or ((hd_candidate.get("validation") or {}).get("status")
+            if isinstance(hd_candidate.get("validation"), dict)
+            else None)
+    )
+    if hd_state and str(hd_state) not in {
+        "complete",
+        "complete_with_limitations",
+        "validated",
+        "validated_with_limitations",
+    }:
+        context["reason"] = "selected_housing_demand_not_validated"
+        return context
+    context["selected_housing_demand"] = hd_candidate
+    recorded = _recorded_dependency_fingerprints(candidate if isinstance(candidate, dict) else {})
+    context["recorded_dependency"] = recorded
+    recorded_fp = recorded.get("housing-demand")
+    hd_fp = hd_candidate.get("fingerprint") or hd_candidate.get("analytical_fingerprint")
+    if not recorded_fp:
+        context["reason"] = "capacity_housing_demand_dependency_not_recorded"
+        return context
+    context["recorded_housing_demand_fingerprint"] = recorded_fp
+    if not hd_fp or recorded_fp != hd_fp:
+        context["reason"] = "capacity_housing_demand_identity_mismatch"
+        return context
+    recorded_inventories = _recorded_dependency_analytical_inventories(candidate)
+    recorded_hd_inventory = recorded_inventories.get("housing-demand")
+    if recorded_hd_inventory and not _recorded_inventory_matches(
+        recorded_hd_inventory, hd_candidate
+    ):
+        context["reason"] = "capacity_housing_demand_analytical_inventory_mismatch"
+        return context
+    parameters = hd_candidate.get("parameters") or {}
+    opening = _int(
+        hd_candidate.get("opening_year")
+        if hd_candidate.get("opening_year") is not None
+        else parameters.get("opening_year")
+    )
+    horizon = _int(
+        hd_candidate.get("horizon_year")
+        if hd_candidate.get("horizon_year") is not None
+        else parameters.get("horizon_year")
+    )
+    profile = str(parameters.get("baseline_profile") or "reference")
+    stock = str(parameters.get("baseline_stock_scenario") or "reference")
+    context.update(
+        {
+            "opening_year": opening,
+            "horizon_year": horizon,
+            "profile": profile,
+            "stock_scenario": stock,
+        }
+    )
+    if opening is None or horizon is None:
+        context["reason"] = "selected_housing_demand_scope_missing"
+        return context
+    demand_meta = (candidate.get("upstream_dependency_metadata") or {}).get("housing-demand") or {}
+    demand_scope = demand_meta.get("domain_scope") or {}
+    if demand_scope:
+        recorded_opening = _int(demand_scope.get("opening_year"))
+        recorded_horizon = _int(demand_scope.get("horizon_year"))
+        if recorded_opening is not None and recorded_opening != opening:
+            context["reason"] = "capacity_housing_demand_opening_year_mismatch"
+            return context
+        if recorded_horizon is not None and recorded_horizon != horizon:
+            context["reason"] = "capacity_housing_demand_horizon_mismatch"
+            return context
+    if effective_horizon is None:
+        context["reason"] = "effective_horizon_unavailable"
+        return context
+    if effective_horizon > horizon:
+        context["reason"] = "effective_horizon_exceeds_selected_housing_demand_horizon"
+        return context
+    context["available"] = True
+    return context
+
+
+def _capacity_comparison_row_eligibility(context, row, scenario=None):
+    if not context.get("available"):
+        return False, context.get("reason") or "comparison_dependency_unavailable"
+    if not isinstance(row, dict):
+        return False, "missing_comparison_row"
+    effective_horizon = context.get("effective_horizon")
+    horizon = _int(row.get("demand_horizon_year"))
+    if horizon is None:
+        return False, "missing_demand_horizon_year"
+    if effective_horizon is not None and horizon > effective_horizon:
+        return False, "upstream_demand_horizon_beyond_effective_horizon"
+    if effective_horizon is not None and horizon != effective_horizon:
+        return False, "demand_horizon_mismatch"
+    opening = _int(row.get("demand_opening_year"))
+    if opening is None:
+        return False, "missing_demand_opening_year"
+    if opening != context.get("opening_year"):
+        return False, "demand_opening_year_mismatch"
+    profile = context.get("profile")
+    stock = context.get("stock_scenario")
+    demand_scenario_id = str(row.get("demand_scenario_id") or "").strip()
+    if not demand_scenario_id:
+        return False, "missing_demand_scenario_id"
+    parts = demand_scenario_id.split("|")
+    row_scenario = scenario if scenario is not None else str(row.get("demographic_scenario") or "")
+    if not row_scenario and parts:
+        row_scenario = parts[0]
+    if not row_scenario:
+        return False, "missing_demand_demographic_scenario"
+    expected_id = f"{row_scenario}|{profile}|{stock}"
+    if demand_scenario_id != expected_id:
+        return False, "demand_scenario_id_mismatch"
+    if row.get("demographic_scenario") not in (None, "") and str(
+        row.get("demographic_scenario")
+    ) != str(row_scenario):
+        return False, "demographic_scenario_mismatch"
+    if row.get("assumption_profile") not in (None, "") and str(
+        row.get("assumption_profile")
+    ) != str(profile):
+        return False, "assumption_profile_mismatch"
+    if row.get("stock_scenario") not in (None, "") and str(
+        row.get("stock_scenario")
+    ) != str(stock):
+        return False, "stock_scenario_mismatch"
+    status = str(row.get("comparison_status") or "").strip()
+    if not status:
+        return False, "missing_comparison_status"
+    if status != "conditional_demand_comparison":
+        return False, f"comparison_status_not_conditional:{status}"
+    units_compatible_raw = row.get("units_compatible")
+    demand_units_raw = row.get("demand_units")
+    capacity_units_raw = row.get("capacity_units")
+    has_units_marker = (
+        units_compatible_raw not in (None, "")
+        or demand_units_raw not in (None, "")
+        or capacity_units_raw not in (None, "")
+    )
+    if not has_units_marker:
+        return False, "missing_comparison_units_contract"
+    if units_compatible_raw not in (None, "") and not _is_true(units_compatible_raw):
+        return False, "comparison_units_incompatible"
+    if demand_units_raw not in (None, "") and str(demand_units_raw).strip() != "dwellings":
+        return False, "comparison_demand_units_incompatible"
+    if capacity_units_raw not in (None, "") and "dwell" not in str(
+        capacity_units_raw
+    ).casefold():
+        return False, "comparison_capacity_units_incompatible"
+    annual_slice_status = str(row.get("annual_slice_status") or "").strip()
+    if not annual_slice_status:
+        return False, "missing_annual_slice_status"
+    if not annual_slice_status.casefold().startswith("validated_annual"):
+        return False, "annual_slice_status_not_validated"
+    remaining_overlap = _float(row.get("remaining_overlap_years"))
+    if remaining_overlap is None or remaining_overlap <= 0:
+        return False, "invalid_remaining_overlap_years"
+    projected_years = _float(row.get("demand_accounting_years_projected"))
+    if row.get("demand_accounting_years_projected") not in (None, ""):
+        if projected_years is None or projected_years <= 0:
+            return False, "invalid_demand_accounting_years_projected"
+        if remaining_overlap > projected_years + 1e-6:
+            return False, "remaining_overlap_exceeds_projected_years"
+    if opening is not None and horizon is not None and horizon > opening:
+        if remaining_overlap > (horizon - opening) + 1e-6:
+            return False, "remaining_overlap_exceeds_horizon_span"
+    for field in ("remaining_overlap_start_year", "remaining_overlap_end_year"):
+        if row.get(field) not in (None, ""):
+            year_value = _int(row.get(field))
+            if year_value is None:
+                return False, f"invalid_{field}"
+            if opening is not None and year_value < opening + 1:
+                return False, f"{field}_before_first_demand_year"
+            if horizon is not None and year_value > horizon:
+                return False, f"{field}_after_horizon"
+    start_year = _int(row.get("remaining_overlap_start_year"))
+    end_year = _int(row.get("remaining_overlap_end_year"))
+    if start_year is not None and end_year is not None and start_year > end_year:
+        return False, "remaining_overlap_start_after_end"
+    return True, None
+
+
+def _capacity_comparison_row_key(capacity_scenario, demand_scenario_id):
+    return f"scenario:{capacity_scenario}|demand:{demand_scenario_id}"
+
+
+def _capacity_comparison_metric_gate(
+    policy, row, field, *, capacity_scenario=None, demand_scenario_id=None
+):
+    capacity_scenario = str(
+        capacity_scenario or (row or {}).get("capacity_scenario_id") or ""
+    )
+    if demand_scenario_id is None and isinstance(row, dict):
+        demand_scenario_id = str(row.get("demand_scenario_id") or "")
+    row_key = _capacity_comparison_row_key(capacity_scenario, demand_scenario_id)
+    raw = row.get(field) if isinstance(row, dict) else None
+    value = _float(raw) if raw not in (None, "") else None
+    return _gate_value(
+        policy,
+        "spatial-capacity",
+        value,
+        raw_status="conditional",
+        default_consumption="conditional",
+        default_status="conditional_demand_comparison",
+        dataset="capacity_demand_comparison.csv",
+        field=field,
+        row_key=row_key,
+    )
+
+
+def _capacity_comparison_row_gated(
+    policy, context, row, scenario=None
+):
+    """Validate and policy-gate one capacity-demand comparison row."""
+    eligible, reason = _capacity_comparison_row_eligibility(context, row, scenario)
+    if not eligible:
+        return {
+            "usable": False,
+            "status": reason,
+            "reason": reason,
+            "fields": {},
+            "row": row,
+        }
+    capacity_scenario = str(row.get("capacity_scenario_id") or "")
+    demand_scenario_id = str(row.get("demand_scenario_id") or "")
+    fields = {}
+    for field in CAPACITY_COMPARISON_CORE_FIELDS:
+        gate = _capacity_comparison_metric_gate(
+            policy,
+            row,
+            field,
+            capacity_scenario=capacity_scenario,
+            demand_scenario_id=demand_scenario_id,
+        )
+        if not gate.get("usable") or gate.get("value") is None:
+            return {
+                "usable": False,
+                "status": "unavailable_comparison_evidence_not_usable",
+                "reason": f"comparison_metric_not_usable:{field}:{gate.get('consumption_status')}",
+                "fields": fields,
+                "row": row,
+            }
+        fields[field] = gate
+    return {
+        "usable": True,
+        "status": "conditional_demand_comparison",
+        "reason": None,
+        "fields": fields,
+        "row": row,
+    }
+
+
+def _capacity_comparison_rows_by_key(candidate):
+    rows = candidate.get("capacity_demand_comparison_rows")
+    if not isinstance(rows, list):
+        result_dir = candidate.get("result_dir")
+        if result_dir is not None:
+            try:
+                rows = _read_csv_optional(Path(result_dir) / "capacity_demand_comparison.csv")
+            except OSError:
+                rows = []
+        else:
+            rows = []
+    mapping = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        capacity_scenario = str(row.get("capacity_scenario_id") or "")
+        demand_scenario_id = str(row.get("demand_scenario_id") or "")
+        if not capacity_scenario or not demand_scenario_id:
+            continue
+        key = _capacity_comparison_row_key(capacity_scenario, demand_scenario_id)
+        mapping.setdefault(key, row)
+    return mapping
+
+
 def _collect_source_refs(finding):
     refs = set()
     for key, value in finding.items():
@@ -5275,6 +8635,22 @@ def _collect_source_refs(finding):
     return sorted(refs)
 
 
+def _is_spatial_dependency_marker(kind, key, entry):
+    if kind not in SPATIAL_DOMAINS:
+        return False
+    key_text = str(key or "")
+    if key_text in {
+        "upstream_spatial_run",
+        "spatial_8a_run",
+        "spatial_planning_run",
+        "housing_demand_run",
+        "spatial-planning_run",
+    }:
+        return True
+    family = str((entry or {}).get("family") or "") if isinstance(entry, dict) else ""
+    return family in {"analytical_dependency", "spatial_8a_upstream"}
+
+
 def _assemble_sources(selected, dependency_recorded):
     """Deduplicate physical source objects and build complete lineage."""
     # Gather metadata pool from direct verified_objects and fiscal used hashes.
@@ -5292,6 +8668,26 @@ def _assemble_sources(selected, dependency_recorded):
                 if isinstance(entry, dict):
                     records[key] = entry
                     metadata_pool.setdefault(key, entry)
+        if kind in SPATIAL_DOMAINS and isinstance(sources, dict):
+            source_state = sources.get("source_state")
+            if isinstance(source_state, dict):
+                for key, entry in source_state.items():
+                    if not isinstance(entry, dict) or key in records:
+                        continue
+                    if _is_spatial_dependency_marker(kind, key, entry):
+                        continue
+                    records[key] = entry
+                    metadata_pool.setdefault(key, entry)
+            rejected = sources.get("rejected_or_unavailable")
+            if isinstance(rejected, dict):
+                for key, entry in rejected.items():
+                    if not isinstance(entry, dict):
+                        continue
+                    enriched = dict(entry)
+                    enriched.setdefault("status", "unavailable")
+                    enriched.setdefault("usability_status", "unavailable_or_rejected")
+                    records[key] = {**records.get(key, {}), **enriched}
+                    metadata_pool.setdefault(key, enriched)
         if kind == "fiscal":
             used = sources.get("source_objects_used") or {}
             if isinstance(used, dict):
@@ -5420,7 +8816,7 @@ def _assemble_sources(selected, dependency_recorded):
         if kind not in selected:
             continue
         candidate = selected[kind]
-        for dependency in dependencies.DOMAIN_CONTRACTS[kind]["dependencies"]:
+        for dependency in _selected_dependency_kinds(kind, selected):
             if dependency not in selected:
                 continue
             selected_fp = selected[dependency]["fingerprint"]
@@ -5458,6 +8854,44 @@ def _assemble_sources(selected, dependency_recorded):
                 }
                 dependency_refs[embedded] = embedded_record
                 embedded_refs.append(embedded_record)
+    # Optional/recorded spatial-capacity demand dependency references when the
+    # housing-demand domain itself is not selected for independent composition.
+    for kind in selected:
+        if kind != "spatial-capacity":
+            continue
+        recorded = _recorded_dependency_fingerprints(selected[kind])
+        for dependency, fingerprint in sorted(recorded.items()):
+            if dependency in selected or not fingerprint:
+                continue
+            reference = f"{dependency}:{fingerprint}"
+            dependency_refs.setdefault(
+                reference,
+                {
+                    "id": reference,
+                    "object_type": "dependency_reference",
+                    "domain": dependency,
+                    "analytical_fingerprint": fingerprint,
+                    "referenced_by": [kind],
+                    "resolution": "recorded_optional_dependency_not_selected",
+                },
+            )
+        sources = selected[kind].get("sources") or {}
+        state = sources.get("source_state") if isinstance(sources, dict) else {}
+        if isinstance(state, dict) and "housing_demand_run" in state and not (
+            "housing-demand" in selected or recorded.get("housing-demand")
+        ):
+            reference = "housing-demand:unavailable"
+            dependency_refs.setdefault(
+                reference,
+                {
+                    "id": reference,
+                    "object_type": "dependency_reference",
+                    "domain": "housing-demand",
+                    "analytical_fingerprint": None,
+                    "referenced_by": [kind],
+                    "resolution": "optional_dependency_unavailable_not_selected",
+                },
+            )
     # Complete lineage chains.
     line = {}
     for kind in dependencies.DOMAIN_ORDER:
@@ -5479,7 +8913,7 @@ def _assemble_sources(selected, dependency_recorded):
                     "analytical_files_sha256": _inventory_digest(candidate["analytical_files"]),
                 }
             )
-            for dependency in dependencies.DOMAIN_CONTRACTS[node]["dependencies"]:
+            for dependency in _selected_dependency_kinds(node, selected):
                 if dependency in selected:
                     add_chain(dependency)
 
@@ -5494,7 +8928,7 @@ def _assemble_sources(selected, dependency_recorded):
                 for canonical in domain_source_map.get(entry["domain"], {}).values()
             )
         dep_refs = []
-        for dependency in dependencies.DOMAIN_CONTRACTS[kind]["dependencies"]:
+        for dependency in _selected_dependency_kinds(kind, selected):
             if dependency in selected:
                 dep_refs.append(f"{dependency}:{selected[dependency]['fingerprint']}")
         recorded = _recorded_dependency_fingerprints(selected[kind])
@@ -5519,7 +8953,7 @@ def _assemble_sources(selected, dependency_recorded):
     # domains whose recursive dependency chain includes that domain.
     dependents = defaultdict(set)
     for kind in selected:
-        for dependency in dependencies.DOMAIN_CONTRACTS[kind]["dependencies"]:
+        for dependency in _selected_dependency_kinds(kind, selected):
             if dependency in selected:
                 dependents[dependency].add(kind)
         for entry in line[kind]["complete_source_dependency_chain"]:
@@ -5530,6 +8964,65 @@ def _assemble_sources(selected, dependency_recorded):
         for owner in list(obj["direct_domains"]):
             used.update(dependents.get(owner, set()))
         obj["used_by"] = sorted(used)
+    # Map synthetic upstream dependency marker ids in spatial evidence to
+    # canonical dependency references (or recorded optional references).
+    marker_domain_by_key = {
+        "upstream_spatial_run": "spatial",
+        "spatial_8a_run": "spatial",
+        "spatial_planning_run": "spatial-planning",
+        "spatial-planning_run": "spatial-planning",
+        "housing_demand_run": "housing-demand",
+    }
+    for kind in selected:
+        if kind not in SPATIAL_DOMAINS:
+            continue
+        candidate = selected[kind]
+        sources = candidate.get("sources") or {}
+        state = sources.get("source_state") if isinstance(sources, dict) else {}
+        recorded = _recorded_dependency_fingerprints(candidate)
+        if isinstance(state, dict):
+            for key, entry in state.items():
+                if not _is_spatial_dependency_marker(kind, key, entry):
+                    continue
+                dependency = marker_domain_by_key.get(str(key))
+                if dependency is None:
+                    continue
+                if dependency in selected:
+                    reference = f"{dependency}:{selected[dependency]['fingerprint']}"
+                    if reference not in dependency_refs:
+                        dependency_refs[reference] = {
+                            "id": reference,
+                            "object_type": "dependency_reference",
+                            "domain": dependency,
+                            "analytical_fingerprint": selected[dependency]["fingerprint"],
+                            "referenced_by": [kind],
+                            "resolution": "selected_dependency_analytical_run",
+                        }
+                else:
+                    fingerprint = recorded.get(dependency)
+                    if not fingerprint and isinstance(entry, dict):
+                        fingerprint = entry.get("analytical_fingerprint") or entry.get("sha256")
+                    reference = (
+                        f"{dependency}:{fingerprint}"
+                        if fingerprint
+                        else f"{dependency}:unavailable"
+                    )
+                    dependency_refs.setdefault(
+                        reference,
+                        {
+                            "id": reference,
+                            "object_type": "dependency_reference",
+                            "domain": dependency,
+                            "analytical_fingerprint": fingerprint,
+                            "referenced_by": [kind],
+                            "resolution": (
+                                "recorded_optional_dependency_not_selected"
+                                if fingerprint
+                                else "optional_dependency_unavailable_not_selected"
+                            ),
+                        },
+                    )
+                domain_source_map.setdefault(kind, {})[key] = reference
     return objects, dependency_refs, alias, line, embedded_refs, domain_source_map
 
 
@@ -5546,6 +9039,79 @@ def _assemble_evidence(
     duplicates = []
     seen_ids = set()
     per_domain_counts = {}
+    capacity_comparison_rows = {}
+    capacity_comparison_contexts = {}
+    if "spatial-capacity" in selected:
+        capacity_candidate = selected["spatial-capacity"]
+        capacity_comparison_rows["spatial-capacity"] = _capacity_comparison_rows_by_key(
+            capacity_candidate
+        )
+        capacity_comparison_contexts["spatial-capacity"] = _capacity_comparison_context(
+            selected, capacity_candidate, effective_horizon
+        )
+    spatial_row_statuses = {}
+    spatial_default_statuses = {}
+    planning_summary_status = None
+    planning_summary_fields = set()
+    if "spatial" in selected:
+        spatial_candidate = selected["spatial"]
+        result_dir = spatial_candidate.get("result_dir")
+        if result_dir is not None:
+            result_dir = Path(result_dir)
+            territorial_rows = _read_csv_optional(result_dir / "territorial_structure.csv")
+            if territorial_rows:
+                row = territorial_rows[0]
+                code = row.get("municipality_code") or (spatial_candidate.get("municipality") or {}).get("code") or ""
+                status = str(row.get("status") or "").strip() or "unavailable"
+                spatial_row_statuses[("territorial_structure.csv", "status", f"municipality:{code}")] = status
+                for field in row:
+                    spatial_row_statuses[("territorial_structure.csv", field, f"municipality:{code}")] = status
+                spatial_default_statuses["territorial"] = status
+            for row in _read_csv_optional(result_dir / "land_categories.csv"):
+                level = row.get("geography_level")
+                district = row.get("cadastral_code") or "municipality"
+                category = _spatial_metric_slug(
+                    row.get("_category_key") or row.get("category_code") or "missing"
+                )
+                row_key = f"{level}:{district}:{category}"
+                status = str(row.get("status") or "").strip() or "unavailable"
+                for field in row:
+                    spatial_row_statuses[("land_categories.csv", field, row_key)] = status
+            for row in _read_csv_optional(result_dir / "residential_density.csv"):
+                row_key = f"{row.get('geographic_group')}:{row.get('composition')}:{row.get('metric')}"
+                status = str(row.get("status") or "").strip() or "unavailable"
+                for field in row:
+                    spatial_row_statuses[("residential_density.csv", field, row_key)] = status
+                metric = str(row.get("metric") or "")
+                if metric:
+                    spatial_row_statuses[("residential_density.csv", metric, row_key)] = status
+            for row in _read_csv_optional(result_dir / "registered_building_statistics.csv"):
+                level = row.get("geography_level")
+                geocode = row.get("geography_code") or "municipality"
+                group = row.get("residential_type")
+                row_key = f"{level}:{geocode}:{group}"
+                status = str(row.get("status") or "").strip() or "unavailable"
+                for field in row:
+                    spatial_row_statuses[("registered_building_statistics.csv", field, row_key)] = status
+    if "spatial-planning" in selected:
+        planning_candidate = selected["spatial-planning"]
+        result_dir = planning_candidate.get("result_dir")
+        if result_dir is not None:
+            rows = _read_csv_optional(Path(result_dir) / "planning_summary.csv")
+            if rows:
+                summary_row = rows[0]
+                planning_summary_status = str(summary_row.get("status") or "").strip() or "unavailable"
+                planning_summary_fields = set(summary_row)
+    if "spatial-capacity" in selected:
+        for row in selected["spatial-capacity"].get("capacity_summary_rows") or []:
+            if not isinstance(row, dict):
+                continue
+            scenario = str(row.get("capacity_scenario_id") or "")
+            if not scenario:
+                continue
+            status = str(row.get("status") or "").strip() or "unavailable"
+            for field in row:
+                spatial_row_statuses[("capacity_summary.csv", field, f"scenario:{scenario}")] = status
     for kind in dependencies.DOMAIN_ORDER:
         if kind not in selected:
             continue
@@ -5595,11 +9161,156 @@ def _assemble_evidence(
             out_of_scope = _finding_exceeds_effective_horizon(
                 kind, finding, effective_horizon
             )
+            scope_status = (
+                "excluded_upstream_beyond_effective_horizon" if out_of_scope else None
+            )
+            scope_reason = (
+                "Upstream scenario finding refers to a horizon beyond the effective "
+                "composition horizon; retained only as labelled upstream source scope "
+                "diagnostic and not usable in composition evidence."
+                if out_of_scope
+                else None
+            )
+            if kind == "spatial-capacity":
+                dataset_name = str(finding.get("dataset") or "")
+                finding_kind = str(finding.get("kind") or "").casefold()
+                is_comparison = (
+                    dataset_name == "capacity_demand_comparison.csv"
+                    or finding_kind == "capacity_demand_comparison"
+                    or str(original_id).startswith("DEMAND-COMPARISON-")
+                )
+                if is_comparison:
+                    context = capacity_comparison_contexts.get(kind) or {}
+                    row_map = capacity_comparison_rows.get(kind) or {}
+                    row_key = finding.get("row_key")
+                    comparison_row = row_map.get(str(row_key)) if row_key else None
+                    if comparison_row is None:
+                        out_of_scope = True
+                        scope_status = "withheld_capacity_comparison_row_unavailable"
+                        scope_reason = (
+                            "Capacity-demand comparison finding lacks a verified comparison "
+                            "CSV row identity; retained as labelled upstream scope diagnostic "
+                            "and not usable in composition evidence."
+                        )
+                    else:
+                        row_scenario = str(
+                            comparison_row.get("demographic_scenario") or ""
+                        ) or str(
+                            comparison_row.get("demand_scenario_id") or ""
+                        ).split("|")[0]
+                        eligible, reason = _capacity_comparison_row_eligibility(
+                            context, comparison_row, row_scenario
+                        )
+                        if not eligible:
+                            out_of_scope = True
+                            if reason == "upstream_demand_horizon_beyond_effective_horizon":
+                                scope_status = "excluded_upstream_beyond_effective_horizon"
+                                scope_reason = (
+                                    "Upstream capacity-demand comparison refers to a demand "
+                                    "horizon beyond the effective composition horizon; retained "
+                                    "only as labelled upstream source scope diagnostic and not "
+                                    "usable in composition evidence."
+                                )
+                            elif reason == "housing_demand_not_selected":
+                                scope_status = "withheld_capacity_comparison_housing_demand_not_selected"
+                                scope_reason = (
+                                    "Capacity-demand comparison requires a selected validated "
+                                    "housing-demand dependency; no housing-demand run is selected."
+                                )
+                            else:
+                                scope_status = "withheld_capacity_comparison_not_consumable"
+                                scope_reason = (
+                                    "Capacity-demand comparison row does not match the selected "
+                                    "housing-demand dependency identity, scenario, opening year, "
+                                    "effective horizon, units or overlap semantics: "
+                                    f"{reason}"
+                                )
+            source_row_status = None
+            source_row_status_gate = None
+            if kind == "spatial":
+                dataset_name = str(finding.get("dataset") or "")
+                row_key = finding.get("row_key")
+                field_name = str(finding.get("field") or "")
+                original_text = str(original_id)
+                if dataset_name and row_key is not None and field_name:
+                    source_row_status = spatial_row_statuses.get(
+                        (dataset_name, field_name, str(row_key))
+                    )
+                if source_row_status is None and dataset_name == "territorial_structure.csv":
+                    source_row_status = spatial_default_statuses.get("territorial")
+                if source_row_status is None and original_text.startswith("SPATIAL-TERRITORY-"):
+                    source_row_status = spatial_default_statuses.get("territorial")
+            elif kind == "spatial-planning" and planning_summary_status is not None:
+                dataset_name = str(finding.get("dataset") or "")
+                row_key = finding.get("row_key")
+                field_name = str(finding.get("field") or "")
+                original_text = str(original_id)
+                if (
+                    dataset_name in {
+                        "planning_summary.csv",
+                        "plan_documents.csv",
+                        "development_area_inventory.csv",
+                    }
+                    and (
+                        original_text in {
+                            "PLAN-REGISTRY-COUNT",
+                            "PLAN-EFFECTIVE-GEOMETRY-COUNT",
+                        }
+                        or (
+                            str(row_key) in {"municipality", "effective_areas"}
+                            and field_name in planning_summary_fields
+                        )
+                    )
+                ) or (
+                    dataset_name == ""
+                    and (
+                        original_text in {
+                            "PLAN-REGISTRY-COUNT",
+                            "PLAN-EFFECTIVE-GEOMETRY-COUNT",
+                        }
+                        or field_name in planning_summary_fields
+                    )
+                ):
+                    source_row_status = planning_summary_status
+            elif kind == "spatial-capacity":
+                dataset_name = str(finding.get("dataset") or "")
+                row_key = finding.get("row_key")
+                field_name = str(finding.get("field") or "")
+                if dataset_name == "capacity_summary.csv" and row_key is not None and field_name:
+                    source_row_status = spatial_row_statuses.get(
+                        (dataset_name, field_name, str(row_key))
+                    )
+                elif dataset_name == "" and str(original_id).startswith("CAP-SUMMARY-"):
+                    # Legacy/fixture findings without dataset still identify the scenario row.
+                    parts = str(original_id).split("-")
+                    if len(parts) >= 4:
+                        scenario_candidate = parts[2].casefold()
+                        source_row_status = spatial_row_statuses.get(
+                            ("capacity_summary.csv", "status", f"scenario:{scenario_candidate}")
+                        )
+            if source_row_status is not None and source_row_status:
+                row_consumption, _row_display, row_error = _classify_metric_status(
+                    source_row_status, default_consumption="limited"
+                )
+                if row_error or row_consumption in {"rejected", "unavailable"}:
+                    source_consumption = (
+                        "rejected" if row_consumption == "rejected" else "unavailable"
+                    )
+                    if consumption != "rejected":
+                        consumption = source_consumption
+                    classification_error = None
+                    source_row_status_gate = {
+                        "source_row_status": source_row_status,
+                        "consumption_status": source_consumption,
+                        "reason": "source_csv_row_status_not_usable",
+                    }
             if out_of_scope:
                 consumption = "unavailable"
                 classification_error = None
             usable = consumption not in {"rejected", "unavailable"}
             output = dict(finding)
+            if source_row_status_gate:
+                output["source_row_status_gate"] = source_row_status_gate
             output["id"] = namespaced
             output["original_id"] = original_id
             output["domain"] = kind
@@ -5611,13 +9322,13 @@ def _assemble_evidence(
             if classification_error:
                 output["classification_error"] = classification_error
             if out_of_scope:
-                output["composition_scope_status"] = (
+                output["composition_scope_status"] = scope_status or (
                     "excluded_upstream_beyond_effective_horizon"
                 )
-                output["scope_exclusion_reason"] = (
-                    "Upstream scenario finding refers to a horizon beyond the effective "
-                    "composition horizon; retained only as labelled upstream source scope "
-                    "diagnostic and not usable in composition evidence."
+                output["scope_exclusion_reason"] = scope_reason or (
+                    "Upstream finding is outside the effective composition scope; retained "
+                    "only as labelled upstream source scope diagnostic and not usable in "
+                    "composition evidence."
                 )
             output["original_source_ids"] = original_refs
             output["source_ids"] = resolved_refs
@@ -5665,6 +9376,12 @@ def _cross_domain_findings(
             "scenario_horizons",
             "scenario_population_baseline",
             "dependency_identity_compatibility",
+            "spatial_dependency_identity_compatibility",
+            "spatial_source_dates_plan_effective_date_and_adapter_identity",
+            "spatial_capacity_stock_flow_and_bounds",
+            "spatial_plan_geometry_and_regulatory_coverage",
+            "spatial_capacity_demand_scenario_horizon_compatibility",
+            "spatial_geospatial_artifacts_and_usability_metadata",
         }:
             finding_id = f"cross-domain:XD-{re.sub(r'[^A-Za-z0-9]+', '-', check['check_id']).upper()}"
             if check["is_contradiction"]:
@@ -5782,6 +9499,103 @@ def _cross_domain_findings(
                 "source_ids": sorted(dependency_refs),
             }
         )
+    spatial_boundary_sources = sorted(dependency_refs) or sorted(source_registry)
+    if "spatial" in selected:
+        for suffix, code in (
+            (
+                "REGISTERED-CATEGORY-NOT-LAND-USE",
+                "registered_cadastral_land_category_is_not_physical_land_cover_or_actual_land_use",
+            ),
+            (
+                "OCCUPATION-NOT-AVAILABLE-LAND",
+                "mapped_building_occupation_is_not_available_development_land",
+            ),
+            (
+                "REGISTERED-DWELLINGS-NOT-OCCUPIED-OR-POPULATION",
+                "registered_vfr_dwellings_are_not_occupied_dwellings_or_population",
+            ),
+        ):
+            finding_id = f"cross-domain:XD-SPATIAL-{suffix}"
+            findings.append(
+                {
+                    "id": finding_id,
+                    "original_id": finding_id.split(":", 1)[1],
+                    "domain": "cross-domain",
+                    "kind": "cross_domain_interpretation_boundary",
+                    "status": "validated",
+                    "consumption_status": "validated",
+                    "usable": True,
+                    "usage_scope": "definition_boundary",
+                    "value": None,
+                    "unit": "definition",
+                    "statement_code": code,
+                    "source_ids": spatial_boundary_sources,
+                }
+            )
+    if "spatial-planning" in selected:
+        for suffix, code in (
+            (
+                "EFFECTIVE-PLAN-ONLY",
+                "only_effective_validated_plan_areas_are_capacity_eligible_not_draft_or_superseded",
+            ),
+            (
+                "VERIFIED-CONSTRAINTS-NOT-PROHIBITIONS-OR-ASSUMPTIONS",
+                "verified_constraint_overlays_are_not_standalone_legal_prohibitions_or_analytical_assumption_deductions",
+            ),
+        ):
+            finding_id = f"cross-domain:XD-SPATIAL-PLANNING-{suffix}"
+            findings.append(
+                {
+                    "id": finding_id,
+                    "original_id": finding_id.split(":", 1)[1],
+                    "domain": "cross-domain",
+                    "kind": "cross_domain_interpretation_boundary",
+                    "status": "validated",
+                    "consumption_status": "validated",
+                    "usable": True,
+                    "usage_scope": "definition_boundary",
+                    "value": None,
+                    "unit": "definition",
+                    "statement_code": code,
+                    "source_ids": spatial_boundary_sources,
+                }
+            )
+    if "spatial-capacity" in selected:
+        for suffix, code in (
+            (
+                "CONDITIONAL-STOCK-FLOW-AND-BOUNDS",
+                "spatial_capacity_gross_new_build_additional_replacement_signed_net_exact_and_bounds_remain_distinct_and_conditional",
+            ),
+            (
+                "NOT-THEORETICAL-DELIVERY",
+                "theoretical_or_conditional_capacity_is_not_guaranteed_delivery_or_construction_readiness",
+            ),
+            (
+                "REQUIREMENTS-NOT-MARKET-DEMAND",
+                "housing_demand_requirements_are_not_market_demand_or_satisfied_demand",
+            ),
+            (
+                "RESIDENTS-NOT-FISCAL-OR-DEMOGRAPHIC-FORECAST",
+                "potential_resident_capacity_is_not_a_demographic_forecast_or_direct_fiscal_revenue_basis",
+            ),
+        ):
+            finding_id = f"cross-domain:XD-SPATIAL-CAPACITY-{suffix}"
+            findings.append(
+                {
+                    "id": finding_id,
+                    "original_id": finding_id.split(":", 1)[1],
+                    "domain": "cross-domain",
+                    "kind": "cross_domain_interpretation_boundary",
+                    "status": "validated",
+                    "consumption_status": "validated",
+                    "usable": True,
+                    "usage_scope": "definition_boundary",
+                    "value": None,
+                    "unit": "definition",
+                    "statement_code": code,
+                    "source_ids": spatial_boundary_sources,
+                }
+            )
     return findings, failed_consistency
 
 
@@ -5802,6 +9616,7 @@ def _integrated_indicators(selected, highlights, findings_by_original):
         consumption_status=None,
         usable=None,
         metric_status_key=None,
+        evidence_id=None,
     ):
         finding = findings_by_original.get((domain, original_id)) if original_id else None
         status_info = (highlights.get(domain, {}).get("metric_status") or {}).get(
@@ -5843,6 +9658,8 @@ def _integrated_indicators(selected, highlights, findings_by_original):
             )
         if usable is None:
             usable = status not in {"rejected", "unavailable", "validation_failed"}
+        if not usable:
+            value = None
         if value is None and status is None:
             return
         if value is None and status in {"validated", "observed"} and usable:
@@ -5872,7 +9689,10 @@ def _integrated_indicators(selected, highlights, findings_by_original):
                 "status": status or consumption_status,
                 "consumption_status": consumption_status,
                 "usable": bool(usable),
-                "evidence_id": finding.get("id") if finding else None,
+                "evidence_id": finding.get("id")
+                if finding
+                else evidence_id
+                or (status_info.get("evidence_id") if status_info else None),
                 "reference_file": reference_file,
                 "reference_run_fingerprint": selected[domain].get("fingerprint"),
             }
@@ -6123,6 +9943,212 @@ def _integrated_indicators(selected, highlights, findings_by_original):
                 usable=row.get("usable"),
                 metric_status_key="cumulative_gross_new_construction",
             )
+    if "spatial" in highlights:
+        h = highlights["spatial"]
+        status_entries = h.get("metric_status") or {}
+        spatial_metrics = (
+            ("municipality_area_m2", "m2", "territorial_structure.csv"),
+            ("cadastral_district_count", "cadastral districts", "territorial_structure.csv"),
+            ("municipality_part_count", "municipality parts", "territorial_structure.csv"),
+            ("basic_settlement_unit_count", "settlement units", "territorial_structure.csv"),
+            ("address_point_count", "address points", "territorial_structure.csv"),
+            ("registered_building_object_records", "registered buildings", "territorial_structure.csv"),
+            ("vfr_residential_building_count", "residential buildings", "territorial_structure.csv"),
+            ("vfr_registered_dwelling_count", "registered dwellings", "territorial_structure.csv"),
+            ("parcel_geometry_count", "parcels", "territorial_structure.csv"),
+            ("parcel_declared_area_m2", "m2", "territorial_structure.csv"),
+            ("parcel_geometry_area_m2", "m2", "territorial_structure.csv"),
+            ("mapped_residential_footprint_coverage_pct", "percent", "territorial_structure.csv"),
+            (
+                "net_residential_density_recorded_dwellings_per_ha",
+                "recorded_dwellings_per_ha",
+                "territorial_structure.csv",
+            ),
+            (
+                "gross_grid_density_median_recorded_dwellings_per_ha",
+                "recorded_dwellings_per_gross_grid_ha",
+                "residential_density.csv",
+            ),
+        )
+        for metric, unit, reference_file in spatial_metrics:
+            entry = status_entries.get(metric) or {}
+            add(
+                "spatial",
+                metric,
+                h.get(metric),
+                unit,
+                reference_file=reference_file,
+                status=entry.get("status"),
+                consumption_status=entry.get("consumption_status"),
+                usable=entry.get("usable"),
+                metric_status_key=metric,
+            )
+        for category in h.get("land_categories") or []:
+            metric_entries = category.get("metric_status") or {}
+            entry = metric_entries.get("registered_area_m2") or {}
+            value = _float(category.get("registered_area_m2"))
+            row_usable = bool(entry.get("usable")) and value is not None
+            add(
+                "spatial",
+                "registered_land_category_area_m2",
+                value if row_usable else None,
+                "m2",
+                scenario=f"{category.get('category_code')}:{category.get('category_name')}",
+                reference_file="land_categories.csv",
+                status=entry.get("status") or "unavailable",
+                consumption_status=entry.get("consumption_status") or "unavailable",
+                usable=row_usable,
+                evidence_id=entry.get("evidence_id"),
+            )
+    if "spatial-planning" in highlights:
+        h = highlights["spatial-planning"]
+        status_entries = h.get("metric_status") or {}
+        planning_metrics = (
+            ("plan_document_count", "documents", "planning_summary.csv", "PLAN-REGISTRY-COUNT"),
+            (
+                "effective_plan_area_count",
+                "plan areas",
+                "planning_summary.csv",
+                "PLAN-EFFECTIVE-GEOMETRY-COUNT",
+            ),
+            ("effective_plan_document_count", "documents", "planning_summary.csv", None),
+            ("draft_plan_document_count", "documents", "planning_summary.csv", None),
+            ("superseded_plan_document_count", "documents", "planning_summary.csv", None),
+            ("effective_plan_gross_area_sum_m2", "m2", "planning_summary.csv", None),
+            ("effective_plan_dissolved_area_m2", "m2", "planning_summary.csv", None),
+            ("effective_plan_occupied_footprint_area_m2", "m2", "planning_summary.csv", None),
+            ("constraint_layer_count", "constraint layers", "planning_summary.csv", None),
+            ("constraint_available_layer_count", "constraint layers", "planning_summary.csv", None),
+            ("constraint_unavailable_layer_count", "constraint layers", "planning_summary.csv", None),
+            ("constraint_partial_layer_count", "constraint layers", "planning_summary.csv", None),
+            (
+                "constraint_verified_absent_layer_count",
+                "constraint layers",
+                "planning_summary.csv",
+                None,
+            ),
+        )
+        for metric, unit, reference_file, original_id in planning_metrics:
+            entry = status_entries.get(metric) or {}
+            add(
+                "spatial-planning",
+                metric,
+                h.get(metric),
+                unit,
+                reference_file=reference_file,
+                original_id=original_id,
+                status=entry.get("status"),
+                consumption_status=entry.get("consumption_status"),
+                usable=entry.get("usable"),
+                metric_status_key=metric,
+            )
+    if "spatial-capacity" in highlights:
+        h = highlights["spatial-capacity"]
+        capacity_summary_fields = (
+            "capacity_evaluated_area_count",
+            "capacity_unavailable_area_count",
+            "gross_designated_area_m2",
+            "unique_allocated_area_m2",
+            "conditional_net_residential_area_m2",
+            "gross_theoretical_capacity_dwellings",
+            "gross_new_stock_capacity_dwellings",
+            "conditional_gross_capacity_dwellings",
+            "potential_additional_dwellings",
+            "positive_additional_dwellings",
+            "replacement_or_redevelopment_capacity_dwellings",
+            "unreplaced_stock_loss_dwellings",
+            "signed_net_stock_change_dwellings",
+            "potential_resident_capacity",
+            "additional_capacity_lower_bound",
+            "additional_capacity_upper_bound",
+            "replacement_capacity_lower_bound",
+            "replacement_capacity_upper_bound",
+            "signed_net_stock_change_lower_bound",
+            "signed_net_stock_change_upper_bound",
+            "unreplaced_stock_loss_lower_bound",
+            "unreplaced_stock_loss_upper_bound",
+            "existing_stock_affected_lower_bound",
+            "existing_stock_affected_upper_bound",
+            "removed_stock_lower_bound",
+            "removed_stock_upper_bound",
+            "resident_capacity_lower_bound",
+            "resident_capacity_upper_bound",
+            "existing_dwelling_count_lower_bound",
+            "existing_dwelling_count_upper_bound",
+            "non_modelled_opportunity_count",
+            "non_modelled_opportunity_gross_area_m2",
+            "non_modelled_opportunity_unknown_geometry_count",
+            "area_specific_rule_verified_area_count",
+            "area_specific_rule_not_supplied_area_count",
+            "area_specific_rule_conflict_area_count",
+        )
+        metric_units = {
+            "capacity_evaluated_area_count": "plan areas",
+            "capacity_unavailable_area_count": "plan areas",
+            "gross_designated_area_m2": "m2",
+            "unique_allocated_area_m2": "m2",
+            "conditional_net_residential_area_m2": "m2",
+            "potential_resident_capacity": "residents",
+            "resident_capacity_lower_bound": "residents",
+            "resident_capacity_upper_bound": "residents",
+            "non_modelled_opportunity_count": "plan areas",
+            "non_modelled_opportunity_gross_area_m2": "m2",
+            "non_modelled_opportunity_unknown_geometry_count": "plan areas",
+            "area_specific_rule_verified_area_count": "plan areas",
+            "area_specific_rule_not_supplied_area_count": "plan areas",
+            "area_specific_rule_conflict_area_count": "plan areas",
+        }
+        capacity_original_ids = {
+            "capacity_evaluated_area_count": "EVALUATED-COUNT",
+            "capacity_unavailable_area_count": "UNAVAILABLE-COUNT",
+            "gross_theoretical_capacity_dwellings": "GROSS-THEORETICAL",
+            "conditional_net_residential_area_m2": "CONDITIONAL-NET-AREA",
+            "potential_additional_dwellings": "ADDITIONAL-DWELLINGS",
+            "replacement_or_redevelopment_capacity_dwellings": "REPLACEMENT-POTENTIAL",
+            "potential_resident_capacity": "RESIDENT-CAPACITY",
+            "gross_new_stock_capacity_dwellings": "GROSS-NEW-STOCK",
+            "conditional_gross_capacity_dwellings": "GROSS-NEW-STOCK",
+            "signed_net_stock_change_dwellings": "SIGNED-NET-STOCK",
+            "positive_additional_dwellings": "POSITIVE-ADDITIONAL",
+            "unreplaced_stock_loss_dwellings": "UNREPLACED-LOSS",
+            "existing_stock_affected_dwellings": "EXISTING-STOCK-AFFECTED",
+            "removed_stock_dwellings": "REMOVED-STOCK",
+            "additional_capacity_lower_bound": "ADDITIONAL-LOWER-BOUND",
+            "additional_capacity_upper_bound": "ADDITIONAL-UPPER-BOUND",
+            "replacement_capacity_lower_bound": "REPLACEMENT-LOWER-BOUND",
+            "replacement_capacity_upper_bound": "REPLACEMENT-UPPER-BOUND",
+            "signed_net_stock_change_lower_bound": "SIGNED-NET-LOWER-BOUND",
+            "signed_net_stock_change_upper_bound": "SIGNED-NET-UPPER-BOUND",
+            "non_modelled_opportunity_count": "NON-MODELED-OPPORTUNITY-COUNT",
+            "non_modelled_opportunity_gross_area_m2": "NON-MODELED-OPPORTUNITY-GROSS-AREA",
+            "non_modelled_opportunity_unknown_geometry_count": "NON-MODELED-OPPORTUNITY-UNKNOWN-GEOMETRY-COUNT",
+            "existing_dwelling_count_lower_bound": "EXISTING-COUNT-LOWER-BOUND",
+            "existing_dwelling_count_upper_bound": "EXISTING-COUNT-UPPER-BOUND",
+            "area_specific_rule_verified_area_count": "AREA-SPECIFIC-RULE-VERIFIED",
+            "area_specific_rule_not_supplied_area_count": "AREA-SPECIFIC-RULE-NOT-SUPPLIED",
+            "area_specific_rule_conflict_area_count": "AREA-SPECIFIC-RULE-CONFLICT",
+        }
+        for scenario_name in ("low", "central", "high"):
+            scenario_summary = (h.get("scenario_summary") or {}).get(scenario_name) or {}
+            scenario_statuses = (h.get("metric_status") or {}).get(scenario_name) or {}
+            for field in capacity_summary_fields:
+                entry = scenario_statuses.get(field) or {}
+                original_id = capacity_original_ids.get(field)
+                if original_id:
+                    original_id = f"CAP-SUMMARY-{scenario_name.upper()}-{original_id}"
+                add(
+                    "spatial-capacity",
+                    field,
+                    scenario_summary.get(field),
+                    metric_units.get(field, "dwellings"),
+                    scenario=scenario_name,
+                    reference_file="capacity_summary.csv",
+                    original_id=original_id,
+                    status=entry.get("status"),
+                    consumption_status=entry.get("consumption_status"),
+                    usable=entry.get("usable"),
+                    evidence_id=entry.get("evidence_id"),
+                )
     return rows
 
 
@@ -6229,6 +10255,21 @@ def _write_report(
                         sort_keys=True,
                     )
                 )
+            if requested.get("snapshot") is not None:
+                requested_parts.append(f"snapshot {requested.get('snapshot')}")
+            if requested.get("as_of") is not None:
+                requested_parts.append(f"as-of {requested.get('as_of')}")
+            if requested.get("capacity_assumptions") is not None:
+                assumptions_scope = requested.get("capacity_assumptions") or {}
+                requested_parts.append(
+                    "kapacitní předpoklady/scénář "
+                    + str(assumptions_scope.get("scenario_version"))
+                )
+            if requested.get("capacity_demand_comparison") is not None:
+                requested_parts.append(
+                    "srovnání s podmíněnou poptávkou="
+                    + str(bool(requested.get("capacity_demand_comparison")))
+                )
             actual_parts = []
             if actual.get("observation_years") is not None:
                 years = actual.get("observation_years") or []
@@ -6250,6 +10291,33 @@ def _write_report(
                 )
             if actual.get("upstream_projection_end_year") is None and kind == "demography":
                 actual_parts.append("pouze historická řada bez projekce")
+            if actual.get("snapshot") is not None:
+                actual_parts.append(f"snapshot {actual.get('snapshot')}")
+            if actual.get("as_of") is not None:
+                actual_parts.append(f"as-of {actual.get('as_of')}")
+            if actual.get("spatial_source_date_min") or actual.get("spatial_source_date_max"):
+                actual_parts.append(
+                    f"zdrojová data {actual.get('spatial_source_date_min')}–{actual.get('spatial_source_date_max')}"
+                )
+            if actual.get("effective_plan_geometry_status") is not None:
+                actual_parts.append(
+                    f"geometrie účinných ploch: {actual.get('effective_plan_geometry_status')}"
+                )
+            if actual.get("planning_as_of") is not None:
+                actual_parts.append(f"plánovací as-of {actual.get('planning_as_of')}")
+            if actual.get("scenario_version") is not None:
+                actual_parts.append(f"scénář kapacity {actual.get('scenario_version')}")
+            if actual.get("capacity_status") is not None:
+                actual_parts.append(f"stav kapacity {actual.get('capacity_status')}")
+            if actual.get("non_modelled_opportunity_count") is not None:
+                actual_parts.append(
+                    f"nemodelované příležitosti {actual.get('non_modelled_opportunity_count')}"
+                )
+            if actual.get("area_specific_rule_not_supplied_area_count") is not None:
+                actual_parts.append(
+                    "plošně specifická pravidla nedodaná "
+                    + str(actual.get("area_specific_rule_not_supplied_area_count"))
+                )
             detail_parts = []
             if coverage.get("omitted_requested_years"):
                 detail_parts.append(
@@ -6506,6 +10574,104 @@ def _write_report(
             "Statisticky neobydlené byty se nepovažují automaticky za volné."
         )
         lines.append("")
+    if "spatial" in highlights:
+        h = highlights["spatial"]
+        lines.append("### Stávající prostorová struktura a evidence")
+        lines.append("")
+        lines.append(
+            f"Snapshot: {h.get('requested_snapshot') or 'neuvedeno'}; zdrojová data: "
+            f"{h.get('spatial_reference_dates')}. Plocha obce: {fmt(h.get('municipality_area_m2'))} m²; "
+            f"katastrálních území: {fmt(h.get('cadastral_district_count'))}; částí obce: "
+            f"{fmt(h.get('municipality_part_count'))}; registrované stavby: "
+            f"{fmt(h.get('registered_building_object_records'))}; registrované byty (VFR, nikoli obydlené): "
+            f"{fmt(h.get('vfr_registered_dwelling_count'))}."
+        )
+        lines.append("")
+        lines.append(
+            "Registrované kategorie pozemků nejsou fyzickým pokryvem ani skutečným využitím území; "
+            "mapované zastavění není volným rozvojovým pozemkem a registrované byty nejsou obydlené byty "
+            "ani populace. Hustota ze 200m mřížky a morfologické jádro jsou popisné, nikoli právní."
+        )
+        lines.append("")
+    if "spatial-planning" in highlights:
+        h = highlights["spatial-planning"]
+        lines.append("### Územní plány a prostorová omezení")
+        lines.append("")
+        lines.append(
+            f"Plánovací as-of: {h.get('as_of')}; nejzazší datum účinnosti: "
+            f"{h.get('effective_plan_date_max') or '—'}; dokumenty celkem: "
+            f"{fmt(h.get('plan_document_count'))}, účinné: "
+            f"{fmt(h.get('effective_plan_document_count'))}, návrhové/neúčinné: "
+            f"{fmt(h.get('draft_plan_document_count'))}, nahrazené: "
+            f"{fmt(h.get('superseded_plan_document_count'))}; účinné plochy: "
+            f"{fmt(h.get('effective_plan_area_count'))} (geometrie "
+            f"{h.get('effective_plan_geometry_status')})."
+        )
+        local_inputs = h.get("local_inputs") or []
+        if local_inputs:
+            lines.append(
+                "Lokální adaptéry: "
+                + "; ".join(
+                    f"{item.get('role')} sha256={str(item.get('sha256') or '')[:12]}"
+                    for item in local_inputs
+                )
+                + "."
+            )
+        lines.append(
+            f"Vrstvy omezení: celkem {fmt(h.get('constraint_layer_count'))}; dostupné "
+            f"{fmt(h.get('constraint_available_layer_count'))}; nedostupné "
+            f"{fmt(h.get('constraint_unavailable_layer_count'))}; částečné "
+            f"{fmt(h.get('constraint_partial_layer_count'))}. Pouze účinné plánovací dokumenty jsou "
+            "způsobilé; ověřená omezení nejsou samostatným právním zákazem ani analytickou srážkou."
+        )
+        lines.append("")
+    if "spatial-capacity" in highlights:
+        h = highlights["spatial-capacity"]
+        lines.append("### Podmíněná rezidenční rozvojová kapacita")
+        lines.append("")
+        lines.append(
+            f"Plánovací as-of: {h.get('planning_as_of')}; scénáře verze "
+            f"`{h.get('scenario_version')}`; efektivní horizont: {h.get('effective_horizon')}; "
+            f"stav kapacity: `{h.get('capacity_status') or '—'}`; "
+            f"použitelných řádků srovnání s podmíněnou poptávkou: {fmt(h.get('comparison_row_count'))} "
+            f"({json.dumps(_json_ready(h.get('comparison_status_counts') or {}), ensure_ascii=False, sort_keys=True)})."
+        )
+        if h.get("comparison_withheld_reason"):
+            lines.append("")
+            lines.append(
+                "Srovnání kapacity s podmíněnou poptávkou nebylo pro tento efektivní horizont "
+                f"({h.get('effective_horizon')}) a vybraný validovaný housing-demand scénář použito ("
+                f"{h.get('comparison_withheld_reason')}); hodnoty nejsou přenášeny ani "
+                "přepočítávány a statická kapacita zůstává podmíněně použitelná."
+            )
+        lines.append("")
+        lines.append(
+            "| Scénář | Stav | Hrubá nová kapacita (byty) | Přesné dodatečné byty | Meze dodatečných bytů | Meze nahrazovací kapacity | Meze podepsané čisté změny | Dolní/horní mez stávajících bytů | Tok zásoby |"
+        )
+        lines.append("| --- | --- | ---: | ---: | --- | --- | --- | --- | --- |")
+        for scenario in ("low", "central", "high"):
+            row = (h.get("scenario_summary") or {}).get(scenario) or {}
+            lines.append(
+                f"| {scenario} | {row.get('capacity_status') or '—'} | "
+                f"{fmt(row.get('gross_new_stock_capacity_dwellings'))} | "
+                f"{fmt(row.get('potential_additional_dwellings'))} | "
+                f"{fmt(row.get('additional_capacity_lower_bound'))}–{fmt(row.get('additional_capacity_upper_bound'))} | "
+                f"{fmt(row.get('replacement_capacity_lower_bound'))}–{fmt(row.get('replacement_capacity_upper_bound'))} | "
+                f"{fmt(row.get('signed_net_stock_change_lower_bound'))}–{fmt(row.get('signed_net_stock_change_upper_bound'))} | "
+                f"{fmt(row.get('existing_dwelling_count_lower_bound'))}/{fmt(row.get('existing_dwelling_count_upper_bound'))} | "
+                f"{row.get('stock_flow_accounting_status') or '—'} |"
+            )
+        lines.append("")
+        lines.append(
+            "Hrubá nová stavební kapacita, přesné dodatečné byty, nahrazovací jednotky, "
+            "nerealizovaná ztráta zásoby, podepsaná čistá změna zásoby a podmíněné meze jsou "
+            "odlišné pojmy; meze nejsou povyšovány na přesné hodnoty a nedostupné hodnoty nejsou "
+            "nulou. Teoretická ani podmíněná kapacita není zaručenou dodávkou, právně dostupným "
+            "pozemkem ani stavební připraveností. Požadavky na bydlení nejsou tržní poptávkou; "
+            "potenciální rezidenční kapacita není demografickou prognózou ani přímým základem "
+            "fiskálních příjmů."
+        )
+        lines.append("")
     if not highlights:
         lines.append("Nebyly získány žádné použitelné doménové výsledky.")
         lines.append("")
@@ -6629,6 +10795,16 @@ def _write_report(
         "- Srovnání s vrstevníky je popisné; mezidoménové vztahy nejsou kauzální. "
         "Budoucí legislativa je podmíněný předpoklad."
     )
+    if "spatial" in selected or "spatial-planning" in selected or "spatial-capacity" in selected:
+        lines.append(
+            "- Prostorové hranice: registrované kategorie pozemků nejsou fyzický pokryv ani využití; "
+            "mapované zastavění není volný rozvojový pozemek; způsobilé jsou pouze účinné plánovací "
+            "dokumenty (návrhové/nahrazené nikoli); ověřená omezení nejsou samostatným právním zákazem "
+            "ani analytickou srážkou; stabilizované plochy nejsou rozvojovou příležitostí; přesné "
+            "kapacitní hodnoty, meze, hrubá výstavba, náhrada a podepsaná čistá změna zásoby zůstávají "
+            "oddělené; podmíněná kapacita není zaručená dodávka, právní nárok, tržní poptávka ani "
+            "fiskální příjem."
+        )
     lines.append("")
     lines.append("## Zdroje, identita a reprodukovatelnost")
     lines.append("")
@@ -6638,6 +10814,13 @@ def _write_report(
         "závislosti bez duplikace identických objektů. Úplné řetězce zdrojových závislostí jsou v "
         "`sources.json`; původní i namespacované identifikátory zjištění jsou v `evidence.json`."
     )
+    if sources.get("geospatial_artifacts"):
+        lines.append(
+            "Geoprostorové artefakty jsou zachovány s odkazy na soubory, SHA-256 kontrolními součty, "
+            "CRS (EPSG:5514 analyticky, EPSG:4326/CRS84 web), verzemi kontraktů, zdrojovými daty a "
+            "metadaty použitelnosti bez zjednodušení geometrie; viz `manifest.json`, `validation.json` "
+            "a `sources.json`."
+        )
     lines.append("")
     lines.append(
         f"Analytický otisk složení: `{validation.get('analytical_fingerprint')}`. "
@@ -6762,10 +10945,26 @@ def run(
     peers="auto",
     peer_min=None,
     peer_max=None,
+    snapshot=None,
+    planning_as_of=None,
+    plan_data=None,
+    regulations=None,
+    constraint_data=None,
+    capacity_assumptions=None,
+    capacity_demand_comparison=False,
+    spatial_cache=None,
+    grid_size_m=None,
+    grid_min_buildings=None,
+    grid_min_dwelling_coverage=None,
+    grid_family_threshold=None,
+    core_density_threshold=None,
+    dominant_settlement_share=None,
 ):
     runs_root = Path(runs_root)
     out = Path(out)
     requested = dependencies.normalize_domains(domains)
+    if capacity_demand_comparison and "spatial-capacity" in requested and "housing-demand" not in requested:
+        requested = dependencies.normalize_domains([*requested, "housing-demand"])
     closure = dependencies.dependency_closure(requested)
     topological = dependencies.topological_order(closure)
     requested_to = None
@@ -6800,6 +10999,60 @@ def run(
     cache_root = Path(cache) if cache is not None else Path(".municipal-cache")
     requested_as_of = _normalized_date_text(as_of)
     normalized_targets = _normalize_population_targets(population_targets)
+    requested_planning_as_of = _normalized_date_text(
+        planning_as_of if planning_as_of is not None else as_of
+    )
+    requested_snapshot = _normalized_date_text(snapshot)
+    requested_local_inputs = _normalize_requested_local_inputs(
+        plan_data, regulations, constraint_data
+    )
+    requested_spatial_settings = {
+        key: value
+        for key, value in (
+            ("grid_size_m", grid_size_m),
+            ("grid_min_buildings", grid_min_buildings),
+            ("grid_min_dwelling_coverage", grid_min_dwelling_coverage),
+            ("grid_family_threshold", grid_family_threshold),
+            ("core_density_threshold", core_density_threshold),
+            ("dominant_settlement_share", dominant_settlement_share),
+        )
+        if value is not None
+    }
+    capacity_assumptions_path = (
+        Path(capacity_assumptions) if capacity_assumptions is not None else None
+    )
+    requested_capacity_assumptions = None
+    capacity_assumptions_identity = None
+    if capacity_assumptions_path is not None:
+        if "spatial-capacity" not in closure:
+            raise ValueError(
+                "Capacity assumptions were supplied but spatial-capacity is not required by requested domains"
+            )
+        from municipal_framework import spatial_capacity_workflow
+
+        version_value, scenarios_value, assumptions_basis, assumptions_inputs = (
+            spatial_capacity_workflow._load_assumption_config(capacity_assumptions_path)
+        )
+        requested_capacity_assumptions = {
+            "scenario_version": version_value,
+            "scenarios": scenarios_value,
+        }
+        capacity_assumptions_identity = {
+            "scenario_version": version_value,
+            "scenarios": scenarios_value,
+            "local_inputs": sorted(
+                assumptions_inputs,
+                key=lambda item: (
+                    item.get("role") or "",
+                    item.get("sha256") or "",
+                    item.get("suffix") or "",
+                ),
+            ),
+            "source_basis": assumptions_basis,
+        }
+    capacity_demand_requested = bool(capacity_demand_comparison) or (
+        "spatial-capacity" in requested and "housing-demand" in requested
+    )
     options = {
         "requested_to": requested_to,
         "first": first_year,
@@ -6811,6 +11064,32 @@ def run(
         "assumptions": copy.deepcopy(assumptions or {}),
         "population_targets": copy.deepcopy(population_targets),
         "normalized_population_targets": normalized_targets,
+        "snapshot": requested_snapshot,
+        "planning_as_of": requested_planning_as_of,
+        "requested_local_inputs": requested_local_inputs,
+        "requested_spatial_settings": requested_spatial_settings,
+        "requested_capacity_assumptions": requested_capacity_assumptions,
+        "capacity_assumptions_path": capacity_assumptions_path,
+        "capacity_assumptions_identity": capacity_assumptions_identity,
+        "capacity_demand_comparison_requested": capacity_demand_requested,
+        "plan_data": Path(plan_data) if plan_data is not None else None,
+        "regulations": Path(regulations) if regulations is not None else None,
+        "constraint_data": (
+            [Path(item) for item in constraint_data]
+            if constraint_data is not None and not isinstance(constraint_data, (str, Path))
+            else [Path(constraint_data)]
+            if constraint_data is not None
+            else []
+        ),
+        "grid_size_m": grid_size_m,
+        "grid_min_buildings": grid_min_buildings,
+        "grid_min_dwelling_coverage": grid_min_dwelling_coverage,
+        "grid_family_threshold": grid_family_threshold,
+        "core_density_threshold": core_density_threshold,
+        "dominant_settlement_share": dominant_settlement_share,
+        "spatial_cache": Path(spatial_cache)
+        if spatial_cache is not None
+        else cache_root / "cz-spatial",
         "demography_cache": Path(demography_cache)
         if demography_cache is not None
         else cache_root / "cz-demography",
@@ -6891,6 +11170,12 @@ def run(
             "peers": options["peer_request"],
             "assumptions": copy.deepcopy(assumptions or {}),
             "population_targets": copy.deepcopy(normalized_targets),
+            "snapshot": requested_snapshot,
+            "planning_as_of": requested_planning_as_of,
+            "spatial_settings": requested_spatial_settings,
+            "planning_local_inputs": requested_local_inputs,
+            "capacity_assumptions": capacity_assumptions_identity,
+            "capacity_demand_comparison": capacity_demand_requested,
         },
         "scope_coverage": scope_plans,
         "failure_outcomes": failure_outcomes,
@@ -6922,6 +11207,19 @@ def run(
             "assumptions": copy.deepcopy(assumptions or {}),
             "population_targets": copy.deepcopy(population_targets),
             "cache": _execution_path(cache_root),
+            "snapshot": requested_snapshot,
+            "planning_as_of": requested_planning_as_of,
+            "plan_data": _execution_path(plan_data) if plan_data is not None else None,
+            "regulations": _execution_path(regulations) if regulations is not None else None,
+            "constraint_data": [
+                _execution_path(path) for path in options["constraint_data"]
+            ],
+            "capacity_assumptions": _execution_path(capacity_assumptions_path)
+            if capacity_assumptions_path is not None
+            else None,
+            "capacity_demand_comparison": capacity_demand_requested,
+            "spatial_cache": _execution_path(options["spatial_cache"]),
+            "spatial_settings": requested_spatial_settings,
         },
         "dependency_resolution": decisions,
         "executed_domains": execution_domains,
@@ -6998,7 +11296,7 @@ def run(
         findings_by_original[(finding["domain"], finding.get("original_id"))] = finding
     policy = _build_evidence_policy(findings)
     consistency_checks = _build_consistency(
-        selected, data, requested_to, closure, requested, failures
+        selected, data, requested_to, closure, requested, failures, options=options, policy=policy
     )
     scope_status = _scope_overall_status(
         scope_plans, failures, closure, selected
@@ -7178,6 +11476,60 @@ def run(
                     key: None for key in finding["fields"]
                 }
                 finding["diagnostic_only"] = True
+        for check in consistency_checks:
+            check_id = check.get("check_id")
+            detail = check.get("detail")
+            if not isinstance(detail, dict):
+                continue
+            if check_id == "spatial_capacity_stock_flow_and_bounds":
+                for scenario_entry in (detail.get("scenarios") or {}).values():
+                    if not isinstance(scenario_entry, dict):
+                        continue
+                    for key in list(scenario_entry):
+                        if key not in {
+                            "capacity_status",
+                            "row_status",
+                            "row_usable",
+                            "exact_value_withheld_bounded",
+                            "stock_flow_accounting_status",
+                        }:
+                            scenario_entry[key] = None
+                detail["coverage_non_modelled_count"] = None
+                detail["summary_non_modelled_count"] = None
+                detail["diagnostic_only"] = True
+            elif check_id == "spatial_plan_geometry_and_regulatory_coverage":
+                for key in (
+                    "planning_effective_plan_area_count",
+                    "planning_document_counts",
+                    "planning_constraint_layers",
+                    "capacity_geometry_status",
+                    "capacity_evaluated_area_count",
+                    "capacity_unavailable_area_count",
+                    "non_modelled_opportunity_count",
+                    "non_modelled_opportunity_gross_area_m2",
+                    "area_specific_rule_verified_area_count",
+                    "area_specific_rule_not_supplied_area_count",
+                    "area_specific_rule_conflict_area_count",
+                ):
+                    if key in detail:
+                        detail[key] = (
+                            {item: None for item in detail[key]}
+                            if isinstance(detail[key], dict)
+                            else None
+                        )
+                detail["diagnostic_only"] = True
+            elif check_id == "spatial_source_dates_plan_effective_date_and_adapter_identity":
+                for key in (
+                    "planning_summary_effective_plan_area_count",
+                    "capacity_reference_cutoff_date",
+                ):
+                    if key in detail:
+                        detail[key] = None
+                detail["diagnostic_only"] = True
+            elif check_id == "spatial_capacity_demand_scenario_horizon_compatibility":
+                detail["diagnostic_only"] = True
+            elif check_id == "spatial_geospatial_artifacts_and_usability_metadata":
+                detail["diagnostic_only"] = True
     partial = bool(failures) or any(kind not in selected for kind in closure)
     if integrity_failed:
         validation_status = "validation_failed"
@@ -7207,6 +11559,7 @@ def run(
             policy,
             scope_plans.get(kind, {}),
             effective_horizon,
+            selected=selected,
         )
         for kind in dependencies.DOMAIN_ORDER
         if kind in selected
@@ -7238,9 +11591,28 @@ def run(
             start, end = scope.get("opening_year"), scope.get("horizon_year")
         elif kind == "finance":
             start, end = scope.get("request_first"), scope.get("latest_actual_year")
+        elif kind == "spatial":
+            spatial_dates = sorted(
+                {
+                    str(value)
+                    for value in (scope.get("spatial_reference_dates") or {}).values()
+                    if value
+                }
+            )
+            start, end = (
+                (spatial_dates[0], spatial_dates[-1]) if spatial_dates else (None, None)
+            )
+        elif kind == "spatial-planning":
+            start = end = scope.get("as_of")
+        elif kind == "spatial-capacity":
+            start = end = scope.get("planning_as_of")
         else:
             start, end = scope.get("request_first"), scope.get("request_last")
         scope_plan = scope_plans.get(kind, {})
+        artifacts = _geospatial_artifacts(candidate)
+        capacity_summary_row = (
+            (candidate.get("capacity_summary") or {}) if kind == "spatial-capacity" else {}
+        )
         requested_window = (scope_plan.get("requested_scope") or {}).get(
             "observation_window"
         ) or {}
@@ -7278,6 +11650,27 @@ def run(
                 "issues_count": len(issues),
                 "limitations_count": len(limitations),
                 "unavailable_areas": unavailable,
+                "geospatial_contract_version": artifacts.get("contract_version") if artifacts else None,
+                "geospatial_analytical_contract_version": artifacts.get("analytical_contract_version") if artifacts else None,
+                "geospatial_crs": (
+                    (artifacts.get("crs") or {}).get("analysis") if artifacts else None
+                ),
+                "source_snapshot_or_as_of": artifacts.get("snapshot_or_as_of") if artifacts else None,
+                "capacity_scenario_version": candidate.get("scenario_version")
+                if kind == "spatial-capacity"
+                else None,
+                "capacity_bounds_status": (
+                    (
+                        (highlights.get("spatial-capacity") or {})
+                        .get("central", {})
+                        .get("stock_flow_accounting_status")
+                    )
+                    if kind == "spatial-capacity"
+                    and _capacity_row_status_usable(capacity_summary_row)
+                    else None
+                )
+                if kind == "spatial-capacity"
+                else None,
             }
         )
 
@@ -7296,6 +11689,33 @@ def run(
         )
     if {"housing-demand", "demography"} <= set(selected):
         global_limitations.add("census_march_and_annual_december_reference_dates_not_equated")
+    if "spatial" in selected:
+        global_limitations.update(
+            {
+                "spatial_registered_land_category_is_not_physical_land_use_or_available_land",
+                "spatial_mapped_occupation_is_not_available_land",
+                "spatial_registered_dwellings_are_not_occupied_dwellings_or_population",
+                "spatial_morphological_grid_is_not_legal_centre_or_development_zone",
+            }
+        )
+    if "spatial-planning" in selected:
+        global_limitations.update(
+            {
+                "spatial_effective_plans_only_not_draft_or_superseded",
+                "spatial_verified_constraints_are_not_standalone_prohibitions_or_analytical_assumptions",
+                "spatial_missing_area_specific_rule_coverage_is_not_verified_absence",
+            }
+        )
+    if "spatial-capacity" in selected:
+        global_limitations.update(
+            {
+                "spatial_capacity_gross_new_build_additional_replacement_signed_net_and_bounds_remain_distinct",
+                "spatial_capacity_exact_values_not_promoted_from_bounds_or_zero_for_unavailable",
+                "spatial_capacity_theoretical_and_conditional_delivery_not_guaranteed_supply",
+                "spatial_resident_capacity_not_demographic_forecast_or_fiscal_revenue_basis",
+                "spatial_capacity_requirements_not_market_demand_or_legal_entitlement",
+            }
+        )
     for kind, failure in failures.items():
         global_limitations.add(f"unavailable_domain:{kind}:{failure.get('code')}")
     for kind, plan in sorted(scope_plans.items()):
@@ -7369,7 +11789,107 @@ def run(
                     + ",".join(missing_scenarios),
                 }
             )
+    if "spatial-planning" in selected:
+        planning_summary = data.get("spatial-planning", {}).get("summary", {})
+        if not _capacity_row_status_usable(planning_summary):
+            unavailable_areas.append(
+                {
+                    "domain": "spatial-planning",
+                    "area": "planning_summary",
+                    "reason": f"summary_row_status_not_usable:{planning_summary.get('status')}",
+                }
+            )
+        elif (_int(planning_summary.get("effective_plan_area_count")) or 0) == 0:
+            unavailable_areas.append(
+                {
+                    "domain": "spatial-planning",
+                    "area": "effective_plan_geometry",
+                    "reason": "no_effective_machine_readable_plan_geometry",
+                }
+            )
+    if "spatial-capacity" in selected:
+        capacity_data = data.get("spatial-capacity", {})
+        capacity_summary, capacity_summary_error = _capacity_central_row(capacity_data)
+        capacity_scope_actual = (
+            (scope_plans.get("spatial-capacity") or {}).get("actual_scope") or {}
+        )
+        if capacity_summary is None:
+            unavailable_areas.append(
+                {
+                    "domain": "spatial-capacity",
+                    "area": "capacity_summary",
+                    "reason": capacity_summary_error or "missing_central_capacity_scenario",
+                }
+            )
+        elif not _capacity_row_status_usable(capacity_summary):
+            unavailable_areas.append(
+                {
+                    "domain": "spatial-capacity",
+                    "area": "capacity_summary",
+                    "reason": (
+                        "central_capacity_summary_status_not_usable:"
+                        f"{capacity_summary.get('status')}"
+                    ),
+                }
+            )
+        else:
+            capacity_status = str(capacity_summary.get("capacity_status") or "")
+            if capacity_status.startswith("unavailable_no_effective_plan_geometry"):
+                unavailable_areas.append(
+                    {
+                        "domain": "spatial-capacity",
+                        "area": "effective_plan_geometry",
+                        "reason": "no_effective_machine_readable_plan_geometry",
+                    }
+                )
+            if (_int(capacity_summary.get("capacity_unavailable_area_count")) or 0) > 0:
+                unavailable_areas.append(
+                    {
+                        "domain": "spatial-capacity",
+                        "area": "capacity_candidates_missing_inputs",
+                        "reason": f"count={capacity_summary.get('capacity_unavailable_area_count')}",
+                    }
+                )
+            if (_int(capacity_summary.get("non_modelled_opportunity_count")) or 0) > 0:
+                unavailable_areas.append(
+                    {
+                        "domain": "spatial-capacity",
+                        "area": "non_modelled_opportunities_excluded_from_capacity",
+                        "reason": (
+                            f"count={capacity_summary.get('non_modelled_opportunity_count')};"
+                            f"gross_area_m2={capacity_summary.get('non_modelled_opportunity_gross_area_m2')}"
+                        ),
+                    }
+                )
+            if (_int(capacity_summary.get("area_specific_rule_not_supplied_area_count")) or 0) > 0:
+                unavailable_areas.append(
+                    {
+                        "domain": "spatial-capacity",
+                        "area": "area_specific_regulation_coverage_not_supplied",
+                        "reason": (
+                            f"count={capacity_summary.get('area_specific_rule_not_supplied_area_count')}; "
+                            "not verified absence"
+                        ),
+                    }
+                )
+        if (
+            not capacity_scope_actual.get("demand_comparison_present")
+            and (capacity_scope_actual.get("demand_comparison_recorded_row_count") or 0) > 0
+        ):
+            unavailable_areas.append(
+                {
+                    "domain": "spatial-capacity",
+                    "area": "capacity_demand_comparison",
+                    "reason": capacity_scope_actual.get("demand_comparison_withheld_reason")
+                    or "capacity_demand_comparison_withheld",
+                }
+            )
 
+    geospatial_artifacts_by_domain = {
+        kind: _geospatial_artifacts(selected[kind])
+        for kind in SPATIAL_DOMAINS
+        if kind in selected
+    }
     integrated_rows = _integrated_indicators(
         selected, highlights, findings_by_original
     )
@@ -7422,6 +11942,10 @@ def run(
                 "projection_available": selected[kind].get("projection_available")
                 if kind == "demography"
                 else None,
+                "geospatial_artifacts": geospatial_artifacts_by_domain.get(kind),
+                "geospatial_contract_version": (
+                    geospatial_artifacts_by_domain.get(kind) or {}
+                ).get("contract_version"),
             }
             for kind in sorted(selected)
         },
@@ -7482,6 +12006,16 @@ def run(
             "checked_findings": len(findings),
             "unresolved_source_references": len(unresolved_sources),
         },
+        "geospatial_artifacts": geospatial_artifacts_by_domain,
+        "spatial_scope": {
+            kind: {
+                "requested_scope": (scope_plans.get(kind) or {}).get("requested_scope", {}),
+                "actual_scope": (scope_plans.get(kind) or {}).get("actual_scope", {}),
+                "coverage": (scope_plans.get(kind) or {}).get("coverage", {}),
+            }
+            for kind in SPATIAL_DOMAINS
+            if kind in selected
+        },
         "scenario_horizon": {
             "requested_to": requested_to,
             "effective_horizon": effective_horizon,
@@ -7530,6 +12064,7 @@ def run(
             },
         },
         "domain_lineage": lineage,
+        "geospatial_artifacts": geospatial_artifacts_by_domain,
         "normalization": (
             "Source metadata is normalized without download timestamps, resolved URLs or cache "
             "paths; identical physical source objects are stored once with aliases and used_by domains."
@@ -7564,6 +12099,26 @@ def run(
                 "Census 2021-03-26 is not equated with annual 2021-12-31; finance exposure at "
                 "1 January Y corresponds to annual year-end stock at 31 December Y-1."
             ),
+            "spatial_distinctions": (
+                "Registered cadastral land categories are not physical land cover or actual land use; "
+                "mapped building occupation is not available development land; only effective validated "
+                "plan areas are capacity-eligible (draft/superseded excluded); verified constraints are "
+                "preserved separately from analytical overlay deduction assumptions; stabilized "
+                "residential areas are not development opportunities."
+            ),
+            "capacity_stock_flow_and_bounds": (
+                "Theoretical capacity, conditional gross new-build capacity, exact additional dwellings, "
+                "replacement units, unreplaced stock loss, signed net stock change and conditional "
+                "bounds remain distinct. Bounded values are never exact and unavailable values are never "
+                "zero; theoretical/conditional delivery is not guaranteed supply; housing requirements are "
+                "not market demand; potential residents are not a demographic forecast or direct fiscal "
+                "revenue basis."
+            ),
+            "geospatial_artifacts": (
+                "Geospatial layers and datasets are referenced with their SHA-256 checksums, CRS "
+                "(EPSG:5514 analytical, EPSG:4326/CRS84 web GeoJSON), contract versions, source dates and "
+                "usability metadata; composition never simplifies or recalculates authoritative geometry."
+            ),
         },
         "consumption_contract": {
             "authoritative_statuses": ["complete", "complete_with_limitations", "partial_failure"],
@@ -7590,6 +12145,16 @@ def run(
                 "conditional_housing_requirements_are_not_market_demand": True,
                 "peers_are_descriptive_not_causal_controls": True,
                 "future_legislation_is_conditional_assumption": True,
+                "spatial_registered_category_not_physical_land_use_or_available_land": True,
+                "spatial_mapped_occupation_not_available_land": True,
+                "spatial_effective_plans_only_not_draft_or_superseded": True,
+                "spatial_verified_constraints_not_standalone_prohibitions": True,
+                "spatial_stabilized_areas_not_development_opportunities": True,
+                "spatial_capacity_gross_exact_bounds_and_replacement_distinct": True,
+                "spatial_capacity_bounds_never_promoted_to_exact_or_unavailable_to_zero": True,
+                "spatial_capacity_theoretical_and_conditional_delivery_not_guaranteed": True,
+                "spatial_resident_capacity_not_demographic_forecast_or_fiscal_revenue_basis": True,
+                "spatial_capacity_requirements_not_market_demand": True,
             },
         },
         "assumptions": [
@@ -7597,6 +12162,8 @@ def run(
             "Selected upstream analytical inventories exclude upstream execution metadata from downstream identity.",
             "Cross-domain population comparisons use identical reference dates and skip disclosed territorial breaks.",
             "Census stock observations and annual population stocks are distinct reference dates and are not forced equal.",
+            "Spatial, spatial-planning and spatial-capacity outputs are reused with exact municipality, contract, dependency fingerprint, snapshot/source date and local adapter identities; geospatial artifacts are referenced by checksum without geometry simplification.",
+            "Spatial capacity is conditional planning capacity; registered land categories, mapped occupation, effective plan designations, verified constraints, stabilized stock, gross new-build, exact additions, replacement, signed net change and bounds remain distinct and are never equated with available land, legal permission, market demand or fiscal revenue.",
         ],
         "limitations": sorted(global_limitations),
         "source_registry": "sources.json",
@@ -7626,6 +12193,11 @@ def run(
             "requested_as_of": requested_as_of,
             "requested_peers": options["peer_request"],
             "requested_population_targets": copy.deepcopy(normalized_targets),
+            "requested_snapshot": requested_snapshot,
+            "planning_as_of": requested_planning_as_of,
+            "requested_planning_local_inputs": requested_local_inputs,
+            "requested_capacity_assumptions": capacity_assumptions_identity,
+            "capacity_demand_comparison": capacity_demand_requested,
             "global_requested_options": {
                 "first": first_year,
                 "through": through_year,
@@ -7634,6 +12206,12 @@ def run(
                 "peers": options["peer_request"],
                 "assumptions": copy.deepcopy(assumptions or {}),
                 "population_targets": copy.deepcopy(normalized_targets),
+                "snapshot": requested_snapshot,
+                "planning_as_of": requested_planning_as_of,
+                "spatial_settings": requested_spatial_settings,
+                "planning_local_inputs": requested_local_inputs,
+                "capacity_assumptions": capacity_assumptions_identity,
+                "capacity_demand_comparison": capacity_demand_requested,
             },
             "scope_coverage": scope_plans,
             "failure_outcomes": failure_outcomes,
@@ -7705,6 +12283,7 @@ def run(
                 "highlights": highlights.get(kind, {}),
                 "limitations": limitations_by_domain.get(kind, []),
                 "unavailable_areas": unavailable_by_domain.get(kind, []),
+                "geospatial_artifacts": geospatial_artifacts_by_domain.get(kind),
                 "validation_summary": {
                     "status": selected[kind]["validation_status"],
                     "issues_count": len(
@@ -7732,6 +12311,7 @@ def run(
             ],
         },
         "scenario_linkage": scenario_linkage,
+        "geospatial_artifacts": geospatial_artifacts_by_domain,
         "evidence_summary": {
             "findings_count": len(findings),
             "usable_findings_count": sum(1 for item in findings if item.get("usable")),
@@ -7775,6 +12355,11 @@ def run(
             "requested_as_of": requested_as_of,
             "requested_peers": options["peer_request"],
             "requested_population_targets": copy.deepcopy(normalized_targets),
+            "requested_snapshot": requested_snapshot,
+            "planning_as_of": requested_planning_as_of,
+            "requested_planning_local_inputs": requested_local_inputs,
+            "requested_capacity_assumptions": capacity_assumptions_identity,
+            "capacity_demand_comparison": capacity_demand_requested,
             "global_requested_options": {
                 "first": first_year,
                 "through": through_year,
@@ -7783,6 +12368,12 @@ def run(
                 "peers": options["peer_request"],
                 "assumptions": copy.deepcopy(assumptions or {}),
                 "population_targets": copy.deepcopy(normalized_targets),
+                "snapshot": requested_snapshot,
+                "planning_as_of": requested_planning_as_of,
+                "spatial_settings": requested_spatial_settings,
+                "planning_local_inputs": requested_local_inputs,
+                "capacity_assumptions": capacity_assumptions_identity,
+                "capacity_demand_comparison": capacity_demand_requested,
             },
             "failure_outcomes": failure_outcomes,
         },

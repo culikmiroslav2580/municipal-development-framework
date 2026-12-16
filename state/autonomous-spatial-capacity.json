@@ -3,7 +3,7 @@
   "issue": "#8 phase 8C (K1–K6 remediation)",
   "workflow": "spatial-capacity",
   "aliases": [],
-  "scope": "autonomous residential development capacity inventory and conditional estimation from validated effective land-use plans, with comparison against validated conditional housing-demand scenarios; reuses spatial (phase 8A), spatial-planning (phase 8B) and housing-demand dependency runs; no phase 8D composition, publication, strategic recommendations or investment feasibility",
+  "scope": "autonomous residential development capacity inventory and conditional estimation from validated effective land-use plans, with comparison against validated conditional housing-demand scenarios; reuses spatial (phase 8A), spatial-planning (phase 8B) and housing-demand dependency runs; composition integration is provided by the existing compose workflow (phase 8D); no publication, strategic recommendations or investment feasibility",
   "implementation": {
     "command": "municipal-framework spatial-capacity <municipality> [--district] [--spatial-run PATH] [--planning-run PATH] [--housing-demand-run PATH] [--runs-root PATH] [--assumptions PATH] [--out PATH] [--offline]",
     "modules": [
@@ -58,7 +58,7 @@
       }
     },
     "scope_restrictions": [
-      "no_phase_8d_composition_integration",
+      "composition_integration_provided_by_existing_compose_workflow",
       "no_web_publication",
       "no_strategic_recommendations",
       "no_investment_feasibility_model",
@@ -592,7 +592,7 @@
     "Demand comparison uses exact planning cutoff, validated annual remaining slice, prorated linear schedule and separate gross/net/replacement/historical concepts; zero/negative denominator ratios withheld; excess capacity never proves demand satisfaction or deliverable supply",
     "Ownership availability, infrastructure capacity, economic viability, developer interest and construction readiness are unknown_not_assessed and not inferred from geometry",
     "Mohelnice and Cholina lack verified effective machine-readable plan geometry; capacity remains unavailable/null with empty layers, never estimated from unrelated cadastral data",
-    "No phase 8D composition integration, web publication, strategic recommendations or investment feasibility modelling is implemented"
+    "Composition integration is provided by the existing compose workflow (phase 8D); no web publication, strategic recommendations or investment feasibility modelling is implemented"
   ],
   "review_findings_remediated": {
     "K1": "Preserved upstream/declared eligibility, rejected promotion of conflicts/rejections/limited-only evidence, required verified development/redevelopment stage including mixed-use, non-modelled unknown-stage mixed-use, quarantined unresolved area-specific rules and explicitly conditioned general-permission capacity.",

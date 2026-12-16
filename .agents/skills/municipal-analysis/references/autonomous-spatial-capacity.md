@@ -5,8 +5,9 @@ development capacity workflow built on validated phase 8A `spatial`, phase 8B
 `spatial-planning` and (optionally) housing-demand runs. It reuses validated
 geometry, plan/regulation/constraint outputs, dependency contracts, evidence,
 checkpoint and reproducibility infrastructure. It does not acquire a parallel spatial
-source family, implement a parallel geometry engine, or implement phase 8D
-composition, web publication, strategic recommendations or investment feasibility.
+source family, implement a parallel geometry engine, or implement web publication,
+strategic recommendations or investment feasibility. Composition integration is
+provided by the existing `compose` workflow.
 
 ## Running
 
@@ -303,7 +304,8 @@ missing/incomplete dependencies remain explicit limited/unavailable partial outp
 
 ## Boundaries
 
-No phase 8D composition integration, web publication, strategic recommendations,
+Composition integration is provided by the existing `compose` workflow; no web
+publication, strategic recommendations,
 investment feasibility, ownership/title analysis, infrastructure-capacity inference,
 legal availability determination or construction-readiness determination is
 implemented. Keep municipality-specific findings, acceptance narratives and legal

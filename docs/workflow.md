@@ -55,12 +55,22 @@ infrastructure datasets are reported unavailable unless a documented local adapt
 supplies verified geometry. See [autonomous planning](autonomous-planning.md).
 
 `compose` (alias `cross-domain`) composes any meaningful subset or all of the
-`demography`, `finance`, `rud`, `housing`, `fiscal` and `housing-demand` domains, adding
-required analytical dependencies automatically, acquiring missing compatible runs through
+`demography`, `finance`, `rud`, `housing`, `fiscal`, `housing-demand`, `spatial`,
+`spatial-planning` and `spatial-capacity` domains (spatial options and local adapters
+are passed through the CLI and standalone capacity composition does not require
+housing-demand; explicit adapter files must be readable and specified roles match exact
+normalized content identity/multiplicity while unspecified roles disclose reused
+adapters), adding required analytical dependencies automatically, acquiring missing compatible runs through
 the standard workflows with shared verified source caches, excluding nested internal
-runs, running cross-domain consistency checks and writing a consolidated manifest,
-evidence, provenance, consistency/scenario tables and Czech report; see
-[composable cross-domain analysis](autonomous-composition.md). Requested historical
+runs, validating planning/capacity consumption contracts, hard failures and recorded
+dependency analytical inventories, running cross-domain consistency checks and writing
+a consolidated manifest, evidence, provenance, consistency/scenario tables and Czech
+report; see [composable cross-domain analysis](autonomous-composition.md). Spatial
+consumer values fail closed across nested highlights, land indicators, bounds, evidence
+and report; capacity-demand comparisons require a selected validated matching
+housing-demand dependency and exact scenario/opening/effective-horizon/units/overlap
+semantics, and longer upstream comparisons are withheld for shorter effective horizons
+without rescaling while static capacity remains usable. Requested historical
 bounds, peer settings, RUD as-of, population targets and the single effective horizon are
 validated against actual coverage and recorded separately from dependency minimum scope;
 shorter fallbacks and omitted coverage are explicit, history-only demography is supported

@@ -69,7 +69,7 @@
       "no_ownership_or_title_analysis",
       "no_development_readiness_or_feasibility_determination",
       "no_strategic_recommendations",
-      "no_cross_domain_composition",
+      "composition integration is provided by the existing compose workflow (phase 8D); this domain output scope restriction remains its standalone-output boundary",
       "no_web_publication"
     ]
   },

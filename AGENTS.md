@@ -219,9 +219,10 @@ interpretation answering the question. Do not implement municipal land-use plan
 acquisition or interpretation, legally designated development-area inventories, flood/
 soil/constraint overlays, available development land estimates, future residential
 capacity or housing-demand comparisons, strategic recommendations or web publication
-from a spatial run. Spatial domain composition is deferred to phase 8D; report the
-workflows and checks actually executed and keep municipality-specific findings and
-narratives in the municipality workspace.
+from a spatial run. Spatial domain composition is provided by the existing
+`municipal-framework compose` workflow (phase 8D); report the workflows and checks
+actually executed and keep municipality-specific findings and narratives in the
+municipality workspace.
 
 When a user asks about existing municipal land-use plans, development, redevelopment
 or stabilized areas, planning regulations or spatial development constraints, read
@@ -370,45 +371,101 @@ as satisfied demand or deliverable supply. Inspect dependency
 fingerprints/contracts/inventories, scenario bounds, stock-flow/summary reconciliation,
 evidence source references, explicit consumption statuses, analytical/execution
 identity separation, checkpoint tamper detection, terminal validation failure gating
-(blocking consumption, nonzero CLI, no reuse) and offline/wheel reproducibility. Do not
-implement phase 8D composition integration, web publication, strategic recommendations
-or investment feasibility modelling. Report the workflows and checks actually executed
+(blocking consumption, nonzero CLI, no reuse) and offline/wheel reproducibility.
+Composition integration is provided by the existing `compose` workflow; do not
+implement new analytical or capacity models, web publication, strategic recommendations
+or investment feasibility modelling from a capacity run. Report the workflows and checks actually executed
 and keep municipality-specific findings and narratives in the municipality workspace.
 
 When a user asks for a composed cross-domain municipal analysis, or a question spans
-population, municipal finance, RUD, historical housing and conditional fiscal or housing
-scenarios, read municipal-analysis and carry the analysis through to a local,
+population, municipal finance, RUD, historical housing, conditional fiscal or housing
+scenarios, existing spatial structure, land-use plans or residential development
+capacity, read municipal-analysis and carry the analysis through to a local,
 source-linked result in the current turn. Run `municipal-framework compose` (alias
 `cross-domain`) from a separate municipality workspace, selecting any meaningful subset
-of demography, finance, rud, housing, fiscal and housing-demand domains or `all`; the
-required analytical dependency closure is added automatically and missing compatible
-domain runs are acquired through the standard domain workflows with shared verified
-source caches. Do not ask the user to prepare files or run domain commands. Validate
-municipality identity, contract versions, dependency graph/cycle safety, checkpoint
-inventories, selected analytical fingerprints, exact upstream analytical inventories
-excluding execution metadata, compatibility/horizon rules and explicit overrides; allow
-any verified independent subset without a monolithic pipeline. Exclude internal nested
+of demography, finance, rud, housing, fiscal, housing-demand, spatial,
+spatial-planning and spatial-capacity domains or `all`; the required analytical
+dependency closure is added automatically (spatial-capacity requires spatial and
+spatial-planning; housing-demand is an optional dependency included when a
+capacity-demand comparison is requested or housing-demand is explicitly composed) and
+missing compatible domain runs are acquired through the standard domain workflows with
+shared verified source caches. Preserve standalone spatial-capacity composition without
+housing-demand. Do not ask the user to prepare files or run domain commands. Pass
+relevant spatial options and local adapters through the CLI (`--snapshot`,
+`--planning-as-of`, `--plan-data`, `--regulations`, `--constraint-data`,
+`--capacity-assumptions`, spatial grid options, `--spatial-run`,
+`--spatial-planning-run`, `--spatial-capacity-run` and cache overrides). Explicit
+planning adapter inputs must be readable files; for each explicitly specified adapter
+role require exact normalized content identity and multiplicity across compatibility,
+scope, consistency and acquisition (unspecified roles may reuse/discover documented
+adapters and actual adapters are disclosed), and keep invocation paths out of analytical
+identity. Validate exact municipality identity, contract versions, dependency
+graph/cycle safety, checkpoint inventories, selected analytical fingerprints, exact
+upstream analytical inventories excluding execution metadata, planning/capacity
+authoritative consumption contracts and empty hard-failure inventories, recorded
+capacity dependency analytical inventories against selected analytical files,
+compatibility of snapshots/source dates/effective plan dates/adapters/capacity scenario
+assumptions and housing-demand scenario identities and effective horizon, and explicit
+overrides; allow any verified independent subset
+without a monolithic pipeline. Reuse existing domain runners and dependency resolution;
+do not duplicate spatial or numerical calculation logic and keep base installation
+functional without optional spatial extras. Exclude internal nested
 workflow runs such as a housing run's private observation-only demography child from
 independent dependency discovery and diagnostics. Distinguish hard cross-domain
 contradictions (population at the same reference date, scenario identities/horizons,
-scenario population inputs, dependency identities, source integrity or duplicate
-evidence IDs) from legitimate methodological differences (Census 26 March versus annual
-31 December, dated population exposure versus mid-year rate denominators, territorial
-census and housing-method breaks, nominal versus constant-real price bases, historical
-legislative regimes). Use partial_failure explicitly when a requested domain is
+scenario population inputs, required dependency identities, spatial
+snapshots/effective plan dates/adapter identities, source integrity or duplicate
+evidence IDs) from legitimate methodological differences (including an optional
+capacity-demand comparison dependency identity/horizon mismatch that withholds only the
+comparison while keeping static capacity usable) and from
+(Census 26 March versus annual 31 December, dated population exposure versus mid-year
+rate denominators, territorial census and housing-method breaks, nominal versus
+constant-real price bases, historical legislative regimes, mixed spatial source
+vintages, verified constraints versus analytical deductions). Use partial_failure explicitly when a requested domain is
 unavailable while preserving successful independent domains; never silently reduce the
 requested scope or substitute zero. Inspect the consolidated analytical manifest,
 Czech cross-domain report, consistency table, scenario linkage, domain summary and
 consolidated evidence/sources: keep household, occupied-dwelling, total-dwelling and
 resident units distinct; preserve namespaced unique evidence IDs, original finding
 references and statuses, complete source dependency chains, deduplicated physical source
-objects and rejected/unavailable findings as unusable; keep cross-domain scenario
-linkage conditional and non-causal without equating additional RUD revenue with net
-municipal fiscal benefit or conditional housing requirements with market demand,
-financially feasible construction or legally available capacity. Track and report requested versus actual analytical scope separately from dependency
+objects and rejected/unavailable findings as unusable; preserve geospatial artifact
+references, checksums, CRS, contract versions, source dates and usability metadata
+without simplifying geometry; keep cross-domain scenario linkage conditional and
+non-causal without equating additional RUD revenue with net municipal fiscal benefit or
+conditional housing requirements with market demand, financially feasible construction
+or legally available capacity. Preserve all spatial distinctions: registered land
+categories versus actual land use, mapped occupation versus available land, effective
+plans versus draft/superseded plans, verified constraints versus analytical assumptions,
+stabilized areas versus development opportunities, gross construction versus additional
+dwellings/replacement/signed net stock change, exact values versus conditional bounds,
+theoretical capacity versus conditional delivery, and housing requirements versus
+market demand. Gate every consumer-facing spatial/planning/capacity metric including
+nested highlight rows, land-category indicators, scenario linkage, evidence and report
+through one status/evidence-aware gate: bounds require accepted upstream status before
+becoming bounded, rejected/unavailable/unknown statuses and rejected individual findings
+clear values (preserving observed zero), missing central capacity scenario never falls
+back to the first scenario, and terminal failure clears all analytical consumer values
+(leaving raw rows/scope counts/diagnostic counts/artifact hashes only as clearly
+labelled non-consumable provenance; distinguish upstream geospatial artifact validity
+from composition-level provenance-only usability). Consume a capacity-demand comparison
+only when the selected validated housing-demand run matches the recorded dependency
+identity/inventory/scope and the exact row matches scenario ID, profile, stock, opening
+year, effective composition horizon, comparison status, units and validated
+annual-slice/overlap semantics; withhold longer-horizon comparisons as unavailable for
+a shorter effective horizon without transplanting or rescaling (keeping static capacity
+and other domains usable), and apply the same decision to comparison evidence
+(identified by dataset/row_key/field rather than a numeric year), highlights/counts,
+consistency, linkage and report. Never substitute zero for unavailable values or
+promote bounded values to exact values; do not extrapolate fiscal revenue directly from
+theoretical resident capacity or treat potential residents as a demographic forecast.
+Distinguish requested
+scope from actual spatial coverage, including unavailable effective plan geometry,
+non-modelled opportunities and partial area-specific regulations. Track and report requested versus actual analytical scope separately from dependency
 minimum scope: historical observation bounds, finance peer settings/band, RUD statutory
-as-of (reject later as-of runs), housing-demand assumptions/population targets and the
-single effective scenario horizon versus labelled upstream projection end year. Distinguish
+as-of (reject later as-of runs), housing-demand assumptions/population targets, spatial
+snapshot/source dates, planning as-of/effective plan dates, local adapter identities,
+capacity scenario version/assumptions and the single effective scenario horizon versus
+labelled upstream projection end year. Distinguish
 complete requested historical finance from a limited finance baseline sufficient for
 fiscal scenarios without weakening finance audits; mark omitted requested years, omitted
 peer coverage and years before a domain's earliest supported regime explicitly, never
@@ -426,7 +483,9 @@ identity (municipality, requested semantic scope and coverage outcomes, normaliz
 failure outcomes, selected upstream analytical fingerprints and analytical file
 inventories, contract, code and runtime) from execution-only metadata and verify
 checkpoint reuse/tamper detection and offline reproducibility. Do not
-implement spatial capacity, land availability, new analytical domains or web publication
-from a composition run. Write a separate interpretation answering the question. Report
-the workflows and checks actually executed. Keep municipality-specific findings and
-narratives in the municipality workspace.
+implement new analytical domains, land-availability determinations, strategic
+recommendations, investment feasibility or web publication from a composition run; keep
+composition outputs conditional, non-causal and traceable to validated domain runs.
+Write a separate interpretation answering the question. Report the workflows and checks
+actually executed. Keep municipality-specific findings and narratives in the
+municipality workspace.

@@ -407,15 +407,64 @@ Confirm stable evidence IDs/source references, exact validated JSON/GeoParquet/G
 inventories and CRS, explicit consumption statuses and terminal validation failure
 gating (all findings/values rejected/cleared, nonzero CLI, no reuse) alongside normal
 unavailable/partial limited runs, plus checkpoint tamper/reuse and offline/wheel
-identical analytical artifacts. Confirm scope limits: no phase 8D composition
-integration, web publication, strategic recommendations, investment feasibility,
-legal land-availability or construction-readiness determination.
+identical analytical artifacts. Confirm scope limits: composition integration is
+provided by the `compose` workflow without new analytical models; no web publication,
+strategic recommendations, investment feasibility, legal land-availability or
+construction-readiness determination.
 
 ## Composed cross-domain analyses
 
 Verify `municipal-framework compose` (alias `cross-domain`) outputs as a separate layer
 over independently validated domain runs; numerical results must come from the standard
-domain workflows, not a parallel calculation engine.
+domain workflows, not a parallel calculation engine. Spatial, spatial-planning and
+spatial-capacity domains participate in the same registry, dependency closure
+(spatial-capacity requires spatial and spatial-planning; housing-demand is optional
+and included when capacity-demand comparison is requested), explicit validated
+overrides and automatic acquisition while standalone spatial-capacity composition
+without housing-demand remains valid. Confirm exact compatibility of municipality
+identity, contracts, analytical fingerprints, recorded capacity dependency analytical
+file inventories (excluding execution metadata), spatial snapshot and actual source
+dates, planning as-of/effective plan dates, exact local plan/regulation/constraint
+adapter content-identity inventories per explicitly specified role (including
+multiplicity; unreadable/missing explicit inputs fail clearly, unspecified roles disclose
+actual adapters), capacity scenario version/assumptions and linked housing-demand
+scenario identities/opening/effective horizon. Verify planning/capacity dependency
+validation rejects hard failures and non-authoritative consumption contracts while
+accepting limited/empty-geometry valid runs. Incompatible required snapshots, dates,
+fingerprints or adapter identities are contradictions/rejected candidates; an optional
+capacity-demand comparison dependency identity/horizon mismatch withholds only the
+comparison and keeps static capacity usable. Verify requested vs actual spatial scope,
+unavailable effective plan geometry, non-modelled opportunities and partial
+area-specific regulation coverage. Inspect spatial highlights, integrated indicators,
+manifest/validation/sources geospatial artifacts (file references, SHA-256 checksums,
+EPSG:5514 analytical and EPSG:4326/CRS84 web CRS, contract versions, source dates,
+usability metadata, with upstream artifact validity distinguished from composition
+provenance-only usability) without geometry simplification, scenario linkage capacity
+fields with metric-specific evidence IDs, and Czech report disclosures. Confirm all
+spatial consumer metrics (nested rows, land indicators, bounds, scenario linkage,
+evidence, report) pass fail-closed status/evidence gating: bounds require accepted
+status, rejected/unavailable/unknown status and rejected findings clear values, observed
+zero is preserved, missing central capacity does not fall back to another scenario, and
+terminal failure clears consumer values leaving labelled non-consumable provenance.
+Confirm capacity-demand comparisons are consumed only with a selected validated
+housing-demand run matching recorded identity/inventory and exact scenario ID, profile,
+stock, opening year, effective composition horizon, comparison status, units and
+validated annual-slice/overlap semantics; shorter effective horizons withhold upstream
+longer-horizon comparisons without transplanting/rescaling, static capacity and other
+domains remain usable, and the same decision applies to comparison evidence identified
+by dataset/row_key/field without a numeric year, highlights/counts, consistency,
+linkage and report. Preserve spatial distinctions: registered land categories
+versus actual land use; mapped occupation versus available land; effective plans versus
+draft/superseded plans; verified constraints versus analytical overlay deductions;
+stabilized areas versus development opportunities; gross new-build versus exact
+additional, replacement, unreplaced loss and signed net stock change; exact values
+versus conditional bounds (bounded never exact, unavailable never zero); theoretical
+capacity versus conditional delivery; housing requirements versus market demand; and
+potential residents not as demographic forecast or direct fiscal revenue basis.
+Confirm base installation remains functional without optional spatial extras,
+geospatial artifacts are preserved without recalculation, rejected evidence/tampered
+geospatial artifacts fail closed, partial failures preserve independent domains, and
+offline/wheel replay reproduces analytical identity.
 
 - Confirm requested and required domain scope closure (`manifest.json`/`validation.json`):
   every requested domain and recursive dependency is accounted for; arbitrary independent
@@ -507,6 +556,6 @@ domain workflows, not a parallel calculation engine.
   legislation; equate conditional housing requirements with market demand, financially
   feasible construction or legally available capacity; describe peers as causal
   controls; present cross-domain linkage as causality; or use rejected/unavailable
-  findings. Confirm no spatial capacity, land availability, new analytical domain or
+  findings. Confirm no new analytical model, land-availability determination or
   web publication claim arises from the composition run, and publication approval
   remains pending.

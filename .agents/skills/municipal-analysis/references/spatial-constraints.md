@@ -76,5 +76,5 @@
   overlay constraints; phase 8B `spatial-planning` reuses its validated outputs and does
   not implement available-land estimates, residential capacity, housing-demand
   comparisons, composition or web publication. Phase 8C `spatial-capacity` consumes
-  phase 8B and optional housing-demand outputs; phase 8D composition integration, web
+  phase 8B and optional housing-demand outputs; composition integration is provided by the existing `compose` workflow, web
   publication, strategic recommendations and investment feasibility remain deferred.
