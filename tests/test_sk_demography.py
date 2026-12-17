@@ -95,7 +95,9 @@ def test_age_classes_require_exact_total_and_date():
     total = observed(d.STOCK, 100, SPAN[0])
     rows = {"total": total}
     for id, (lower, upper, count) in enumerate(((0, 14, 20), (15, 64, 60), (65, None, 20))):
-        rows[str(id)] = observed(d.AGE, count, SPAN[0], age=dict(lower=lower, upper=upper))
+        rows[str(id)] = observed(
+            d.AGE, count, SPAN[0], id=str(id), age=dict(lower=lower, upper=upper)
+        )
     c = dict(id="ages", total="total", groups=["0", "1", "2"])
     assert [r["share"] for r in d.age_check(c, rows)["shares"]] == [0.2, 0.6, 0.2]
     c["groups"].pop()
@@ -116,6 +118,8 @@ def test_discrepancies_remain_cross_series():
         "school": observed(d.STOCK, 1066, SPAN[0], series_id="school"),
         "census": observed(d.STOCK, 667, SPAN[0], source_kind="census", series_id="census"),
     }
+    for key, row in rows.items():
+        row["id"] = key
     a = {"id": "a", "left": "school", "right": "city", "reason": "unresolved"}
     b = dict(a, left="city", right="census")
     assert d.comparison(a, rows)["difference"] == 66
@@ -277,6 +281,6 @@ def test_identity_and_correction_require_proof(tmp_path):
     place = manifest["territory"] | {"evidence": territory.evidence("a" * 64, "synthetic")}
     result = d.normalize(wrong, {"local": parsed}, place, "b" * 64)
     assert result["observations"][0]["correction_evidence"]["sha256"] == doc["sha256"]
-    wrong["series"]["main"]["mapping"]["territory"]["registry"] = "other"
+    wrong["series"]["main"]["mapping"]["territory"] = dict(place, registry="other")
     with pytest.raises(ValueError, match="another territory"):
         d.normalize(wrong, {"local": parsed}, place, "b" * 64)
