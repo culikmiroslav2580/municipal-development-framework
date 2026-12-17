@@ -144,7 +144,10 @@ def make_fixture(tmp_path):
     place = territory.identity(
         territory.resolve(snapshot, code="00001", registry="REGPJ")["territory"]
     )
-    body = b"<table><tr><th>synthetic</th><th>persons</th></tr><tr><td>row A</td><td>0</td></tr></table>"
+    body = (
+        b"<table><tr><th>synthetic</th><th>persons</th></tr>"
+        b"<tr><td>row A</td><td>0</td></tr></table>"
+    )
     selector = dict(mode="html_cell", table=1, row=2, column=2, label="row A", header="persons")
     claim = dict(selector=selector, expected="0")
     doc = dict(
