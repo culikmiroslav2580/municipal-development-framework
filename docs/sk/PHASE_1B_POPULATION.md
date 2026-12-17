@@ -1,6 +1,6 @@
 # Fáza 1B · ročný stav obyvateľstva
 
-**Stav dátového overenia: PARTIAL.** Adaptér a testy pracujú s pripnutými distribúciami. Pre pilot Handlová (`SK`, obec `513997`) sa nezískal použiteľný oficiálny dátový výrez. Reálne pokrytie je **0 z 5 rokov a 0 overených buniek**. Výsledky syntetických scenárov sú označené `synthetic: true`.
+**Dátové overenie je PARTIAL.** Adaptér a testy pracujú s pripnutými distribúciami. Pre pilot Handlová (`SK`, obec `513997`) sa nezískal použiteľný oficiálny dátový výrez. Reálne pokrytie je **0 z 5 rokov a 0 overených buniek**. Výsledky syntetických scenárov sú označené `synthetic: true`.
 
 Práca vychádza z `main` na `596c13ca5f677873bb277afa86cdd9f52b88945acd11f80c2d4cfcc0aca08c99` a [zadania](../CODEX_PHASE_1B.md). Vetva `phase-1b-sk-population` zachováva kontrakt [territory/1.0.0](PHASE_1A_TERRITORY.md) a české pracovné postupy.
 
@@ -77,8 +77,11 @@ Doplnenie `--retrieved-at` zaznamená známy čas získania pôvodných bajtov U
 | `python -m pip install .`, Python 3.12.14 / pip 25.0.1 | 0 |
 | `python -m ruff check .` | 0 |
 | `municipal-framework --help` a `municipal-framework fetch-population --help` | 0 pre oba príkazy. |
-| `python -m pytest -q tests/test_sk_population.py` | 0, 18 prešlo vrátane offline CLI a dvojitého byte-identického JSON/CSV replay. |
-| `python -m pytest` v nainštalovanom balíku | Prebieha úplná regresia riadne nainštalovaného balíka. |
+| Pilotný smoke CLI bez oficiálneho vstupu | 7, `source_unavailable` a `Missing or inaccessible local input: unavailable-original.json`. Overený ZBGIS snapshot pre Handlovú bol načítaný, analytický výstup nevznikol. |
+| `python -m pytest -q tests/test_sk_population.py` | 0, 18 prešlo (15,83 s) vrátane offline CLI a byte-identického JSON/CSV výstupu. |
+| `python -m pytest` v nainštalovanom balíku | 0. Prešlo 317 testov, 0 zlyhalo, 0 preskočených. Trvanie 1 511,11 s (25 min 11 s). |
 | Porovnanie s reálnym výrezom ŠÚ SR a presná reálna hodnota | BLOCKED, použiteľný oficiálny výrez chýba. |
+
+Dva samostatné príkazy `--offline --synthetic` nad identickými pripnutými vstupmi v dvoch samostatných pracovných priestoroch vrátili kód 5 a rovnaký fingerprint `cc9bdcbdccc7797cc17928621860f2721a030de7e9b985a43d09522cc532a4bf`. SHA-256 analytického JSON bol `da19fbbf8b7a462461d9440206d4d72204f12e915d284336a834cdb729396439` a CSV `fe55633073a882800ec8619fa979c7abe81ac605bc8a1f615539130e4e25646f`. Obidva súbory sa zhodovali po bajtoch.
 
 Súbory [normalizácia](../../src/municipal_framework/sk/population.py), [zdrojový import](../../src/municipal_framework/sk/population_input.py), [CLI](../../src/municipal_framework/sk/population_cli.py) a [testy](../../tests/test_sk_population.py) tvoria samostatnú SK vrstvu. Fáza 1C čaká na schválenie.
