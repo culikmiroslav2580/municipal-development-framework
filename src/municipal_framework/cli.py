@@ -58,10 +58,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     from municipal_framework.sk import cli as territory_cli
-    from municipal_framework.sk import population_cli
+    from municipal_framework.sk import demography_cli, population_cli
 
     territory_cli.register(commands)
     population_cli.register(commands)
+    demography_cli.register(commands)
     run = commands.add_parser("analyse")
     run.add_argument("profile", type=Path)
     run.add_argument("--out", type=Path)
@@ -783,6 +784,8 @@ def main(argv=None):
     diff.add_argument("--source-sha256", required=True)
     diff.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command == "import-demography":
+        return demography_cli.run(args)
     if args.command == "fetch-population":
         return population_cli.run(args)
     if args.command == "resolve-territory":

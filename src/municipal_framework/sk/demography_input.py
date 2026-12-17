@@ -70,14 +70,17 @@ class Original:
             else:
                 if spec.get("partial_range"):
                     body = body.rsplit("\n", 1)[0]
-                self.data = list(csv.reader(io.StringIO(body), delimiter=spec["delimiter"],
-                                            strict=True))
+                self.data = list(
+                    csv.reader(io.StringIO(body), delimiter=spec["delimiter"], strict=True)
+                )
 
     def cell(self, selector):
         mode = selector["mode"]
         if mode == "text":
-            body = clean(" ".join(self.data.text)) if self.format == "html" else " ".join(
-                self.pdf_lines(selector["page"])
+            body = (
+                clean(" ".join(self.data.text))
+                if self.format == "html"
+                else " ".join(self.pdf_lines(selector["page"]))
             )
             quote = clean(selector["quote"])
             if not quote or body.count(quote) != 1:
@@ -118,8 +121,10 @@ class Original:
             raise ValueError("PDF page selector requires PDF input")
         if page not in self.pages:
             self.pages[page] = [
-                clean(line) for line in
-                self.data.pages[page - 1].extract_text(extraction_mode="layout").splitlines()
+                clean(line)
+                for line in self.data.pages[page - 1]
+                .extract_text(extraction_mode="layout")
+                .splitlines()
             ]
         return self.pages[page]
 
@@ -128,8 +133,14 @@ def originals(manifest, directory):
     documents = {}
     for name, spec in manifest["documents"].items():
         target = urlsplit(spec["url"])
-        if (target.scheme != "https" or not target.netloc or target.username or target.port
-                or target.fragment or target.netloc != spec["official_host"]):
+        if (
+            target.scheme != "https"
+            or not target.netloc
+            or target.username
+            or target.port
+            or target.fragment
+            or target.netloc != spec["official_host"]
+        ):
             raise ValueError("Invalid official document URL or host")
         raw = pinned(local_bytes(directory / spec["sha256"]), spec["sha256"], name)
         expected = {"html": "text/html", "pdf": "application/pdf", "csv": "text/csv"}

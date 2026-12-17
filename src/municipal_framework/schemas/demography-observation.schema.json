@@ -1,0 +1,392 @@
+{
+  "type": "object",
+  "properties": {
+    "contract": {"enum": ["observation/2.0.0"]},
+    "adapter": {"type": "string", "minLength": 1},
+    "synthetic": {"type": "boolean"},
+    "territory": {"$ref": "#/$defs/territory"},
+    "territory_evidence": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "selector": {"type": "string", "minLength": 1}
+      },
+      "required": ["id", "source", "selector"],
+      "additionalProperties": false
+    },
+    "manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sources": {"type": "object", "additionalProperties": {"$ref": "#/$defs/document"}},
+    "requested": {"$ref": "#/$defs/requested"},
+    "coverage": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "stock_dates": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+          },
+          "flow_years": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "stock_cells": {"type": "integer", "minimum": 0},
+          "flow_cells": {"type": "integer", "minimum": 0},
+          "age_cells": {"type": "integer", "minimum": 0},
+          "rejected_cells": {"type": "integer", "minimum": 0}
+        },
+        "required": [
+          "stock_dates",
+          "flow_years",
+          "stock_cells",
+          "flow_cells",
+          "age_cells",
+          "rejected_cells"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+    "checks": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "type", "status", "reason", "cells"]}
+    },
+    "status": {"enum": ["partial", "resolved"]},
+    "fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "required": [
+    "contract",
+    "adapter",
+    "synthetic",
+    "territory",
+    "territory_evidence",
+    "manifest_sha256",
+    "sources",
+    "requested",
+    "coverage",
+    "observations",
+    "checks",
+    "status",
+    "fingerprint"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "territory": {
+      "type": "object",
+      "properties": {
+        "country": {"enum": ["SK"]},
+        "registry": {"type": "string", "minLength": 1},
+        "type": {"enum": ["municipality"]},
+        "code": {"type": "string", "minLength": 1},
+        "release": {"type": "string", "minLength": 1},
+        "valid_from": {
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
+        },
+        "valid_to": {
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
+        }
+      },
+      "required": ["country", "registry", "type", "code", "release", "valid_from", "valid_to"],
+      "additionalProperties": false
+    },
+    "age": {
+      "type": "object",
+      "properties": {
+        "lower": {"type": "integer", "minimum": 0},
+        "upper": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]}
+      },
+      "required": ["lower", "upper"],
+      "additionalProperties": false
+    },
+    "selector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["html_cell"]},
+            "table": {"type": "integer", "minimum": 1},
+            "row": {"type": "integer", "minimum": 1},
+            "column": {"type": "integer", "minimum": 1},
+            "label": {"type": "string", "minLength": 1},
+            "header": {"type": "string", "minLength": 1},
+            "prefix": {"type": "string", "minLength": 1},
+            "label_column": {"type": "integer", "minimum": 1}
+          },
+          "required": ["mode", "table", "row", "column", "label"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["csv_cell"]},
+            "row": {"type": "integer", "minimum": 1},
+            "column": {"type": "integer", "minimum": 1},
+            "label": {"type": "string", "minLength": 1},
+            "header": {"type": "string", "minLength": 1},
+            "label_column": {"type": "integer", "minimum": 1}
+          },
+          "required": ["mode", "row", "column", "label"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["text"]},
+            "quote": {"type": "string", "minLength": 1},
+            "token": {"type": "string", "minLength": 1}
+          },
+          "required": ["mode", "quote"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["text"]},
+            "page": {"type": "integer", "minimum": 1},
+            "quote": {"type": "string", "minLength": 1},
+            "token": {"type": "string", "minLength": 1}
+          },
+          "required": ["mode", "page", "quote"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["pdf_line"]},
+            "page": {"type": "integer", "minimum": 1},
+            "line": {"type": "string", "minLength": 1},
+            "token": {"type": "string", "minLength": 1}
+          },
+          "required": ["mode", "page", "line"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "publisher": {"type": "string", "minLength": 1},
+        "official_host": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "minLength": 1},
+        "format": {"enum": ["html", "csv", "pdf"]},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "mime": {"type": "string", "minLength": 1},
+        "encoding": {"type": "string", "minLength": 1},
+        "delimiter": {"enum": [";", ","]},
+        "partial_range": {"type": "string", "minLength": 1},
+        "publication_date": {
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
+        },
+        "rights": {"type": "string", "minLength": 1},
+        "scope_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"selector": {"$ref": "#/$defs/selector"}, "expected": {"type": "string"}},
+            "required": ["selector", "expected"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "publisher",
+        "official_host",
+        "url",
+        "format",
+        "sha256",
+        "mime",
+        "encoding",
+        "publication_date",
+        "rights",
+        "scope_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "requested": {
+      "type": "object",
+      "properties": {
+        "from_year": {"type": "integer", "minimum": 1},
+        "to_year": {"type": "integer", "minimum": 1}
+      },
+      "required": ["from_year", "to_year"],
+      "additionalProperties": false
+    },
+    "observation": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "metric_id": {
+          "enum": ["population_stock", "births", "deaths", "in_migration", "out_migration", "correction", "population_age_group"]
+        },
+        "unit": {"enum": ["person"]},
+        "series_id": {"type": "string", "minLength": 1},
+        "source_kind": {"enum": ["municipal_register", "state_balance", "census"]},
+        "definition_id": {"type": "string", "minLength": 1},
+        "definition": {"type": "string", "minLength": 1},
+        "publisher": {"type": "string", "minLength": 1},
+        "release": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "minLength": 1},
+        "territory": {"$ref": "#/$defs/territory"},
+        "source_code": {"type": "string", "minLength": 1},
+        "reference_date": {
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
+        },
+        "period": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {"type": "null"}
+          ]
+        },
+        "sex": {"enum": ["total", "male", "female"]},
+        "age": {"anyOf": [{"$ref": "#/$defs/age"}, {"type": "null"}]},
+        "quality": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "status": {
+          "enum": ["observed", "bounded", "unavailable", "suppressed", "not_applicable", "rejected"]
+        },
+        "reason": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+        "value": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        "bounds": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "lower": {"type": "number"},
+                "upper": {"type": "number"},
+                "lower_inclusive": {"type": "boolean"},
+                "upper_inclusive": {"type": "boolean"}
+              },
+              "required": ["lower", "upper", "lower_inclusive", "upper_inclusive"],
+              "additionalProperties": false
+            },
+            {"type": "null"}
+          ]
+        },
+        "raw_symbol": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "id": {"type": "string", "minLength": 1},
+            "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "selector": {"$ref": "#/$defs/selector"}
+          },
+          "required": ["id", "sha256", "selector"],
+          "additionalProperties": false
+        },
+        "mapping": {
+          "type": "object",
+          "properties": {
+            "territory": {"$ref": "#/$defs/territory"},
+            "source_registry": {"type": "string", "minLength": 1},
+            "source_code": {"type": "string", "minLength": 1},
+            "first_date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+            "last_date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+            "verified": {"type": "boolean"},
+            "historical_continuity": {"enum": ["documented", "unverified"]},
+            "proof": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"type": "string", "minLength": 1},
+                  "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+                  "selector": {"$ref": "#/$defs/selector"}
+                },
+                "required": ["id", "sha256", "selector"],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "territory",
+            "source_registry",
+            "source_code",
+            "first_date",
+            "last_date",
+            "verified",
+            "historical_continuity",
+            "proof"
+          ],
+          "additionalProperties": false
+        },
+        "class_label": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+      },
+      "required": [
+        "id",
+        "metric_id",
+        "unit",
+        "series_id",
+        "source_kind",
+        "definition_id",
+        "definition",
+        "publisher",
+        "release",
+        "revision",
+        "territory",
+        "source_code",
+        "reference_date",
+        "period",
+        "sex",
+        "age",
+        "quality",
+        "status",
+        "reason",
+        "value",
+        "bounds",
+        "raw_symbol",
+        "evidence",
+        "mapping",
+        "class_label"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"enum": ["observed"]}}},
+          "then": {"properties": {"value": {"type": "integer"}, "bounds": {"type": "null"}}}
+        },
+        {
+          "if": {"properties": {"status": {"enum": ["bounded"]}}},
+          "then": {
+            "properties": {
+              "value": {"type": "null"},
+              "bounds": {
+                "type": "object",
+                "properties": {
+                  "lower": {"type": "number"},
+                  "upper": {"type": "number"},
+                  "lower_inclusive": {"type": "boolean"},
+                  "upper_inclusive": {"type": "boolean"}
+                },
+                "required": ["lower", "upper", "lower_inclusive", "upper_inclusive"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"status": {"enum": ["unavailable", "suppressed", "not_applicable", "rejected"]}}
+          },
+          "then": {"properties": {"value": {"type": "null"}, "bounds": {"type": "null"}}}
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": ["population_stock", "population_age_group", "births", "deaths", "in_migration", "out_migration"]
+              }
+            }
+          },
+          "then": {
+            "properties": {"value": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]}}
+          }
+        }
+      ]
+    }
+  }
+}
