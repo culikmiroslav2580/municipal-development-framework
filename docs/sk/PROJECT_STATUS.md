@@ -50,3 +50,11 @@ Vetva `phase-1b-sk-population` vychádza z `596c13ca5f677873bb277afa86cdd9f52b88
 **PARTIAL pre reálne dáta.** ŠÚ SR v rozhraní STATdata potvrdil kocku `om7101rr` a pre obce zobrazil rozsah 2025. Metadátové požiadavky API vrátili HTTP 403 a interakcia s filtrom oficiálneho exportu vypršala. K dispozícii je 0 overených buniek za 0 z 5 požadovaných rokov. Na reálny import treba malý oficiálny export s kódmi, metadáta, legendu a datovaný dôkaz územného mapovania. Pripnutý syntetický import aj byte-identický offline replay prešli.
 
 Inštalácia, Ruff, CLI help a 18 cielených testov prešli. Úplná regresia nainštalovaného balíka skončila s kódom 0. Prešlo 317 testov, 0 zlyhalo a 0 bolo preskočených. Trvanie 25 min 11 s. Presné požiadavky, zdroje, hashe, kontrakt a postup manuálneho exportu uvádza [správa fázy 1B](PHASE_1B_POPULATION.md). Fáza 1C čaká na schválenie.
+
+## Uzavretie technickej fázy 1B a schválenie 1C · 17.12.2026
+
+**FÁZA 1B TECHNICKY UZAVRETÁ (ACCEPTED_WITH_DATA_LIMITATIONS).** Vlastník schválil zlúčenie PR #3. Technická regresia Codexu 317/317 (18 nových testov), syntetický deterministický replay a importný kontrakt ostávajú zachované. Reálne dátové overenie STATdata zostáva PARTIAL, 0/5 rokov a 0 importovaných buniek, HTTP 403. Bez dodatočného dôkazu sa stav nezmení na PASS.
+
+Alternatívne oficiálne publikované mestské údaje sú doložené v [doplňujúcej rešerši](HANDLOVA_DEMOGRAPHY_SOURCES.md): 5/5 ročných stavov 2021–2025 a 1.1.2026, podľa pohlavia, plus úplné mestské bilancie za 2023 a 2025. Ide o manuálne overené publikované hodnoty, nie zatiaľ pripnutý import. Mestská evidencia, ŠÚ SR a SODB sa vedú ako samostatné série. Zistené konflikty 2024 a SODB 2021 sa evidujú; historická identita a práva distribúcie ostávajú podmienkou importu.
+
+**FÁZA 1C SCHVÁLENÁ.** Postupuj podľa [CODEX_PHASE_1C.md](../CODEX_PHASE_1C.md): reálny mestský import, pohyb obyvateľstva, vek, SODB, bilančné kontroly a regresie. Prognózy do 2040 patria fáze 2 a zatiaľ nie sú schválené.
