@@ -26,3 +26,11 @@ Dátum auditu a uzavretia 17. 12. 2026. **FÁZA 0 UZAVRETÁ S VÝNIMKOU (ACCEPTE
 - Oddelene posúdiť aktualizáciu upstreamu a prípadnú validačnú správu pre nevyplnenú vzorovú šablónu. Prípadné preberanie upstream zmien vyžaduje opakovať baseline.
 
 Fáza 1A je schválená na implementáciu. STATdata HTTP 403 zostáva otvorené pre fázu 1B, nie je podmienkou začatia 1A. Pôvodné české testy a kontrakty sa zachovajú. Fázy 1B a ďalšie čakajú na výslovný pokyn vlastníka. Historický český replay sa nebude vykonávať ako podmienka slovenskej adaptácie.
+
+## Fáza 1A · checkpoint implementácie
+
+Implementačná vetva `phase-1a-sk-territory` vychádza z `c38be31cedac7e3fba5c3a19fb9447af62f135b0ab0982274d6290c99aa2b5c2`. Kontrakt je v commite `e8ed527`, prvá integrácia v `34d41ad`, overené adaptéry a regresie v `d5c39b3`.
+
+Cielené kontroly, Ruff, inštalácia, CLI, živý atribútový výrez ZBGIS, pripnutý import REGPJ s lexikónom a offline replay prešli. Úplná regresia nainštalovaného balíka prebieha. Výsledky, vstupné hashe a presná reprodukcia sú v [správe fázy 1A](PHASE_1A_TERRITORY.md).
+
+Pokrytie zdrojov je čiastočné. REGPJ dokladá kódy a nadradenosť obce Handlová a odlišuje katastrálne územia a ZSJ. Lexikón dokladá mená a nadradenosť častí Morovno a Nová Lehota. Ich vlastné oficiálne kódy a historická platnosť sú otvorené. Fáza 1B čaká na schválenie.
