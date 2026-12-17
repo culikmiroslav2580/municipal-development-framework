@@ -79,10 +79,12 @@ REGPJ obsahoval 7 189 neprázdnych dátových riadkov. Jeden identický riadok s
 | `python -m pytest -q tests/test_sk_territory.py` | 0, 17 prešlo |
 | Živý ZBGIS a import pripnutého REGPJ s výrezom SODB | 0 pre obec Handlová. Diagnostické HTTP odpovede a rozsah sú uvedené pri zdrojoch. |
 | Offline replay | 0. Dve samostatné cesty k pripnutému WFS snapshotu vrátili byte-identický JSON. Fingerprint `0b02dbfc131b20faa0fc4ffd3ad05fc14ab67feff1c39e54ca8a11c67560ca88`. |
-| `python -m pytest` v nainštalovanom balíku | Prebieha úplná kontrola nainštalovaného balíka, 299 zozbieraných testov. |
+| `python -m pytest` v nainštalovanom balíku | 0. Prešlo 299 testov, 0 zlyhalo, 0 preskočených. Trvanie 1 211,78 s (20 min 11 s). |
 
 Prvý pokus regresie s `PYTHONPATH=src` zvolil lokálne `.egg-info` bez inventára licencií wheelu. Publikačné kontroly skončili na `StopIteration` pri hľadaní licenčného súboru. Tento beh bol ukončený a nahradený skúškou riadne nainštalovaného balíka.
 
 Implementácia je v [resolveri](../../src/municipal_framework/sk/territory.py), [zdrojových klientoch a cache](../../src/municipal_framework/sk/sources.py), [SK CLI](../../src/municipal_framework/sk/cli.py) a [registrácii podpríkazu](../../src/municipal_framework/cli.py). Normalizovaný tvar určuje [JSON schéma](../../src/municipal_framework/schemas/territory.schema.json). [Syntetické testy](../../tests/test_sk_territory.py) pokrývajú aj rovnomennosť, nuly v kódoch, poškodené cache a stránkovanie. Pôvodný audit a checkpoint fázy 0 ostávajú súčasťou histórie.
+
+Oficiálny zoznam obcí a častí obcí MV SR pri opakovanej kontrole vrátil HTTP 503 a portál samosprávy HTTP 403. Publikované REGPJ obsahuje k. ú. a ZSJ. Lexikón IV dokladá názvy a nadradenosť častí, bez samostatného kódu ČO. [MV SR](https://www.minv.sk/swift_data/source/verejna_sprava/odbor_priestupkov/zoznam_obci_casti_obci.pdf) · [Portál samosprávy](https://zastupitelstvo.egov.sk/sk/samosprava/detail/handlova)
 
 Pre ďalšie využitie treba doložiť časovo verziovaný číselník častí obcí a rozhodnúť o právach každej distribúcie. Pri viacnásobných väzbách ZSJ treba pred ďalším spracovaním overiť ich oficiálnu sémantiku. Fáza 1B čaká na schválenie.
