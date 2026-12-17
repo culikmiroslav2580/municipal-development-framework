@@ -1,6 +1,6 @@
 # Projektový checkpoint · fáza 0
 
-Dátum auditu 17. 12. 2026. **PARTIAL** pre overenie reálneho českého replay a slovenských zdrojových kontraktov. Rozsah práce tejto vetvy je audit a návrh.
+Dátum auditu a uzavretia 17. 12. 2026. **FÁZA 0 UZAVRETÁ S VÝNIMKOU (ACCEPTED_WITH_EXCEPTIONS).** Vlastník schválil pokračovanie do 1A bez historických českých dát: slovenský projekt potrebuje prenositeľné jadro, nie produkčné české vstupy. Pôvodný technický stav auditu bol PARTIAL; neuskutočnené kontroly zostávajú explicitne zaznamenané, neoznačujú sa ako PASS.
 
 | Údaj | Stav |
 | --- | --- |
@@ -13,16 +13,16 @@ Dátum auditu 17. 12. 2026. **PARTIAL** pre overenie reálneho českého replay 
 | Inštalácia a nástroje | **PASS**. Python 3.12.14, pip 25.0.1. Základ, štyri rozšírenia, importy, `pip check`, `municipal-framework --help` a Ruff s kódom 0. |
 | Úplné testy | **PASS**. `python -m pytest` → 282 prešlo, 0 zlyhalo, 0 preskočených, kód 0. Trvanie 20 min 59 s. |
 | Dokumentované offline overenie | **PASS**. Pripravená šablóna so syntetickými pripnutými vstupmi prešla analýzou, identickým replay aj generovaním lokálneho review kandidáta. Extrakcia z pripnutého syntetického CZ textu potvrdila dve tvrdenia na strane 1. |
-| Reálny pôvodný český príklad | **BLOCKED**. Telč offline, kód 2: `Cannot identify municipality: Source has no verified cached object`. Pôvodný archív vstupov Mohelnice chýba. |
+| Reálny pôvodný český príklad | **WAIVED (pôvodne BLOCKED)**. Telč offline, kód 2: `Cannot identify municipality: Source has no verified cached object`. Pôvodný archív vstupov Mohelnice chýba. |
 | Pilotné územia | ZBGIS doložil Handlovú `513997` a hierarchiu. SODB a mesto doložili Morovno a Novú Lehotu ako časti Handlovej. Detailné kódy a platnosť častí zostávajú otvorené. |
 | Dokumentácia | [Audit](PHASE_0_AUDIT.md) · [Dátové zdroje](DATA_SOURCE_MATRIX.md) · [Architektúra](ARCHITECTURE_DECISIONS.md) · [Pilot](HANDLOVA_2040_PILOT.md) · [Plán](ROADMAP.md) |
 
 ## Otvorené položky a nasledujúca práca
 
 - Replay pôvodného českého prípadu potrebuje datovaný archív alebo cache od vlastníka historického runu. Presný offline príkaz a chybové hlásenie sú v audite.
-- Schváliť rozsah fázy 1A a kontrakt `territory/1.0.0`. Získať datovaný výrez územného registra, kódy a časovú platnosť pre obe časti, zachovať typy a rodiča. Doplniť regresiu rovnomennosti Novej Lehoty (doložený konflikt v lexikóne) a prípad chýbajúceho oficiálneho identifikátora.
+- Rozsah fázy 1A je schválený vlastníkom; implementuj návrh kontraktu `territory/1.0.0` podľa [zadania 1A](../CODEX_PHASE_1A.md). Získať datovaný výrez územného registra, kódy a časovú platnosť pre obe časti, zachovať typy a rodiča. Doplniť regresiu rovnomennosti Novej Lehoty (doložený konflikt v lexikóne) a prípad chýbajúceho oficiálneho identifikátora.
 - Pred 1B dohľadať povolený verejný prístup k metadátam kocky STATdata a potvrdiť presné dimenzie a coverage. Dokumentovaný dotaz na `om7101rr` vrátil HTTP 403. Po schválení skúsiť iba reprodukovateľný výrez Handlovej 2021–2025.
 - Overiť práva pre každú konkrétnu distribúciu, najmä neúplný štítok FIN 1-12, práva pri neskoršom publikovaní vrstiev, PDF výňatkov a obnoviteľných exportov. Pre slovenské podielové dane samostatne preveriť datované právne znenie a národné vstupy.
 - Oddelene posúdiť aktualizáciu upstreamu a prípadnú validačnú správu pre nevyplnenú vzorovú šablónu. Prípadné preberanie upstream zmien vyžaduje opakovať baseline.
 
-Fáza 1 čaká na výslovný pokyn vlastníka.
+Fáza 1A je schválená na implementáciu. STATdata HTTP 403 zostáva otvorené pre fázu 1B, nie je podmienkou začatia 1A. Pôvodné české testy a kontrakty sa zachovajú. Fázy 1B a ďalšie čakajú na výslovný pokyn vlastníka. Historický český replay sa nebude vykonávať ako podmienka slovenskej adaptácie.
