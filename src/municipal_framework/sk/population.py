@@ -1,5 +1,6 @@
 """Normalize a pinned annual stock distribution into observation/1.0.0."""
 
+import json
 import re
 from collections import defaultdict
 from datetime import date
@@ -27,8 +28,6 @@ SYMBOLS = {
 
 
 def validate_metadata(metadata):
-    import json
-
     schema = files("municipal_framework").joinpath("schemas/population-input.schema.json")
     error = next(Draft202012Validator(json.loads(schema.read_text())).iter_errors(metadata), None)
     if error:
@@ -37,8 +36,11 @@ def validate_metadata(metadata):
     columns = layout["columns"]
     constants = layout["constants"]
     required = {"code", "year", "sex", "reference", "value"}
-    if (set(columns) & set(constants) or not required <= set(columns) | set(constants)
-            or not {"code", "year", "value"} <= set(columns)):
+    if (
+        set(columns) & set(constants)
+        or not required <= set(columns) | set(constants)
+        or not {"code", "year", "value"} <= set(columns)
+    ):
         raise ValueError("Source code, year and value must be read from distinct export columns")
     if len(set(columns.values())) != len(columns):
         raise ValueError("Source column mappings must be distinct")
@@ -54,7 +56,10 @@ def validate_metadata(metadata):
             raise ValueError(f"Unsupported meaning for legend symbol {token!r}")
         bounds = rule.get("bounds")
         if rule["status"] == "bounded" and bounds != {
-            "lower": 0, "upper": 1, "lower_inclusive": False, "upper_inclusive": False
+            "lower": 0,
+            "upper": 1,
+            "lower_inclusive": False,
+            "upper_inclusive": False,
         }:
             raise ValueError("A sub-unit positive (0) requires explicitly documented bounds (0, 1)")
         if rule["status"] != "bounded" and bounds is not None:
@@ -79,7 +84,13 @@ def cell(value, legend):
     if isinstance(value, str) and value in legend:
         rule = legend[value]
         return rule["status"], None, value, rule.get("bounds")
-    return "rejected", None, value if isinstance(value, str) and value in SYMBOLS else None, None
+    symbol = (
+        value
+        if isinstance(value, str)
+        and (value in SYMBOLS or len(value) <= 32 and not any(char.isdigit() for char in value))
+        else None
+    )
+    return "rejected", None, symbol, None
 
 
 def normalize(metadata, rows, place, first_year, last_year, pins):
@@ -97,7 +108,9 @@ def normalize(metadata, rows, place, first_year, last_year, pins):
     unique = set()
     sex_groups = defaultdict(dict)
     for selector, row in rows:
-        bound = dict(layout["constants"], **{key: row[col] for key, col in layout["columns"].items()})
+        bound = dict(
+            layout["constants"], **{key: row[col] for key, col in layout["columns"].items()}
+        )
         code, year_text = bound["code"], bound["year"]
         if not isinstance(code, str) or not code or code.strip() != code:
             raise ValueError("Official source code must be a nonempty string")
@@ -172,27 +185,47 @@ def normalize(metadata, rows, place, first_year, last_year, pins):
             },
         }
         observations.append(observation)
-        if (metadata["comparable_sex_totals"] and status == "observed" and not flags):
+        if metadata["comparable_sex_totals"] and status == "observed" and not flags:
             sex_groups[(year, reference, revision)][sex] = observation
 
     for group in sex_groups.values():
-        if (set(group) == SEXES
-                and group["total"]["value"] != group["male"]["value"] + group["female"]["value"]):
+        if (
+            set(group) == SEXES
+            and group["total"]["value"] != group["male"]["value"] + group["female"]["value"]
+        ):
             for observation in group.values():
-                observation.update(status="rejected", value=None, raw_symbol=None,
-                                   reason="inconsistent_comparable_sex_totals")
+                observation.update(
+                    status="rejected",
+                    value=None,
+                    raw_symbol=None,
+                    reason="inconsistent_comparable_sex_totals",
+                )
 
-    observations.sort(key=lambda row: (
-        row["year"], row["metric_id"], row["sex"], row["revision"], row["source_code"],
-    ))
-    usable = {(o["year"], o["metric_id"], o["sex"]) for o in observations
-              if o["status"] in {"observed", "bounded"}}
+    observations.sort(
+        key=lambda row: (
+            row["year"],
+            row["metric_id"],
+            row["sex"],
+            row["revision"],
+            row["source_code"],
+        )
+    )
+    usable = {
+        (o["year"], o["metric_id"], o["sex"])
+        for o in observations
+        if o["status"] in {"observed", "bounded"}
+    }
     found = {(o["year"], o["metric_id"], o["sex"]) for o in observations}
     gaps = [
-        {"year": year, "metric_id": f"population_stock_{reference}", "sex": sex,
-         "reference_date": date(year, *DAYS[reference]).isoformat(),
-         "reason": "no_usable_cell" if (year, f"population_stock_{reference}", sex) in found
-         else "missing_source_cell"}
+        {
+            "year": year,
+            "metric_id": f"population_stock_{reference}",
+            "sex": sex,
+            "reference_date": date(year, *DAYS[reference]).isoformat(),
+            "reason": "no_usable_cell"
+            if (year, f"population_stock_{reference}", sex) in found
+            else "missing_source_cell",
+        }
         for year in range(first_year, last_year + 1)
         for reference in sorted(layout["reference"].values())
         for sex in sorted(layout["sex"].values())
@@ -204,20 +237,37 @@ def normalize(metadata, rows, place, first_year, last_year, pins):
         "adapter": ADAPTER,
         "status": "partial" if partial else "resolved",
         "synthetic": metadata["synthetic"],
-        "source": {key: metadata[key] for key in (
-            "publisher", "dataset", "public_id", "url", "release", "release_date", "rights",
-            "layout", "legend", "quality_flags",
-        )},
+        "source": {
+            key: metadata[key]
+            for key in (
+                "publisher",
+                "dataset",
+                "public_id",
+                "url",
+                "release",
+                "release_date",
+                "rights",
+                "layout",
+                "legend",
+                "quality_flags",
+            )
+        },
         "pins": pins,
         "territory": target,
         "territory_evidence": place["evidence"],
         "mapping": {**mapping, "evidence": metadata["evidence"]["crosswalk"]},
-        "requested": {"from_year": first_year, "to_year": last_year,
-                      "sex": sorted(layout["sex"].values()),
-                      "reference": sorted(layout["reference"].values())},
-        "actual": {"years": sorted({key[0] for key in usable}), "usable_cells": len(usable),
-                   "source_rows": len(observations),
-                   "rejected_rows": sum(o["status"] == "rejected" for o in observations)},
+        "requested": {
+            "from_year": first_year,
+            "to_year": last_year,
+            "sex": sorted(layout["sex"].values()),
+            "reference": sorted(layout["reference"].values()),
+        },
+        "actual": {
+            "years": sorted({key[0] for key in usable}),
+            "usable_cells": len(usable),
+            "source_rows": len(observations),
+            "rejected_rows": sum(o["status"] == "rejected" for o in observations),
+        },
         "gaps": gaps,
         "observations": observations,
     }
@@ -247,8 +297,6 @@ def geometry_status(target, mapping, source_code, day):
 
 
 def validate_observations(result):
-    import json
-
     schema = files("municipal_framework").joinpath("schemas/observation.schema.json")
     error = next(Draft202012Validator(json.loads(schema.read_text())).iter_errors(result), None)
     if error:

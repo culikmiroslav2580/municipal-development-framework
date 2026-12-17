@@ -1,98 +1,34 @@
 {
   "type": "object",
   "properties": {
-    "version": {
-      "const": "population-input/1.0.0"
-    },
-    "synthetic": {
-      "type": "boolean"
-    },
-    "publisher": {
-      "type": "string",
-      "minLength": 1
-    },
-    "dataset": {
-      "type": "string",
-      "minLength": 1
-    },
-    "public_id": {
-      "anyOf": [
-        {
-          "type": "string",
-          "minLength": 1
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "url": {
-      "type": "string",
-      "minLength": 1
-    },
-    "release": {
-      "type": "string",
-      "minLength": 1
-    },
-    "release_date": {
-      "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-    },
-    "revision": {
-      "type": "string",
-      "minLength": 1
-    },
-    "definition": {
-      "type": "string",
-      "minLength": 1
-    },
-    "definition_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "unit": {
-      "const": "person"
-    },
-    "rights": {
-      "type": "string",
-      "minLength": 1
-    },
-    "comparable_sex_totals": {
-      "type": "boolean"
-    },
-    "data_sha256": {
-      "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
-    },
-    "refresh_url": {
-      "type": "string",
-      "minLength": 1
-    },
-    "layout": {
-      "$ref": "#/$defs/layout"
-    },
+    "version": {"const": "population-input/1.0.0"},
+    "synthetic": {"type": "boolean"},
+    "publisher": {"type": "string", "minLength": 1},
+    "dataset": {"type": "string", "minLength": 1},
+    "public_id": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+    "url": {"type": "string", "minLength": 1},
+    "release": {"type": "string", "minLength": 1},
+    "release_date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "revision": {"type": "string", "minLength": 1},
+    "definition": {"type": "string", "minLength": 1},
+    "definition_id": {"type": "string", "minLength": 1},
+    "unit": {"const": "person"},
+    "rights": {"type": "string", "minLength": 1},
+    "comparable_sex_totals": {"type": "boolean"},
+    "data_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "refresh_url": {"type": "string", "minLength": 1},
+    "layout": {"$ref": "#/$defs/layout"},
     "legend": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
         "properties": {
           "status": {
-            "enum": [
-              "observed",
-              "unavailable",
-              "suppressed",
-              "not_applicable",
-              "rejected",
-              "bounded"
-            ]
+            "enum": ["observed", "unavailable", "suppressed", "not_applicable", "rejected", "bounded"]
           },
-          "bounds": {
-            "$ref": "#/$defs/bounds"
-          }
+          "bounds": {"$ref": "#/$defs/bounds"}
         },
-        "required": [
-          "status"
-        ],
+        "required": ["status"],
         "additionalProperties": false
       }
     },
@@ -100,23 +36,12 @@
       "type": "object",
       "additionalProperties": {
         "type": "array",
-        "items": {
-          "enum": [
-            "preliminary",
-            "revised",
-            "method_break",
-            "low_reliability"
-          ]
-        },
+        "items": {"enum": ["preliminary", "revised", "method_break", "low_reliability"]},
         "uniqueItems": true
       }
     },
-    "mapping": {
-      "$ref": "#/$defs/mapping"
-    },
-    "evidence": {
-      "$ref": "#/$defs/documents"
-    }
+    "mapping": {"$ref": "#/$defs/mapping"},
+    "evidence": {"$ref": "#/$defs/documents"}
   },
   "required": [
     "version",
@@ -146,205 +71,78 @@
     "bounds": {
       "type": "object",
       "properties": {
-        "lower": {
-          "type": "number"
-        },
-        "upper": {
-          "type": "number"
-        },
-        "lower_inclusive": {
-          "type": "boolean"
-        },
-        "upper_inclusive": {
-          "type": "boolean"
-        }
+        "lower": {"type": "number"},
+        "upper": {"type": "number"},
+        "lower_inclusive": {"type": "boolean"},
+        "upper_inclusive": {"type": "boolean"}
       },
-      "required": [
-        "lower",
-        "upper",
-        "lower_inclusive",
-        "upper_inclusive"
-      ],
+      "required": ["lower", "upper", "lower_inclusive", "upper_inclusive"],
       "additionalProperties": false
     },
     "document": {
       "type": "object",
       "properties": {
-        "sha256": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
-        },
-        "selector": {
-          "type": "string",
-          "minLength": 1
-        },
-        "url": {
-          "type": "string",
-          "minLength": 1
-        }
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "selector": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "minLength": 1}
       },
-      "required": [
-        "sha256",
-        "selector",
-        "url"
-      ],
+      "required": ["sha256", "selector", "url"],
       "additionalProperties": false
     },
     "documents": {
       "type": "object",
       "properties": {
-        "metadata": {
-          "$ref": "#/$defs/document"
-        },
-        "legend": {
-          "$ref": "#/$defs/document"
-        },
-        "crosswalk": {
-          "$ref": "#/$defs/document"
-        }
+        "metadata": {"$ref": "#/$defs/document"},
+        "legend": {"$ref": "#/$defs/document"},
+        "crosswalk": {"$ref": "#/$defs/document"}
       },
-      "required": [
-        "metadata",
-        "legend",
-        "crosswalk"
-      ],
+      "required": ["metadata", "legend", "crosswalk"],
       "additionalProperties": false
     },
     "identity": {
       "type": "object",
       "properties": {
-        "country": {
-          "const": "SK"
-        },
-        "registry": {
-          "type": "string",
-          "minLength": 1
-        },
-        "type": {
-          "const": "municipality"
-        },
-        "code": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 160
-        },
-        "release": {
-          "type": "string",
-          "minLength": 1
-        },
+        "country": {"const": "SK"},
+        "registry": {"type": "string", "minLength": 1},
+        "type": {"const": "municipality"},
+        "code": {"type": "string", "minLength": 1, "maxLength": 160},
+        "release": {"type": "string", "minLength": 1},
         "valid_from": {
-          "anyOf": [
-            {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
         },
         "valid_to": {
-          "anyOf": [
-            {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
         }
       },
-      "required": [
-        "country",
-        "registry",
-        "type",
-        "code",
-        "release",
-        "valid_from",
-        "valid_to"
-      ],
+      "required": ["country", "registry", "type", "code", "release", "valid_from", "valid_to"],
       "additionalProperties": false
     },
     "layout": {
       "type": "object",
       "properties": {
-        "format": {
-          "enum": [
-            "csv",
-            "json"
-          ]
-        },
-        "delimiter": {
-          "enum": [
-            ";",
-            ",",
-            "\t"
-          ]
-        },
-        "encoding": {
-          "enum": [
-            "utf-8",
-            "utf-8-sig",
-            "cp1250"
-          ]
-        },
+        "format": {"enum": ["csv", "json"]},
+        "delimiter": {"enum": [";", ",", "\t"]},
+        "encoding": {"enum": ["utf-8", "utf-8-sig", "cp1250"]},
         "header": {
           "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
+          "items": {"type": "string", "minLength": 1},
           "uniqueItems": true,
           "minItems": 1
         },
         "columns": {
           "type": "object",
           "properties": {
-            "code": {
-              "type": "string",
-              "minLength": 1
-            },
-            "year": {
-              "type": "string",
-              "minLength": 1
-            },
-            "sex": {
-              "type": "string",
-              "minLength": 1
-            },
-            "reference": {
-              "type": "string",
-              "minLength": 1
-            },
-            "value": {
-              "type": "string",
-              "minLength": 1
-            },
-            "flag": {
-              "type": "string",
-              "minLength": 1
-            },
-            "revision": {
-              "type": "string",
-              "minLength": 1
-            },
-            "unit": {
-              "type": "string",
-              "minLength": 1
-            },
-            "definition": {
-              "type": "string",
-              "minLength": 1
-            },
-            "release": {
-              "type": "string",
-              "minLength": 1
-            },
-            "date": {
-              "type": "string",
-              "minLength": 1
-            }
+            "code": {"type": "string", "minLength": 1},
+            "year": {"type": "string", "minLength": 1},
+            "sex": {"type": "string", "minLength": 1},
+            "reference": {"type": "string", "minLength": 1},
+            "value": {"type": "string", "minLength": 1},
+            "flag": {"type": "string", "minLength": 1},
+            "revision": {"type": "string", "minLength": 1},
+            "unit": {"type": "string", "minLength": 1},
+            "definition": {"type": "string", "minLength": 1},
+            "release": {"type": "string", "minLength": 1},
+            "date": {"type": "string", "minLength": 1}
           },
           "required": [],
           "additionalProperties": false
@@ -352,116 +150,48 @@
         "constants": {
           "type": "object",
           "properties": {
-            "code": {
-              "type": "string"
-            },
-            "year": {
-              "type": "string"
-            },
-            "sex": {
-              "type": "string"
-            },
-            "reference": {
-              "type": "string"
-            },
-            "value": {
-              "type": "string"
-            },
-            "flag": {
-              "type": "string"
-            },
-            "revision": {
-              "type": "string"
-            },
-            "unit": {
-              "type": "string"
-            },
-            "definition": {
-              "type": "string"
-            },
-            "release": {
-              "type": "string"
-            },
-            "date": {
-              "type": "string"
-            }
+            "code": {"type": "string"},
+            "year": {"type": "string"},
+            "sex": {"type": "string"},
+            "reference": {"type": "string"},
+            "value": {"type": "string"},
+            "flag": {"type": "string"},
+            "revision": {"type": "string"},
+            "unit": {"type": "string"},
+            "definition": {"type": "string"},
+            "release": {"type": "string"},
+            "date": {"type": "string"}
           },
           "required": [],
           "additionalProperties": false
         },
         "sex": {
           "type": "object",
-          "additionalProperties": {
-            "enum": [
-              "total",
-              "male",
-              "female"
-            ]
-          },
+          "additionalProperties": {"enum": ["total", "male", "female"]},
           "minProperties": 1
         },
         "reference": {
           "type": "object",
-          "additionalProperties": {
-            "enum": [
-              "start",
-              "end"
-            ]
-          },
+          "additionalProperties": {"enum": ["start", "end"]},
           "minProperties": 1
         }
       },
-      "required": [
-        "format",
-        "encoding",
-        "header",
-        "columns",
-        "constants",
-        "sex",
-        "reference"
-      ],
+      "required": ["format", "encoding", "header", "columns", "constants", "sex", "reference"],
       "additionalProperties": false
     },
     "mapping": {
       "type": "object",
       "properties": {
-        "source_registry": {
-          "type": "string",
-          "minLength": 1
-        },
-        "source_code": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 160
-        },
-        "territory": {
-          "$ref": "#/$defs/identity"
-        },
+        "source_registry": {"type": "string", "minLength": 1},
+        "source_code": {"type": "string", "minLength": 1, "maxLength": 160},
+        "territory": {"$ref": "#/$defs/identity"},
         "valid_from": {
-          "anyOf": [
-            {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
         },
         "valid_to": {
-          "anyOf": [
-            {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
         },
-        "continuity_confirmed": {
-          "type": "boolean"
-        }
+        "continuity_confirmed": {"type": "boolean"}
       },
       "required": [
         "source_registry",
