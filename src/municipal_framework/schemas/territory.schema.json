@@ -1,0 +1,342 @@
+{
+  "type": "object",
+  "properties": {
+    "contract": {
+      "const": "territory/1.0.0"
+    },
+    "coverage": {
+      "enum": [
+        "complete",
+        "partial",
+        "unknown"
+      ]
+    },
+    "covered_types": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "country",
+          "region",
+          "district",
+          "municipality",
+          "municipality_part",
+          "basic_settlement_unit",
+          "cadastral_territory"
+        ]
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unresolved"
+      }
+    }
+  },
+  "required": [
+    "contract",
+    "coverage",
+    "covered_types",
+    "sources",
+    "entities",
+    "unresolved"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "const": "SK"
+        },
+        "registry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "country",
+            "region",
+            "district",
+            "municipality",
+            "municipality_part",
+            "basic_settlement_unit",
+            "cadastral_territory"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "country",
+        "registry",
+        "type",
+        "code",
+        "release",
+        "valid_from",
+        "valid_to"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "selector": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "selector"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reference_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rights": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "publisher",
+        "registry",
+        "dataset",
+        "url",
+        "parameters",
+        "release",
+        "reference_date",
+        "media_type",
+        "sha256",
+        "rights",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "const": "SK"
+        },
+        "registry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "country",
+            "region",
+            "district",
+            "municipality",
+            "municipality_part",
+            "basic_settlement_unit",
+            "cadastral_territory"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "required": [
+        "country",
+        "registry",
+        "type",
+        "code",
+        "release",
+        "valid_from",
+        "valid_to",
+        "name",
+        "parent",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "unresolved": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "country",
+            "region",
+            "district",
+            "municipality",
+            "municipality_part",
+            "basic_settlement_unit",
+            "cadastral_territory"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hierarchy": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "reason",
+        "hierarchy",
+        "evidence"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
