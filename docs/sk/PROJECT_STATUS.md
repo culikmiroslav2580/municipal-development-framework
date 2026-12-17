@@ -58,3 +58,9 @@ Inštalácia, Ruff, CLI help a 18 cielených testov prešli. Úplná regresia na
 Alternatívne oficiálne publikované mestské údaje sú doložené v [doplňujúcej rešerši](HANDLOVA_DEMOGRAPHY_SOURCES.md): 5/5 ročných stavov 2021–2025 a 1.1.2026, podľa pohlavia, plus úplné mestské bilancie za 2023 a 2025. Ide o manuálne overené publikované hodnoty, nie zatiaľ pripnutý import. Mestská evidencia, ŠÚ SR a SODB sa vedú ako samostatné série. Zistené konflikty 2024 a SODB 2021 sa evidujú; historická identita a práva distribúcie ostávajú podmienkou importu.
 
 **FÁZA 1C SCHVÁLENÁ.** Postupuj podľa [CODEX_PHASE_1C.md](../CODEX_PHASE_1C.md): reálny mestský import, pohyb obyvateľstva, vek, SODB, bilančné kontroly a regresie. Prognózy do 2040 patria fáze 2 a zatiaľ nie sú schválené.
+
+## Fáza 1C · checkpoint implementácie
+
+Vetva `phase-1c-sk-demography` vychádza z `1794f6d5be883be6b30bc454579d2427ec6a62fd3853387370d70866e4f0e79e`. Originály a selektory sú v `cfdafb6`, kontrakty a analytické kontroly v `166155d`, pokrytie regresiami od `140846d`.
+
+**PARTIAL pre plný dátový rozsah.** Reálny mestský import potvrdil 5/5 období 2021–2025 aj stav k 1.1.2026. Úplná porovnateľná bilancia je doložená pre 2023 a 2025 (−197 a −165, rezíduá 0). SODB dokladá tri vekové skupiny 2021 a celok 16 199. Konflikty vydaní sa zachovali, nedostupné roky primárnej série a nejednoznačné vekové bunky zostali explicitné. Štátne kocky toku a podrobného veku sa nepodarilo potvrdiť. Dva reálne offline behy sú byte-identické. Pre fázu 2 chýbajú doložené kohortné vstupy, história hraníc a dlhšia kompatibilná bilancia. Fáza 2 čaká na schválenie. [Správa a reprodukcia](PHASE_1C_DEMOGRAPHY.md)
