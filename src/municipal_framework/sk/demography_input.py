@@ -93,6 +93,8 @@ class Original:
             line = clean(selector["line"])
             if self.pdf_lines(selector["page"]).count(line) != 1:
                 raise ValueError(f"Pinned PDF line missing or ambiguous on page {selector['page']}")
+            if "field" in selector:
+                return line.split()[selector["field"] - 1]
             token = selector.get("token", line)
             if len(re.findall(r"(?<!\d)" + re.escape(token) + r"(?!\d)", line)) != 1:
                 raise ValueError("Pinned PDF token missing or ambiguous in its line")

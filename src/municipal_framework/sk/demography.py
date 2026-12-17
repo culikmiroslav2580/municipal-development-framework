@@ -8,7 +8,7 @@ from importlib.resources import files
 
 from jsonschema import Draft202012Validator
 
-from municipal_framework.sk.population import SEXES, cell
+from municipal_framework.sk.population import SEXES, SYMBOLS, cell
 from municipal_framework.sk.territory import date_value, digest, identity
 
 CONTRACT = "observation/2.0.0"
@@ -70,8 +70,11 @@ def add_observation(entry, series, mapping, place, document):
         raise ValueError("Reversed age class")
     if metric == "correction" and entry.get("correction_basis") is None:
         raise ValueError("Correction requires explicit source evidence")
-    if entry.get("correction_basis"):
+    correction_evidence = (
         checked_claim(document, entry["correction_basis"])
+        if entry.get("correction_basis")
+        else None
+    )
 
     status, value, bounds = read_token(entry["expected"], metric, series["legend"])
     if status == "rejected":
@@ -118,6 +121,7 @@ def add_observation(entry, series, mapping, place, document):
         "bounds": bounds,
         "raw_symbol": None if status == "rejected" and value_like(token) else token,
         "evidence": proof,
+        "correction_evidence": correction_evidence,
         "mapping": mapping,
     }
 
@@ -131,6 +135,8 @@ def group_compare(rows):
         return "unavailable"
     keys = ("series_id", "source_kind", "definition_id", "release", "revision", "territory", "sex")
     if any(any(row[key] != rows[0][key] for key in keys) for row in rows):
+        return "incompatible"
+    if any(row["evidence"]["sha256"] != rows[0]["evidence"]["sha256"] for row in rows):
         return "incompatible"
     if any("method_break" in row["quality"] for row in rows):
         return "incompatible"
@@ -306,6 +312,16 @@ def normalize(manifest, documents, place, manifest_sha):
     series = manifest["series"]
     mappings = {}
     for series_id, config in series.items():
+        for symbol, rule in config["legend"].items():
+            if rule.get("status") not in SYMBOLS.get(symbol, ()):
+                raise ValueError(f"Undocumented legend semantics: {symbol!r}")
+            if rule.get("status") == "bounded" and rule.get("bounds") != {
+                "lower": 0,
+                "upper": 1,
+                "lower_inclusive": False,
+                "upper_inclusive": False,
+            }:
+                raise ValueError("A positive sub-unit symbol needs documented exclusive bounds")
         mapping = config["mapping"]
         if date_value(mapping["first_date"]) > date_value(mapping["last_date"]):
             raise ValueError("Reversed mapping dates")
@@ -314,6 +330,11 @@ def normalize(manifest, documents, place, manifest_sha):
         claims = [checked_claim(documents[claim["document"]], claim) for claim in mapping["proof"]]
         mappings[series_id] = dict(mapping, proof=claims)
     rows, seen = {}, set()
+    requested = manifest["requested"]
+    first, last = requested["from_year"], requested["to_year"]
+    if not 1 <= first <= last <= 9998:
+        raise ValueError("Invalid requested calendar range")
+    window = (f"{first:04d}-01-01", f"{last + 1:04d}-01-01")
     for entry in manifest["observations"]:
         config = series[entry["series"]]
         doc = documents[entry["document"]]
@@ -322,6 +343,10 @@ def normalize(manifest, documents, place, manifest_sha):
         if entry["metric"] not in config["metric_definitions"]:
             raise ValueError("Missing source definition for metric")
         row = add_observation(entry, config, mappings[entry["series"]], place, doc)
+        ref = row["reference_date"]
+        span = [ref, ref] if ref else row["period"]
+        if not window[0] <= span[0] <= span[1] <= window[1]:
+            raise ValueError("Observation is outside the requested calendar range")
         key = digest(
             [
                 row[field]
@@ -337,7 +362,7 @@ def normalize(manifest, documents, place, manifest_sha):
                     "source_code",
                 )
             ]
-            + [entry.get("class_label")]
+            + [entry.get("class_label") if row["metric_id"] == AGE and row["age"] is None else None]
         )
         if key in seen or row["id"] in rows:
             raise ValueError("Duplicate or conflicting demographic cell")

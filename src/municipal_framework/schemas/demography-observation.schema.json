@@ -154,7 +154,8 @@
             "mode": {"enum": ["pdf_line"]},
             "page": {"type": "integer", "minimum": 1},
             "line": {"type": "string", "minLength": 1},
-            "token": {"type": "string", "minLength": 1}
+            "token": {"type": "string", "minLength": 1},
+            "field": {"type": "integer", "minimum": 1}
           },
           "required": ["mode", "page", "line"],
           "additionalProperties": false
@@ -216,7 +217,15 @@
       "properties": {
         "id": {"type": "string", "minLength": 1},
         "metric_id": {
-          "enum": ["population_stock", "births", "deaths", "in_migration", "out_migration", "correction", "population_age_group"]
+          "enum": [
+            "population_stock",
+            "births",
+            "deaths",
+            "in_migration",
+            "out_migration",
+            "correction",
+            "population_age_group"
+          ]
         },
         "unit": {"enum": ["person"]},
         "series_id": {"type": "string", "minLength": 1},
@@ -314,7 +323,22 @@
           ],
           "additionalProperties": false
         },
-        "class_label": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+        "class_label": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+        "correction_evidence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string", "minLength": 1},
+                "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+                "selector": {"$ref": "#/$defs/selector"}
+              },
+              "required": ["id", "sha256", "selector"],
+              "additionalProperties": false
+            },
+            {"type": "null"}
+          ]
+        }
       },
       "required": [
         "id",
@@ -341,7 +365,8 @@
         "raw_symbol",
         "evidence",
         "mapping",
-        "class_label"
+        "class_label",
+        "correction_evidence"
       ],
       "additionalProperties": false,
       "allOf": [
@@ -378,7 +403,14 @@
           "if": {
             "properties": {
               "metric_id": {
-                "enum": ["population_stock", "population_age_group", "births", "deaths", "in_migration", "out_migration"]
+                "enum": [
+                  "population_stock",
+                  "population_age_group",
+                  "births",
+                  "deaths",
+                  "in_migration",
+                  "out_migration"
+                ]
               }
             }
           },
