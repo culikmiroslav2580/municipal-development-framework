@@ -26,3 +26,19 @@ Dátum auditu a uzavretia 17. 12. 2026. **FÁZA 0 UZAVRETÁ S VÝNIMKOU (ACCEPTE
 - Oddelene posúdiť aktualizáciu upstreamu a prípadnú validačnú správu pre nevyplnenú vzorovú šablónu. Prípadné preberanie upstream zmien vyžaduje opakovať baseline.
 
 Fáza 1A je schválená na implementáciu. STATdata HTTP 403 zostáva otvorené pre fázu 1B, nie je podmienkou začatia 1A. Pôvodné české testy a kontrakty sa zachovajú. Fázy 1B a ďalšie čakajú na výslovný pokyn vlastníka. Historický český replay sa nebude vykonávať ako podmienka slovenskej adaptácie.
+
+## Fáza 1A · checkpoint implementácie (PASS)
+
+Implementačná vetva `phase-1a-sk-territory` vychádza z `c38be31cedac7e3fba5c3a19fb9447af62f135b0ab0982274d6290c99aa2b5c2`. Kontrakt je v commite `e8ed527`, prvá integrácia v `34d41ad`, overené adaptéry a regresie v `d5c39b3`.
+
+Cielené kontroly, Ruff, inštalácia, CLI, živý atribútový výrez ZBGIS, pripnutý import REGPJ s lexikónom a offline replay prešli. Úplná regresia nainštalovaného balíka prešla s kódom 0. Prešlo 299 testov, 0 zlyhalo a 0 bolo preskočených. Trvanie 20 min 11 s. Výsledky, vstupné hashe a presná reprodukcia sú v [správe fázy 1A](PHASE_1A_TERRITORY.md).
+
+Pokrytie zdrojov je čiastočné. REGPJ dokladá kódy a nadradenosť obce Handlová a odlišuje katastrálne územia a ZSJ. Lexikón dokladá mená a nadradenosť častí Morovno a Nová Lehota. Ich vlastné oficiálne kódy a historická platnosť sú otvorené. Fáza 1B čaká na schválenie.
+
+## Uzavretie fázy 1A a schválenie fázy 1B · 17. 12. 2026
+
+**FÁZA 1A UZAVRETÁ (ACCEPTED_WITH_LIMITATIONS).** Vlastník schválil zlúčenie implementácie z PR #2. Technický checkpoint PASS (299/299 testov vrátane 17 nových) je zachovaný. Rozsah dát ostáva čiastočný: Handlová 513997 overená; Morovno a Nová Lehota pri Handlovej majú doloženého rodiča, ale kód a platnosť časti obce ostávajú unresolved. Kódy ZSJ a katastrálnych území sa nesmú používať namiesto kódu časti obce. Historické hranice ani celoslovenské aktuálne pokrytie sa tým nepotvrdili. Nejasné práva redistribúcie, karanténa konfliktov ZSJ a nedostupnosť ďalších zdrojov zostávajú v evidencii.
+
+**FÁZA 1B SCHVÁLENÁ NA IMPLEMENTÁCIU.** Postupuj podľa [CODEX_PHASE_1B.md](../CODEX_PHASE_1B.md) z aktuálneho main. Rozsah: STATdata a ročný stav obyvateľstva, pilot Handlová 2021–2025, pozorovací kontrakt a reprodukovateľný import. HTTP 403 zostáva blocker na overenie verejnej cesty, nie dôvod na obchádzanie prístupu. Pohyb, vek a SODB ostávajú pre 1C; prognózy pre 2. Ďalšie fázy vyžadujú samostatné schválenie.
+
+Legislatívny monitoring (financovanie sociálnych služieb, kultúrne licencie a ďalšie zmeny) je kandidát na neskorší modul; nie je rozsahom 1B.
