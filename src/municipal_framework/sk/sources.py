@@ -12,7 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree as ET
-from zipfile import BadZipFile, ZipFile
+from zipfile import ZipFile
 
 from municipal_framework.sk.territory import CONTRACT, evidence, identity, validate
 
@@ -36,9 +36,21 @@ FIELDS = (
     ("municipality", "Číslo_obce", "Názov_obce"),
 )
 REGPJ_HEADER = (
-    "RSUJ2", "NAZRSUJ2", "RSUJ3", "KRJ", "NAZKRJ = NAZRSUJ3", "OKS", "LSUJ1",
-    "NAZOKS = NAZLSUJ1", "LSUJ2", "ICZUJ", "NAZZUJ = NAZLSUJ2", "ICUTJ", "NAZUTJ",
-    "ICZSJ", "NAZZSJ",
+    "RSUJ2",
+    "NAZRSUJ2",
+    "RSUJ3",
+    "KRJ",
+    "NAZKRJ = NAZRSUJ3",
+    "OKS",
+    "LSUJ1",
+    "NAZOKS = NAZLSUJ1",
+    "LSUJ2",
+    "ICZUJ",
+    "NAZZUJ = NAZLSUJ2",
+    "ICUTJ",
+    "NAZUTJ",
+    "ICZSJ",
+    "NAZZSJ",
 )
 
 
@@ -134,8 +146,14 @@ def lexicon_rows(raw):
     lines = raw.decode("cp1250").rsplit("\n", 1)[0].splitlines()
     rows = csv.reader(lines, delimiter=";")
     header = next(rows, [])
-    expected = ["PČ", "Názov kraja", "Názov okresu",
-                "Názov ZÚJ (obec/mestská časť/vojenský obvod)", "Názov časti obce", "Názov ZSJ"]
+    expected = [
+        "PČ",
+        "Názov kraja",
+        "Názov okresu",
+        "Názov ZÚJ (obec/mestská časť/vojenský obvod)",
+        "Názov časti obce",
+        "Názov ZSJ",
+    ]
     if header[:6] != expected:
         raise ValueError("Unexpected SODB lexicon columns")
     next(rows, None)
@@ -180,8 +198,12 @@ def pages(blobs):
         if parameters.get("startIndex") != len(seen):
             raise ValueError("ZBGIS page offset does not match preceding rows")
         matched, rows = parse_page(raw)
-        if ((seen and matched != total) or matched is None or matched > PAGE_SIZE * MAX_PAGES
-                or len(rows) != min(PAGE_SIZE, matched - len(seen))):
+        if (
+            (seen and matched != total)
+            or matched is None
+            or matched > PAGE_SIZE * MAX_PAGES
+            or len(rows) != min(PAGE_SIZE, matched - len(seen))
+        ):
             raise ValueError("ZBGIS pagination incomplete, unstable or beyond configured limit")
         total = matched
         for selector, updated, attributes in rows:
@@ -202,14 +224,19 @@ def wfs_parameters(code, name, offset):
     ET.SubElement(equals, "ValueReference").text = FIELDS[-1][1 if code is not None else 2]
     ET.SubElement(equals, "Literal").text = code if code is not None else name
     fields = [field for _, *pair in FIELDS for field in pair]
-    return dict(service="WFS", version="2.0.0", request="GetFeature",
-                typeNames="zbgis_administrativne_hranice_wfs:obec", count=PAGE_SIZE,
-                startIndex=offset, sortBy="OBJECTID", propertyName=",".join(
-                    fields + ["Dátum_aktualizácie_objektu_"]),
-                filter=ET.tostring(filt, encoding="unicode"))
+    return dict(
+        service="WFS",
+        version="2.0.0",
+        request="GetFeature",
+        typeNames="zbgis_administrativne_hranice_wfs:obec",
+        count=PAGE_SIZE,
+        startIndex=offset,
+        propertyName=",".join(fields + ["Dátum_aktualizácie_objektu_"]),
+        filter=ET.tostring(filt, encoding="unicode"),
+    )
 
 
-def acquire(cache, provider, *, code=None, name=None, include_lexicon=False):
+def acquire(cache, provider, *, code=None, name=None, include_lexicon=False, local_regpj=None):
     items = []
 
     def store(kind, url, params, headers, expected):
@@ -217,25 +244,62 @@ def acquire(cache, provider, *, code=None, name=None, include_lexicon=False):
         if status != expected:
             raise ValueError(f"Unexpected {kind} status {status}")
         if kind == "sodb":
-            response_range = next((v for k, v in response.items() if k.lower() == "content-range"), "")
+            response_range = next(
+                (v for k, v in response.items() if k.lower() == "content-range"), ""
+            )
             match = re.fullmatch(r"bytes 0-(\d+)/(\d+)", response_range)
-            if (not match or int(match[1]) != RANGE_END or len(raw) != RANGE_END + 1
-                    or int(match[2]) <= len(raw)):
+            if (
+                not match
+                or int(match[1]) != RANGE_END
+                or len(raw) != RANGE_END + 1
+                or int(match[2]) <= len(raw)
+            ):
                 raise ValueError("Unexpected SODB Content-Range")
         pin = sha(raw)
         atomic_write(cache / "objects" / pin, raw)
-        items.append({"kind": kind, "parameters": params, "headers": headers, "sha256": pin,
-                      "retrieved_at": datetime.now(UTC).isoformat()})
+        items.append(
+            {
+                "kind": kind,
+                "parameters": params,
+                "headers": headers,
+                "sha256": pin,
+                "retrieved_at": datetime.now(UTC).isoformat(),
+            }
+        )
         return raw
 
-    if provider == "regpj":
+    if local_regpj is not None:
+        raw, expected, retrieved_at = local_regpj
+        pin = sha(raw)
+        if pin != expected:
+            raise ValueError("Imported REGPJ SHA-256 differs from requested pin")
+        if retrieved_at is not None and datetime.fromisoformat(
+            retrieved_at
+        ).utcoffset() != UTC.utcoffset(None):
+            raise ValueError("REGPJ retrieval timestamp must be UTC")
+        atomic_write(cache / "objects" / pin, raw)
+        items.append(
+            {
+                "kind": "regpj",
+                "parameters": {},
+                "headers": {},
+                "sha256": pin,
+                "retrieved_at": retrieved_at,
+                "imported_at": datetime.now(UTC).isoformat(),
+            }
+        )
+    elif provider == "regpj":
         store("regpj", REGPJ, {}, {}, 200)
     else:
         for index in range(MAX_PAGES):
             params = wfs_parameters(code, name, index * PAGE_SIZE)
             matched, rows = parse_page(store("zbgis", ZBGIS, params, {}, 200))
-            if matched is None or matched > PAGE_SIZE * MAX_PAGES or not rows or (
-                    index * PAGE_SIZE + len(rows) >= matched):
+            if (
+                matched is None
+                or matched > PAGE_SIZE * MAX_PAGES
+                or not rows
+                or (index * PAGE_SIZE + len(rows) >= matched)
+            ):
                 break
     if include_lexicon:
         store("sodb", SODB, {}, {"Range": f"bytes=0-{RANGE_END}"}, 206)
@@ -265,18 +329,48 @@ def read_local(path):
 
 def record_source(kind, item, release):
     settings = {
-        "regpj": ("Štatistický úrad SR", "REGPJ", "REGPJ2020.ods",
-                  REGPJ, None, "application/zip", "reuse_terms_unverified"),
-        "sodb": ("Štatistický úrad SR", "SODB", "Lexikón IV",
-                 SODB, "2021-01-01", "text/csv; charset=windows-1250", "reuse_terms_unverified"),
-        "zbgis": ("GKÚ/ÚGKK SR", "ZBGIS", "WFS administratívne hranice: obec",
-                  ZBGIS, None, "application/gml+xml", "CC BY 4.0 (GKÚ/ÚGKK SR)"),
+        "regpj": (
+            "Štatistický úrad SR",
+            "REGPJ",
+            "REGPJ2020.ods",
+            REGPJ,
+            None,
+            "application/zip",
+            "reuse_terms_unverified",
+        ),
+        "sodb": (
+            "Štatistický úrad SR",
+            "SODB",
+            "Lexikón IV",
+            SODB,
+            "2021-01-01",
+            "text/csv; charset=windows-1250",
+            "reuse_terms_unverified",
+        ),
+        "zbgis": (
+            "GKÚ/ÚGKK SR",
+            "ZBGIS",
+            "WFS administratívne hranice: obec",
+            ZBGIS,
+            None,
+            "application/gml+xml",
+            "CC BY 4.0 (GKÚ/ÚGKK SR)",
+        ),
     }
     publisher, registry, dataset, url, day, media, rights = settings[kind]
-    return dict(publisher=publisher, registry=registry, dataset=dataset, url=url,
-                parameters={"query": item["parameters"], "headers": item["headers"]},
-                release=release, reference_date=day, media_type=media, rights=rights,
-                sha256=item["sha256"], coverage="partial")
+    return dict(
+        publisher=publisher,
+        registry=registry,
+        dataset=dataset,
+        url=url,
+        parameters={"query": item["parameters"], "headers": item["headers"]},
+        release=release,
+        reference_date=day,
+        media_type=media,
+        rights=rights,
+        sha256=item["sha256"],
+        coverage="partial",
+    )
 
 
 def build(cache, manifest):
@@ -292,20 +386,34 @@ def build(cache, manifest):
             raise ValueError(f"Source SHA-256 mismatch: {pin}")
         raw_items.append((item, raw))
     kinds = [item["kind"] for item, _ in raw_items]
-    if (set(kinds) - {"regpj", "zbgis", "sodb"} or kinds.count("regpj") > 1
-            or kinds.count("sodb") > 1 or ("regpj" in kinds) == ("zbgis" in kinds)):
+    if (
+        set(kinds) - {"regpj", "zbgis", "sodb"}
+        or kinds.count("regpj") > 1
+        or kinds.count("sodb") > 1
+        or ("regpj" in kinds) == ("zbgis" in kinds)
+    ):
         raise ValueError("Snapshot requires exactly one registry and optional lexicon")
     wfspins = [item["sha256"] for item, _ in raw_items if item["kind"] == "zbgis"]
     wfs_release = "WFS-2.0.0:" + sha("".join(wfspins).encode())
     sources, selections, unresolved = {}, {}, []
     zbgis_proofs = {}
     seen_rows = set()
+    identical_rows = 0
 
     def add(source, selector, kind, code, name, parent):
         metadata = sources[source]
-        candidate = dict(country="SK", registry=metadata["registry"], type=kind, code=code,
-                         name=name, release=metadata["release"], valid_from=None, valid_to=None,
-                         parent=parent, evidence=evidence(source, selector))
+        candidate = dict(
+            country="SK",
+            registry=metadata["registry"],
+            type=kind,
+            code=code,
+            name=name,
+            release=metadata["release"],
+            valid_from=None,
+            valid_to=None,
+            parent=parent,
+            evidence=evidence(source, selector),
+        )
         values = selections.setdefault((kind, code), {})
         signature = (name, parent["code"] if parent else None)
         values.setdefault(signature, candidate)
@@ -321,32 +429,62 @@ def build(cache, manifest):
             for number, row in regpj_rows(raw):
                 row_key = tuple(row)
                 if row_key in seen_rows:
-                    raise ValueError("Duplicate REGPJ row")
+                    identical_rows += 1
+                    continue
                 seen_rows.add(row_key)
                 region = add(pin, f"REGPJ!D{number}:E{number}", "region", *row[3:5], None)
-                district = add(pin, f"REGPJ!F{number}:H{number}", "district", row[5], row[7], region)
-                municipality = add(pin, f"REGPJ!J{number}:K{number}", "municipality", *row[9:11],
-                                   district)
-                add(pin, f"REGPJ!L{number}:M{number}", "cadastral_territory", *row[11:13], municipality)
-                add(pin, f"REGPJ!N{number}:O{number}", "basic_settlement_unit", *row[13:15], municipality)
+                district = add(
+                    pin, f"REGPJ!F{number}:H{number}", "district", row[5], row[7], region
+                )
+                municipality = add(
+                    pin, f"REGPJ!J{number}:K{number}", "municipality", *row[9:11], district
+                )
+                add(
+                    pin,
+                    f"REGPJ!L{number}:M{number}",
+                    "cadastral_territory",
+                    *row[11:13],
+                    municipality,
+                )
+                add(
+                    pin,
+                    f"REGPJ!N{number}:O{number}",
+                    "basic_settlement_unit",
+                    *row[13:15],
+                    municipality,
+                )
             if not seen_rows:
                 raise ValueError("Empty REGPJ sheet")
         elif kind == "sodb":
             for ordinal, name, hierarchy in lexicon_rows(raw):
-                unresolved.append(dict(name=name, type="municipality_part", hierarchy=hierarchy,
-                                       reason="lexicon_does_not_report_official_part_code",
-                                       evidence=evidence(pin, f"IV:PČ={ordinal}")))
+                unresolved.append(
+                    dict(
+                        name=name,
+                        type="municipality_part",
+                        hierarchy=hierarchy,
+                        reason="lexicon_does_not_report_official_part_code",
+                        evidence=evidence(pin, f"IV:PČ={ordinal}"),
+                    )
+                )
         else:
             for selector, _, _ in parse_page(raw)[1]:
                 zbgis_proofs.setdefault(selector, pin)
 
     if wfspins:
-        raw_pages = [(item["parameters"], raw) for item, raw in raw_items if item["kind"] == "zbgis"]
+        raw_pages = [
+            (item["parameters"], raw) for item, raw in raw_items if item["kind"] == "zbgis"
+        ]
         for selector, updated, fields in pages(raw_pages):
             parent = None
             for kind, code, name in FIELDS:
-                parent = add(zbgis_proofs[selector], f"{selector}/{code},{name}; updated={updated}",
-                             kind, fields[code], fields[name], parent)
+                parent = add(
+                    zbgis_proofs[selector],
+                    f"{selector}/{code},{name}; updated={updated}",
+                    kind,
+                    fields[code],
+                    fields[name],
+                    parent,
+                )
 
     entities = []
     for (kind, code), candidates in selections.items():
@@ -356,11 +494,31 @@ def build(cache, manifest):
         if kind != "basic_settlement_unit":
             raise ValueError(f"Conflicting registry hierarchy for {kind} {code}")
         for candidate in candidates.values():
-            unresolved.append(dict(name=candidate["name"], type=kind,
-                                   hierarchy=[candidate["parent"]["code"]],
-                                   reason=f"conflicting_parents_or_names_for_code:{code}",
-                                   evidence=candidate["evidence"]))
-    snapshot = dict(contract=CONTRACT, coverage="partial", covered_types=[], sources=sources,
-                    entities=entities, unresolved=unresolved)
+            unresolved.append(
+                dict(
+                    name=candidate["name"],
+                    type=kind,
+                    hierarchy=[candidate["parent"]["code"]],
+                    reason=f"conflicting_parents_or_names_for_code:{code}",
+                    evidence=candidate["evidence"],
+                )
+            )
+    diagnostics = {
+        "identical_regpj_rows_collapsed": identical_rows,
+        "regpj_unique_rows": len(seen_rows),
+        "quarantined_zsj_codes": sum(
+            kind == "basic_settlement_unit" and len(group) > 1
+            for (kind, _), group in selections.items()
+        ),
+    }
+    snapshot = dict(
+        diagnostics=diagnostics,
+        contract=CONTRACT,
+        coverage="partial",
+        covered_types=[],
+        sources=sources,
+        entities=entities,
+        unresolved=unresolved,
+    )
     validate(snapshot)
     return snapshot

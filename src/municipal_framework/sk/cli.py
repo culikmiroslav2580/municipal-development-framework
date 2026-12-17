@@ -8,8 +8,12 @@ from zipfile import BadZipFile
 from municipal_framework.sk import sources, territory
 
 EXIT_CODES = {
-    "resolved": 0, "ambiguous": 3, "not_found": 4, "unresolved": 5,
-    "invalid": 6, "source_unavailable": 7,
+    "resolved": 0,
+    "ambiguous": 3,
+    "not_found": 4,
+    "unresolved": 5,
+    "invalid": 6,
+    "source_unavailable": 7,
 }
 
 
@@ -27,10 +31,20 @@ def register(commands):
     parser.add_argument("--snapshot", type=Path, required=True, help="Local snapshot directory")
     parser.add_argument("--manifest-sha256", help="Expected SHA-256 of the existing manifest")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--offline", action="store_true", help="Use only pinned local bytes (default)")
-    mode.add_argument("--refresh", choices=["regpj", "zbgis"], help="Explicitly fetch a new snapshot")
-    parser.add_argument("--include-lexicon", action="store_true",
-                        help="Also fetch the bounded first range of the SODB Lexicon IV")
+    mode.add_argument(
+        "--offline", action="store_true", help="Use only pinned local bytes (default)"
+    )
+    mode.add_argument(
+        "--refresh", choices=["regpj", "zbgis"], help="Explicitly fetch a new snapshot"
+    )
+    parser.add_argument(
+        "--include-lexicon",
+        action="store_true",
+        help="Also fetch the bounded first range of the SODB Lexicon IV",
+    )
+    parser.add_argument("--regpj-file", type=Path, help="Import a downloaded official REGPJ ZIP")
+    parser.add_argument("--regpj-sha256", help="Required SHA-256 pin for --regpj-file")
+    parser.add_argument("--regpj-retrieved-at", help="Recorded acquisition timestamp in UTC")
     return parser
 
 
@@ -44,16 +58,36 @@ def run(args):
             territory.date_value(args.as_of)
         if args.refresh == "zbgis" and args.territory_type not in (None, "municipality"):
             raise ValueError("ZBGIS refresh queries the municipality layer")
+        local_regpj = None
+        if args.regpj_file is not None:
+            if args.refresh != "regpj" or not args.regpj_sha256:
+                raise ValueError("--regpj-file requires --refresh regpj and --regpj-sha256")
+            local_regpj = (
+                sources.read_local(args.regpj_file),
+                args.regpj_sha256,
+                args.regpj_retrieved_at,
+            )
+        elif args.regpj_sha256 or args.regpj_retrieved_at:
+            raise ValueError("REGPJ import metadata requires --regpj-file")
         if args.refresh:
             snapshot, _ = sources.acquire(
-                args.snapshot, args.refresh, code=args.code, name=args.name,
+                args.snapshot,
+                args.refresh,
+                code=args.code,
+                name=args.name,
                 include_lexicon=args.include_lexicon,
+                local_regpj=local_regpj,
             )
         else:
             snapshot, _ = sources.load(args.snapshot, args.manifest_sha256)
         result = territory.resolve(
-            snapshot, code=args.code, name=args.name, territory_type=args.territory_type,
-            registry=args.registry, municipality=args.municipality, district=args.district,
+            snapshot,
+            code=args.code,
+            name=args.name,
+            territory_type=args.territory_type,
+            registry=args.registry,
+            municipality=args.municipality,
+            district=args.district,
             as_of=args.as_of,
         )
         result["sources"] = {
@@ -69,6 +103,13 @@ def run(args):
 
 
 def error(status, reason):
-    return {"contract": territory.CONTRACT, "status": status, "reason": reason,
-            "coverage": "unknown", "candidates": [], "territory": None, "fingerprint": None,
-            "sources": {}}
+    return {
+        "contract": territory.CONTRACT,
+        "status": status,
+        "reason": reason,
+        "coverage": "unknown",
+        "candidates": [],
+        "territory": None,
+        "fingerprint": None,
+        "sources": {},
+    }

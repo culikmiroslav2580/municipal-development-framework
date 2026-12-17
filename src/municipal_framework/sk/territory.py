@@ -118,8 +118,17 @@ def validate(snapshot):
     return records
 
 
-def resolve(snapshot, *, code=None, name=None, territory_type=None, registry=None,
-            municipality=None, district=None, as_of=None):
+def resolve(
+    snapshot,
+    *,
+    code=None,
+    name=None,
+    territory_type=None,
+    registry=None,
+    municipality=None,
+    district=None,
+    as_of=None,
+):
     """Resolve within the declared scope, with exact ancestor codes and date filters."""
     if (code is None) == (name is None) or not (code or name_key(name or "")):
         raise ValueError("Provide exactly one nonempty code or name")
@@ -161,9 +170,23 @@ def resolve(snapshot, *, code=None, name=None, territory_type=None, registry=Non
                 continue
             if territory_type and record["type"] != territory_type:
                 continue
-            if registry or municipality or district:
-                # Name-only evidence cannot certify a code-based hierarchy filter.
+            hierarchy = record["hierarchy"]
+            if (registry or municipality or district) and len(hierarchy) != 3:
                 continue
+            if municipality or district or registry:
+                compatible = any(
+                    candidate["type"] == "municipality"
+                    and (not registry or candidate["registry"] == registry)
+                    and (not municipality or candidate["code"] == municipality)
+                    and (not district or ancestor(candidate, "district") == district)
+                    and name_key(candidate["name"]) == name_key(hierarchy[2])
+                    and candidate["parent"] is not None
+                    and name_key(records[key(candidate["parent"])]["name"])
+                    == name_key(hierarchy[1])
+                    for candidate in records.values()
+                )
+                if not compatible:
+                    continue
             unproved.append(record)
 
     candidates = sorted(matches + unproved, key=digest)
@@ -173,8 +196,12 @@ def resolve(snapshot, *, code=None, name=None, territory_type=None, registry=Non
         status, reason = "unresolved", "identity_or_reference_date_not_proven"
     elif matches:
         status, reason = "resolved", "unique_verified_identity_in_snapshot"
-    elif (snapshot["coverage"] == "complete" and territory_type in snapshot["covered_types"]
-          and not when and registry is None):
+    elif (
+        snapshot["coverage"] == "complete"
+        and territory_type in snapshot["covered_types"]
+        and not when
+        and registry is None
+    ):
         status, reason = "not_found", "absent_from_complete_snapshot"
     else:
         status, reason = "unresolved", "absence_not_authoritative_for_requested_scope"
@@ -186,6 +213,7 @@ def resolve(snapshot, *, code=None, name=None, territory_type=None, registry=Non
         "status": status,
         "reason": reason,
         "coverage": snapshot["coverage"],
+        "diagnostics": snapshot.get("diagnostics", {}),
         "candidates": candidates,
         "territory": matches[0] if status == "resolved" else None,
         "fingerprint": digest([snapshot, dict(zip(scope, arguments, strict=True))]),

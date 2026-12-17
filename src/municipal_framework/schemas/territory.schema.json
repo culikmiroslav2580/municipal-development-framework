@@ -42,6 +42,13 @@
       "items": {
         "$ref": "#/$defs/unresolved"
       }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
     }
   },
   "required": [
