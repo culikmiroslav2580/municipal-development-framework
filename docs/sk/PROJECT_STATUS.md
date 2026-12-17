@@ -64,3 +64,5 @@ Alternatívne oficiálne publikované mestské údaje sú doložené v [doplňuj
 Vetva `phase-1c-sk-demography` vychádza z `1794f6d5be883be6b30bc454579d2427ec6a62fd3853387370d70866e4f0e79e`. Originály a selektory sú v `cfdafb6`, kontrakty a analytické kontroly v `166155d`, pokrytie regresiami od `140846d`.
 
 **PARTIAL pre plný dátový rozsah.** Reálny mestský import potvrdil 5/5 období 2021–2025 aj stav k 1.1.2026. Úplná porovnateľná bilancia je doložená pre 2023 a 2025 (−197 a −165, rezíduá 0). SODB dokladá tri vekové skupiny 2021 a celok 16 199. Konflikty vydaní sa zachovali, nedostupné roky primárnej série a nejednoznačné vekové bunky zostali explicitné. Štátne kocky toku a podrobného veku sa nepodarilo potvrdiť. Dva reálne offline behy sú byte-identické. Pre fázu 2 chýbajú doložené kohortné vstupy, história hraníc a dlhšia kompatibilná bilancia. Fáza 2 čaká na schválenie. [Správa a reprodukcia](PHASE_1C_DEMOGRAPHY.md)
+
+Inštalácia, Ruff, oba príkazy help, reálny offline smoke a cielené testy prešli. Úplná regresia nainštalovaného balíka skončila s kódom 0. Prešlo 330 testov vrátane 13 nových, 0 zlyhalo a 0 bolo preskočených. Trvanie 20 min 59 s.

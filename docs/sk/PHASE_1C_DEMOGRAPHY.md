@@ -95,5 +95,8 @@ Dva samostatné reálne offline behy nad kópiami pripnutých dokumentov skonči
 | `python -m pip install .`, Python 3.12.14, pip 25.0.1 | 0, samostatný wheel v `.venv` |
 | `python -m ruff check .` | 0 |
 | `municipal-framework --help` a `municipal-framework import-demography --help` | 0 pre oba príkazy. |
+| Pilotný smoke a chýbajúci lokálny manifest | Kód 5 s reálnym výstupom. Kód 7 pre chýbajúci manifest, bez vytvorenia výsledku. |
 | `python -m pytest -q tests/test_sk_demography.py` | 0, 13 prešlo za 16,82 s. Výslovne syntetický CLI výrez obsahoval jednu stavovú bunku, žiadny reálny údaj. |
-| `python -m pytest` v nainštalovanom balíku | Prebieha konečná regresia. |
+| `python -m pytest` v nainštalovanom balíku | 0. Prešlo 330 testov, 0 zlyhalo, 0 preskočených. Trvanie 1 259,43 s (20 min 59 s). |
+
+Prvý cielený beh odhalil tri neúplné syntetické fixture. Upravili sa identifikátory a oddelenie kópie krížového mapovania. Nad nainštalovaným balíkom sa od začiatku spustil nový úplný beh s opravenými testami.
