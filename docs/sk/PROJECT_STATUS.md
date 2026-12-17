@@ -42,3 +42,11 @@ Pokrytie zdrojov je čiastočné. REGPJ dokladá kódy a nadradenosť obce Handl
 **FÁZA 1B SCHVÁLENÁ NA IMPLEMENTÁCIU.** Postupuj podľa [CODEX_PHASE_1B.md](../CODEX_PHASE_1B.md) z aktuálneho main. Rozsah: STATdata a ročný stav obyvateľstva, pilot Handlová 2021–2025, pozorovací kontrakt a reprodukovateľný import. HTTP 403 zostáva blocker na overenie verejnej cesty, nie dôvod na obchádzanie prístupu. Pohyb, vek a SODB ostávajú pre 1C; prognózy pre 2. Ďalšie fázy vyžadujú samostatné schválenie.
 
 Legislatívny monitoring (financovanie sociálnych služieb, kultúrne licencie a ďalšie zmeny) je kandidát na neskorší modul; nie je rozsahom 1B.
+
+## Fáza 1B · checkpoint implementácie
+
+Vetva `phase-1b-sk-population` vychádza z `596c13ca5f677873bb277afa86cdd9f52b88945acd11f80c2d4cfcc0aca08c99`. Pozorovací kontrakt je v `fa741a5`, import a CLI v `12abd78`, testy v `f35f8f5` a kontrola celkového stavu a vstupného rozsahu v `b1dceae`.
+
+**PARTIAL pre reálne dáta.** ŠÚ SR v rozhraní STATdata potvrdil kocku `om7101rr` a pre obce zobrazil rozsah 2025. Metadátové požiadavky API vrátili HTTP 403 a interakcia s filtrom oficiálneho exportu vypršala. K dispozícii je 0 overených buniek za 0 z 5 požadovaných rokov. Na reálny import treba malý oficiálny export s kódmi, metadáta, legendu a datovaný dôkaz územného mapovania. Pripnutý syntetický import aj byte-identický offline replay prešli.
+
+Inštalácia, Ruff, CLI help a 18 cielených testov prešli. Úplná regresia nainštalovaného balíka prebieha. Presné požiadavky, zdroje, hashe, kontrakt a postup manuálneho exportu uvádza [správa fázy 1B](PHASE_1B_POPULATION.md). Fáza 1C čaká na schválenie.
