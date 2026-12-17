@@ -222,6 +222,9 @@ def test_incompatible_definitions_units_codes_and_release(meta, place):
         run(meta, place, row("10"), row("11"))
     with pytest.raises(ValueError, match="requested slice"):
         run(meta, place, row("10", year=2024))
+    meta["layout"]["sex"] = {"M": "male"}
+    with pytest.raises(ValueError, match="total population dimension"):
+        run(meta, place, row("10", sex="M"))
 
 
 def test_gaps_and_fingerprint_scope(meta, place):

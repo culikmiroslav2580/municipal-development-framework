@@ -46,6 +46,8 @@ def validate_metadata(metadata):
         raise ValueError("Source column mappings must be distinct")
     if any(field not in layout["header"] for field in columns.values()):
         raise ValueError("Column mapping refers to an undeclared source field")
+    if "total" not in layout["sex"].values():
+        raise ValueError("The annual population slice must declare the total population dimension")
     if len(set(layout["sex"].values())) != len(layout["sex"]):
         raise ValueError("Sex codes must map one-to-one within the selected distribution")
     if len(set(layout["reference"].values())) != len(layout["reference"]):

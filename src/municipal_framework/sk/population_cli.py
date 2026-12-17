@@ -126,6 +126,8 @@ def run(args):
             timestamp = datetime.fromisoformat(retrieved_at)
             if args.refresh or timestamp.utcoffset() != UTC.utcoffset(None):
                 raise ValueError("Provide a UTC acquisition timestamp only for existing bytes")
+        if not 1 <= args.from_year <= args.to_year <= 9999 or args.to_year - args.from_year >= 100:
+            raise ValueError("Requested range must contain 1–100 calendar years")
         snapshot, _ = sources.load(args.territory_snapshot, args.territory_sha256)
         selected = territory.resolve(
             snapshot, code=args.code, registry=args.registry, territory_type="municipality"
