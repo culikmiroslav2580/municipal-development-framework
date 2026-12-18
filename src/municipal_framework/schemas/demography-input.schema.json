@@ -1,0 +1,323 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {"enum": ["demography-input/1.0.0"]},
+    "synthetic": {"type": "boolean"},
+    "territory": {"$ref": "#/$defs/territory"},
+    "requested": {"$ref": "#/$defs/requested"},
+    "documents": {"type": "object", "additionalProperties": {"$ref": "#/$defs/document"}},
+    "series": {"type": "object", "additionalProperties": {"$ref": "#/$defs/series"}},
+    "observations": {"type": "array", "items": {"$ref": "#/$defs/entry"}},
+    "balances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "year": {"type": "integer", "minimum": 1, "maximum": 9998},
+          "cells": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
+        },
+        "required": ["id", "year", "cells"],
+        "additionalProperties": false
+      }
+    },
+    "age_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "total": {"type": "string", "minLength": 1},
+          "groups": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+        },
+        "required": ["id", "total", "groups"],
+        "additionalProperties": false
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "left": {"type": "string", "minLength": 1},
+          "right": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1}
+        },
+        "required": ["id", "left", "right", "reason"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "synthetic",
+    "territory",
+    "requested",
+    "documents",
+    "series",
+    "observations",
+    "balances",
+    "age_checks",
+    "comparisons"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "territory": {
+      "type": "object",
+      "properties": {
+        "country": {"enum": ["SK"]},
+        "registry": {"type": "string", "minLength": 1},
+        "type": {"enum": ["municipality"]},
+        "code": {"type": "string", "minLength": 1},
+        "release": {"type": "string", "minLength": 1},
+        "valid_from": {
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
+        },
+        "valid_to": {
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
+        }
+      },
+      "required": ["country", "registry", "type", "code", "release", "valid_from", "valid_to"],
+      "additionalProperties": false
+    },
+    "age": {
+      "type": "object",
+      "properties": {
+        "lower": {"type": "integer", "minimum": 0},
+        "upper": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]}
+      },
+      "required": ["lower", "upper"],
+      "additionalProperties": false
+    },
+    "selector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["html_cell"]},
+            "table": {"type": "integer", "minimum": 1},
+            "row": {"type": "integer", "minimum": 1},
+            "column": {"type": "integer", "minimum": 1},
+            "label": {"type": "string", "minLength": 1},
+            "header": {"type": "string", "minLength": 1},
+            "prefix": {"type": "string", "minLength": 1},
+            "label_column": {"type": "integer", "minimum": 1}
+          },
+          "required": ["mode", "table", "row", "column", "label"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["csv_cell"]},
+            "row": {"type": "integer", "minimum": 1},
+            "column": {"type": "integer", "minimum": 1},
+            "label": {"type": "string", "minLength": 1},
+            "header": {"type": "string", "minLength": 1},
+            "label_column": {"type": "integer", "minimum": 1}
+          },
+          "required": ["mode", "row", "column", "label"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["text"]},
+            "quote": {"type": "string", "minLength": 1},
+            "token": {"type": "string", "minLength": 1}
+          },
+          "required": ["mode", "quote"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["text"]},
+            "page": {"type": "integer", "minimum": 1},
+            "quote": {"type": "string", "minLength": 1},
+            "token": {"type": "string", "minLength": 1}
+          },
+          "required": ["mode", "page", "quote"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["pdf_line"]},
+            "page": {"type": "integer", "minimum": 1},
+            "line": {"type": "string", "minLength": 1},
+            "token": {"type": "string", "minLength": 1},
+            "field": {"type": "integer", "minimum": 1}
+          },
+          "required": ["mode", "page", "line"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "publisher": {"type": "string", "minLength": 1},
+        "official_host": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "minLength": 1},
+        "format": {"enum": ["html", "csv", "pdf"]},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "mime": {"type": "string", "minLength": 1},
+        "encoding": {"type": "string", "minLength": 1},
+        "delimiter": {"enum": [";", ","]},
+        "partial_range": {"type": "string", "minLength": 1},
+        "publication_date": {
+          "anyOf": [{"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]
+        },
+        "rights": {"type": "string", "minLength": 1},
+        "scope_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"selector": {"$ref": "#/$defs/selector"}, "expected": {"type": "string"}},
+            "required": ["selector", "expected"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "publisher",
+        "official_host",
+        "url",
+        "format",
+        "sha256",
+        "mime",
+        "encoding",
+        "publication_date",
+        "rights",
+        "scope_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "mapping": {
+      "type": "object",
+      "properties": {
+        "territory": {"$ref": "#/$defs/territory"},
+        "source_registry": {"type": "string", "minLength": 1},
+        "source_code": {"type": "string", "minLength": 1},
+        "first_date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "last_date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "verified": {"type": "boolean"},
+        "historical_continuity": {"enum": ["documented", "unverified"]},
+        "proof": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "document": {"type": "string", "minLength": 1},
+              "selector": {"$ref": "#/$defs/selector"},
+              "expected": {"type": "string"}
+            },
+            "required": ["document", "selector", "expected"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "territory",
+        "source_registry",
+        "source_code",
+        "first_date",
+        "last_date",
+        "verified",
+        "historical_continuity",
+        "proof"
+      ],
+      "additionalProperties": false
+    },
+    "series": {
+      "type": "object",
+      "properties": {
+        "kind": {"enum": ["municipal_register", "state_balance", "census"]},
+        "publisher": {"type": "string", "minLength": 1},
+        "definition": {"type": "string", "minLength": 1},
+        "definition_id": {"type": "string", "minLength": 1},
+        "metric_definitions": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+        "balance_comparable": {"type": "boolean"},
+        "sex_comparable": {"type": "boolean"},
+        "mapping": {"$ref": "#/$defs/mapping"},
+        "legend": {"type": "object"}
+      },
+      "required": [
+        "kind",
+        "publisher",
+        "definition",
+        "definition_id",
+        "metric_definitions",
+        "balance_comparable",
+        "sex_comparable",
+        "mapping",
+        "legend"
+      ],
+      "additionalProperties": false
+    },
+    "entry": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "metric": {
+          "enum": ["population_stock", "births", "deaths", "in_migration", "out_migration", "correction", "population_age_group"]
+        },
+        "series": {"type": "string", "minLength": 1},
+        "document": {"type": "string", "minLength": 1},
+        "release": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "minLength": 1},
+        "sex": {"enum": ["total", "male", "female"]},
+        "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "period": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "age": {"$ref": "#/$defs/age"},
+        "class_label": {"type": "string", "minLength": 1},
+        "source_code": {"type": "string", "minLength": 1},
+        "quality": {
+          "type": "array",
+          "items": {"enum": ["method_break", "preliminary", "revised", "low_reliability"]},
+          "uniqueItems": true
+        },
+        "reject_reason": {"type": "string", "minLength": 1},
+        "correction_basis": {
+          "type": "object",
+          "properties": {"selector": {"$ref": "#/$defs/selector"}, "expected": {"type": "string"}},
+          "required": ["selector", "expected"],
+          "additionalProperties": false
+        },
+        "selector": {"$ref": "#/$defs/selector"},
+        "expected": {"type": "string"}
+      },
+      "required": [
+        "id",
+        "metric",
+        "series",
+        "document",
+        "release",
+        "revision",
+        "sex",
+        "selector",
+        "expected"
+      ],
+      "additionalProperties": false
+    },
+    "requested": {
+      "type": "object",
+      "properties": {
+        "from_year": {"type": "integer", "minimum": 1},
+        "to_year": {"type": "integer", "minimum": 1}
+      },
+      "required": ["from_year", "to_year"],
+      "additionalProperties": false
+    }
+  }
+}

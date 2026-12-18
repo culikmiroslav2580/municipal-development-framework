@@ -42,3 +42,9 @@ OpenAPI 3.0.1 (API verzia v0) vrátilo pre `POST /opendata/cube/dataset/download
 Oficiálna karta ŠÚ SR potvrdila, že `om7101rr` je ročná tabuľka počtu obyvateľov podľa pohlavia a pre obce zobrazuje obdobie 01.01.2025–31.12.2025. Aktualizácia údajov na karte bola 31.03.2026 a aktualizácia štruktúry 15.06.2026. Potvrdenie produktového kódu a rozsahu karty nepostačuje na odvodenie API identifikátora, historickej dostupnosti alebo hodnôt. [Karta STATdata](https://statdata.statistics.sk/public/ui/dc/domov/data-view/view/a9b4a4bd-4faa-4754-b29c-40ced91c289d/om7101rr?lang=sk)
 
 OpenAPI vrátilo 200. Metadáta `om7101rr` a zoznam kociek vrátili 403, formulár malého exportu sa nepodarilo dokončiť. Pilot má **0 overených ročných buniek**. Definícia populácie pre vybraný výrez, presné kódy pohlavia a referencií, časovo doložený crosswalk a práva konkrétnej distribúcie zostávajú otvorené. Adaptér prijíma pripnutý a zdokumentovaný malý export. [Overenie a postup](PHASE_1B_POPULATION.md)
+
+### Dodatok fázy 1C · SK-03 až SK-05 a mestská evidencia
+
+- Handlová. Pripnutý a reálne importovaný mestský web má šesť januárových stavov 2021–2026 podľa pohlavia. Ročné správy 2023 a 2025 majú úplné samostatné bilancie. Komunitný plán 2021–2024 poskytuje toky vo vlastnej sérii, s konfliktmi oproti ročnej správe a januárovým stavom. Školský dokument uvádza nejasné obdobia tokov a vekové triedy, ktoré neumožňujú úplný profil. [Overenie](PHASE_1C_DEMOGRAPHY.md)
+- SK-05. Ohraničený oficiálny Lexikón IV vrátil HTTP 206. Pre obec 513997 obsahuje stav, pohlavie a 0–14, 15–64, 65+ k 1.1.2021. Kódy častí sú v zdroji samostatné stĺpce, doložené iba k cenzovému okamihu. [Lexikón IV](https://www.scitanie.sk/statisticky-lexikon-obci)
+- SK-03 a SK-04. V tejto fáze chýba pripnutý výrez STATdata. Vlastné ID a rozsah dostupných štátnych kociek ostávajú otvorené, vrátane kandidáta `om7005rr`. [Protokol](PHASE_1C_DEMOGRAPHY.md#checkpoint-c--vek-a-sodb)
