@@ -83,3 +83,9 @@ Dátová a metodická pripravenosť PARTIAL. K 1.1.2040 podmienene 13 467,
 Retrospektíva má iba dva ciele. Toky sú ilustračné, kohorty nedostupné.
 Odborné posúdenie, práva publikácie a rozhodnutie vlastníka ostávajú otvorené.
 Fáza 3 nezačala.
+
+## Uzavretie fázy 2 a schválenie fázy 3 · 18.12.2026
+
+**FÁZA 2 UZAVRETÁ (ACCEPTED_WITH_METHODOLOGICAL_LIMITATIONS).** Vlastník schválil zlúčenie PR #5. Technický checkpoint 334/334 je výsledok hlásený Codexom; dátová a metodická pripravenosť zostáva PARTIAL. Scenáre sú podmienené, nie garantované prognózy; kohortné výsledky nie sú dostupné, územná kontinuita nie je overená a retrospektívna validácia má iba dva ciele. Nezávislé odborné posúdenie a práva publikácie zostávajú otvorené.
+
+**FÁZA 3 SCHVÁLENÁ.** Pokračovať podľa [CODEX_PHASE_3.md](../CODEX_PHASE_3.md), zachovať existujúcu lokálnu prácu a vykonať ohraničený audit strategického dokumentu Handlovej. Fáza 4 nie je schválená.
