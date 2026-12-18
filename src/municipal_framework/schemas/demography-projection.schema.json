@@ -1,0 +1,373 @@
+{
+  "type": "object",
+  "properties": {
+    "contract": {
+      "const": "demography-projection/1.0.0"
+    },
+    "method": {
+      "const": "annual-differences/1.0.0"
+    },
+    "config": {
+      "type": "object"
+    },
+    "end_year": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 9999
+    },
+    "upstream": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "const": "partial"
+    },
+    "territory": {
+      "type": "object"
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "stock_cells": {
+          "type": "object"
+        },
+        "profile": {
+          "type": "object"
+        },
+        "balance_checks": {
+          "type": "object"
+        },
+        "missing_flows": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 9999
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "stock_cells",
+        "profile",
+        "balance_checks",
+        "missing_flows"
+      ],
+      "additionalProperties": false
+    },
+    "unit": {
+      "const": "person"
+    },
+    "boundary": {
+      "const": "assume_fixed_unverified"
+    },
+    "readiness": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "enum": [
+            "resolved",
+            "partial",
+            "hypothetical",
+            "unavailable"
+          ]
+        },
+        "flows": {
+          "enum": [
+            "resolved",
+            "partial",
+            "hypothetical",
+            "unavailable"
+          ]
+        },
+        "cohorts": {
+          "enum": [
+            "resolved",
+            "partial",
+            "hypothetical",
+            "unavailable"
+          ]
+        },
+        "pupils": {
+          "enum": [
+            "resolved",
+            "partial",
+            "hypothetical",
+            "unavailable"
+          ]
+        },
+        "seniors": {
+          "enum": [
+            "resolved",
+            "partial",
+            "hypothetical",
+            "unavailable"
+          ]
+        },
+        "care": {
+          "enum": [
+            "resolved",
+            "partial",
+            "hypothetical",
+            "unavailable"
+          ]
+        },
+        "services": {
+          "enum": [
+            "resolved",
+            "partial",
+            "hypothetical",
+            "unavailable"
+          ]
+        }
+      },
+      "required": [
+        "total",
+        "flows",
+        "cohorts",
+        "pupils",
+        "seniors",
+        "care",
+        "services"
+      ],
+      "additionalProperties": false
+    },
+    "uncertainty": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "minLength": 1
+              },
+              "actual": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "estimate": {
+                "type": "number",
+                "minimum": 0
+              },
+              "signed": {
+                "type": "number"
+              },
+              "absolute": {
+                "type": "number",
+                "minimum": 0
+              },
+              "relative": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "status": {
+                "const": "derived"
+              }
+            },
+            "required": [
+              "model",
+              "date",
+              "actual",
+              "estimate",
+              "signed",
+              "absolute",
+              "relative",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2
+        },
+        "scores": {
+          "type": "object"
+        },
+        "linear_change": {
+          "type": "number"
+        },
+        "factor": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "errors",
+        "scores",
+        "linear_change",
+        "factor"
+      ],
+      "additionalProperties": false
+    },
+    "annual": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "enum": [
+              "max",
+              "min",
+              "median"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "minLength": 1
+          },
+          "persons": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "observed",
+              "scenario"
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "date",
+          "persons",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 6
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "period": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2
+          },
+          "opening": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "closing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "births": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deaths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "in_migration": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "out_migration": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "correction": {
+            "const": 0
+          },
+          "status": {
+            "const": "hypothetical"
+          }
+        },
+        "required": [
+          "model",
+          "period",
+          "opening",
+          "closing",
+          "births",
+          "deaths",
+          "in_migration",
+          "out_migration",
+          "correction",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "changes": {
+      "type": "object",
+      "properties": {
+        "max": {
+          "type": "number"
+        },
+        "min": {
+          "type": "number"
+        },
+        "median": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "max",
+        "min",
+        "median"
+      ],
+      "additionalProperties": false
+    },
+    "sensitivity": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "contract",
+    "method",
+    "config",
+    "end_year",
+    "upstream",
+    "synthetic",
+    "fingerprint",
+    "status",
+    "territory",
+    "evidence",
+    "unit",
+    "boundary",
+    "readiness",
+    "uncertainty",
+    "validation",
+    "annual",
+    "components",
+    "changes",
+    "sensitivity"
+  ],
+  "additionalProperties": false
+}

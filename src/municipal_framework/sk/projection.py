@@ -1,6 +1,6 @@
 """Conditional January stocks. No age interpolation or inferred historical flows."""
 
-from decimal import Decimal, ROUND_HALF_UP, localcontext
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 from statistics import median
 
 from municipal_framework.sk.demography import FLOWS
