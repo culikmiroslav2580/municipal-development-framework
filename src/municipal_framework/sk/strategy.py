@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from pypdf import PdfReader
 
 from municipal_framework.sk.demography import check_schema
+from municipal_framework.sk.demography_input import Tables
 from municipal_framework.sk.population_input import json_bytes, pinned
 from municipal_framework.sk.territory import digest
 
@@ -51,7 +52,11 @@ def checked_observations(raw, municipality):
     observations = {item["id"]: item for item in data["observations"]}
     if len(observations) != len(data["observations"]):
         raise ValueError("Duplicate observation ID")
-    return observations, fingerprint
+    by_hash = {spec["sha256"]: spec for spec in data["sources"].values()}
+    return {
+        key: dict(item, source=by_hash[item["evidence"]["sha256"]])
+        for key, item in observations.items()
+    }, fingerprint
 
 
 def scenario_context(raw, municipality, upstream):
@@ -130,6 +135,7 @@ def observation_comparison(check, observations, claim, municipality):
         )
     }
     evidence["status"] = item["status"]
+    evidence["source"] = item.get("source")
     if item["status"] != "observed":
         return "insufficient_evidence", evidence
     if (
@@ -173,6 +179,24 @@ def assess(claim, observations, municipality):
     return verdicts[method], None
 
 
+def approval_record(config, inputs):
+    approval = config.get("approval")
+    if approval is None:
+        return None
+    source = approval["source"]
+    spec = config["sources"][source]
+    if spec["mime"] != "text/html":
+        raise ValueError("Approval announcement requires HTML")
+    raw = inputs[source]
+    record = dict(approval, url=spec["url"], sha256=spec["sha256"])
+    if raw is None:
+        return dict(record, status="unavailable")
+    text = " ".join(" ".join(Tables(raw.decode("utf-8")).text).split())
+    if any(anchor not in text for anchor in approval["anchors"]):
+        raise ValueError("Approval announcement selector mismatch")
+    return dict(record, status="municipal_announcement_verified")
+
+
 def audit(config, root, code):
     check_schema("sk-strategy-audit-input.schema.json", config)
     municipality = config["territory"]
@@ -201,6 +225,7 @@ def audit(config, root, code):
         if inputs.get("projection") is not None
         else None
     )
+    approval = approval_record(config, inputs)
     rows = []
     ids = {row["id"]: row["kind"] for row in config["claims"]}
     if len(ids) != len(config["claims"]):
@@ -236,7 +261,12 @@ def audit(config, root, code):
         method=METHOD,
         fingerprint=digest(key),
         status="partial",
-        edition_status=config["edition_status"],
+        edition_status=(
+            "approval_reported_by_city"
+            if approval and approval["status"] == "municipal_announcement_verified"
+            else "officially_posted_approval_unverified"
+        ),
+        approval=approval,
         territory=municipality,
         territory_evidence=place,
         audit_date=config["audit_date"],

@@ -104,7 +104,7 @@
     "edition_status": {
       "enum": [
         "officially_posted_approval_unverified",
-        "approved_verified"
+        "approval_reported_by_city"
       ]
     },
     "scope": {
@@ -360,6 +360,47 @@
       },
       "minItems": 1,
       "maxItems": 25
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "source",
+        "selector",
+        "anchors",
+        "resolution",
+        "decision_date"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selector": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "resolution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "required": [
@@ -436,5 +477,17 @@
         }
       }
     }
+  },
+  "if": {
+    "properties": {
+      "edition_status": {
+        "const": "approval_reported_by_city"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "approval"
+    ]
   }
 }
