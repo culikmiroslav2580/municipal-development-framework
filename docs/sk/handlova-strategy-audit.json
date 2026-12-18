@@ -400,5 +400,16 @@
       "details": null,
       "compare": null
     }
-  ]
+  ],
+  "territory_citation": {
+    "source": "prm",
+    "page": 6,
+    "printed": 5,
+    "selector": "Základné informácie, kód obce",
+    "anchors": [
+      "KÓD OBCE: 513997",
+      "513997"
+    ],
+    "method": "text"
+  }
 }
