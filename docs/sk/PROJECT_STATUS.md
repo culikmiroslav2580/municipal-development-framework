@@ -89,3 +89,12 @@ Fáza 3 nezačala.
 **FÁZA 2 UZAVRETÁ (ACCEPTED_WITH_METHODOLOGICAL_LIMITATIONS).** Vlastník schválil zlúčenie PR #5. Technický checkpoint 334/334 je výsledok hlásený Codexom; dátová a metodická pripravenosť zostáva PARTIAL. Scenáre sú podmienené, nie garantované prognózy; kohortné výsledky nie sú dostupné, územná kontinuita nie je overená a retrospektívna validácia má iba dva ciele. Nezávislé odborné posúdenie a práva publikácie zostávajú otvorené.
 
 **FÁZA 3 SCHVÁLENÁ.** Pokračovať podľa [CODEX_PHASE_3.md](../CODEX_PHASE_3.md), zachovať existujúcu lokálnu prácu a vykonať ohraničený audit strategického dokumentu Handlovej. Fáza 4 nie je schválená.
+
+## Fáza 3 · checkpoint D · 18.12.2026
+
+[Strategický audit Handlovej](PHASE_3_STRATEGY_AUDIT.md) má 17 záznamov a tri
+opatrenia zo zverejneného PRM 2022–2030. Správa mesta potvrdzuje schválenie
+programu. Presné uznesenie, úplný inventár dodatkov a ročné vyhodnotenia
+aktuálneho PRM ostávajú otvorené. Dôkazový stav je PARTIAL. Modul overuje
+piny a strany offline. Dva reálne behy sú bajtovo zhodné. Python 3.12.14,
+342 testov prešlo vrátane baseline 334, Ruff bez nálezov.
