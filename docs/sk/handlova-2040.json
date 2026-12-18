@@ -1,0 +1,27 @@
+{
+  "version": "projection-config/1.0.0",
+  "manifest": "9e0e5d6d6bcc44349cfc7ef6ca3f4508e834fa08a629a83eee67d55c6ac437fd",
+  "territory": "ffe9085ff68cb50ae1cc8398941907b57dfd144e57d3c5d0112a49e374821a77",
+  "observations": "fbac59f631af1819e7db90a0ce6b9c44128e361bc38265f7b89ff042061e751f",
+  "checks": "ce36b4aa4a15aca1fe317301af8b6b95b693cf7b6b22e04f20cc3ff6ebab4ff4",
+  "registry": "ZBGIS",
+  "code": "513997",
+  "publisher": "Mesto Handlová",
+  "definition": "permanent",
+  "reports": [
+    "balance2023",
+    "balance2025"
+  ],
+  "web": "stocks",
+  "census": "lexicon",
+  "start": 2023,
+  "cutoff": 2024,
+  "opening": 2026,
+  "changes": [
+    "max",
+    "median",
+    "min"
+  ],
+  "components": "repeat_latest",
+  "boundary": "assume_fixed_unverified"
+}

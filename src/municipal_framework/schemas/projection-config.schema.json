@@ -1,0 +1,109 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "projection-config/1.0.0"
+    },
+    "manifest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "territory": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "observations": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "checks": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "registry": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "web": {
+      "type": "string",
+      "minLength": 1
+    },
+    "census": {
+      "type": "string",
+      "minLength": 1
+    },
+    "start": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 9999
+    },
+    "cutoff": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 9999
+    },
+    "opening": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 9999
+    },
+    "changes": {
+      "const": [
+        "max",
+        "median",
+        "min"
+      ]
+    },
+    "components": {
+      "enum": [
+        "repeat_latest",
+        "off"
+      ]
+    },
+    "boundary": {
+      "const": "assume_fixed_unverified"
+    }
+  },
+  "required": [
+    "version",
+    "manifest",
+    "territory",
+    "observations",
+    "checks",
+    "registry",
+    "code",
+    "publisher",
+    "definition",
+    "reports",
+    "web",
+    "census",
+    "start",
+    "cutoff",
+    "opening",
+    "changes",
+    "components",
+    "boundary"
+  ],
+  "additionalProperties": false
+}

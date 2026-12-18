@@ -48,3 +48,11 @@ OpenAPI vrátilo 200. Metadáta `om7101rr` a zoznam kociek vrátili 403, formul�
 - Handlová. Pripnutý a reálne importovaný mestský web má šesť januárových stavov 2021–2026 podľa pohlavia. Ročné správy 2023 a 2025 majú úplné samostatné bilancie. Komunitný plán 2021–2024 poskytuje toky vo vlastnej sérii, s konfliktmi oproti ročnej správe a januárovým stavom. Školský dokument uvádza nejasné obdobia tokov a vekové triedy, ktoré neumožňujú úplný profil. [Overenie](PHASE_1C_DEMOGRAPHY.md)
 - SK-05. Ohraničený oficiálny Lexikón IV vrátil HTTP 206. Pre obec 513997 obsahuje stav, pohlavie a 0–14, 15–64, 65+ k 1.1.2021. Kódy častí sú v zdroji samostatné stĺpce, doložené iba k cenzovému okamihu. [Lexikón IV](https://www.scitanie.sk/statisticky-lexikon-obci)
 - SK-03 a SK-04. V tejto fáze chýba pripnutý výrez STATdata. Vlastné ID a rozsah dostupných štátnych kociek ostávajú otvorené, vrátane kandidáta `om7005rr`. [Protokol](PHASE_1C_DEMOGRAPHY.md#checkpoint-c--vek-a-sodb)
+
+### Fáza 2 · kontrola vydaní 18.12.2026
+
+[Nové SHA-256, selektory a kontrola kompatibility](PHASE_2_PROJECTION.md).
+Tri mestské HTML sa zmenili pri zachovaní kontrolovaných údajov.
+Dva mestské PDF a rozsah Lexikónu IV ostali zhodné. Scenáre používajú
+mestské správy za 2023 a 2025, Fakty ako kontrolu a samostatný cenzový
+profil SK-05. SK-03 a SK-04 ostávajú otvorené.

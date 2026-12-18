@@ -72,3 +72,20 @@ Inštalácia, Ruff, oba príkazy help, reálny offline smoke a cielené testy pr
 **FÁZA 1C UZAVRETÁ (ACCEPTED_WITH_DATA_LIMITATIONS).** Vlastník schválil zlúčenie PR #4. Regresia Codexu 330/330, reálny import a dva byte-identické offline replay ostávajú zachované. 123 pozorovaných buniek vrátane opakovaných meraní, 20 školských vekových buniek v karanténe. Mestská bilancia 2023/2025 má rezíduum 0; roky 2021/2022/2024 zostávajú v hlavnej porovnateľnej sérii nedostupné. SODB 2021 je oddelený od mestského evidenčného stavu. STATdata výrezy, podrobný vek a historická kontinuita hraníc zostávajú otvorené. Kódy častí Morovno 406338 a Nová Lehota 406867 sú doložené iba snapshotom SODB Lexikón IV 2021; nejde o overenie súčasnej alebo historickej platnosti. Nezamieňať s obcou 506311.
 
 **FÁZA 2 SCHVÁLENÁ.** [CODEX_PHASE_2.md](../CODEX_PHASE_2.md). Pilot Handlová 2040: agregátne podmienené scenáre celku, retrospektívny holdout, porovnateľnostné a bilančné kontroly, explicitná neistota a pripravenosť vekových modelov. Navrhovaný otvárací stav 1.1.2026 je 15595 podľa ročnej mestskej správy, iba po overení pripnutého vstupu a s jasnou definíciou. Kohorty a dopyt po službách sa nemodelujú ako skutočné prognózy bez potrebných vstupov. Už existujúci reálny import sa má opakovať alebo reprodukovať z oficiálnych zdrojov, nie nahradiť syntetikou. Fáza 3 a ďalšie vyžadujú osobitné schválenie.
+
+## Fáza 2 · checkpoint D · 18.12.2026
+
+[Handlová 2040, reprodukcia, zdroje, neistota a testy](PHASE_2_PROJECTION.md).
+Technické overenie PASS, Python 3.12.14, 334/334, Ruff, dva bajtovo zhodné
+offline výstupy aj nezávislá obnova výrezu 1C po zmene troch HTML.
+Dátová a metodická pripravenosť PARTIAL. K 1.1.2040 podmienene 13 467,
+13 285 alebo 12 837 osôb pri pevnom území. Historické hranice sú neoverené.
+Retrospektíva má iba dva ciele. Toky sú ilustračné, kohorty nedostupné.
+Odborné posúdenie, práva publikácie a rozhodnutie vlastníka ostávajú otvorené.
+Fáza 3 nezačala.
+
+## Uzavretie fázy 2 a schválenie fázy 3 · 18.12.2026
+
+**FÁZA 2 UZAVRETÁ (ACCEPTED_WITH_METHODOLOGICAL_LIMITATIONS).** Vlastník schválil zlúčenie PR #5. Technický checkpoint 334/334 je výsledok hlásený Codexom; dátová a metodická pripravenosť zostáva PARTIAL. Scenáre sú podmienené, nie garantované prognózy; kohortné výsledky nie sú dostupné, územná kontinuita nie je overená a retrospektívna validácia má iba dva ciele. Nezávislé odborné posúdenie a práva publikácie zostávajú otvorené.
+
+**FÁZA 3 SCHVÁLENÁ.** Pokračovať podľa [CODEX_PHASE_3.md](../CODEX_PHASE_3.md), zachovať existujúcu lokálnu prácu a vykonať ohraničený audit strategického dokumentu Handlovej. Fáza 4 nie je schválená.
