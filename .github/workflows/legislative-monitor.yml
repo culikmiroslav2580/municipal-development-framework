@@ -3,6 +3,12 @@ on:
   schedule:
     - cron: '15 5 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/legislative-monitor.yml'
+      - 'portal/collect_legislation.py'
+      - 'portal/data/legislative-sources.json'
 permissions:
   contents: write
 concurrency:
