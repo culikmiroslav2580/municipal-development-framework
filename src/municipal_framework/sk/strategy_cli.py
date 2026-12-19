@@ -27,6 +27,8 @@ def report(result):
         "",
         result["scope"],
         "",
+        "Pôvodné ručné zistenia sú v poli `manual_finding` v audit.json a claims.csv.",
+        "",
         f"Rozsah vzorky je {result['coverage']['denominator']} záznamov.",
         f"Vydanie má stav {result['edition_status']}.",
         "",
@@ -37,9 +39,9 @@ def report(result):
             [
                 f"## {row['id']} · {row['verdict']}",
                 "",
-                row["claim"],
+                f"**Tvrdenie dokumentu** — {row['claim']}",
                 "",
-                f"{row['finding']} [PDF {citation['page']}, tlačená strana "
+                f"**Aktuálny záver** — {row['finding']} [PDF {citation['page']}, tlačená strana "
                 f"{citation['printed']}]({citation['url']})",
                 "",
                 f"Priorita {row['severity']}. {row['recommendation']}",

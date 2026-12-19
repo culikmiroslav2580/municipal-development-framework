@@ -71,9 +71,13 @@ done
 diff -r "$WORK/replay-a" "$WORK/replay-b"
 ```
 
-[Schéma konfigurácie](../../src/municipal_framework/schemas/sk-strategy-audit-input.schema.json) definuje `sk-strategy-audit-input/1.0.0`. Výsledok `sk-strategy-audit/1.0.0` obsahuje maticu tvrdení a opatrení, inventár, Markdown a manifest. Metóda `reviewed-page-selectors/1.0.0` overuje strany, textové kotvy a doloženú identitu obce. Vizuálny selektor odkazuje na pripnutú stranu a ručne overenú bunku. Kód 5 znamená ohraničený audit `partial`, 6 neplatný vstup, 7 chýbajúci alebo nedostupný povinný vstup a 2 chybu syntaxe. Chýbajúce voliteľné dôkazy vedú k neovereným zisteniam. Fingerprint zahŕňa konfiguráciu, inventár vrátane hashov a dostupnosti, kontrakt a verziu metódy. Zápis hotových súborov používa atómové premenovanie adresára.
+[Schéma konfigurácie](../../src/municipal_framework/schemas/sk-strategy-audit-input.schema.json) definuje `sk-strategy-audit-input/1.0.0`. Výsledok `sk-strategy-audit/1.0.0` obsahuje maticu tvrdení a opatrení, inventár, Markdown a manifest. Metóda `reviewed-page-selectors/1.0.1` overuje strany, textové kotvy a doloženú identitu obce. Vizuálny selektor odkazuje na pripnutú stranu a ručne overenú bunku. Kód 5 znamená ohraničený audit `partial`, 6 neplatný vstup, 7 chýbajúci alebo nedostupný povinný vstup a 2 chybu syntaxe. Chýbajúce voliteľné dôkazy vedú k neovereným zisteniam. Fingerprint zahŕňa konfiguráciu, inventár vrátane hashov a dostupnosti, kontrakt a verziu metódy. Zápis hotových súborov používa atómové premenovanie adresára.
 
 Checkpoint A `008d52e` obsahuje prvých deväť záznamov. B `3321ac3` zaviedol samostatný offline modul. C `9c423bb` zachytáva 17 záznamov, správu o schválení a testy. Audit využíva existujúce čisté funkcie kontroly schémy a pinov, výstupu CSV a atómového zápisu. Česká logika extrakcie a hodnotenia ostala v pôvodnom príkaze.
+
+### Pôvodný audit z 18. 12. 2026
+
+Nasledujúce odtlačky a výsledky sa vzťahujú na metódu `reviewed-page-selectors/1.0.0` pred opravou slovných záverov.
 
 | Výstup | SHA-256 |
 | --- | --- |
@@ -95,3 +99,29 @@ Checkpoint A `008d52e` obsahuje prvých deväť záznamov. B `3321ac3` zaviedol 
 | `diff -r` dvoch výstupov | 0 | Sedem súborov bajtovo zhodných, SHA-256 inventára overené |
 | `python -m pytest -q tests/test_sk_strategy.py` | 0 | 8 prešlo za 1,23 s. Syntetické vstupy, zablokovaná sieť |
 | `python -m pytest` | 0 | 342 prešlo za 121,78 s, vrátane baseline 334 |
+
+## Oprava slovných záverov v PR #6
+
+Metóda `reviewed-page-selectors/1.0.1` vytvára aktuálny text `finding` podľa
+verdiktu a dostupných dôkazov. Pôvodný text zo vstupného poľa `finding` sa
+uchová samostatne ako `manual_finding` v `audit.json` a `claims.csv`.
+Markdown označuje tvrdenie dokumentu a aktuálny záver a odkazuje na ručné
+zistenia v oboch štruktúrovaných výstupoch. Verzie vstupného aj výstupného
+kontraktu zostávajú 1.0.0. Zmena metódy vstupuje do odtlačku, takže nový
+výstup má vlastný adresár aj pri rovnakých vstupoch.
+
+| Záznam | Kontrola slovného záveru |
+| --- | --- |
+| DEM02 | Chýbajúce alebo vyradené pozorovanie vedie k `insufficient_evidence`. Pri porovnateľných údajoch sa uvedie zhoda alebo rozpor spolu s oboma hodnotami. |
+| DEM03 | Odlišný dátum vedie k `not_comparable` s referenciami oboch hodnôt. Pri chýbajúcom pozorovaní sa uvedie medzera v dôkazoch. |
+| DEM04 | Metóda `unverified` zachováva `insufficient_evidence`. Pôvodné porovnanie s podielmi SODB patrí do ručného zistenia. |
+
+Osem nových regresných prípadov používa definície DEM02–DEM04 z pilotnej
+konfigurácie, syntetické PDF a simulované pozorovania alebo chýbajúci vstup.
+Kontroly prechádzajú cez CLI a čítajú všetky tri formáty. Existujúci test
+overuje bajtovú zhodu dvoch offline behov. Pôvodná vzorka 17 záznamov
+a jej historické odtlačky zostávajú výsledkom pôvodného auditu.
+
+Po oprave v nainštalovanom balíku na Python 3.12.14 prešiel Ruff, cielené
+testy `tests/test_sk_strategy.py` (16/16 za 0,33 s) aj úplná regresia
+(350/350 za 128,48 s vrátane baseline 342). Všetky tri príkazy vrátili kód 0.

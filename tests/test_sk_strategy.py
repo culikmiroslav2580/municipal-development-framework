@@ -196,3 +196,90 @@ def test_changes_affect_fingerprint_and_old_context_is_dated(audit_fixture):
     changed["claims"][0]["reference"] = "2030-12-31"
     with pytest.raises(ValueError, match="earlier"):
         strategy.audit(changed, folder, "000001")
+
+
+@pytest.mark.parametrize(
+    ("claim_id", "input_case", "verdict", "phrase"),
+    [
+        ("DEM02", "absent", "insufficient_evidence", "Chýba pozorovanie"),
+        ("DEM02", "rejected", "insufficient_evidence", "nepoužiteľný stav"),
+        ("DEM02", "same", "supported", "Hodnoty sa zhodujú"),
+        ("DEM02", "different", "contradicted", "Hodnoty sú v rozpore"),
+        ("DEM03", "absent", "insufficient_evidence", "Chýba pozorovanie"),
+        ("DEM03", "other_date", "not_comparable", "nie sú porovnateľné"),
+        ("DEM04", "absent", "insufficient_evidence", "Dostupné dôkazy nestačia"),
+        ("DEM04", "same", "insufficient_evidence", "Dostupné dôkazy nestačia"),
+    ],
+)
+def test_current_finding_across_formats(
+    audit_fixture, monkeypatch, claim_id, input_case, verdict, phrase
+):
+    """Use reviewed claim definitions with a synthetic PDF and simulated observation layer."""
+    import csv
+    import json
+    from pathlib import Path
+
+    cfg, folder = audit_fixture
+    pilot = Path(__file__).parents[1] / "docs/sk/handlova-strategy-audit.json"
+    claims = json.loads(pilot.read_bytes())["claims"]
+    claim = next(row for row in claims if row["id"] == claim_id)
+    cfg["claims"] = [dict(claim, citation=cfg["territory_citation"])]
+    if input_case != "absent":
+        check = claim["compare"] or {}
+        cell = check.get("cell", "unrelated")
+        observation = dict(
+            id=cell,
+            status="rejected" if input_case == "rejected" else "observed",
+            value=check.get("value", 1) + int(input_case == "different"),
+            reference_date="2022-01-01" if input_case == "other_date" else check.get("date"),
+            definition_id=check.get("definition"),
+            definition="synthetic",
+            unit="person",
+            sex="total",
+            territory=TERRITORY,
+            metric_id="population_stock",
+            evidence={},
+        )
+        raw = b"{}"
+        (folder / "obs.json").write_bytes(raw)
+        cfg["sources"]["obs"] = dict(
+            cfg["sources"]["prm"], file="obs.json", mime="application/json", sha256=sha(raw)
+        )
+        monkeypatch.setattr(
+            strategy, "checked_observations", lambda *_: ({cell: observation}, "test")
+        )
+    path = folder / "config.json"
+    path.write_bytes(json_payload(cfg))
+    out = folder / "out"
+    assert (
+        main(
+            [
+                "audit-strategy-sk",
+                "--country",
+                "SK",
+                "--code",
+                "000001",
+                "--config",
+                str(path),
+                "--inputs",
+                str(folder),
+                "--out",
+                str(out),
+            ]
+        )
+        == 5
+    )
+    run = next(out.iterdir())
+    row = json.loads((run / "audit.json").read_bytes())["claims"][0]
+    with (run / "claims.csv").open(newline="", encoding="utf-8") as stream:
+        exported = next(csv.DictReader(stream))
+    report = (run / "audit.md").read_text()
+    assert row["verdict"] == exported["verdict"] == verdict
+    assert row["manual_finding"] == exported["manual_finding"] == claim["finding"]
+    assert row["finding"] == exported["finding"]
+    assert phrase in row["finding"] and row["finding"] in report
+    assert f"## {claim_id} · {verdict}" in report
+    assert claim["finding"] not in report and claim["finding"] not in row["finding"]
+    if input_case == "different":
+        assert str(check["value"]) in row["finding"]
+        assert str(observation["value"]) in row["finding"]

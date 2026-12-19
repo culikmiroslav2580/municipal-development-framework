@@ -15,7 +15,7 @@ from municipal_framework.sk.population_input import json_bytes, pinned
 from municipal_framework.sk.territory import digest
 
 CONTRACT = "sk-strategy-audit/1.0.0"
-METHOD = "reviewed-page-selectors/1.0.0"
+METHOD = "reviewed-page-selectors/1.0.1"
 MAX_DOCUMENT_BYTES = 32 * 1024 * 1024
 OBSERVATION_FIELDS = ("country", "type", "code")
 
@@ -179,6 +179,40 @@ def assess(claim, observations, municipality):
     return verdicts[method], None
 
 
+def current_finding(claim, verdict, comparison):
+    """Describe only the result established by this run."""
+    if verdict == "insufficient_evidence":
+        if claim["method"] == "compare" and comparison is None:
+            return f"Chýba pozorovanie {claim['compare']['cell']} potrebné na overenie údaja."
+        if comparison is not None:
+            return f"Pozorovanie {comparison['id']} má nepoužiteľný stav {comparison['status']}."
+        return "Dostupné dôkazy nestačia na overenie tvrdenia."
+    if verdict == "not_comparable":
+        if comparison is None:
+            return "Podklady nie sú porovnateľné."
+        check = claim["compare"]
+        return (
+            f"Podklady nie sú porovnateľné. Dokument uvádza {check['value']} "
+            f"({check['date']}, {check['definition']}), pozorovanie uvádza "
+            f"{comparison['value']} ({comparison['reference_date']}, "
+            f"{comparison['definition_id']})."
+        )
+    if comparison is not None:
+        if claim["method"] == "density":
+            reported, observed = comparison["reported"], comparison["calculated"]
+            label = "prepočet z údajov tabuľky"
+        else:
+            reported, observed = claim["compare"]["value"], comparison["value"]
+            label = f"pozorovanie {comparison['id']} k {comparison['reference_date']}"
+        relation = "Hodnoty sa zhodujú" if verdict == "supported" else "Hodnoty sú v rozpore"
+        return f"{relation}. Dokument uvádza {reported}, {label} dáva {observed}."
+    return {
+        "supported": "Zápis je doložený v citovanej časti dokumentu. Plnenie ostáva neoverené.",
+        "not_factual_claim": "Ide o cieľ, úsudok alebo hypotézu bez verdiktu o pravdivosti.",
+        "outdated_at_audit_date": "Uvedený plánovací podklad je k dátumu auditu zastaraný.",
+    }[verdict]
+
+
 def approval_record(config, inputs):
     approval = config.get("approval")
     if approval is None:
@@ -240,7 +274,11 @@ def audit(config, root, code):
         if claim["method"] == "expired_context":
             if date.fromisoformat(claim["reference"]) >= audit_date:
                 raise ValueError("Outdated context requires an earlier explicit reference date")
-        verdict, calculation = assess(claim, observations, municipality)
+        missing_document = any(item["status"] == "unavailable" for item in evidence)
+        if missing_document:
+            verdict, calculation = "insufficient_evidence", None
+        else:
+            verdict, calculation = assess(claim, observations, municipality)
         rows.append(
             dict(
                 claim,
@@ -249,6 +287,12 @@ def audit(config, root, code):
                 territory=municipality,
                 verdict=verdict,
                 comparison=calculation,
+                manual_finding=claim["finding"],
+                finding=(
+                    "Chýba dokument potrebný na overenie tvrdenia."
+                    if missing_document
+                    else current_finding(claim, verdict, calculation)
+                ),
             )
         )
     inventory = {
