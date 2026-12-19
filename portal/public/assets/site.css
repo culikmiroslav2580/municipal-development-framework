@@ -138,3 +138,105 @@ main{padding:0}.card{break-inside:avoid;border:1px solid #bbb}.topbar{background
 #soza-impact .metric .value{overflow-wrap:anywhere}
 @media(max-width:550px){#soza-impact .controls label{flex-basis:100%}.soza-group{padding:10px}}
 @media print{#soza-impact [data-soza-controls] button{display:none}}
+
+/* Municipal UI: shared application shell and BI presentation layer.
+   Existing chart, map, calculator and offline behaviour is unchanged. */
+:root{--bg:#f4f6f9;--ink:#17263a;--muted:#536477;--deep:#172d47;--green:#22655f;--teal:#26718a;--amber:#9a5c20;--line:#dce3eb;--white:#fff;--soft:#edf3f7;--radius:10px;font-size:15px;line-height:1.55}
+body{background:var(--bg);color:var(--ink)} a{color:#245b86}
+h1{font-size:clamp(28px,3vw,40px);font-weight:750;line-height:1.18;letter-spacing:-.9px;margin-bottom:8px}
+h2{font-size:clamp(19px,2.1vw,25px);font-weight:720;letter-spacing:-.35px;line-height:1.3}
+h3{font-size:16px;font-weight:700;letter-spacing:-.1px}.intro{font-size:15px;max-width:85ch;margin-bottom:22px}
+.app-shell{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:100vh;align-items:start}
+.sidebar{position:sticky;top:0;min-width:0;height:100vh;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;background:#142941;color:#e5edf6;padding:24px 12px 16px}
+.sidebar .brand{display:block;color:white;padding:2px 10px 24px;font-size:21px;line-height:1.2;letter-spacing:-.6px}
+.sidebar .brand small{margin-top:8px;font-size:10px;line-height:1.4;letter-spacing:.6px;text-transform:uppercase;color:#b8c8db}
+.sidebar-label{color:#9eafc3;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;font-weight:700;padding:0 10px;margin-bottom:9px}
+.sidebar .nav{display:flex;flex-direction:column;gap:4px;padding:0;margin:0;max-width:none;overflow:visible}
+.sidebar .nav a{display:flex;align-items:center;gap:11px;padding:12px 10px;border:0;border-left:3px solid transparent;border-radius:6px;color:#d4dfeb;font-size:14px;font-weight:600;white-space:normal;line-height:1.35;min-height:45px}
+.sidebar .nav a:hover{background:#203d5d;color:white}
+.sidebar .nav a.nav-active{background:#294866;border-left-color:#7db9cb;color:white}
+.nav-icon{flex:0 0 21px;width:21px;height:21px}
+.sidebar-foot{margin-top:auto;padding:16px 10px 2px;border-top:1px solid #3a4d64;color:#c5d3e2;font-size:12px}
+.sidebar-foot small{display:block;margin-top:3px;color:#a8b8cb;font-size:11px}
+.workspace{min-width:0;width:100%}
+.workspace-header{min-height:65px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 32px}
+.breadcrumb{font-size:13px;font-weight:650;color:#30465f;margin:0}.breadcrumb span{color:#8293a5;margin:0 6px}
+.workspace-header .edition{color:var(--muted);font-size:12px;margin:0;text-align:right}
+.section-nav{display:flex;gap:18px;flex-wrap:wrap;background:white;padding:0 32px;border-bottom:1px solid var(--line)}
+.section-nav a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:650;text-decoration:none;color:var(--muted);border-bottom:3px solid transparent}
+.section-nav a:hover,.section-nav .tab-active{color:#245b86;border-bottom-color:#245b86}
+main{max-width:1460px;padding:30px 32px 48px;margin:0 auto}
+footer{max-width:1460px;padding:18px 32px;margin:0 auto}
+.card{border-radius:var(--radius);padding:22px;border-color:var(--line);margin-bottom:18px;box-shadow:none}
+.metric{border-radius:var(--radius);padding:17px 18px;box-shadow:none}
+.metric .value{font-size:clamp(24px,2.5vw,33px);letter-spacing:-.9px;overflow-wrap:anywhere;line-height:1.15}
+.metric.emphasis{background:#18344f;border-color:#18344f}
+.metric.emphasis .label,.metric.emphasis .detail{color:#d1dfec}
+.metric .label{font-weight:650;font-size:12px}.metric .detail{font-size:12px}
+.dashboard-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.dashboard-kpis .metric .value{font-size:clamp(23px,2.2vw,31px)}
+.dashboard-main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:18px;align-items:start}
+.dashboard-alerts{list-style:none;padding:0;margin:10px 0}
+.dashboard-alerts li{border-top:1px solid var(--line);padding:11px 0;overflow-wrap:anywhere}
+.dashboard-alerts li a{font-size:14px;font-weight:650;text-decoration:none}
+.dashboard-alerts li a:hover{text-decoration:underline}
+.dashboard-alerts li span{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.status-line{font-size:13px;color:var(--muted)}.status-line strong{font-size:21px;color:var(--ink)}
+.topic-card{border-radius:var(--radius);padding:18px;color:var(--ink)}
+.topic-card:hover{border-color:#6b91b0;background:#f9fbfd}
+.module-grid{margin-bottom:20px;align-items:stretch}
+.module-grid h3{margin-bottom:8px}.module-grid p{line-height:1.5}
+.note{background:#edf3f7;color:#314f66;border-color:#527d9d}
+.note.warning{background:#faf1e3;color:#704b21;border-color:#a46b2d}
+.badge.observed{color:#215e50;background:#e1f1e9}.badge.conditional{color:#77501e;background:#f7ecd8}
+.button{background:#244865;border-color:#244865;min-height:42px}
+.button.secondary{color:#244865;background:white;border-color:#b9c9d8}
+.controls{gap:12px}.controls label{color:#30465f}
+select,input[type=search],#soza-impact input[type=number],#soza-impact input[type=text]{border-color:#aebdcb;border-radius:7px;min-height:42px}
+input[type=range]{accent-color:#386887}.chart .gridline{stroke:#dbe4ed}.chart text{fill:#4a5e73}
+.chart-scroll .chart{min-width:520px;max-height:300px}
+table{font-size:13px}th{background:#edf2f7;color:#334a61}td{border-color:#e4e9ef}tbody tr:nth-child(even){background:#f8fafc}
+summary{color:#245b86;min-height:42px;display:list-item;padding:9px 0}
+.review-detail{margin:0}.review-detail summary{font-size:18px;font-weight:700;color:var(--ink)}
+.review-detail[open] summary{margin-bottom:14px;border-bottom:1px solid var(--line)}
+.jump-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.jump-nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 11px;background:#fff;border:1px solid var(--line);border-radius:6px;text-decoration:none;font-size:13px;font-weight:650}
+.jump-nav a:hover{border-color:#245b86}
+.section-kicker{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+#soza-impact .soza-group{background:#f8fafc;border-color:#dce3eb}
+#soza-impact .soza-group legend{color:#244865}
+#soza-impact .grid.three{margin-top:18px}
+.method{max-width:none}.method h2{margin-top:26px}
+.skip:focus{z-index:100;position:fixed;top:12px}
+@media(min-width:1001px){html{scroll-padding-top:20px}.dashboard-main .chart-scroll .chart{min-width:0}}
+@media(max-width:1190px){.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-main{grid-template-columns:1fr}}
+@media(max-width:1000px){
+  .app-shell{display:block}.sidebar{position:static;height:auto;overflow:visible;padding:12px 16px 8px}
+  .sidebar .brand{padding:0 4px 10px;font-size:20px}.sidebar .brand small{margin-top:4px}
+  .sidebar-label,.sidebar-foot{display:none}
+  .sidebar .nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .sidebar .nav a{flex-direction:column;justify-content:center;text-align:center;gap:4px;border-left:0;border-bottom:3px solid transparent;min-height:62px;padding:7px 3px;font-size:12px}
+  .sidebar .nav a.nav-active{border-bottom-color:#7db9cb}
+  .workspace-header{min-height:48px;padding:9px 20px}
+  .section-nav{padding:0 20px;gap:15px}main{padding:22px 20px 36px}footer{padding:16px 20px}
+}
+@media(max-width:550px){
+  .sidebar{padding:10px 10px 8px}.sidebar .brand{font-size:19px}.sidebar .brand small{font-size:9px}
+  .sidebar .nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .sidebar .nav a{flex-direction:row;justify-content:flex-start;text-align:left;min-height:43px;gap:5px;font-size:11px;padding:6px 5px}
+  .nav-icon{width:17px;height:17px;flex-basis:17px}
+  .workspace-header{padding:8px 13px}.workspace-header .edition{font-size:10px;max-width:130px}.breadcrumb{font-size:12px}
+  .section-nav{padding:0 13px;gap:2px 13px}.section-nav a{font-size:12px;min-height:40px}
+  main{padding:18px 12px 32px}footer{padding:14px 12px}
+  h1{font-size:29px}h2{font-size:21px}.intro{font-size:14px;margin-bottom:17px}
+  .dashboard-kpis{gap:8px}.dashboard-kpis .metric{padding:12px}.dashboard-kpis .metric .value{font-size:23px}
+  .metric .label,.metric .detail{font-size:11px}.card{padding:15px;margin-bottom:13px}
+  .dashboard-main{gap:0}.chart-scroll .chart{min-width:520px;max-height:none}
+  .grid,.grid.three{grid-template-columns:1fr;gap:10px}.jump-nav{gap:5px}.jump-nav a{font-size:12px}
+  .controls label{min-width:min(100%,140px)}#soza-impact .controls label{flex-basis:100%}
+}
+@media print{
+  .app-shell{display:block}.sidebar,.workspace-header,.section-nav,.jump-nav{display:none!important}
+  main,footer{max-width:none;padding:0}.dashboard-main{display:block}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart-scroll .chart{min-width:0}.card{break-inside:avoid}
+}
