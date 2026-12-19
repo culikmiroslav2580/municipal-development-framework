@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - 'portal/**'
+      - 'tests/test_legislative_radar.py'
       - '.github/workflows/portal-browser.yml'
   push:
     branches: [main]
     paths:
       - 'portal/**'
+      - 'tests/test_legislative_radar.py'
       - '.github/workflows/portal-browser.yml'
   workflow_dispatch:
 
@@ -39,6 +41,8 @@ jobs:
         run: |
           python3 portal/build.py
           git diff --exit-code -- portal/public
+      - name: Test legislative snapshot and review cases offline
+        run: python3 -m unittest discover -s tests -p test_legislative_radar.py
       - name: Install browser test dependencies
         run: |
           npm install --prefix "$RUNNER_TEMP/portal-browser" --no-audit --no-fund --save-exact playwright@1.58.2

@@ -5,7 +5,7 @@ const vm=require("node:vm");
 const path=require("node:path");
 const source=fs.readFileSync(path.join(__dirname,"assets/site.js"),"utf8");
 const data=JSON.parse(fs.readFileSync(path.join(__dirname,"data/evidence.json"),"utf8"));
-function run(inputs, payload){
+function run(inputs, payload, radarEntries=[]){
   const nodes={};
   function el(name,value=""){
     const node={value,textContent:"",hidden:true,listeners:{},attrs:{},classList:{toggle(){},add(){},remove(){}},
@@ -16,7 +16,7 @@ function run(inputs, payload){
   }
   for(const [name,value] of Object.entries(inputs))el(name,value);
   el("page-data").textContent=JSON.stringify(payload);
-  const document={querySelectorAll:()=>[],querySelector:()=>null,getElementById:name=>nodes[name]||null};
+  const document={querySelectorAll:selector=>selector==="[data-radar-lead]"?radarEntries:[],querySelector:()=>null,getElementById:name=>nodes[name]||null};
   vm.runInNewContext(source,{document,Intl,Math,Number});
   return nodes;
 }
@@ -36,3 +36,17 @@ assert.equal(n["labour-count"].textContent,"727");
 n["labour-month"].value="1";n["labour-month"].listeners.input();
 assert.equal(compact(n["labour-city"].textContent),"5,58%");
 console.log("PASS: scenario, year, occupancy, finance and labour event logic");
+
+const radarEntries=[
+  {dataset:{topic:"Kultúra",source:"soza"},textContent:"Autorské odmeny SOZA"},
+  {dataset:{topic:"Sociálne služby",source:"mpsvr"},textContent:"Príspevok na pomoc"},
+];
+n=run({"radar-query":"","radar-topic":"","radar-source":"","radar-count":""},{},radarEntries);
+assert.equal(n["radar-count"].textContent,"2 z 2 záznamov");
+n["radar-query"].value="autorske";n["radar-query"].listeners.input();
+assert.equal(radarEntries[0].hidden,false);assert.equal(radarEntries[1].hidden,true);
+n["radar-source"].value="mpsvr";n["radar-source"].listeners.change();
+assert.equal(n["radar-count"].textContent,"0 z 2 záznamov");
+n["radar-query"].value="";n["radar-query"].listeners.input();
+assert.equal(n["radar-count"].textContent,"1 z 2 záznamov");
+console.log("PASS: radar text, category and source filter logic");

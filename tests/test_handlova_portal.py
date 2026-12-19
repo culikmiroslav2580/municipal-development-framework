@@ -78,7 +78,7 @@ def test_html_structure_and_local_links():
 
     public = PORTAL / "public"
     pages = list(public.glob("*.html"))
-    assert len(pages) == 8
+    assert len(pages) == 9
     for page in pages:
         scan = Scan()
         scan.feed(page.read_text())
