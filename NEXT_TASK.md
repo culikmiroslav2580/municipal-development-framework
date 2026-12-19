@@ -38,3 +38,10 @@ statické stránky, interaktívne scenáre, hranica a metodika.
 Ďalší krok: akceptačný browser test a vizuálna kontrola v prostredí s
 Chromium, potom samostatné schválenie verejného nasadenia na Vercel.
 Fáza 9 vyžaduje nezávislého recenzenta; otvorené dátové medzery trvajú.
+
+### Nasadenie
+
+PR #13 zlúčené, produkcia [handlova-2040.vercel.app](https://handlova-2040.vercel.app/).
+Desktop a interakcie overené. Browser akceptácia v CI PASS: 24
+vykreslení na šírkach 390/768/1440 px, dotyk, offline bez JS a tlač.
+Ďalší krok: nezávislá recenzia fázy 9; dátový stav PARTIAL.

@@ -1,16 +1,37 @@
 {
   "edition": "2026-12-19",
   "municipality": "513997",
-  "status": "PUBLICATION_CANDIDATE",
-  "deployment_approval": "pending_owner",
-  "deployment": "not_performed",
+  "status": "DEPLOYED_WITH_VERIFICATION_LIMITATIONS",
+  "deployment_approval": "deployment_requested_by_user_2026-12-19",
+  "deployment": "production",
   "data_status": "PARTIAL",
   "rights": [
-    {"representation": "original software and browser source", "license": "AGPL-3.0-only", "disposition": "included with source and license"},
-    {"representation": "original methodological text", "license": "CC-BY-SA-4.0", "disposition": "included with license"},
-    {"representation": "historical municipal and statistical figures, selected factual indicators", "basis": "limited factual numeric extracts derived from pinned analytical reports; no source PDFs or bulk datasets", "disposition": "included as factual extracts; no blanket third-party license asserted"},
-    {"representation": "municipality boundary", "license": "CC-BY-4.0", "attribution": "GKÚ Bratislava / ÚGKK SR", "metadata": "https://www.geoportal.sk/sk/zbgis/na-stiahnutie/", "disposition": "included, simplified 25 m and transformed for display"},
-    {"representation": "FPB, parcels, third-party maps, geological vectors", "disposition": "excluded; verified coverage or distribution clearance unavailable"}
+    {
+      "representation": "original software and browser source",
+      "license": "AGPL-3.0-only",
+      "disposition": "included with source and license"
+    },
+    {
+      "representation": "original methodological text",
+      "license": "CC-BY-SA-4.0",
+      "disposition": "included with license"
+    },
+    {
+      "representation": "historical municipal and statistical figures, selected factual indicators",
+      "basis": "limited factual numeric extracts derived from pinned analytical reports; no source PDFs or bulk datasets",
+      "disposition": "included as factual extracts; no blanket third-party license asserted"
+    },
+    {
+      "representation": "municipality boundary",
+      "license": "CC-BY-4.0",
+      "attribution": "GKÚ Bratislava / ÚGKK SR",
+      "metadata": "https://www.geoportal.sk/sk/zbgis/na-stiahnutie/",
+      "disposition": "included, simplified 25 m and transformed for display"
+    },
+    {
+      "representation": "FPB, parcels, third-party maps, geological vectors",
+      "disposition": "excluded; verified coverage or distribution clearance unavailable"
+    }
   ],
   "claims": {
     "demography": "observed municipal population; conditional population scenarios; age projections withheld",
@@ -23,5 +44,12 @@
   },
   "evidence": "source/data/evidence.json",
   "geometry": "source/data/boundary.json",
-  "independent_review": "pending_phase_9"
+  "independent_review": "pending_phase_9",
+  "production_url": "https://handlova-2040.vercel.app/",
+  "initial_deployed_commit": "7a19037c6e8435ade31a146c6d2c0be6cdd0ca9953655ec4644ce1e7f2350ebe",
+  "verification": {
+    "desktop_live_initial_release": "PASS – eight pages and scenario, year, occupancy, finance, labour and map controls",
+    "responsive_offline_print": "PASS – CI: 24 page renders at 390 / 768 / 1440 px, scenario controls, keyboard and touch map, eight offline no-JS pages and A4 print; screenshots reviewed, responsive tables refined",
+    "browser_acceptance_run": "https://github.com/culikmiroslav2580/municipal-development-framework/actions/runs/50533987199"
+  }
 }
