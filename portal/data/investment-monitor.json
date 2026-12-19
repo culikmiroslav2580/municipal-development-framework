@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "municipality_code": "513997",
+  "checked_on": "2026-12-19",
+  "mandate": {
+    "from": "2026-11-23",
+    "period": "2026–2030",
+    "strategy_status": "Nový ucelený program v skontrolovaných podkladoch nenájdený",
+    "source": "handover"
+  },
+  "inherited_program": {
+    "period": "2022–2030",
+    "approved_on": "2022-06-30",
+    "source": "prm"
+  },
+  "budget_context": {
+    "source": "budget",
+    "status": "Zverejnený návrh pred nástupom nového vedenia; výsledné schválené znenie neoverené."
+  },
+  "sources": {
+    "prm": {
+      "date": "2022-06-30",
+      "label": "Mesto – PRM 2022–2030, stránka dokumentu",
+      "url": "https://www.handlova.sk/14480/prm-mesta-handlova-2022-2030"
+    },
+    "handover": {
+      "date": "2026-11-24",
+      "label": "Mesto – nástup nového vedenia a vyjadrené priority",
+      "url": "https://www.handlova.sk/novinka/144777/handlovu-mame-len-jednu-a-stoji-za-to-pracovat-pre-nu-zo-vsetkych-sil"
+    },
+    "budget": {
+      "date": "2026-11-02",
+      "label": "Mesto – návrh rozpočtu 2027–2029",
+      "url": "https://www.handlova.sk/novinka/143431/navrh-rozpoctu-mesta-handlova-na-roky-2027-2029-na-pripomienkovanie"
+    },
+    "agenda": {
+      "date": "2026-12-15",
+      "label": "Mesto – program 2. zasadnutia MsZ",
+      "url": "https://www.handlova.sk/novinka/146296/dnes-sa-kona-2-zasadnutie-mestskeho-zastupitelstva"
+    },
+    "pool": {
+      "date": "2026-12-02",
+      "label": "Mesto – reportáž o plavárni",
+      "url": "https://www.handlova.sk/novinka/145479/handlvcania-chystajte-plavky"
+    },
+    "park": {
+      "date": "2026-10-23",
+      "label": "Mesto – postup priemyselného parku",
+      "url": "https://www.handlova.sk/novinka/142877/prace-na-vybudovani-priemyselneho-parku-v-handlovej-napreduju"
+    },
+    "parkInfo": {
+      "date": "2026-10-23",
+      "label": "Mesto – projekt MH Invest",
+      "url": "https://www.handlova.sk/30280/priemyselny-park-handlova"
+    },
+    "waste": {
+      "date": "2026-05-21",
+      "label": "Mesto – informácia o podpísanej zmluve",
+      "url": "https://www.handlova.sk/novinka/133751/zmluva-na-3-5-miliona-eur-na-odpadove-hospodarstvo-je-podpisana"
+    },
+    "bus": {
+      "date": "2026-12-02",
+      "label": "Mesto – reportáž o elektrobusoch",
+      "url": "https://www.handlova.sk/novinka/145483/prebiehaju-posledne-kontroly"
+    },
+    "works": {
+      "date": "2026-09-18",
+      "label": "Mesto – informácia o dvoch investíciách",
+      "url": "https://www.handlova.sk/novinka/140535/dve-velke-investicie-uberu-docasne-viac-parkovacich-miest-v-centre-handlovej"
+    }
+  },
+  "projects": [
+    {
+      "id": "pool",
+      "title": "Plaváreň a kúpalisko",
+      "area": "Šport a voľný čas",
+      "origin": "inherited",
+      "signal": "priority",
+      "owner": null,
+      "summary": "Prevzatý projekt; nové vedenie verejne pomenovalo otvorenie plavárne ako blízku prioritu. Otvorenie zatiaľ nepotvrdené.",
+      "next": "Overiť odovzdanie, kolaudáciu, skutočné otvorenie a záväzky mesta.",
+      "events": [
+        {
+          "source": "handover",
+          "detail": "Primátor uviedol zámer otvorenia v januári 2027."
+        },
+        {
+          "source": "pool",
+          "detail": "Mestská reportáž predpokladá otvorenie začiatkom roka 2027."
+        }
+      ],
+      "finance_note": null,
+      "milestone": "Január 2027 – verejne uvedený zámer, nie potvrdený termín",
+      "budget_eur": null,
+      "spent_eur": null,
+      "progress_pct": null,
+      "confirmed_due_date": null
+    },
+    {
+      "id": "park",
+      "title": "Priemyselný park Handlová",
+      "area": "Hospodárstvo",
+      "origin": "inherited",
+      "signal": "priority",
+      "owner": "MH Invest, s.r.o.",
+      "summary": "Externý investičný projekt v bývalom banskom areáli; októbrová správa uvádza čiastočnú realizáciu. Nové vedenie informovalo o rokovaniach.",
+      "next": "Overiť aktuálny harmonogram, obstarávanie, zmluvy a záväzky mesta; nepripisovať mestu celý rozpočet investora.",
+      "events": [
+        {
+          "source": "park",
+          "detail": "Mestská správa o stave projektu k 23. 10. 2026."
+        },
+        {
+          "source": "parkInfo",
+          "detail": "Projekt realizuje MH Invest."
+        },
+        {
+          "source": "handover",
+          "detail": "Primátor informoval o rokovaniach s MH Invest."
+        }
+      ],
+      "finance_note": null,
+      "milestone": null,
+      "budget_eur": null,
+      "spent_eur": null,
+      "progress_pct": null,
+      "confirmed_due_date": null
+    },
+    {
+      "id": "waste",
+      "title": "Množstvový zber komunálneho odpadu",
+      "area": "Životné prostredie",
+      "origin": "inherited",
+      "signal": "contract_reported",
+      "owner": "Mesto Handlová",
+      "summary": "Mesto v máji oznámilo podpísanie zmluvy o podpore projektu. Stav plnenia po zmene vedenia neoverený.",
+      "next": "Dohľadať zmluvu, presnú oprávnenú sumu, spolufinancovanie, čerpanie a aktuálne míľniky.",
+      "events": [
+        {
+          "source": "waste",
+          "detail": "Mestská správa o podpise zmluvy 21. 5. 2026."
+        }
+      ],
+      "finance_note": "Mesto uviedlo viac ako 3,5 mil. € z Programu Slovensko. Nie je to overený celkový rozpočet ani skutočné čerpanie.",
+      "milestone": null,
+      "budget_eur": null,
+      "spent_eur": null,
+      "progress_pct": null,
+      "confirmed_due_date": null
+    },
+    {
+      "id": "bus",
+      "title": "Verejná osobná doprava s nulovými emisiami",
+      "area": "Doprava",
+      "origin": "inherited",
+      "signal": "reported",
+      "owner": null,
+      "summary": "Mestská reportáž uvádza tri nové elektrobusy a posledné kontroly. Prevádzkové nasadenie neoverené.",
+      "next": "Overiť prevzatie, začiatok prevádzky, financovanie a budúce prevádzkové náklady.",
+      "events": [
+        {
+          "source": "bus",
+          "detail": "Reportáž z 2. 12. 2026: tri elektrobusy, posledné kontroly."
+        }
+      ],
+      "finance_note": null,
+      "milestone": null,
+      "budget_eur": null,
+      "spent_eur": null,
+      "progress_pct": null,
+      "confirmed_due_date": null
+    },
+    {
+      "id": "heat",
+      "title": "Rekonštrukcia a výstavba rozvodov tepla",
+      "area": "Energetika",
+      "origin": "inherited",
+      "signal": "reported",
+      "owner": "KMET Handlová, a.s.",
+      "summary": "Septembrová správa uvádza realizáciu rozvodov tepla. Aktuálny stav nie je doložený.",
+      "next": "Overiť novší harmonogram, dokončené úseky a finančný vzťah k mestu.",
+      "events": [
+        {
+          "source": "works",
+          "detail": "Realizácia oznámená 18. 9. 2026."
+        }
+      ],
+      "finance_note": null,
+      "milestone": null,
+      "budget_eur": null,
+      "spent_eur": null,
+      "progress_pct": null,
+      "confirmed_due_date": null
+    },
+    {
+      "id": "road",
+      "title": "Renovácia hlavnej cesty I/9",
+      "area": "Doprava",
+      "origin": "inherited",
+      "signal": "reported",
+      "owner": "Slovenská správa ciest",
+      "summary": "Mesto v septembri informovalo o realizácii prvej etapy. Investorom nie je mesto.",
+      "next": "Overiť priebeh a odovzdanie u investora.",
+      "events": [
+        {
+          "source": "works",
+          "detail": "Prvá etapa realizácie oznámená 18. 9. 2026."
+        }
+      ],
+      "finance_note": null,
+      "milestone": null,
+      "budget_eur": null,
+      "spent_eur": null,
+      "progress_pct": null,
+      "confirmed_due_date": null
+    },
+    {
+      "id": "sports",
+      "title": "Modernizácia palubovky a multifunkčného ihriska",
+      "area": "Šport a voľný čas",
+      "origin": "unverified",
+      "signal": "agenda",
+      "owner": null,
+      "summary": "Bod 6 programu MsZ sa týka zverenia majetku do správy rozpočtovej organizácie. Program nepreukazuje prijatie uznesenia ani dokončenie investície.",
+      "next": "Dohľadať prijaté uznesenie, zmluvy, preberací protokol a hodnotu majetku.",
+      "events": [
+        {
+          "source": "agenda",
+          "detail": "Bod 6 programu rokovania 15. 12. 2026."
+        }
+      ],
+      "finance_note": null,
+      "milestone": null,
+      "budget_eur": null,
+      "spent_eur": null,
+      "progress_pct": null,
+      "confirmed_due_date": null
+    }
+  ]
+}
