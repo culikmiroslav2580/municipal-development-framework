@@ -1,4 +1,22 @@
 {
+  "2021.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2022-05-26 #1261",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "1,3",
+    "sha256": "aea58e82ea61aa0c5df66057ce53acd67eba83cbc135a05ed37c12201129ab04",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/201763/84308_zaverecny-ucet-mesta-handlova-za-rok-2021.pdf"
+  },
+  "2022.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2023-05-25 #224",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "1,3",
+    "sha256": "9c07298d125856caa009b86b700c888a2cc2b3b84b8c81a7aa080eccef2ce1e4",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/275479/115342_vysledky-hospodarenia-mesta-handlova-skol-a-skolskych-zariadeni_zaverecny-ucet-2022.pdf"
+  },
   "2023.zip": {
     "accessed": "2026-12-19",
     "edition": "2024-05-30 #506",

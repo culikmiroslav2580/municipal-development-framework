@@ -133,7 +133,7 @@ def test_revised_source_and_missing_cli(tmp_path):
         str(tmp_path / "out"),
     ]
     assert main(argv) == 7
-    (tmp_path / "2023.zip").write_bytes(b"revised")
+    (tmp_path / "2021.pdf").write_bytes(b"revised")
     assert main(argv) == 6
     assert not (tmp_path / "out").exists()
 
@@ -150,7 +150,7 @@ def test_amounts():
 
 def test_reconcile(sample, config):
     v = finance.index(sample["cells"])
-    assert len(sample["residuals"]) == 48 and not sample["coverage"]["differences"]
+    assert len(sample["residuals"]) == 66 and not sample["coverage"]["differences"]
     v["2025.actual.fo_out"] = 500
     v["2025.actual.deposit_out"] = 75
     v["2025.actual.net_fo"] = -425
@@ -207,7 +207,7 @@ def test_manifest(sample):
     assert files == finance_cli.outputs(sample)
     manifest = json.loads(files.pop("manifest.json"))
     assert manifest["sha256"] == {k: sha(v) for k, v in files.items()}
-    assert len(files["cells.csv"].splitlines()) == 163
+    assert len(files["cells.csv"].splitlines()) == 229
 
 
 def test_plan_difference_preserved_without_changing_actuals(sample, config):
@@ -223,3 +223,14 @@ def test_plan_difference_preserved_without_changing_actuals(sample, config):
         for c in finance.reconcile(values)
         if c["target"].endswith("service_base")
     )
+
+
+def test_ro_scope_through_layout_changes(sample):
+    values = finance.index(sample["cells"])
+    for y in source.ROWS:
+        values[f"{y}.actual.ro_in"] = 10
+    balances = [r["cents"] for r in finance.indicators(values) if r["metric"] == "current_balance"]
+    # 2025 uses the separately reported total and checks it against its parts.
+    assert balances == [10, 0, 0, 0, 0]
+    differences = {c["target"] for c in finance.reconcile(values) if c["residual_cents"]}
+    assert differences == {"2021.actual.income", "2025.actual.income", "2025.actual.current_income"}

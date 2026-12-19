@@ -13,7 +13,7 @@ from .sources import sha
 
 TERRITORY = "SK/municipality/513997"
 ICO = "00318094"
-MAP = "handlova-2023-25/v1"
+MAP = "handlova-2021-25/v1"
 PHASES = ("approved", "amended", "actual")
 LEGAL = {"law564", "lawMay", "law668", "debtLaw"}
 AMOUNT = re.compile(r"(?<!\d)-?\s*\d{1,3}(?: \d{3})*,\d{2}(?!\d)")
@@ -82,7 +82,7 @@ def cents(token):
     return int(token.replace(" ", "").replace(",", ""))
 
 
-# PDF page 3. Older current columns already include RO. Memo rows are not additive.
+# PDF page 3. In 2022–24 current columns include RO. Memo rows are not additive.
 BASE = (
     "income",
     "current_in",
@@ -97,6 +97,8 @@ BASE = (
     "balance",
 )
 ROWS = {
+    2021: dict(zip(BASE, (24, 26, 27, 28, 29, 31, 33, 34, 35, 36, 39), strict=True)),
+    2022: dict(zip(BASE, (22, 23, 24, 25, 26, 29, 30, 31, 32, 33, 36), strict=True)),
     2023: dict(zip(BASE, (22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 34), strict=True)),
     2024: dict(zip(BASE, (27, 28, 29, 30, 31, 33, 34, 35, 36, 37, 39), strict=True)),
     2025: dict(
@@ -168,9 +170,9 @@ CODES = {
 def classification(year, key):
     scope = "city+RO"
     if key.startswith("ro_"):
-        scope = "RO" if year == 2025 else "RO_memo"
+        scope = "RO" if year in (2021, 2025) else "RO_memo"
     elif (
-        year == 2025
+        year in (2021, 2025)
         and key in {"current_in", "current_out", "capital_in", "capital_out", "fo_in", "fo_out"}
     ) or key in {
         "tax",
@@ -263,7 +265,7 @@ def extract(sources, data):
         )
 
     for year, rows in ROWS.items():
-        name = "2025.pdf" if year == 2025 else f"{year}.zip"
+        name = f"{year}.zip" if year in (2023, 2024) else f"{year}.pdf"
         if page(name, 1)[:2] != ["Záverečný účet mesta Handlová", f"za rok {year}"]:
             raise ValueError("Wrong financial period")
         for key, line in rows.items():

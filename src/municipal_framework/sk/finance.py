@@ -74,6 +74,8 @@ def reconcile(values):
             prefix = f"{year}.{phase}."
             for target, side in (("income", "in"), ("expense", "out")):
                 parts = ["current", "capital", "fo"]
+                if year == 2021:
+                    parts.append("ro")
                 if year == 2025:
                     parts.extend(["ro", "ro_capital"])
                 checks.append(
@@ -150,14 +152,18 @@ def indicators(values):
                 )
             )
         a, b = ("current_income", "current_expense") if y == 2025 else ("current_in", "current_out")
+        terms = {prefix + a: 1, prefix + b: -1}
+        if y == 2021:
+            terms.update({prefix + "ro_in": 1, prefix + "ro_out": -1})
         results.append(
             dict(
                 year=y,
                 metric="current_balance",
-                terms={prefix + a: 1, prefix + b: -1},
-                cents=values[prefix + a] - values[prefix + b],
+                terms=terms,
+                cents=sum(values[k] * sign for k, sign in terms.items()),
             )
         )
+    prefix = "2025.actual."
     for key in ("current_grants", "tax", "dpfo", "property_tax", "waste_fee", "capital_grants"):
         denominator = prefix + ("capital_in" if key == "capital_grants" else "current_in")
         results.append(

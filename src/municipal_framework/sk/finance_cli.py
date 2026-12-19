@@ -16,7 +16,7 @@ METHOD = "sk-budget-bridge/v1"
 
 def register(commands):
     parser = commands.add_parser(
-        "audit-finance-sk", help="Audit Handlová 2023–25 offline (partial = exit 5)"
+        "audit-finance-sk", help="Audit Handlová 2021–25 offline (partial = exit 5)"
     )
     parser.add_argument("--country", choices=["SK"], required=True)
     parser.add_argument("--code", choices=["513997"], required=True)
@@ -73,7 +73,7 @@ def audit(config, sources, data):
         cells_sha256=digest(cells),
     )
     coverage = dict(
-        years=[2023, 2024, 2025],
+        years=list(finance_input.ROWS),
         scope="summary_sample",
         cells=len(cells),
         checks=len(checks),
