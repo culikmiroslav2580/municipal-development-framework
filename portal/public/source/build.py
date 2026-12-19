@@ -195,6 +195,8 @@ def legislative_radar():
     content += card("<ul>" + "".join(f'<li><a href="{esc(source["url"])}">{esc(source["name"])}</a></li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
     content += card("<p>Tematické oblasti pripravené na klasifikáciu jednotlivých záznamov:</p><ul>" + "".join(f'<li>{esc(topic["name"])}</li>' for topic in registry["topics"]) + "</ul>", "Pokrytie radaru")
     content += card("".join(f'<details><summary>{esc(case["title"])}</summary><p>Stav: {esc(case["status"])}</p><p>{esc(case["impact"])}</p><p>Termín: {esc(case["deadline"] or "Neoverený")}</p><p>Zdroj: {esc(names[case["source"]])}</p></details>' for case in registry["review_cases"]), "Prípady na odborné posúdenie")
+    leads = sorted(snapshot.get("leads", []), key=lambda row: row["last_seen"], reverse=True)
+    content += card("<p>Automaticky klasifikované odkazy: " + str(len(leads)) + ". Nejde o potvrdené právne povinnosti.</p>" + "".join(f'<details><summary>{esc(topic["name"])} ({sum(topic["name"] in row["categories"] for row in leads)})</summary><ul>' + "".join(f'<li><a href="{esc(row["url"])}">{esc(row["title"])}</a> · {esc(names.get(row["source"], row["source"]))} · {esc(row["status"])} · prvý záznam {esc(row["first_seen"])}</li>' for row in leads if topic["name"] in row["categories"]) + "</ul></details>" for topic in registry["topics"]), "Zachytené záznamy podľa oblasti")
     history = list(reversed(snapshot.get("history", [])))
     content += card(table("História kontroly", ["Zdroj", "Čas (UTC)", "Udalosť"], [(names.get(row["id"], row["id"]), row["at"], labels.get(row["status"], row["status"])) for row in history]) if history else "<p>Zatiaľ bez histórie.</p>", "História zmien zdrojov")
     return content
@@ -223,6 +225,9 @@ def build(out):
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)
+    snapshot = BASE / "data/legislative-snapshot.json"
+    if snapshot.exists():
+        shutil.copyfile(snapshot, out / "source/data/legislative-snapshot.json")
     shutil.copyfile(BASE / "release.json", out / "release.json")
     licenses = BASE / "LICENSES"
     if not licenses.is_dir():
