@@ -240,3 +240,15 @@ summary{color:#245b86;min-height:42px;display:list-item;padding:9px 0}
   main,footer{max-width:none;padding:0}.dashboard-main{display:block}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chart-scroll .chart{min-width:0}.card{break-inside:avoid}
 }
+
+/* Final responsive polish after visual review of Chromium screenshots. */
+.calc-status{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
+.calc-reference{border:1px solid var(--line);border-radius:8px;padding:0 12px;margin:12px 0 20px;background:#f8fafc}
+.calc-reference summary{font-size:14px;font-weight:650}
+.calc-reference[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px}
+@media(max-width:550px){
+  .dashboard-kpis .metric:nth-child(3) .value{font-size:clamp(15px,4.9vw,22px);letter-spacing:-.7px}
+  .sidebar .nav a{font-size:12px;min-height:44px}
+  .jump-nav a,.section-nav a{min-height:44px}
+  input:not([type=checkbox]),select,#soza-impact input[type=number],#soza-impact input[type=text]{font-size:16px}
+}
