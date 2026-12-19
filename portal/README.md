@@ -170,3 +170,17 @@ Zdroje boli skontrolované 19.12.2026; zápisnice/uznesenia a zmluvy zatiaľ nie
 úplne overené. Výber nie je úplný register mesta. Aktualizácia záznamov je ručná
 po overení dôkazov; existujúci automatický radar nemení projektové stavy.
 Filter a detaily fungujú offline; bez JS sú všetky záznamy dostupné.
+
+## Centrum kalkulačiek a rozpočtový simulátor
+
+Katalóg na kalkulacky.html má tri nástroje. Odkazy #soza-impact a #ppo-impact
+ostávajú kompatibilné; bez JS sú všetky metodiky dostupné. Prepínanie ponecháva
+vstupy v pamäti stránky, neukladá ich na server. Nový simulátor využíva historické
+bežné príjmy 17 562 330,07 €, výdavky 16 902 964,47 €, DPFO 6 242 952,33 €,
+vykázané úvery/výpomoci 542 700,89 € z PHASE_4_FINANCE.md (2025) a existujúce
+projekcie. Nejde o schválený rozpočet 2027, zákonný výpočet DPFO či dlhu.
+Neutrálne nulové budúce predpoklady sú označené; pokročilé podiely miezd,
+energií, populácie, investícií, grantov, istiny a dodatočného úroku zadáva
+používateľ. Model počíta ročne nominálne sumy, bez nových úverov a rezerv;
+medziročné prebytky sa nezapočítavajú do súčtu nedostatkov. Pôvodný SOZA/PPO
+engine a analytické modely sa nemenia. Test: node portal/check-budget-impact.cjs.

@@ -356,7 +356,10 @@ def analytics_hub():
 
 
 def calculator_hub():
-    return heading("Kalkulačky", "Podmienené rozpočtové výpočty pre samosprávy. Výsledky závisia od zadaných parametrov a stavu zdrojov.") + '<div class="jump-nav" aria-label="Výber kalkulačky"><a href="#soza-impact">SOZA · kultúra</a><a href="#ppo-impact">PPO · sociálne služby</a></div><p class="section-kicker">Kultúra · autorské odmeny</p>' + (BASE / "soza-impact.html").read_text(encoding="utf-8") + '<p class="section-kicker">Sociálne služby · opatrovanie</p>' + (BASE / "ppo-impact.html").read_text(encoding="utf-8")
+    content = heading("Kalkulačky samosprávy", "Praktické nástroje pre rozpočet a služby mesta. Vyberte kalkulačku podľa toho, čo potrebujete zistiť.") + (BASE / "calculator-catalog.html").read_text(encoding="utf-8")
+    for ident, path in (("soza-impact", "soza-impact.html"), ("ppo-impact", "ppo-impact.html"), ("budget-impact", "budget-impact.html")):
+        content += f'<div class="calculator-panel" data-calc-panel="{ident}"><a class="calc-back" href="#kalkulator-katalog">← Späť na výber kalkulačiek</a>' + (BASE / path).read_text(encoding="utf-8") + '</div>'
+    return content + '<script src="assets/calculator-hub.js" defer></script>'
 
 
 def dashboard():
@@ -438,7 +441,7 @@ def build(out):
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "release.json"]:
+    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)

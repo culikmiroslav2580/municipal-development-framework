@@ -1,0 +1,58 @@
+<section class="card" id="budget-impact" aria-labelledby="budget-title">
+<h2 id="budget-title">Rozpočtový simulátor do roku 2040</h2>
+<div class="calc-status"><span class="badge observed">Historická skutočnosť 2025</span><span class="badge conditional">Vlastný scenár · nie schválený rozpočet</span></div>
+<p>Vyskúšajte, ako sa pri vašich predpokladoch menia príjmy, výdavky a peniaze dostupné na investície. Výpočet sa aktualizuje pri každej zmene.</p>
+<aside class="note warning">Východiskom sú bežné príjmy a výdavky vrátane rozpočtových organizácií z účtu 2025. Nejde o rozpočet 2027 ani o predpoveď. Nehodnotíme zákonné limity dlhu a nezapočítavame neoverené budúce investície. Východiskové sadzby 0 % a nulové budúce investície sú neutrálne ilustračné predpoklady, nie očakávania mesta.</aside>
+<div class="grid three budget-base">
+<div class="metric"><span class="label">Bežné príjmy 2025</span><strong class="value">17 562 330,07 €</strong><span class="detail">Vrátane RO</span></div>
+<div class="metric"><span class="label">Bežné výdavky 2025</span><strong class="value">16 902 964,47 €</strong><span class="detail">Vrátane RO</span></div>
+<div class="metric"><span class="label">Bežné saldo 2025</span><strong class="value">659 365,60 €</strong><span class="detail">Príjmy mínus výdavky</span></div>
+</div>
+<p class="source"><a href="https://www.handlova.sk/zverejnovanie/detail/523730/zaverecny-ucet-mesta-za-rok-2025">Záverečný účet 2025</a> · <a href="https://github.com/culikmiroslav2580/municipal-development-framework/blob/main/docs/sk/PHASE_4_FINANCE.md">Audit fázy 4 – prechod zo str. 3 na str. 15</a> · <a href="financie.html">Finančná analytika</a></p>
+<div data-budget-controls hidden>
+<h3>1. Nastavte svoj scenár</h3>
+<p class="hint">Zmena v % za každý rok; záporné číslo znamená pokles. Môžete zadať desatinnú čiarku alebo bodku. Všetky hodnoty sú vaše predpoklady.</p>
+<div class="budget-fields">
+<label>Rok výsledku<select data-budget-field="year"><option value="2027">2027</option><option value="2030">2030</option><option value="2035">2035</option><option value="2040" selected>2040</option></select></label>
+<label>Ročný rast podielových daní (%)<input type="text" inputmode="decimal" data-budget-field="dpfoGrowth" value="0"></label>
+<label>Ročný rast ostatných príjmov (%)<input type="text" inputmode="decimal" data-budget-field="otherGrowth" value="0"></label>
+<label>Ročný rast bežných nákladov (%)<input type="text" inputmode="decimal" data-budget-field="costGrowth" value="0"></label>
+<label>Vývoj obyvateľov<select data-budget-field="population"><option value="1">Nižší úbytok</option><option value="2" selected>Referenčný scenár</option><option value="3">Vyšší úbytok</option></select></label>
+<label>Podiel nákladov závislých od populácie (%)<input type="text" inputmode="decimal" data-budget-field="variableShare" value="0"></label>
+</div>
+<details class="calc-reference"><summary>Voliteľné: mzdy, energie, investície a financovanie</summary>
+<p>Ak podrobnosti nepoznáte, ponechajte nulu. Podiely miezd a energií sú navzájom sa neprekrývajúce podiely východiskových bežných výdavkov. Zvyšok rastie základným tempom nákladov. Dodatočný úrok zadávajte iba nad rámec zahrnutých nákladov.</p>
+<div class="budget-fields">
+<label>Podiel miezd (%)<input type="text" inputmode="decimal" data-budget-field="wageShare" value="0"></label>
+<label>Ročný rast miezd (%)<input type="text" inputmode="decimal" data-budget-field="wageGrowth" value="0"></label>
+<label>Podiel energií (%)<input type="text" inputmode="decimal" data-budget-field="energyShare" value="0"></label>
+<label>Ročný rast nákladov na energie (%)<input type="text" inputmode="decimal" data-budget-field="energyGrowth" value="0"></label>
+<label>Podiel DPFO citlivý na populáciu (%)<input type="text" inputmode="decimal" data-budget-field="dpfoShare" value="0"></label>
+<label>Ročné investičné výdavky (€)<input type="text" inputmode="decimal" data-budget-field="investment" value="0"></label>
+<label>Ročné kapitálové granty (€)<input type="text" inputmode="decimal" data-budget-field="grant" value="0"></label>
+<label>Ročná splátka istiny existujúceho dlhu (€)<input type="text" inputmode="decimal" data-budget-field="principal" value="0"></label>
+<label>Dodatočný ročný úrok (€)<input type="text" inputmode="decimal" data-budget-field="interest" value="0"></label>
+</div>
+<p class="hint">Investície, granty, splátky a úrok sú rovnaké nominálne sumy každý rok od 2026; model nepredpokladá ich automatickú indexáciu ani nový úver.</p></details>
+<button type="button" class="button secondary" data-budget-reset>Obnoviť pôvodné predpoklady</button>
+<h3 class="budget-result-title">2. Výsledok vášho scenára</h3>
+<p role="status" data-budget-status></p>
+<div class="grid three" aria-live="polite">
+<div class="metric"><span class="label">Bežné príjmy vo vybranom roku</span><strong class="value" data-budget-total="revenue">—</strong></div>
+<div class="metric"><span class="label">Bežné výdavky vo vybranom roku</span><strong class="value" data-budget-total="expense">—</strong></div>
+<div class="metric emphasis"><span class="label">Bežné saldo</span><strong class="value" data-budget-total="balance">—</strong></div>
+<div class="metric"><span class="label">Saldo po investíciách a splátke istiny</span><strong class="value" data-budget-total="cash">—</strong></div>
+<div class="metric"><span class="label">Súčet ročných nedostatkov financovania</span><strong class="value" data-budget-total="gap">—</strong><span class="detail">Bez použitia rezerv a prebytkov iných rokov</span></div>
+<div class="metric"><span class="label">Zostatok modelovanej pôvodnej istiny</span><strong class="value" data-budget-total="debt">—</strong><span class="detail">Bez nového dlhu; nie zákonný ukazovateľ</span></div>
+</div>
+<h3>Porovnanie troch demografických scenárov</h3><p class="hint">Rovnaké finančné predpoklady, mení sa iba populačný scenár.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Porovnanie scenárov"><table><thead><tr><th>Scenár</th><th>Obyvatelia</th><th>Bežné saldo</th><th>Saldo po investíciách a istine</th></tr></thead><tbody data-budget-compare></tbody></table></div>
+<details open><summary>Vývoj po rokoch</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Vývoj rozpočtu po rokoch"><table><thead><tr><th>Rok</th><th>Obyvatelia</th><th>Príjmy</th><th>Výdavky</th><th>Bežné saldo</th><th>Po investíciách a istine</th></tr></thead><tbody data-budget-years></tbody></table></div></details>
+</div>
+<noscript><p>Pre interaktívnu simuláciu povoľte JavaScript. Východiskové hodnoty a metodika sú dostupné aj bez neho.</p></noscript>
+<details class="calc-reference"><summary>Metodika a obmedzenia simulátora</summary>
+<p>V roku 2025 mesto vykázalo DPFO 6 242 952,33 €, bankové úvery a výpomoci 542 700,89 €. DPFO je súčasť bežných príjmov, ostatné príjmy sú rozdiel. Východiskové náklady zahŕňajú existujúce bežné úroky; dodatočný úrok sa pripočíta iba raz.</p>
+<p>Pre rok t používame t − 2025 krokov rastu. Populačný pomer je P(t)/15 595, pričom P(2026) = 15 595. DPFO a výdavky sa násobia týmto pomerom iba vo zvolenom citlivom podiele. Mzdy, energie a ostatné výdavky majú oddelené tempá, bez prekrývania podielov. Zložky zaokrúhľujeme na cent. Bežné saldo = bežné príjmy − bežné výdavky; saldo po investíciách = bežné saldo + kapitálové granty − investície − splátka istiny. Istina je obmedzená zostávajúcim modelovaným dlhom. Súčet nedostatkov je súčet záporných ročných sáld po investíciách (absolútne hodnoty), nie automaticky nový dlh.</p>
+<p>Nejde o zákonný výpočet DPFO ani dlhových limitov; nepoznáme kompatibilné budúce daňové základne, záväzky, splátkové kalendáre, rezervy a hotovosť. Výsledky nie sú prognózy ani schválený rozpočet. <a href="demografia.html">Populačné scenáre</a> · <a href="strategia.html#monitor-projektov">Monitor investícií</a></p></details>
+</section>
+<script src="assets/budget-impact.js" defer></script>

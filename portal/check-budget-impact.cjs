@@ -1,0 +1,17 @@
+const assert=require("node:assert/strict");const {BASE,DEFAULT,POP,parse,simulate}=require("./assets/budget-impact.js");
+let a=simulate(DEFAULT);assert.equal(a.last.year,2040);assert.equal(a.last.balance,65936560);assert.equal(a.last.people,13285);assert.equal(a.annual.length,15);assert.equal(a.last.debt,54270089);
+assert.equal(simulate({...DEFAULT,year:2027}).annual.length,2);
+assert.equal(simulate({...DEFAULT,investment:1000000}).last.cash,-34063440);
+assert.equal(simulate({...DEFAULT,investment:1000000}).last.gap,34063440*15);
+assert.equal(simulate({...DEFAULT,investment:1000000,grant:500000}).last.cash,15936560);
+assert.equal(simulate({...DEFAULT,principal:1000000}).annual[0].principal,BASE.debt);
+assert.equal(simulate({...DEFAULT,principal:1000000}).annual[1].principal,0);
+assert.equal(simulate({...DEFAULT,interest:10000}).last.expense,BASE.expense+1000000);
+assert.equal(simulate({...DEFAULT,wageShare:100,wageGrowth:5,year:2027}).last.expense,Math.round(BASE.expense*1.05**2));
+assert.equal(simulate({...DEFAULT,energyShare:100,energyGrowth:5,year:2027}).last.expense,Math.round(BASE.expense*1.05**2));
+assert.equal(simulate({...DEFAULT,dpfoGrowth:10,year:2027}).last.revenue,Math.round(BASE.dpfo*1.1**2)+BASE.revenue-BASE.dpfo);
+assert.ok(simulate({...DEFAULT,variableShare:30,population:3}).last.expense<simulate({...DEFAULT,variableShare:30,population:1}).last.expense);
+assert.ok(simulate({...DEFAULT,dpfoShare:100,population:3}).last.revenue<simulate({...DEFAULT,dpfoShare:100,population:1}).last.revenue);
+for(const p of [{costGrowth:null},{dpfoGrowth:31},{energyShare:60,wageShare:60},{investment:-1},{year:2028},{population:0}])assert.ok(simulate({...DEFAULT,...p}).error);
+assert.equal(parse("1,25"),1.25);assert.equal(parse(""),null);assert.equal(parse("1e3"),null);assert.equal(parse("NaN"),null);
+console.log("PASS: budget historical identity, growth, demography, non-overlapping cost shares, investments, capped principal, annual funding gaps and invalid inputs.");
