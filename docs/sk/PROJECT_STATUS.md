@@ -153,3 +153,11 @@ záťaže, zosuvy a radónové podmienky. Priamy dotaz 0/4 vrstiev
 (HTTP 503), dvojitý reprodukovateľný offline beh, priestorové metriky
 null. Syntetické kontroly importu a prienikov, bez odvodzovania
 bezpečnosti územia. Modul zostáva dátovo PARTIAL.
+
+## Fáza 8 · interaktívny portál · 19. 12. 2026
+
+PR #12 zlúčené. [Správa a reprodukcia portálu](PHASE_8_PORTAL.md).
+Statický portál Handlová 2040 pripravený ako PUBLICATION_CANDIDATE.
+Dátovo PARTIAL (kapacita, geológia, ďalšie zdrojové medzery).
+Vercel konfigurácia pripravená, bez nasadenia. Browser akceptácia
+a nezávislá recenzia a schválenie vydania ostávajú otvorené.

@@ -30,3 +30,11 @@ Import 4 priestorových vrstiev je pripravený, živý zdroj vracia 503.
 Stav PARTIAL. Reálny výrez, aktuálne odborné a plánovacie podklady
 ostávajú otvorené. Ďalší nezávislý krok podľa plánu je ohraničenie
 portálu fázy 8; nezahrnúť neoverené kapacitné a geologické hodnoty.
+
+## Fáza 8 – kandidát portálu
+
+PR #12 zlúčené. [Handlová 2040](docs/sk/PHASE_8_PORTAL.md):
+statické stránky, interaktívne scenáre, hranica a metodika.
+Ďalší krok: akceptačný browser test a vizuálna kontrola v prostredí s
+Chromium, potom samostatné schválenie verejného nasadenia na Vercel.
+Fáza 9 vyžaduje nezávislého recenzenta; otvorené dátové medzery trvajú.

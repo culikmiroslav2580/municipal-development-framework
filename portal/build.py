@@ -1,0 +1,217 @@
+"""Build the Slovak, offline-first Handlová publication from reviewed extracts."""
+# ruff: noqa: E501
+import argparse
+import html
+import json
+import math
+import shutil
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+D = json.loads((BASE / "data/evidence.json").read_text())
+B = json.loads((BASE / "data/boundary.json").read_text())
+REPO = "https://github.com/culikmiroslav2580/municipal-development-framework"
+NAV = [("index", "Prehľad"), ("demografia", "Demografia"), ("financie", "Financie"), ("byvanie", "Bývanie"), ("uzemie", "Územie a geológia"), ("praca", "Trh práce"), ("strategia", "Stratégia"), ("metodika", "Metodika a zdroje")]
+COLORS = ["#237765", "#176d81", "#a45e20"]
+SCENARIOS = ["Nižší úbytok", "Referenčný", "Vyšší úbytok"]
+MONTHS = ["Január", "Február", "Marec", "Apríl", "Máj", "Jún", "Júl", "August", "September", "Október", "November", "December"]
+
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+
+def num(n):
+    return f"{n:,}".replace(",", " ").replace("-", "−")
+
+
+def euro(cents):
+    return f"{cents / 100:,.2f}".replace(",", " ").replace(".", ",").replace("-", "−") + " €"
+
+
+def pct(bp):
+    return f"{bp / 100:.2f}".replace(".", ",") + " %"
+
+
+def table(title, cols, rows, numeric=()):
+    th = "".join(f'<th scope="col" class="{"num" if i in numeric else ""}">{esc(c)}</th>' for i, c in enumerate(cols))
+    tr = "".join("<tr>" + "".join(f'<td class="{"num" if i in numeric else ""}">{esc(v)}</td>' for i, v in enumerate(row)) + "</tr>" for row in rows)
+    return f'<div class="table-scroll" tabindex="0" role="region" aria-label="{esc(title)}"><table><caption class="sr-only">{esc(title)}</caption><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+
+
+def source(*keys):
+    links = " · ".join(f'<a href="{esc(D["evidence"][k]["url"])}">{esc(D["evidence"][k]["title"])}</a>' for k in keys)
+    return f'<p class="source">Zdroje: {links} · <a href="metodika.html#zdroje">evidencia a piny</a></p>'
+
+
+def badge(label, kind="context"):
+    return f'<span class="badge {kind}">{label}</span>'
+
+
+def metric(label, value, detail, emphasis=False, ident=""):
+    return f'<div class="metric{" emphasis" if emphasis else ""}"><span class="label">{label}</span><strong class="value"{" id="+chr(34)+ident+chr(34) if ident else ""}>{value}</strong><span class="detail">{detail}</span></div>'
+
+
+def card(content, title=None):
+    return '<section class="card">' + (f"<h2>{title}</h2>" if title else "") + content + "</section>"
+
+
+def note(content, warning=False):
+    return f'<aside class="note{" warning" if warning else ""}">{content}</aside>'
+
+
+def heading(title, intro):
+    return f'<h1>{title}</h1><p class="intro">{intro}</p>'
+
+
+def chart(title, labels, series, lo, hi, ticks, formatter=num, ident="", marker=False):
+    # A true shared scale. None skips unavailable positions, and cannot be rendered as zero.
+    x = lambda i: 54 + i / (len(labels) - 1) * 626  # noqa: E731
+    y = lambda n: 205 - (n - lo) / (hi - lo) * 174  # noqa: E731
+    parts = [f'<svg class="chart" id="{ident}" viewBox="0 0 700 245" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>']
+    for tick in ticks:
+        pos = y(tick)
+        parts.append(f'<line class="gridline" x1="54" x2="680" y1="{pos:.2f}" y2="{pos:.2f}"/><text x="49" y="{pos+4:.2f}" text-anchor="end">{esc(formatter(tick))}</text>')
+    for i, label in enumerate(labels):
+        if i in (0, len(labels)-1) or i % max(1, math.ceil(len(labels)/6)) == 0:
+            parts.append(f'<text x="{x(i):.2f}" y="229" text-anchor="middle">{esc(label)}</text>')
+    legends = []
+    for name, values, color, dashed, idx in series:
+        coords = " ".join(f"{x(i):.2f},{y(v):.2f}" for i, v in enumerate(values) if v is not None)
+        extra = f' data-series="{idx}"' if idx is not None else ""
+        parts.append(f'<polyline points="{coords}" stroke="{color}" class="{"conditional-line" if dashed else ""}"{extra}/>')
+        legends.append(f'<span><i style="background:{color}"></i>{esc(name)}{" (scenár)" if dashed else ""}</span>')
+    if marker:
+        parts.append('<line class="marker" x1="680" x2="680" y1="31" y2="205" hidden/>')
+    return '<div class="legend">' + "".join(legends) + "</div>" + "".join(parts) + "</svg>"
+
+
+def scenario_chart():
+    return chart("Tri podmienené populačné scenáre, hodnoty v tabuľke", [r[0] for r in D["projection"]],
+                 [(name, [r[i] for r in D["projection"]], COLORS[i-1], True, i) for i, name in enumerate(SCENARIOS, 1)],
+                 12000, 16000, range(12000, 16001, 1000), ident="scenario-chart", marker=True)
+
+
+def projection_controls(housing=False):
+    options = "".join(f'<option value="{i}"{" selected" if i == 2 else ""}>{name}</option>' for i, name in enumerate(SCENARIOS, 1))
+    occupancy = '<label>Osoby na byt<select id="occupancy"><option value="2">2</option><option value="2.5" selected>2,5</option><option value="3">3</option></select></label>' if housing else ""
+    end = D["projection"][-1][2]
+    return f'<div class="controls js-only" data-enhance hidden><label>Scenár<select id="scenario">{options}</select></label><label>Rok <output id="year-value">2040</output><input id="year" type="range" min="2026" max="2040" value="2040"></label>{occupancy}</div><div class="hero-metrics" aria-live="polite">{metric("Obyvatelia v zvolenom roku", num(end), '<span id="projection-delta">−2 310 osôb od 1. 1. 2026</span>', True, "projection-result")}{metric("Ilustračný počet obývaných bytov", num(math.ceil(end/2.5)), "Pri zvolenom predpoklade obsadenosti", ident="housing-result") if housing else metric("Východisko 1. 1. 2026", num(D["history"][-1][1]), "Mestská evidencia")}</div><noscript><p class="hint">Zobrazený referenčný scenár 2040; všetky hodnoty sú v tabuľke.</p></noscript>'
+
+
+def projection_table():
+    return table("Stav k 1. januáru, 2026–2040", ["Rok", *SCENARIOS], [[r[0], *[num(v) for v in r[1:]]] for r in D["projection"]], (1, 2, 3))
+
+
+def overview():
+    h = D["history"]
+    p = D["projection"]
+    labels = [r[0] for r in h] + [r[0] for r in p[1:]]
+    graph = chart("Pozorovaný stav 2021–2026 a podmienené scenáre do 2040", labels,
+                  [("Mestská evidencia", [r[1] for r in h]+[None]*14, "#153a37", False, None),
+                   *[(n, [None]*5+[r[i] for r in p], COLORS[i-1], True, None) for i,n in enumerate(SCENARIOS,1)]],
+                  12000, 17000, range(12000,17001,1000), ident="overview-chart")
+    topics = [("financie", "Rozpočet a financie", "5 rokov účtov, kontrolné rozdiely a bežné saldo."),
+              ("byvanie", "Bývanie", "Historický fond a citlivosti obsadenosti."),
+              ("uzemie", "Územie a geológia", "Mapa hranice mesta, plánovacie a geologické podklady."),
+              ("praca", "Trh práce", "Mesačný vývoj za rok 2025."),
+              ("strategia", "Program rozvoja", "Výberový audit cieľov PRM 2022–2030."),
+              ("metodika", "Naša metodika", "Postupy fáz 0–8, dôkazy, zdroje a obmedzenia.")]
+    return '<div class="lead"><div>' + heading("Handlová 2040", "Analytický portál rozvoja mesta. Demografia, verejné financie, bývanie, územné plánovanie a pracovný trh v jednom prehľade.") + '</div><div class="hero-metrics">' + metric("Obyvatelia · 1. 1. 2026", num(h[-1][1]), "Pozorovaný stav", True) + metric("Obyvatelia · 1. 1. 2040", num(p[-1][2]), "Referenčný scenár") + '</div></div>' + card('<div class="section-label"><h2>Vývoj počtu obyvateľov</h2>'+badge("Podmienené scenáre", "conditional")+'</div>'+ graph + '<details><summary>Presné hodnoty grafu</summary>'+table("Pozorované stavy",["Rok","Obyvatelia"],[[r[0],num(r[1])] for r in h],(1,))+projection_table()+'</details>' + '<p class="hint">Plné čiary označujú evidenciu, prerušované čiary model. Zlom nastáva 1. 1. 2026.</p><a class="button" href="demografia.html">Preskúmať scenáre →</a>'+source("demography","balance")) + '<h2>Oblasti rozvoja</h2><div class="grid three">'+ "".join(f'<a class="topic-card" href="{k}.html"><h3>{t}<span aria-hidden="true">→</span></h3><p>{d}</p></a>' for k,t,d in topics) + '</div>' + note("Dátový stav niektorých modulov je čiastočný. Aktuálna disponibilná stavebná kapacita a geologické priestorové metriky zostávajú neurčené.", True)
+
+
+def demography():
+    return heading("Demografia", "Mestská evidencia k 1. januáru a podmienené lineárne scenáre do roku 2040.") + card(projection_controls()+scenario_chart()+note("Ročné úbytky −152, −165 a −197 osôb. Scenáre nie sú intervalom spoľahlivosti. Vekové projekcie nie sú k dispozícii.")+projection_table()+source("demography"), "Scenáre 2026–2040") + card(table("Pozorované stavy", ["Rok", "Obyvatelia"], [[r[0],num(r[1])] for r in D["history"]],(1,))+table("Doložené ročné bilancie", ["Rok","Narodení","Zomretí","Prisťahovaní","Odsťahovaní","Zmena"], [[*r,r[1]-r[2]+r[3]-r[4]] for r in D["balance"]],(1,2,3,4,5))+source("balance"),"Pozorované stavy a pohyb")
+
+
+def finance():
+    f=D["finance"]
+    options="".join(f'<option{" selected" if r[0]==2025 else ""}>{r[0]}</option>' for r in f)
+    controls=f'<div class="controls js-only" data-enhance hidden><label>Rozpočtový rok<select id="finance-year">{options}</select></label></div>'
+    values='<div class="grid" aria-live="polite">'+"".join(metric(label,euro(f[-1][i]),detail,i==3,ident) for i,label,detail,ident in [(1,"Celkové príjmy","Vrátane finančných operácií","fin-income"),(2,"Celkové výdavky","Vrátane finančných operácií","fin-expense"),(3,"Hrubé saldo","Rozdiel celkových príjmov a výdavkov","fin-balance"),(4,"Bežné saldo","Bežné príjmy mínus výdavky","fin-current")])+'</div>'
+    graph=chart("Celkové príjmy a výdavky v miliónoch eur", [r[0] for r in f],[(name,[r[i]/1e8 for r in f],COLORS[i-1],False,None) for i,name in [(1,"Príjmy"),(2,"Výdavky")]],0,22,[0,5,10,15,20],lambda x:f"{x} M",ident="finance-chart",marker=True)
+    c=D["finance_checks"]
+    checks=table("Kontrolné rozdiely účtu 2025",["Kontrola","Publikované","Prepočet","Rozdiel"],[["Schválené príjmy RO, s. 9",euro(c["approved_reported_cents"]),euro(c["approved_sum_cents"]),euro(c["approved_reported_cents"]-c["approved_sum_cents"])],["Plnenie RO, s. 3","95,6 %","95,0 %","+0,6 p. b."],["Plnenie ZŠ, s. 9","100,9 %","100,8 %","+0,1 p. b."]],(1,2,3))
+    return heading("Financie mesta","Skutočné plnenie rozpočtov 2021–2025 v nominálnych eurách. Dátový stav je čiastočný.")+card(controls+values+graph+table("Skutočnosť, €",["Rok","Celkové príjmy","Celkové výdavky","Hrubé saldo","Bežné saldo"],[[r[0],*[euro(v) for v in r[1:]]] for r in f],(1,2,3,4))+source("finance"),"Rozpočtová bilancia")+card(checks+note("Rezíduum −14 619 € sa týka schváleného plánu; skutočnosť RO je na oboch stranách 650 409,80 €. Plnenie je podiel skutočnosti a upraveného rozpočtu. Rozdiely vyžadujú vysvetlenie mesta a samy nedokazujú stratu peňazí.",True)+source("finance"),"Nezrovnalosti v záverečnom účte 2025")+card(table("DPFO a dlh",["Ukazovateľ","Hodnota"],[["DPFO · pôvodná prognóza",euro(c["dpfo_initial_cents"])],["DPFO · júnová prognóza",euro(c["dpfo_june_cents"])],["DPFO · vykázaná skutočnosť",euro(c["dpfo_actual_cents"])],["Vykázaný dlh podľa správy",euro(c["debt_reported_cents"])],["Nezávislé zákonné posúdenie dlhu","Nedostupné"]],(1,))+note("Rozsah prognózy a skutočnosti DPFO nie je nezávisle zjednotený. Úplná právna rekonciliácia chýba.")+source("finance"),"Podielové dane a dlh")+card(table("Podmienené bežné saldo, 2040",["Variant · variabilná časť, príjmový šok, inflácia, investičný násobok",*SCENARIOS,"Investície mimo salda"],[[r[0],*[euro(v) for v in r[1:]]] for r in D["fiscal_scenarios"]],(1,2,3,4))+note("Ilustrácie z fázy 4: bežné náklady sa delia na fixnú a variabilnú časť, škálujú sa cenami a iba variabilná časť populáciou. Príjmy sú podmienené šokom. Výsledky negarantujú úspory ani neodporúčajú zadlženie.")+source("finance"),"Finančné citlivosti 2040")
+
+
+def housing():
+    rows=[[r[0],name,*[num(math.ceil(r[i]/o)) for o in D["housing_assumptions"]]] for r in D["projection"] for i,name in enumerate(SCENARIOS,1)]
+    graph=chart("Historické záznamy bytov", [r[0] for r in D["stock"]],[("Vykázané počty",[r[1] for r in D["stock"]],COLORS[0],False,None)],0,7000,[0,2000,4000,6000],ident="stock-chart")
+    return heading("Bývanie","Historický fond a podmienené citlivosti pri rôznej obsadenosti.")+card(graph+table("Historické údaje",["Rok sčítania","Vykázaný počet bytov"],[[r[0],num(r[1])] for r in D["stock"]],(1,))+note("V roku 2021 ide o 6 032 obývaných bytov. Staršie definície nemusia byť porovnateľné; štatistika novej výstavby a použiteľný fond chýbajú.")+source("housing"),"Bytový fond")+card(projection_controls(True)+scenario_chart()+note("Výpočet zaokrúhľuje obyvateľov / predpokladanú obsadenosť nahor. Ide o ilustračný počet obývaných bytov, nie o počet nových potrebných bytov ani predpoveď domácností.")+table("Citlivosť obývaných bytov",["Rok","Scenár","2 osoby","2,5 osoby","3 osoby"],rows,(2,3,4))+source("housing","demography"),"Model obsadenosti")
+
+
+def territory():
+    layer=f'<svg id="boundary-map" class="map-svg" viewBox="{B["viewBox"]}" tabindex="0" role="img" aria-label="Zjednodušená administratívna hranica mesta Handlová. Šípky posúvajú mapu, plus a mínus približujú, Enter vyberie obec."><title>Administratívna hranica obce 513997</title><path id="boundary-path" d="{esc(B["path"])}"/></svg>'
+    controls='<div class="map-tools js-only" data-enhance hidden><button id="map-plus" aria-label="Priblížiť">+</button><button id="map-minus" aria-label="Oddialiť">−</button><button id="map-reset" aria-label="Obnoviť rozsah">↺</button></div>'
+    info=f'<div class="map-details"><h3>Vrstvy mapy</h3><div data-enhance hidden><label><input id="boundary-toggle" type="checkbox" checked> Hranica obce 513997</label><form id="map-search"><label for="map-query">Vyhľadať obec</label><input id="map-query" type="search" placeholder="Handlová alebo 513997"><button class="button" type="submit">Hľadať</button></form></div><p id="map-result" aria-live="polite">Handlová · obec 513997</p><p>{badge("Dostupná","observed")} Hranica obce</p><p>{badge("Nedostupné","unavailable")} FPB, parcely, geologické vrstvy</p><p class="hint">Bez podkladovej mapy. Plocha pripnutej geometrie {B["area_m2"]/1e6:.2f} km²; zjednodušenie 25 m. Nepoužívať na meranie, parcelné alebo právne posúdenie.</p><p class="source">{esc(B["attribution"])} · <a href="{esc(B["source"])}">ZBGIS WFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; upravená geometria.</p></div>'
+    return heading("Územie a geológia","Administratívna hranica Handlovej a stav dostupnosti plánovacích a geologických dát.")+card('<div class="map-layout"><div class="map-stage">'+layer+controls+'<div class="map-label">Handlová · administratívna hranica · orientačné zobrazenie</div></div>'+info+'</div>')+card(table("Územný plán – oddelené podklady",["Podklad","Počet bytov","Rozsah"],[["Historický horizont 2020",142,"Plánovaný súčet"],["Návrh ZaD 4, bilancia sietí",196,"15 zo 16 blokov, 588 obyvateľov"],["Aktuálna disponibilná kapacita","Neurčená","Neúplné a časovo nezhodné podklady"]],(1,))+note("Blok 9-1-66 chýba v oboch bilanciách sietí. Návrh nie je potvrdený ako účinný plán. Hodnoty 142 a 196 sa nesčítavajú.",True)+source("capacity"),"Územný plán a kapacita")+card(table("Geologický dokument a priestorové pokrytie",["Jav","Dokumentovaný stav"],[["Ložiská uhlia","26, 27"],["Evidované sanované záťaže","PD (004), PD (005)"],["Staré banské diela, zosuvy, radón","Uvedené v stanovisku"],["Import odborných vrstiev","0 zo 4 · HTTP 503"],["Počty objektov a územné prekryvy","Neurčené"]])+note("Chýbajúce vrstvy neznamenajú neprítomnosť javov. Z dokumentu ani z mapy nemožno odvodiť individuálne geologické riziko.",True)+source("mining"),"Geologické podmienky")
+
+
+def labour():
+    rows=D["labour"]
+    options="".join(f'<option value="{i}"{" selected" if i==12 else ""}>{m}</option>' for i,m in enumerate(MONTHS,1))
+    metrics='<div class="grid" aria-live="polite">'+metric("Evidovaní uchádzači",num(rows[-1][1]),"Počet osôb",True,"labour-count")+metric("PDU Handlová",pct(rows[-1][2]),"Disponibilní UoZ v produktívnom veku",ident="labour-city")+metric("PDU súhrn obcí okresu",pct(rows[-1][3]),"52 obcí vrátane Handlovej",ident="labour-district")+metric("Rozdiel","1,89 p. b.","Handlová mínus súhrn obcí",ident="labour-gap")+'</div>'
+    graph=chart("PDU v Handlovej a súhrne okresu po mesiacoch", [m[:3] for m in MONTHS],[(s,[r[i]/100 for r in rows],COLORS[i-2],False,None) for i,s in [(2,"Handlová"),(3,"Súhrn obcí okresu")]],0,8,[0,2,4,6,8],lambda n:f"{n} %",ident="labour-chart",marker=True)
+    return heading("Trh práce","Mesačné údaje ÚPSVaR za rok 2025, 12 mesiacov a 52 obcí okresu Prievidza.")+card(f'<div class="controls js-only" data-enhance hidden><label>Mesiac 2025<select id="labour-month">{options}</select></label></div>'+metrics+graph+table("Mesačný prehľad 2025",["Mesiac","UoZ","PDU Handlová","PDU okres"],[[MONTHS[r[0]-1],num(r[1]),pct(r[2]),pct(r[3])] for r in rows],(1,2,3))+note("PDU je podiel registrovaných disponibilných uchádzačov v produktívnom veku na obyvateľoch v produktívnom veku. Nejde o výberovú mieru nezamestnanosti VZPS. Súhrn okresu je vážený obyvateľstvom, nie priemer percent.")+source("labour"),"Registrovaný trh práce")
+
+
+def strategy():
+    return heading("Program rozvoja mesta","Výberový audit PRM 2022–2030, 17 záznamov a tri vybrané opatrenia.")+card(table("Vybrané plánované indikátory PRM",["Kód","Opatrenie","Plánovaný cieľ","Fyzické strany PDF"],[[r[0],r[1],f"{r[2]} {r[3]}",r[4]] for r in D["strategy"]["measures"]])+note("Ide o ciele programu, nie doklad realizovaných projektov. Schvaľovacie uznesenie, dodatky a ročné vyhodnotenia treba doplniť.",True)+source("strategy"),"Ciele a dôkazy")
+
+
+def methodology():
+    sections = [
+        ("Fázy 0–1 · identita a dáta", "Pilot používa obec Handlová (513997), okres Prievidza. Najprv identifikujeme územie, platnosť a definície ukazovateľov. Surové zdroje, kontrakty, výstupy a verzie metodiky v analytických moduloch sa evidujú SHA-256. Portál číta úzky výrez z pripnutých správ; nepredstavuje nový nezávislý replay všetkých originálov."),
+        ("Fáza 2 · demografia", "P(t+1) = P(t) + narodení − zomretí + prisťahovaní − odsťahovaní + korekcia. Doložené bilancie za 2023 a 2025 majú nulové rezíduum; korekcie a úplné toky ostatných rokov nie sú doložené. Východisko 15 595 k 1. 1. 2026; P(t) = 15 595 + (t − 2026) × d, kde d = −152, −165 alebo −197. Holdout 2025–2026 z tréningu 2023–2024: lineárna chyba −45 a −77 osôb; dva kroky nevalidujú dlhý horizont. Bez vekových kohort, pravdepodobností a intervalov spoľahlivosti."),
+        ("Fáza 3 · program rozvoja", "Jednotkou auditu je tvrdenie, dôkaz (fyzická strana PDF), verdikt a väzba opatrenia na indikátor a rozpočet. Vzorka 17 záznamov, tri opatrenia; plánovaný cieľ je odlišný od realizácie. Bez kompletných dodatkov, uznesenia a nezávislej recenzie ostáva výberový audit čiastočný."),
+        ("Fáza 4 · financie", "Rozlišujeme schválený rozpočet, upravený rozpočet a skutočnosť. Hodnoty portálu sú nominálne, bez CPI. Celkové saldo vrátane finančných operácií = príjmy − výdavky; bežné saldo je samostatné. Plnenie = 100 × skutočnosť / upravený rozpočet toho istého riadka, zaokrúhľovanie ROUND_HALF_UP na jedno desatinné miesto. Uchovávame pôvodné aj prepočítané čísla, vrátane −14 619 €, 95,6 % oproti 95,0 % a 100,9 % oproti 100,8 %. Pri DPFO nezamieňame prognózu so skutočnosťou; bez porovnateľných menovateľov a právnej rekonciliácie nehodnotíme zákonnosť dlhu. Citlivosti 2040 používajú oddelenú fixnú a variabilnú nákladovú časť, nominálny príjmový šok, 15 rokov inflácie a investičný násobok."),
+        ("Fáza 5 · bývanie a priestor", "Fond a tok výstavby sú odlišné. Ilustrácia obsadenosti = ceil(P / q), q = 2, 2,5 alebo 3 osoby na byt. Nie je to odhad dopytu, pretože chýba použiteľný fond a kompatibilné domácnosti. Mapový výrez tvorí hranica z pripnutého ZBGIS v EPSG:5514, zjednodušená o 25 m a transformovaná na zobrazovacie súradnice SVG. Katastrálne registre C a E sa nesčítavajú. Mapové metriky sa nepočítajú zo zjednodušeného obrázku."),
+        ("Fáza 6 · kapacita", "Historický plánovací horizont 2020 a návrh ZaD 4 sú samostatné súbory. Číslo 196 je neúplná bilancia 15 blokov zo 16, nie disponibilná kapacita. Účinné regulatívy, vektorové FPB, obmedzenia, siete, budovy a vhodná ponuka bývania sú otvorené. Až po ich overení možno alokovať jedinečné stavby a rozlíšiť hrubú a čistú kapacitu."),
+        ("Fáza 7 · trh práce a geológia", "PDU = 100 × disponibilní registrovaní UoZ v produktívnom veku / obyvatelia produktívneho veku. Súhrn 52 obcí sa počíta zo súčtov čitateľov a menovateľov a zahŕňa Handlovú. PDU nie je VZPS. Geológia oddeľuje dokumentované javy od priestorového inventára: štyri dotazy na odborné vrstvy vrátili HTTP 503; počty objektov a pokrytie ostávajú null, nie nula. Nevyvodzujeme parcelné riziko."),
+        ("Fáza 8 · publikácia a overenie", "Statický portál je odvodený deterministicky z úzkych výrezov dôkazov. Rozlišuje pozorované, podmienené, dokumentované a nedostupné hodnoty. Tabuľky, zdroje a metodika fungujú bez JavaScriptu a sieťových požiadaviek, s interaktívnym výberom scenára, mapou a tlačou. ChatGPT/Codex pomáhal pri vývoji, extrakcii a overovaní implementácie na základe používateľského zadania. Nezávislá odborná recenzia a samostatné schválenie verejného nasadenia zostávajú úlohou vlastníka a fázy 9. Portál nie je oficiálne stanovisko mesta."),
+    ]
+    content = heading("Metodika a zdroje","Ako vznikli analýzy Handlovej, aké údaje používame a ako interpretovať výsledky.")
+    content += '<article class="card method">'+"".join(f"<h2>{esc(title)}</h2><p>{esc(body)}</p>" for title,body in sections)
+    content += '<h2 id="zdroje">Register zdrojov</h2><p>Správy pôvodných fáz sú pripnuté kontrolným súčtom SHA-256; originály tretích strán sa nepribaľujú. Rozsah práv je samostatne zaznamenaný v manifeste.</p>'
+    for v in D["evidence"].values():
+        content += f'<h3>{esc(v["title"])}</h3><p>Obdobie {esc(v["period"])} · <a href="{esc(v["url"])}">Primárny zdroj</a> · <a href="{REPO}/blob/main/docs/sk/{esc(v["report"])}">Správa a selektory</a><br><code>{esc(v["report_sha256"])}</code></p>'
+    content += f'<h3>Administratívna hranica obce</h3><p>{esc(B["attribution"])} · <a href="{esc(B["source"])}">ZBGIS WFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Zjednodušenie a zobrazovacia transformácia. Pin normalizovanej geometrie: <code>{B["normalized_sha256"]}</code>.</p>'
+    content += '<h2>Reprodukcia a licencie</h2><p><a href="source/data/evidence.json">Dátový výrez JSON</a> · <a href="source/data/boundary.json">Mapová geometria JSON</a> · <a href="source/build.py">Generátor</a> · <a href="source/assets/site.js">JavaScript</a> · <a href="source/assets/site.css">CSS</a> · <a href="release.json">Manifest publikácie</a> · <a href="'+REPO+'">Úplný zdrojový repozitár</a>.</p><p>Pôvodný softvér <a href="LICENSES/AGPL-3.0-only.txt">AGPL-3.0-only</a>, pôvodná metodika <a href="LICENSES/CC-BY-SA-4.0.txt">CC BY-SA 4.0</a>. Práva tretích strán sa nepreberajú. Zverejňujeme vlastné agregované faktické výrezy a odvodenú licencovanú hranicu, bez kópií dokumentov tretích strán.</p></article>'
+    return content
+
+
+PAGES = dict(index=overview, demografia=demography, financie=finance, byvanie=housing, uzemie=territory, praca=labour, strategia=strategy, metodika=methodology)
+
+
+def page(key):
+    nav = "".join(f'<a href="{k}.html"{" aria-current="+chr(34)+"page"+chr(34) if k==key else ""}>{name}</a>' for k,name in NAV)
+    subset = {"demografia":["projection"],"byvanie":["projection"],"financie":["finance"],"praca":["labour"]}.get(key,[])
+    data = json.dumps({k:D[k] for k in subset}, ensure_ascii=False).replace("<", "\\u003c")
+    title = dict(NAV)[key]
+    return f'''<!doctype html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Analytický portál rozvoja Handlovej, vydanie 19. 12. 2026."><title>{title} | Handlová 2040</title><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer></script></head>
+<body><a class="skip" href="#obsah">Preskočiť na obsah</a><header class="topbar"><div class="top-inner"><a class="brand" href="index.html">Handlová 2040<small>Analytický portál</small></a><span class="edition">Vydanie 19. 12. 2026<br>Analytická štúdia</span></div><nav class="nav" aria-label="Hlavná navigácia">{nav}</nav></header><main id="obsah">{PAGES[key]()}</main><footer>Municipal Development Framework · Handlová 2040 · <a href="metodika.html">Metodika, zdroje a licencie</a> · <a href="{REPO}">Zdrojový kód</a></footer><script id="page-data" type="application/json">{data}</script></body></html>
+'''
+
+
+def build(out):
+    out.mkdir(parents=True, exist_ok=True)
+    for key in PAGES:
+        (out / f"{key}.html").write_text(page(key), encoding="utf-8")
+    shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
+    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "assets/site.js", "assets/site.css", "release.json"]:
+        dest = out / "source" / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(BASE / path, dest)
+    shutil.copyfile(BASE / "release.json", out / "release.json")
+    licenses = BASE / "LICENSES"
+    if not licenses.is_dir():
+        licenses = BASE.parent / "LICENSES"
+    shutil.copytree(licenses, out / "LICENSES", dirs_exist_ok=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=BASE / "public")
+    build(parser.parse_args().out)

@@ -1,0 +1,27 @@
+{
+  "edition": "2026-12-19",
+  "municipality": "513997",
+  "status": "PUBLICATION_CANDIDATE",
+  "deployment_approval": "pending_owner",
+  "deployment": "not_performed",
+  "data_status": "PARTIAL",
+  "rights": [
+    {"representation": "original software and browser source", "license": "AGPL-3.0-only", "disposition": "included with source and license"},
+    {"representation": "original methodological text", "license": "CC-BY-SA-4.0", "disposition": "included with license"},
+    {"representation": "historical municipal and statistical figures, selected factual indicators", "basis": "limited factual numeric extracts derived from pinned analytical reports; no source PDFs or bulk datasets", "disposition": "included as factual extracts; no blanket third-party license asserted"},
+    {"representation": "municipality boundary", "license": "CC-BY-4.0", "attribution": "GKÚ Bratislava / ÚGKK SR", "metadata": "https://www.geoportal.sk/sk/zbgis/na-stiahnutie/", "disposition": "included, simplified 25 m and transformed for display"},
+    {"representation": "FPB, parcels, third-party maps, geological vectors", "disposition": "excluded; verified coverage or distribution clearance unavailable"}
+  ],
+  "claims": {
+    "demography": "observed municipal population; conditional population scenarios; age projections withheld",
+    "finance": "reported nominal results, arithmetic discrepancies; independent legal debt assessment withheld; conditional fiscal sensitivity included",
+    "housing": "reported historic counts with definition break; conditional occupancy illustration; construction flows unavailable",
+    "capacity": "documentary historic and draft counts only; current capacity withheld",
+    "labour": "observed 2025 monthly registered labour; district aggregation includes city",
+    "mining": "documented phenomena only; spatial query failed HTTP 503; count and overlap withheld",
+    "strategy": "sampled targets only; implementation unverified"
+  },
+  "evidence": "source/data/evidence.json",
+  "geometry": "source/data/boundary.json",
+  "independent_review": "pending_phase_9"
+}

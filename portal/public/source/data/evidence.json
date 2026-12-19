@@ -1,0 +1,425 @@
+{
+  "age_projection": null,
+  "annual_construction": null,
+  "balance": [
+    [
+      2023,
+      93,
+      228,
+      191,
+      253
+    ],
+    [
+      2025,
+      79,
+      201,
+      197,
+      240
+    ]
+  ],
+  "capacity_available": null,
+  "draft": {
+    "blocks": 16,
+    "missing_block": "9-1-66",
+    "residents": 588,
+    "sheets": 19,
+    "units_in_network_table": 196
+  },
+  "edition": "2026-12-19",
+  "evidence": {
+    "balance": {
+      "period": "2023, 2025",
+      "report": "HANDLOVA_DEMOGRAPHY_SOURCES.md",
+      "report_sha256": "3609f6c24aa850e49b983aed5dc30b545454bc01118c79fbaa30e411413a9468",
+      "title": "Mestské bilancie",
+      "url": "https://www.handlova.sk/novinka/126280/pocet-obyvatelov-z-roka-na-rok-klesa"
+    },
+    "capacity": {
+      "period": "2020; návrh ZaD 4",
+      "report": "PHASE_6_CAPACITY.md",
+      "report_sha256": "e8cdcb859f975043af95aaa6687122e9f56431ed478058f2de02626948ac7219",
+      "title": "Územný plán a návrh ZaD 4, fáza 6",
+      "url": "https://www.handlova.sk/9236/uzemny-plan"
+    },
+    "demography": {
+      "period": "2021–2040",
+      "report": "PHASE_2_PROJECTION.md",
+      "report_sha256": "340b8e7aeb8ec34531ff6e575f9a1d2e5bb363de6a71bad597cafe8c21486643",
+      "title": "Mestská evidencia a fáza 2",
+      "url": "https://www.handlova.sk/fakty"
+    },
+    "finance": {
+      "period": "2021–2025",
+      "report": "PHASE_4_FINANCE.md",
+      "report_sha256": "6aa2d9aa616f985b503f1d313d61523d32b5f4fa2a6c71b82cd2aad68dd5a296",
+      "title": "Záverečné účty, fáza 4",
+      "url": "https://www.handlova.sk/zverejnovanie/detail/523730/zaverecny-ucet-mesta-za-rok-2025"
+    },
+    "housing": {
+      "period": "1970–2021",
+      "report": "PHASE_5_HOUSING.md",
+      "report_sha256": "218e7542a547d79377bc0788eaee2a12e1a0002d4c159da973501ff765fdcfbe",
+      "title": "SODB a fáza 5",
+      "url": "https://www.scitanie.sk/statisticky-lexikon-obci"
+    },
+    "labour": {
+      "period": "2025",
+      "report": "PHASE_7_LABOUR.md",
+      "report_sha256": "cca2ac42bd76dd9e5e6c67899438338c9cf14776ad64bfda23683ad38ca9f85a",
+      "title": "ÚPSVaR, mesačná štatistika obcí",
+      "url": "https://www.upsvr.gov.sk/statistiky/mesacne-statistiky-miest-a-obci/2025.html?page_id=1419220"
+    },
+    "mining": {
+      "period": "2025; stanovisko 2024",
+      "report": "PHASE_7_MINING.md",
+      "report_sha256": "aa6cdd273d62a4490f2802a1ce957922e48abc9f89ecd78f68245ef0055ecf7a",
+      "title": "Rozhodnutie OÚ Prievidza, s. 2 a 4",
+      "url": "https://www.handlova.sk/data/news_files/handlova.sk/113655/rozhodnutie-ou-pd-strategicky-dokument.pdf"
+    },
+    "strategy": {
+      "period": "2022–2030",
+      "report": "PHASE_3_STRATEGY_AUDIT.md",
+      "report_sha256": "9669194c477dd56819b97a6f3b667a1d9e413349e81f910d180ee6199eb897f0",
+      "title": "Program rozvoja, výberový audit",
+      "url": "https://www.handlova.sk/14480/prm-mesta-handlova-2022-2030"
+    }
+  },
+  "finance": [
+    [
+      2021,
+      1587529690,
+      1447477696,
+      140051994,
+      136271564
+    ],
+    [
+      2022,
+      1662396669,
+      1582522222,
+      79874447,
+      43425084
+    ],
+    [
+      2023,
+      1804742694,
+      1669053418,
+      135689276,
+      104823127
+    ],
+    [
+      2024,
+      1955242246,
+      1906977925,
+      48264321,
+      -1092190
+    ],
+    [
+      2025,
+      1917795717,
+      1846912550,
+      70883167,
+      65936560
+    ]
+  ],
+  "finance_checks": {
+    "approved_reported_cents": 50922300,
+    "approved_sum_cents": 52384200,
+    "calculated_pct_tenths": 950,
+    "debt_reported_cents": 54270089,
+    "dpfo_actual_cents": 624295233,
+    "dpfo_initial_cents": 625100000,
+    "dpfo_june_cents": 612616700,
+    "published_pct_tenths": 956
+  },
+  "fiscal_scenarios": [
+    [
+      "volume · 30 %, 0 %, 0 %, 1",
+      135130869,
+      141048803,
+      155616026,
+      25344440
+    ],
+    [
+      "pressure · 30 %, −5 %, 2 %, 1,25",
+      -440090206,
+      -432125446,
+      -412519882,
+      42637849
+    ],
+    [
+      "flexible · 60 %, +5 %, 2 %, 1",
+      -317897430,
+      -301967909,
+      -262756781,
+      34110279
+    ]
+  ],
+  "geology": {
+    "burdens": [
+      "PD (004)",
+      "PD (005)"
+    ],
+    "deposits": [
+      "26",
+      "27"
+    ],
+    "spatial_layers_available": 0,
+    "spatial_layers_requested": 4
+  },
+  "geology_counts": null,
+  "historical_units": 142,
+  "history": [
+    [
+      2021,
+      16532
+    ],
+    [
+      2022,
+      16342
+    ],
+    [
+      2023,
+      16109
+    ],
+    [
+      2024,
+      15912
+    ],
+    [
+      2025,
+      15760
+    ],
+    [
+      2026,
+      15595
+    ]
+  ],
+  "horizon": 2040,
+  "housing_assumptions": [
+    2,
+    2.5,
+    3
+  ],
+  "labour": [
+    [
+      1,
+      663,
+      558,
+      426
+    ],
+    [
+      2,
+      671,
+      567,
+      410
+    ],
+    [
+      3,
+      661,
+      558,
+      401
+    ],
+    [
+      4,
+      668,
+      564,
+      393
+    ],
+    [
+      5,
+      660,
+      548,
+      385
+    ],
+    [
+      6,
+      649,
+      529,
+      389
+    ],
+    [
+      7,
+      636,
+      529,
+      395
+    ],
+    [
+      8,
+      632,
+      531,
+      386
+    ],
+    [
+      9,
+      689,
+      582,
+      394
+    ],
+    [
+      10,
+      688,
+      577,
+      399
+    ],
+    [
+      11,
+      699,
+      586,
+      406
+    ],
+    [
+      12,
+      727,
+      617,
+      428
+    ]
+  ],
+  "legal_debt_assessment": null,
+  "municipality": "513997",
+  "projection": [
+    [
+      2026,
+      15595,
+      15595,
+      15595
+    ],
+    [
+      2027,
+      15443,
+      15430,
+      15398
+    ],
+    [
+      2028,
+      15291,
+      15265,
+      15201
+    ],
+    [
+      2029,
+      15139,
+      15100,
+      15004
+    ],
+    [
+      2030,
+      14987,
+      14935,
+      14807
+    ],
+    [
+      2031,
+      14835,
+      14770,
+      14610
+    ],
+    [
+      2032,
+      14683,
+      14605,
+      14413
+    ],
+    [
+      2033,
+      14531,
+      14440,
+      14216
+    ],
+    [
+      2034,
+      14379,
+      14275,
+      14019
+    ],
+    [
+      2035,
+      14227,
+      14110,
+      13822
+    ],
+    [
+      2036,
+      14075,
+      13945,
+      13625
+    ],
+    [
+      2037,
+      13923,
+      13780,
+      13428
+    ],
+    [
+      2038,
+      13771,
+      13615,
+      13231
+    ],
+    [
+      2039,
+      13619,
+      13450,
+      13034
+    ],
+    [
+      2040,
+      13467,
+      13285,
+      12837
+    ]
+  ],
+  "stock": [
+    [
+      1970,
+      4648
+    ],
+    [
+      1980,
+      5366
+    ],
+    [
+      1991,
+      5947
+    ],
+    [
+      2001,
+      6185
+    ],
+    [
+      2011,
+      6307
+    ],
+    [
+      2021,
+      6032
+    ]
+  ],
+  "strategy": {
+    "measures": [
+      [
+        "1.1.1",
+        "Sociálne zariadenia",
+        3,
+        "zariadenia",
+        "67, 102"
+      ],
+      [
+        "2.1.1",
+        "Revitalizácia banského areálu",
+        1,
+        "areál",
+        "71, 105"
+      ],
+      [
+        "3.1.1",
+        "Rekonštrukcia miestnych ciest",
+        10,
+        "km",
+        "72, 107"
+      ]
+    ],
+    "sample": 17
+  },
+  "verified_geology_coverage": null,
+  "women_pdu_bp": 664
+}

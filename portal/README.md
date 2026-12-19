@@ -1,0 +1,44 @@
+# Handlová 2040 · portál fázy 8
+
+Statický slovenský analytický portál nad pripnutými výrezmi fáz 1–7.
+Osem stránok, lokálne aktíva, bez API kľúčov, analytiky, externých fontov,
+mapových dlaždíc a runtime závislostí.
+
+## Lokálny náhľad a reprodukcia
+
+Z koreňa repozitára:
+
+```sh
+python tools/prepare_handlova_portal_data.py
+python portal/build.py
+python -m http.server 8765 --directory portal/public
+```
+
+Otvoriť http://localhost:8765/ . Vygenerovaný adresár sa verzionuje a test
+porovnáva každý bajt proti čerstvému buildu. Výrez hranice možno
+zopakovať s pripnutým GML podľa `python tools/prepare_handlova_portal_boundary.py --help`.
+Originály zdrojov nie sú v portáli. Licenčný a dátový register je v
+`release.json`; zdroj kódu a výrezov je dostupný aj z metodiky.
+
+## Testy
+
+```sh
+ruff check .
+python -m pytest -q
+node portal/check-interactions.cjs
+# Po nainštalovaní Playwright a jeho Chromium (v prostredí s povoleným prehliadačom):
+node portal/check-browser.cjs
+```
+
+Browser test overuje 390/768/1440 px, voľby scenárov, klávesnicu, dotyk,
+zoom mapy, no-JS offline, lokálne odkazy a sieťové požiadavky. Voliteľne
+`PORTAL_SCREENSHOTS` označuje existujúci adresár pre snímky. Vizuálna
+kontrola a kontrola tlačového výstupu v prehliadači sú súčasťou akceptácie.
+
+## Vercel (až po schválení)
+
+Importovať repozitár, vybrať Root Directory **portal** a Framework Preset
+**Other**. `vercel.json` používa statický výstup `public`, bez build kroku.
+Žiadne tajomstvá ani databáza. Pred produkčným nasadením vlastník schváli
+rozsah práv a dôkazov a prejde browser test a vizuálnu kontrolu preview.
+V tomto kroku sa Vercel deployment nevykonával.
