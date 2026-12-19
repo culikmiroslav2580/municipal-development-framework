@@ -67,6 +67,11 @@
       "date": "2026-09-18",
       "label": "Mesto – informácia o dvoch investíciách",
       "url": "https://www.handlova.sk/novinka/140535/dve-velke-investicie-uberu-docasne-viac-parkovacich-miest-v-centre-handlovej"
+    },
+    "poolEarlier": {
+      "date": "2026-01-28",
+      "label": "Mesto – plaváreň a kúpalisko, odkaz na dodatok z 28. 1. 2026",
+      "url": "https://www.handlova.sk/22229/plavaren-a-kupalisko-handlova"
     }
   },
   "projects": [
@@ -80,6 +85,10 @@
       "summary": "Prevzatý projekt; nové vedenie verejne pomenovalo otvorenie plavárne ako blízku prioritu. Otvorenie zatiaľ nepotvrdené.",
       "next": "Overiť odovzdanie, kolaudáciu, skutočné otvorenie a záväzky mesta.",
       "events": [
+        {
+          "source": "poolEarlier",
+          "detail": "Mestský prehľad uvádza dodatok s novým koncesionárom z 28. 1. 2026."
+        },
         {
           "source": "handover",
           "detail": "Primátor uviedol zámer otvorenia v januári 2027."
@@ -152,7 +161,7 @@
       "id": "bus",
       "title": "Verejná osobná doprava s nulovými emisiami",
       "area": "Doprava",
-      "origin": "inherited",
+      "origin": "unverified",
       "signal": "reported",
       "owner": null,
       "summary": "Mestská reportáž uvádza tri nové elektrobusy a posledné kontroly. Prevádzkové nasadenie neoverené.",

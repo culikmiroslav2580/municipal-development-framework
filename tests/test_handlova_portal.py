@@ -104,6 +104,8 @@ def test_redesign_navigation_and_legacy_urls():
         assert html.count('class="nav-active"') == 1
     assert 'href="kalkulacky.html#soza-impact"' in builder.page("legislativa")
     assert 'id="soza-impact"' in builder.page("kalkulacky")
+    assert 'href="kalkulacky.html#ppo-impact"' in builder.page("legislativa")
+    assert 'id="ppo-impact"' in builder.page("kalkulacky")
     assert 'id="radar-rss"' in builder.page("legislativa")
     assert 'id="zdroje"' in builder.page("metodika")
     assert 'id="overview-chart"' in builder.page("index")

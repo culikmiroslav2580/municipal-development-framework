@@ -297,7 +297,7 @@ def legislative_radar():
         details += '<p><strong>Ročný finančný dopad:</strong> Nevyčíslený – chýbajú overené vstupy.</p><p><strong>Termín konkrétnej povinnosti:</strong> Neoverený.</p>'
         details += f'<p>{esc(case["review_status"])}</p><p class="source">Primárne zdroje: ' + " · ".join(radar_link(ref["url"], ref["label"]) for ref in case["references"]) + '</p>'
         content += card('<details class="review-detail"><summary>' + esc(case["title"]) + '</summary>' + details + '</details>')
-    content += '</div>' + "<section class=\"card compact-card\" id=\"soza-impact\"><div class=\"section-label\"><h2>Finančné dopady SOZA</h2><span class=\"badge conditional\">2027 · návrh</span></div><p>Porovnanie odmien je v samostatnej sekcii Kalkulačky.</p><a class=\"button\" href=\"kalkulacky.html#soza-impact\">Otvoriť kalkulačku SOZA →</a></section>" + '<div id="radar-monitor">'
+    content += '</div>' + "<section class=\"card compact-card\" id=\"soza-impact\"><div class=\"section-label\"><h2>Finančné dopady SOZA</h2><span class=\"badge conditional\">2027 · návrh</span></div><p>Porovnanie odmien je v samostatnej sekcii Kalkulačky.</p><a class=\"button\" href=\"kalkulacky.html#soza-impact\">Otvoriť kalkulačku SOZA →</a></section>" + '<section class="card compact-card" id="ppo-impact"><div class="section-label"><h2>Finančné dopady reformy opatrovania</h2><span class="badge conditional">2027 · scenár</span></div><p>Porovnajte potrebu vlastného financovania obecnej terénnej služby.</p><a class="button" href="kalkulacky.html#ppo-impact">Otvoriť kalkulačku PPO →</a></section>' + '<div id="radar-monitor">'
     content += card("<p>Posledný pokus o zber (UTC): " + esc(snapshot.get("checked_at", "Zatiaľ bez výsledkov")) + "</p>" + table("Dostupnosť zdrojov", ["Zdroj", "Stav", "Posledný úspech (UTC)", "Chyba"], [(source["name"], labels.get(results.get(source["id"], {}).get("status", "pending"), "Neznámy"), results.get(source["id"], {}).get("last_success") or "—", results.get(source["id"], {}).get("error") or "—") for source in registry["sources"]]), "Stav automatického zberu")
     content += card("<ul>" + "".join(f'<li>{radar_link(source["url"], source["name"])}</li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
     content += '</div><div id="radar-archive">'
@@ -356,7 +356,7 @@ def analytics_hub():
 
 
 def calculator_hub():
-    return heading("Kalkulačky", "Podmienené rozpočtové výpočty pre samosprávy. Výsledky závisia od zadaných parametrov a stavu zdrojov.") + '<p class="section-kicker">Kultúra · autorské odmeny</p>' + (BASE / "soza-impact.html").read_text(encoding="utf-8")
+    return heading("Kalkulačky", "Podmienené rozpočtové výpočty pre samosprávy. Výsledky závisia od zadaných parametrov a stavu zdrojov.") + '<div class="jump-nav" aria-label="Výber kalkulačky"><a href="#soza-impact">SOZA · kultúra</a><a href="#ppo-impact">PPO · sociálne služby</a></div><p class="section-kicker">Kultúra · autorské odmeny</p>' + (BASE / "soza-impact.html").read_text(encoding="utf-8") + '<p class="section-kicker">Sociálne služby · opatrovanie</p>' + (BASE / "ppo-impact.html").read_text(encoding="utf-8")
 
 
 def dashboard():
@@ -375,7 +375,7 @@ def dashboard():
 
 
 # Evidence-led transition monitor: never infer a mandate, current status or financial amount.
-PROJECT_SIGNALS = {"priority": "Verejne pomenovaná priorita", "contract_reported": "Oznámená zmluva", "reported": "Dátumovaná správa o projekte", "agenda": "Bod rokovania – výsledok neoverený"}
+PROJECT_SIGNALS = {"priority": "Verejne pomenovaná téma vedenia", "contract_reported": "Oznámená zmluva", "reported": "Dátumovaná správa o projekte", "agenda": "Bod rokovania – výsledok neoverený"}
 PROJECT_ORIGINS = {"inherited": "Projekt známy pred nástupom vedenia", "unverified": "Pôvod a stav na preverenie"}
 
 
@@ -387,7 +387,7 @@ def investment_monitor():
     content = '<section id="monitor-projektov" class="card"><h2>Monitor stratégie a investícií</h2>'
     content += '<p class="hint">Východisko pre obdobie ' + esc(d["mandate"]["period"]) + ' · kontrola podkladov ' + esc(d["checked_on"]) + '</p>'
     content += note("Zmena vedenia 23. 11. 2026. Nový ucelený program sa v skontrolovaných podkladoch nenašiel. PRM 2022–2030 bol schválený 30. 6. 2022; jeho aktuálne dodatky a vyhodnotenia treba overiť. Verejné vyjadrenie nie je schválený záväzok.", True)
-    content += '<div class="grid three">' + metric("Evidované prípady", str(len(rows)), "Výber z verejných podkladov", True) + metric("Verejne pomenované priority", str(priorities), "Nie schválené nové projekty") + metric("Finančné pokrytie", "Neúplné", "Bez overeného celkového rozpočtu a čerpania") + '</div>'
+    content += '<div class="grid three">' + metric("Evidované prípady", str(len(rows)), "Výber z verejných podkladov", True) + metric("Témy nového vedenia", str(priorities), "Vyjadrenia, nie schválené nové projekty") + metric("Finančné pokrytie", "Neúplné", "Bez overeného celkového rozpočtu a čerpania") + '</div>'
     content += '<p class="source">Východiská: ' + " · ".join(radar_link(sources[key]["url"], sources[key]["label"]) for key in ("prm", "handover", "budget", "agenda")) + '</p>'
     content += '<p>' + esc(d["budget_context"]["status"]) + '</p><h3>Register projektov a signálov</h3><p>Stavy vyjadrujú druh posledného doloženého signálu, nie aktuálnu mieru realizácie. Evidencia nie je úplný zoznam investícií.</p>'
     content += '<div data-enhance hidden class="controls"><label>Hľadať<input id="project-query" type="search" placeholder="Názov alebo oblasť"></label><label>Typ signálu<select id="project-signal"><option value="">Všetky</option>' + "".join(f'<option value="{key}">{esc(label)}</option>' for key, label in PROJECT_SIGNALS.items()) + '</select></label><label>Oblasť<select id="project-area"><option value="">Všetky</option>' + "".join(f'<option>{esc(area)}</option>' for area in sorted({row["area"] for row in rows})) + '</select></label></div>'
@@ -438,7 +438,7 @@ def build(out):
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "release.json"]:
+    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)

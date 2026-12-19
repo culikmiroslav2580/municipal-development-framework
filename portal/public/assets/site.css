@@ -252,3 +252,14 @@ summary{color:#245b86;min-height:42px;display:list-item;padding:9px 0}
   .jump-nav a,.section-nav a{min-height:44px}
   input:not([type=checkbox]),select,#soza-impact input[type=number],#soza-impact input[type=text]{font-size:16px}
 }
+
+/* PPO uses the same workspace components as SOZA. */
+#ppo-impact .ppo-group{min-width:0;border:1px solid #dce3eb;border-radius:12px;padding:14px;margin:12px 0;background:#f8fafc}
+#ppo-impact .ppo-group legend{font-weight:700;color:#244865;padding:0 6px}
+#ppo-impact input[type=number],#ppo-impact input[type=text]{min-width:0;width:100%;border:1px solid #aebdcb;background:white;border-radius:7px;color:var(--ink);padding:9px 10px;min-height:42px}
+#ppo-impact select{width:100%;min-width:0}
+#ppo-impact .controls label{min-width:min(100%,180px)}
+#ppo-impact .grid.three{margin-top:18px}
+#ppo-impact .metric .value{overflow-wrap:anywhere}
+@media(max-width:550px){#ppo-impact .controls label{flex-basis:100%}#ppo-impact .ppo-group{padding:10px}}
+@media print{#ppo-impact [data-ppo-controls] button{display:none}}

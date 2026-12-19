@@ -121,6 +121,37 @@ const compact=s=>s.replace(/\s/g,"");
       await first.locator('[data-field="sound"]').fill("");
       assert.equal(await calc.locator('[data-total="delta"]').innerText(),"—");
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"SOZA calculator overflow "+width);
+      // PPO: verify the radar link, jump navigation and both calculators in the new workspace.
+      await page.goto(base+"legislativa.html");
+      await page.locator("#ppo-impact a").click();
+      assert.ok(page.url().endsWith("kalkulacky.html#ppo-impact"));
+      const ppo=page.locator("#ppo-impact");
+      assert.equal(await ppo.locator(".calc-reference").getAttribute("open"),null);
+      await ppo.locator(".calc-reference summary").click();
+      assert.ok(await ppo.locator("table").isVisible());
+      await ppo.locator(".calc-reference summary").click();
+      assert.equal(await ppo.locator('[data-ppo-total="delta"]').innerText(),"—");
+      for(const [k,v] of Object.entries({cost26:200000,fees26:20000,np26:70000,other26:10000,cost27:210000,other27:10000})){
+        await ppo.locator('[data-ppo-field="'+k+'"]').fill(String(v));
+      }
+      const group=ppo.locator("fieldset").first();
+      await group.locator('[data-ppo-field="mode"]').selectOption("IV");
+      for(const [k,v] of Object.entries({people:10,months:12,bill:1000,allocation:0,own:100})){
+        await group.locator('[data-ppo-field="'+k+'"]').fill(String(v));
+      }
+      assert.equal(compact(await ppo.locator('[data-ppo-total="gap26"]').innerText()),"100000,00€");
+      assert.equal(compact(await ppo.locator('[data-ppo-total="gap27"]').innerText()),"84980,00€");
+      assert.equal(compact(await ppo.locator('[data-ppo-total="ppo"]').innerText()),"103020,00€");
+      assert.ok(compact(await ppo.locator('[data-ppo-total="delta"]').innerText()).includes("15020,00€"));
+      if(process.env.PORTAL_SCREENSHOTS) await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"ppo-filled-"+width+".png"),fullPage:true});
+      await ppo.locator("[data-ppo-add]").click();
+      assert.equal(await ppo.locator("fieldset").count(),2);
+      assert.equal(await ppo.locator('[data-ppo-total="delta"]').innerText(),"—");
+      await ppo.locator("fieldset").nth(1).locator("[data-ppo-remove]").click();
+      assert.equal(compact(await ppo.locator('[data-ppo-total="gap27"]').innerText()),"84980,00€");
+      await group.locator('[data-ppo-field="own"]').fill("150");
+      assert.equal(await ppo.locator('[data-ppo-total="delta"]').innerText(),"—");
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"PPO calculator overflow "+width);
       await page.goto(base+"demografia.html");
       await page.selectOption("#scenario","3");
       assert.equal(compact(await page.locator("#projection-result").innerText()),"12837");
@@ -168,6 +199,9 @@ const compact=s=>s.replace(/\s/g,"");
     await page.goto(base+"kalkulacky.html");
     assert.equal(await page.locator("#soza-impact [data-soza-controls]").isVisible(),false);
     assert.ok(await page.locator("#soza-impact table").isVisible());
+    assert.equal(await page.locator("#ppo-impact [data-ppo-controls]").isVisible(),false);
+    await page.locator("#ppo-impact .calc-reference summary").click();
+    assert.ok(await page.locator("#ppo-impact table").isVisible());
     await page.goto(base+"uzemie.html");
     assert.equal(await page.locator("#boundary-path").isVisible(),true);
     await nojs.close();
