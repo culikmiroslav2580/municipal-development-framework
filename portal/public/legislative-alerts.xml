@@ -5,6 +5,22 @@
     <link>https://handlova-2040.vercel.app/legislativa.html</link>
     <description>Signály monitorovania zdrojov, nie overené právne povinnosti.</description>
     <language>sk</language>
-    <lastBuildDate>Sat, 19 Dec 2026 21:44:59 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 22:09:52 +0000</lastBuildDate>
+    <item>
+      <title>Monitorovanie obnovené: EUR-Lex</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-913ff431e70fad56e61d5f0c</link>
+      <description>Zdroj je znovu dostupný; právny stav treba naďalej overovať. Zdroj: https://eur-lex.europa.eu/</description>
+      <pubDate>Sat, 19 Dec 2026 22:09:52 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-913ff431e70fad56e61d5f0c</guid>
+      <category>recovered</category>
+    </item>
+    <item>
+      <title>Monitorovanie obnovené: Ministerstvo financií SR</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-17bbe0aaafae343df98fef07</link>
+      <description>Zdroj je znovu dostupný; právny stav treba naďalej overovať. Zdroj: https://www.mfsr.sk/</description>
+      <pubDate>Sat, 19 Dec 2026 22:09:52 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-17bbe0aaafae343df98fef07</guid>
+      <category>recovered</category>
+    </item>
   </channel>
 </rss>
