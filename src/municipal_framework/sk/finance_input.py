@@ -1,0 +1,265 @@
+"""Reviewed Handlová editions only. A revised layout needs a new map."""
+
+import re
+from functools import lru_cache
+from importlib.resources import files
+from io import BytesIO
+from zipfile import ZipFile
+
+from pypdf import PdfReader
+
+from .population_input import json_bytes
+from .sources import sha
+
+TERRITORY = "SK/municipality/513997"
+ICO = "00318094"
+MAP = "handlova-2023-25/v1"
+PHASES = ("approved", "amended", "actual")
+LEGAL = {"law564", "lawMay", "law668"}
+AMOUNT = re.compile(r"(?<!\d)-?\s*\d{1,3}(?: \d{3})*,\d{2}(?!\d)")
+
+
+def inventory():
+    return json_bytes(
+        files("municipal_framework").joinpath("assets/sk-finance-v1.json").read_bytes()
+    )
+
+
+def checked(raw, expected):
+    if sha(raw) != expected:
+        raise ValueError(f"Unexpected revision, expected SHA-256 {expected}")
+    return raw
+
+
+def verify_identity(city, entity, statement, code):
+    if (
+        code != "513997"
+        or "<li>IČO: 00318094," not in city
+        or "Mesto Handlová" not in city
+        or entity["ico"] != ICO
+        or entity["sidlo"] != "SK0227513997"
+        or entity["pravnaForma"] != "801"
+        or entity["nazovUJ"] != "Mesto Handlová"
+        or entity["id"] != 30508
+        or statement["idUJ"] != entity["id"]
+        or statement["id"] not in entity["idUctovnychZavierok"]
+        or statement["konsolidovana"] is not True
+        or statement["obdobieOd"] != "2025-01"
+        or statement["obdobieDo"] != "2025-12"
+        or statement["datumZostaveniaK"] != "2025-12-31"
+    ):
+        raise ValueError("Incompatible municipality, entity or consolidated statement")
+
+
+def load(folder, code):
+    sources = inventory()
+    data = {}
+    for name, spec in sources.items():
+        path = folder / name
+        if name in LEGAL and not path.exists():
+            spec["status"] = "unavailable"
+            continue
+        raw = checked(path.read_bytes(), spec["sha256"])
+        if "member" in spec:
+            with ZipFile(BytesIO(raw), metadata_encoding="cp852") as archive:
+                raw = checked(archive.read(spec["member"]), spec["member_sha256"])
+        data[name] = raw
+        spec["status"] = "verified"
+    verify_identity(
+        data["contacts"].decode(),
+        json_bytes(data["entity.json"]),
+        json_bytes(data["statement"]),
+        code,
+    )
+    return sources, data
+
+
+def cents(token):
+    if token is None:
+        return None
+    if not AMOUNT.fullmatch(token):
+        raise ValueError("Expected grouped EUR with two decimals")
+    return int(token.replace(" ", "").replace(",", ""))
+
+
+# PDF page 3. Older current columns already include RO. Memo rows are not additive.
+BASE = (
+    "income",
+    "current_in",
+    "capital_in",
+    "fo_in",
+    "ro_in",
+    "expense",
+    "current_out",
+    "capital_out",
+    "fo_out",
+    "ro_out",
+    "balance",
+)
+ROWS = {
+    2023: dict(zip(BASE, (22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 34), strict=True)),
+    2024: dict(zip(BASE, (27, 28, 29, 30, 31, 33, 34, 35, 36, 37, 39), strict=True)),
+    2025: dict(
+        zip(BASE, (26, 27, 28, 29, 30, 33, 34, 35, 36, 37, 40), strict=True),
+        ro_capital_in=32,
+        ro_capital_out=39,
+    ),
+}
+# physical = printed page, normalized nonempty line, one-based monetary field
+DETAIL = {
+    "tax": (4, 17, 3),
+    "dpfo": (4, 20, 1),
+    "property_tax": (4, 23, 2),
+    "waste_fee": (5, 12, 1),
+    "current_grants": (6, 17, 3),
+    "capital_grants": (8, 29, 2),
+    "current_income": (15, 10, 1),
+    "current_expense": (15, 13, 1),
+    "current_balance": (15, 16, 1),
+    "capital_income": (15, 17, 1),
+    "capital_expense": (15, 20, 1),
+    "capital_balance": (15, 23, 1),
+    "nonfinancial": (15, 24, 1),
+    "deposit_in": (15, 28, 1),
+    "deposit_out": (15, 30, 1),
+    "net_fo": (15, 31, 1),
+    "net_income": (15, 32, 1),
+    "net_expense": (15, 33, 1),
+    "net_balance": (15, 34, 1),
+    "excluded": (15, 35, 1),
+    "adjusted_balance": (15, 36, 1),
+    "reserve": (17, 13, 1),
+    "bank_loans_and_aid": (19, 34, 2),
+    "liabilities": (20, 14, 1),
+    "reported_debt": (21, 30, 1),
+    "principal": (22, 12, 1),
+    "interest": (22, 18, 1),
+    "service": (22, 19, 1),
+    "early_adjustment": (22, 20, 1),
+    "reported_service": (22, 21, 1),
+}
+STOCKS = {"reserve", "bank_loans_and_aid", "liabilities", "reported_debt"}
+CODES = {
+    "principal": "820",
+    "interest": "650",
+    "deposit_in": "456002",
+    "deposit_out": "819002",
+    "road_interest": "650",
+    "road_principal": "820",
+}
+
+
+def classification(year, key):
+    scope = "city+RO"
+    if key.startswith("ro_"):
+        scope = "RO" if year == 2025 else "RO_memo"
+    elif (
+        year == 2025 and key in {"current_in", "current_out", "capital_in", "capital_out"}
+    ) or key in {
+        "tax",
+        "dpfo",
+        "property_tax",
+        "waste_fee",
+        "current_grants",
+        "capital_grants",
+        "fo_in",
+        "fo_out",
+        "deposit_in",
+        "deposit_out",
+        *STOCKS,
+        "principal",
+        "interest",
+        "service",
+        "early_adjustment",
+        "reported_service",
+    }:
+        scope = "city"
+    elif key.startswith("road"):
+        scope = "program_7.2"
+    elif key == "mf_dpfo":
+        scope = "MF_including_2024_settlement"
+    return dict(
+        map_version=MAP,
+        scope=scope,
+        basis="accrual"
+        if key in {"bank_loans_and_aid", "liabilities"}
+        else "stock"
+        if key in STOCKS
+        else "cash",
+        economic=CODES.get(key),
+        functional="01.7.0" if key in {"road_interest", "road_principal"} else None,
+    )
+
+
+def extract(sources, data):
+    @lru_cache
+    def pdf(name):
+        return PdfReader(BytesIO(data[name]))
+
+    @lru_cache
+    def page(name, number):
+        text = pdf(name).pages[number - 1].extract_text(extraction_mode="layout")
+        return list(filter(None, (" ".join(line.split()) for line in text.splitlines())))
+
+    cells = []
+
+    def add(key, p, line, col, phase="actual", year=2025, name="2025.pdf"):
+        row = page(name, p)[line - 1]
+        if key == "mf_dpfo":
+            match = re.fullmatch(
+                r"513997 Handlová [\d ]+,\d [\d ]+,\d (\d{1,3} \d{3}) (\d{1,3} \d{3} \d{3})", row
+            )
+            if not match:
+                raise ValueError("Unexpected MF row")
+            token = match[2]
+            amount = int(token.replace(" ", "")) * 100
+        else:
+            if key == "principal":
+                row = row.split("Kategória 820 ", 1)[1]
+            if key == "road_crosscheck":
+                row = row.split("komunikácií ", 1)[1].split(" ", 4)[4]
+                col_index = 0
+            else:
+                col_index = col - 1
+            token = AMOUNT.findall(row)[col_index].strip()
+            amount = cents(token)
+        cells.append(
+            dict(
+                id=f"{year}.{phase}.{key}",
+                key=key,
+                ico=ICO,
+                territory=TERRITORY,
+                year=year,
+                period_end=f"{year}-12-31",
+                phase=phase,
+                consolidated=False,
+                unit="EUR",
+                scale=1,
+                **classification(year, key),
+                original=token,
+                precision="1" if key == "mf_dpfo" else "0.01",
+                cents=amount,
+                status="observed",
+                source=name,
+                sha256=sources[name]["sha256"],
+                edition=sources[name]["edition"],
+                selector=dict(page=p, printed=p, line=line, column=col),
+            )
+        )
+
+    for year, rows in ROWS.items():
+        name = "2025.pdf" if year == 2025 else f"{year}.zip"
+        if page(name, 1)[:2] != ["Záverečný účet mesta Handlová", f"za rok {year}"]:
+            raise ValueError("Wrong financial period")
+        for key, line in rows.items():
+            for col, phase in enumerate(PHASES, 1):
+                add(key, 3, line, col, phase, year, name)
+    for key, selector in DETAIL.items():
+        add(key, *selector)
+    for col, phase in enumerate(PHASES, 1):
+        add("road", 60, 5, col, phase, name="performance.pdf")
+    for col, key in enumerate(("road_interest", "road_principal"), 1):
+        add(key, 60, 14, col, name="performance.pdf")
+    add("road_crosscheck", 28, 34, 3, name="actual.pdf")
+    add("mf_dpfo", 9, 37, 7, "forecast", name="forecast.pdf")
+    return cells
