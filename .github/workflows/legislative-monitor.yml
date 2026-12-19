@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/legislative-monitor.yml'
       - 'portal/collect_legislation.py'
+      - 'portal/build.py'
       - 'portal/data/legislative-sources.json'
 permissions:
   contents: write
@@ -28,13 +29,15 @@ jobs:
         run: python3 portal/collect_legislation.py
         id: collect
         continue-on-error: true
+      - name: Regenerate portal
+        run: python3 portal/build.py
       - name: Save monitoring history
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add portal/data/legislative-snapshot.json
+          git add portal/data/legislative-snapshot.json portal/public
           if ! git diff --cached --quiet; then
-            git commit -m "Update legislative source monitoring snapshot"
+            git commit -m "Update legislative monitoring snapshot and generated portal"
             git push
           fi
       - name: Report collection failure
