@@ -13,5 +13,13 @@ historický návrh 142 bytov za disponibilnú kapacitu.
 Zachovať dôkazové piny, neupravovať zdrojové čísla bez doloženého vydania.
 
 Technický checkpoint: 404 testov, Ruff PASS, dva zhodné reálne offline
-výpočty (PARTIAL). Fáza 7 zatiaľ nemá schválené zadanie. Pozri
+výpočty (PARTIAL). Fáza 7 pokračuje prvým modulom trhu práce. Pozri
 [plán](docs/sk/ROADMAP.md) a [stav projektu](docs/sk/PROJECT_STATUS.md).
+
+## Fáza 7 – rozpracovaná
+
+[Trh práce Handlovej](docs/sk/PHASE_7_LABOUR.md): 12 mesiacov 2025,
+offline kontrola a výpočty PDU, dátovo PASS v tomto rozsahu.
+Ďalší krok: overiť dostupnosť odborných vrstiev starých banských
+diel a podmienky ich použitia, bez odvodzovania individuálneho
+rizika z polohy bodov. Fáza 6 ostáva PARTIAL.

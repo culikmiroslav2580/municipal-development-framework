@@ -134,3 +134,12 @@ mesta a záznam RÚZ alebo preskúmanie ich nových vydaní.
 Overiť u mesta, doplniť nezávislé výkazy MF, výnimky dlhu a podklady
 k mesačnému rozdeleniu DPFO. Citlivosti 2040 sú podmienené.
 Čaká na posúdenie vlastníkom. Fáza 5 nezačala.
+
+## Fáza 7 · modul trhu práce · 19. 12. 2026
+
+[Správa, zdroje, výsledky a reprodukcia](PHASE_7_LABOUR.md).
+12/12 mesiacov 2025, 52 obcí okresu Prievidza, dva zhodné offline
+výsledky a kontrola 1 248 PDU v oboch tabuľkách. Handlová v decembri
+727 UoZ, 638 disponibilných UoZ v PV, PDU 6,17 %, súhrn obcí
+okresu 4,28 %. PASS pre ohraničený modul. Ďalšie domény ostávajú
+otvorené a fáza 6 ostáva PARTIAL.
