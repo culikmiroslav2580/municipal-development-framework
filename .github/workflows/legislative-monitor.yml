@@ -1,0 +1,32 @@
+name: Legislative source monitoring
+on:
+  schedule:
+    - cron: '15 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: legislative-monitor
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Collect public source changes
+        run: python3 portal/collect_legislation.py
+        id: collect
+        continue-on-error: true
+      - name: Save monitoring history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add portal/data/legislative-snapshot.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update legislative source monitoring snapshot"
+            git push
+          fi
+      - name: Report collection failure
+        if: steps.collect.outcome == 'failure'
+        run: exit 1
