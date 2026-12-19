@@ -286,7 +286,8 @@ def legislative_radar():
     content = heading("Legislatívny radar", "Prehľad verejných zdrojov a možných dopadov na samosprávu.")
     content += note("Automatické nálezy sú iba odkazy na preverenie, nie potvrdené zmeny práva. Odtlačok stránky nezaručuje úplnosť. Právne povinnosti a miestne finančné dopady vyžadujú samostatnú odbornú kontrolu.")
     content += '<div class="grid three">' + metric("Zachytené odkazy", num(len(leads)), "Historické záznamy, nie počet zákonov", True) + metric("Úspešný zber", f"{success}/{len(statuses)}", f"Nedostupné: {errors}; čakajú: {statuses.count('pending')}") + metric("Prípady na posúdenie", str(len(registry["review_cases"])), "Bez nezávislej odbornej recenzie") + '</div>'
-    content += "<div class=\"jump-nav\" aria-label=\"Obsah radaru\"><a href=\"#radar-alerts\">Upozornenia</a><a href=\"#radar-cases\">Prípady</a><a href=\"#radar-archive\">Záznamy a filtre</a><a href=\"#radar-monitor\">Stav zberu</a><a href=\"#radar-history\">História</a></div>"
+    content += "<div class=\"jump-nav\" aria-label=\"Obsah radaru\"><a href=\"#kalendar\">Kalendár</a><a href=\"#radar-alerts\">Upozornenia</a><a href=\"#radar-cases\">Prípady</a><a href=\"#radar-archive\">Záznamy a filtre</a><a href=\"#radar-monitor\">Stav zberu</a><a href=\"#radar-history\">História</a></div>"
+    content += (BASE / "municipal-calendar.html").read_text(encoding="utf-8")
     content += '<div id="radar-alerts">' + alert_panel(registry, snapshot) + '</div><div id="radar-cases"><h2>Prípady na posúdenie</h2>'
     for case in registry["review_cases"]:
         details = f'<p>{badge(esc(case["status"]), "conditional")} {esc(case["kind"])}</p><p>{esc(case["summary"])}</p>'
@@ -370,7 +371,7 @@ def dashboard():
     metrics = '<div class="dashboard-kpis">' + metric("Obyvatelia · 1. 1. 2026", num(h[-1][1]), "Mestská evidencia", True) + metric("Obyvatelia · 1. 1. 2040", num(p[-1][2]), "Referenčný scenár") + metric("Bežné saldo · 2025", euro(f[-1][4]), "Bežné príjmy mínus výdavky") + metric("PDU · december 2025", pct(l[-1][2]), "Registrovaný trh práce") + '</div>'
     alerts = radar_alerts(reg, snap)[:3]
     alert_list = '<ul class="dashboard-alerts">' + ''.join(f'<li><a href="legislativa.html#{esc(a["id"])}">{esc(a["title"])}</a><span>{esc(a["at"][:10])} · signál monitorovania</span></li>' for a in alerts) + '</ul>' if alerts else '<p>Zatiaľ nie sú zaznamenané nové udalosti.</p>'
-    radar = card(f'<p class="status-line"><strong>{ok}/{len(reg["sources"])}</strong> zdrojov úspešne skontrolovaných · {len(reg["review_cases"])} prípadov na posúdenie</p>' + alert_list + '<p class="hint">Signály monitorovania nie sú potvrdené právne povinnosti.</p><a class="button secondary" href="legislativa.html">Otvoriť radar →</a>', "Legislatívne upozornenia")
+    radar = card(f'<p class="status-line"><strong>{ok}/{len(reg["sources"])}</strong> zdrojov úspešne skontrolovaných · {len(reg["review_cases"])} prípadov na posúdenie</p>' + alert_list + '<p class="hint">Signály monitorovania nie sú potvrdené právne povinnosti.</p><a class="button secondary" href="legislativa.html">Otvoriť radar →</a><a class="button secondary" href="legislativa.html#kalendar">Kalendár povinností a dotácií →</a>', "Legislatívne upozornenia")
     original = overview()
     graph = original[original.index('<section class="card">'):original.index('<h2>Oblasti rozvoja</h2>')]
     budget = card(finance_chart(f) + '<a href="financie.html">Podrobnosti rozpočtu →</a>' + source("finance"), "Príjmy a výdavky · 2021–2025")
@@ -440,8 +441,9 @@ def build(out):
     for key in PAGES:
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
+    shutil.copyfile(BASE / "municipal-calendar.ics", out / "municipal-calendar.ics")
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "release.json"]:
+    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)

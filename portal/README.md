@@ -184,3 +184,7 @@ energií, populácie, investícií, grantov, istiny a dodatočného úroku zadá
 používateľ. Model počíta ročne nominálne sumy, bez nových úverov a rezerv;
 medziročné prebytky sa nezapočítavajú do súčtu nedostatkov. Pôvodný SOZA/PPO
 engine a analytické modely sa nemenia. Test: node portal/check-budget-impact.cjs.
+
+## Kalendár a nový investičný úver
+Kalendár v legislatívnom radare (#kalendar), dostupný aj z prehľadu mesta, má 11 dátovaných položiek s rozlíšením podmienených lehôt, účinnosti, financovania a kandidátskej dotačnej uzávierky. Filtre a odpočet dní Europe/Bratislava; ICS export s 7-dňovou pripomienkou je manuálny import, bez synchronizácie. Termíny sa overujú ručne, radar ďalej monitoruje zdroje. Bez JS je zoznam a export dostupný. Nie je to úplná evidencia plnenia.
+Simulátor modeluje jeden nový investičný úver: rovnomerná istina, fixný ročný úrok, čerpanie na začiatku roka, splátka na konci. Úrok je bežný výdavok, istina a čerpanie finančné operácie. Obmedzenie na nepokrytý kapitálový výdavok, splátkový kalendár aj po 2040. Predbežný § 17 ods. 6 test vyžaduje ručné doložené agregáty pre rok 2026/2027; 60 % a 25 % sa porovnávajú bez zaokrúhľovania percent. Výnimky, ručenia, dodávateľské úvery a krátenie základne sú zodpovednosťou overovateľa. Hranice 50/58/60 a ods. 13/14 vysvetlené; bez právneho stanoviska či prognózy budúcich pravidiel. Pôvodný nulový úver zachováva výsledky.

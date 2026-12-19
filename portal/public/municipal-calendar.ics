@@ -1,0 +1,175 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Municipal Development Framework//SK Calendar//SK
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:ef-close-2026-12-31@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20261231
+SUMMARY:Environmentálny fond – rozpracované žiadosti o úver
+DESCRIPTION:Zverejnený termín | Podanie rozpracovaných žiadostí v syst
+ éme Grant do konca roka. Oprávnenosť mesta neoverená. | https://enviro
+ fond.sk/2026/12/15/docasne-pozastavenie-prijimania-ziadosti-o-uver/
+URL:https://envirofond.sk/2026/12/15/docasne-pozastavenie-prijimania-ziados
+ ti-o-uver/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Environmentálny fond – rozpracované žiadosti o úver
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ppo-2027-01-01@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:Reforma opatrovania (PPO)
+DESCRIPTION:Účinnosť časovej verzie | Overiť prechodné ustanovenia a 
+ povinnosti poskytovateľa\; nie univerzálna lehota pre všetky obce. | ht
+ tps://static.slov-lex.sk/static/SK/ZZ/2025/406/20270101.print.html
+URL:https://static.slov-lex.sk/static/SK/ZZ/2025/406/20270101.print.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Reforma opatrovania (PPO)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ris-short-2027-01-10@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270110
+SUMMARY:RIS.SAM – základné členenie rozpočtu
+DESCRIPTION:Podmienená zákonná lehota | § 12 ods. 4 a): pri schválení
+  do 31.12.2026\; pri provizóriu údaje predchádzajúceho rozpočtu. | ht
+ tps://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.html
+URL:https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:RIS.SAM – základné členenie rozpočtu
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ris-full-2027-01-31@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270131
+SUMMARY:RIS.SAM – úplný viacročný rozpočet
+DESCRIPTION:Podmienená zákonná lehota | § 12 ods. 4 a): pri schválení
+  do konca predchádzajúceho roka\; pri provizóriu údaje predchádzajúc
+ eho rozpočtu. | https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101
+ .html
+URL:https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:RIS.SAM – úplný viacročný rozpočet
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ef-reopen-2027-02-01@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270201
+SUMMARY:Environmentálny fond – obnovenie prijímania úverov
+DESCRIPTION:Oznámená zmena | Podľa oznámenia cez CES\; pred podaním ov
+ eriť aktuálny stav. | https://envirofond.sk/2026/12/15/docasne-pozastave
+ nie-prijimania-ziadosti-o-uver/
+URL:https://envirofond.sk/2026/12/15/docasne-pozastavenie-prijimania-ziados
+ ti-o-uver/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Environmentálny fond – obnovenie prijímania úverov
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ris-year-2027-02-05@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270205
+SUMMARY:RIS.SAM – december a ročné plnenie 2026
+DESCRIPTION:Zákonná lehota | § 12 ods. 4 b) až d): decembrová úprava\
+ , skutočné plnenie a plnenie programu. | https://static.slov-lex.sk/stat
+ ic/SK/ZZ/2004/583/20270101.html
+URL:https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:RIS.SAM – december a ročné plnenie 2026
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:mof-3-2027-02-28@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270228
+SUMMARY:Modernizačný fond – OZE\, 3. hodnotiace kolo
+DESCRIPTION:Uzávierka – oprávnenosť neoverená | Výzva MoF 3/2025\; o
+ veriť aktuálne znenie\, čas podania\, typ žiadateľa a schému pomoci.
+  Handlová nie je potvrdený žiadateľ. | https://envirofond.sk/vyzva-mof
+ -3-2025-od-3-hodnotiaceho-kola-vyroba-energie-z-oze/
+URL:https://envirofond.sk/vyzva-mof-3-2025-od-3-hodnotiaceho-kola-vyroba-en
+ ergie-z-oze/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Modernizačný fond – OZE\, 3. hodnotiace kolo
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ris-q1-2027-04-30@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270430
+SUMMARY:RIS.SAM – plnenie za 1. štvrťrok
+DESCRIPTION:Zákonná lehota | § 12 ods. 4 c): do 30 kalendárnych dní po
+  konci marca. | https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.
+ html
+URL:https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:RIS.SAM – plnenie za 1. štvrťrok
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:final-2027-06-30@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270630
+SUMMARY:Prerokovať návrh záverečného účtu 2026
+DESCRIPTION:Zákonná lehota | § 16 ods. 12: do šiestich mesiacov po skon
+ čení roka\; návrh zverejniť vopred. | https://static.slov-lex.sk/stati
+ c/SK/ZZ/2004/583/20270101.html
+URL:https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Prerokovať návrh záverečného účtu 2026
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ris-q2-2027-07-30@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270730
+SUMMARY:RIS.SAM – plnenie za 2. štvrťrok
+DESCRIPTION:Zákonná lehota | § 12 ods. 4 c): do 30 kalendárnych dní po
+  konci júna. | https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.
+ html
+URL:https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:RIS.SAM – plnenie za 2. štvrťrok
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ris-q3-2027-10-30@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20271030
+SUMMARY:RIS.SAM – plnenie za 3. štvrťrok
+DESCRIPTION:Zákonná lehota | § 12 ods. 4 c): do 30 kalendárnych dní po
+  konci septembra. | https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270
+ 101.html
+URL:https://static.slov-lex.sk/static/SK/ZZ/2004/583/20270101.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:RIS.SAM – plnenie za 3. štvrťrok
+END:VALARM
+END:VEVENT
+END:VCALENDAR
