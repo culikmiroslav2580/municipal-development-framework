@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.parse import urljoin, urlsplit
 
 BASE = Path(__file__).resolve().parent
 REGISTRY = BASE / "data/legislative-sources.json"
@@ -18,21 +19,30 @@ class Page(HTMLParser):
         super().__init__()
         self.parts = []
         self.skip = 0
+        self.links = []
+        self.anchor = None
 
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
             self.skip += 1
+        if tag == "a":
+            self.anchor = (dict(attrs).get("href"), [])
 
     def handle_endtag(self, tag):
         if tag in ("script", "style") and self.skip:
             self.skip -= 1
+        if tag == "a" and self.anchor:
+            self.links.append(self.anchor)
+            self.anchor = None
 
     def handle_data(self, data):
         if not self.skip:
             self.parts.append(data)
+            if self.anchor:
+                self.anchor[1].append(data)
 
 
-def collect(source):
+def collect(source, topics):
     request = Request(source["url"], headers={"User-Agent": "MDF-Handlova/1.0 (public source monitoring)"})
     with urlopen(request, timeout=25) as response:
         raw = response.read(MAX_BYTES + 1)
@@ -44,7 +54,20 @@ def collect(source):
         normalized = re.sub(r"\s+", " ", " ".join(page.parts)).strip()
         if not normalized:
             raise ValueError("No readable content")
-        return hashlib.sha256(normalized.encode()).hexdigest()
+        leads = {}
+        for href, parts in page.links:
+            title = re.sub(r"\s+", " ", " ".join(parts)).strip()
+            if not href or len(title) < 12:
+                continue
+            url = urljoin(response.geturl(), href)
+            if urlsplit(url).scheme != "https" or urlsplit(url).username:
+                continue
+            categories = [topic["name"] for topic in topics
+                          if any(word.casefold() in title.casefold() for word in topic["keywords"])]
+            if categories:
+                leads[url] = dict(title=title[:350], url=url, categories=categories,
+                                  status="neoverený odkaz", deadline=None)
+        return hashlib.sha256(normalized.encode()).hexdigest(), list(leads.values())
 
 
 def main():
@@ -54,12 +77,17 @@ def main():
     now = datetime.now(timezone.utc).isoformat()
     rows = []
     history = old.get("history", [])
+    leads = {(item["source"], item["url"]): item for item in old.get("leads", [])}
     for source in registry["sources"]:
         prior = previous.get(source["id"], {})
         row = dict(id=source["id"], url=source["url"], checked_at=now,
                    fingerprint=prior.get("fingerprint"), last_success=prior.get("last_success"))
         try:
-            fingerprint = collect(source)
+            fingerprint, found = collect(source, registry['topics'])
+            for item in found:
+                key = (source['id'], item['url'])
+                first = leads.get(key, {}).get('first_seen', now)
+                leads[key] = dict(item, source=source['id'], first_seen=first, last_seen=now)
             changed = row["fingerprint"] != fingerprint
             state = "baseline" if not row["fingerprint"] else ("changed" if changed else "unchanged")
             row.update(fingerprint=fingerprint, last_success=now, status=state)
@@ -68,7 +96,7 @@ def main():
         except (OSError, ValueError, UnicodeError) as exc:
             row.update(status="error", error=str(exc)[:300])
         rows.append(row)
-    result = dict(schema_version=1, checked_at=now, sources=rows, history=history)
+    result = dict(schema_version=1, checked_at=now, sources=rows, history=history, leads=list(leads.values()))
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({row["id"]: row["status"] for row in rows}))
     return 0 if any(row["status"] != "error" for row in rows) else 1
