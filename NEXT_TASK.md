@@ -1,7 +1,7 @@
 # NEXT_TASK — aktuálny stav
 
 Aktualizované 19. 12. 2026. Fázy 4 a 5 zlúčené (PR #7 a #8).
-Fáza 6 bola zadaná a jej technická implementácia je pripravená na zlúčenie.
+Fáza 6 bola zlúčená v PR #9. Doplnená kontrola návrhu ZaD 4 odhalila chýbajúci FPB 9-1-66 v oboch bilanciách sietí. Návrh žiadosti mestu je na konci správy.
 [Správa](docs/sk/PHASE_6_CAPACITY.md) eviduje dátový stav PARTIAL.
 
 ## Otvorené podklady
