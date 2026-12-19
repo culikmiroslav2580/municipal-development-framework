@@ -1,0 +1,12 @@
+{
+  "contract": "sk-finance/v1",
+  "territory": "SK/municipality/513997",
+  "ico": "00318094",
+  "base_year": 2025,
+  "population_date": "2026-01-01",
+  "variants": [
+    {"name":"volume","variable_pct":30,"other_revenue_pct":0,"inflation_bp":0,"investment_pct":100},
+    {"name":"pressure","variable_pct":30,"other_revenue_pct":-5,"inflation_bp":200,"investment_pct":125},
+    {"name":"flexible","variable_pct":60,"other_revenue_pct":5,"inflation_bp":200,"investment_pct":100}
+  ]
+}

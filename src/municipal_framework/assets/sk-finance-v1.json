@@ -66,6 +66,15 @@
     "sha256": "cd9ac5c3bf02b8fbeca42e410f5fcf634e09f58e2c81115b16b2f030082cbde7",
     "url": "https://www.handlova.sk/9651/kontakty-a-strankove-hodiny"
   },
+  "debtLaw": {
+    "accessed": "2026-12-19",
+    "edition": "2024-12-15/2025-12-31",
+    "publisher": "Slov-Lex",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "§17(6)–(8)",
+    "sha256": "14566c057443d6b8c4f3d1a57dd6afec2b9e2c19235b2dbc58ea0cfe044d0723",
+    "url": "https://static.slov-lex.sk/static/SK/ZZ/2004/583/20241215.html"
+  },
   "entity.json": {
     "accessed": "2026-12-19",
     "edition": "2026-07-03",
@@ -83,6 +92,15 @@
     "selector": "9 Handlová 513997",
     "sha256": "c54f8ce64b7cb60acf08c8935230409c031dde302c6037d53366dbbedd842c46",
     "url": "https://www.mfsr.sk/files/archiv/97/vychodiskove-statisticke-udaje-a-podiel-obci-na-vynose-DPFO-pre-rok-2025-jun.pdf"
+  },
+  "initial.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2025 base",
+    "publisher": "MF SR",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "9 Handlová 513997",
+    "sha256": "f505ba7be90ffbf091330d62c9b658be8c9cf12c79acf790a1d90823ea3798dc",
+    "url": "https://www.mfsr.sk/files/archiv/34/Vychodiskove_statisticke_udaje_a_podiel_obci_na_vynose_DPFO_pre_rok_2025.pdf"
   },
   "law564": {
     "accessed": "2026-12-19",

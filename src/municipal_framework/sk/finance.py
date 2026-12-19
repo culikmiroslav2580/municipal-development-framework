@@ -13,6 +13,7 @@ def index(cells):
         (2025, "actual", k) for k in (*DETAIL, "road_interest", "road_principal", "road_crosscheck")
     )
     expected.update((2025, p, "road") for p in PHASES)
+    expected.add((2025, "forecast", "mf_base"))
     expected.add((2025, "forecast", "mf_dpfo"))
     values = {}
     for row in cells:

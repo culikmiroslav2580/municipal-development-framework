@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type":"object","additionalProperties":false,
+  "required":["contract","territory","ico","base_year","population_date","variants"],
+  "properties":{
+    "contract":{"const":"sk-finance/v1"},
+    "territory":{"const":"SK/municipality/513997"},
+    "ico":{"const":"00318094"},
+    "base_year":{"const":2025},
+    "population_date":{"const":"2026-01-01"},
+    "variants":{
+      "type":"array","minItems":1,"maxItems":20,
+      "items":{
+        "type":"object","additionalProperties":false,
+        "required":["name","variable_pct","other_revenue_pct","inflation_bp","investment_pct"],
+        "properties":{
+          "name":{"type":"string","pattern":"^[a-z][a-z0-9_]{0,30}$"},
+          "variable_pct":{"type":"integer","minimum":0,"maximum":100},
+          "other_revenue_pct":{"type":"integer","minimum":-100,"maximum":100},
+          "inflation_bp":{"type":"integer","minimum":-500,"maximum":2000},
+          "investment_pct":{"type":"integer","minimum":0,"maximum":500}
+        }
+      }
+    }
+  }
+}

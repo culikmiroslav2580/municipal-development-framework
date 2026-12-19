@@ -15,7 +15,7 @@ TERRITORY = "SK/municipality/513997"
 ICO = "00318094"
 MAP = "handlova-2023-25/v1"
 PHASES = ("approved", "amended", "actual")
-LEGAL = {"law564", "lawMay", "law668"}
+LEGAL = {"law564", "lawMay", "law668", "debtLaw"}
 AMOUNT = re.compile(r"(?<!\d)-?\s*\d{1,3}(?: \d{3})*,\d{2}(?!\d)")
 
 
@@ -176,7 +176,7 @@ def classification(year, key):
         scope = "city"
     elif key.startswith("road"):
         scope = "program_7.2"
-    elif key == "mf_dpfo":
+    elif key in {"mf_dpfo", "mf_base"}:
         scope = "MF_including_2024_settlement"
     return dict(
         map_version=MAP,
@@ -205,7 +205,7 @@ def extract(sources, data):
 
     def add(key, p, line, col, phase="actual", year=2025, name="2025.pdf"):
         row = page(name, p)[line - 1]
-        if key == "mf_dpfo":
+        if key in {"mf_dpfo", "mf_base"}:
             match = re.fullmatch(
                 r"513997 Handlová [\d ]+,\d [\d ]+,\d (\d{1,3} \d{3}) (\d{1,3} \d{3} \d{3})", row
             )
@@ -237,7 +237,7 @@ def extract(sources, data):
                 scale=1,
                 **classification(year, key),
                 original=token,
-                precision="1" if key == "mf_dpfo" else "0.01",
+                precision="1" if key in {"mf_dpfo", "mf_base"} else "0.01",
                 cents=amount,
                 status="observed",
                 source=name,
@@ -261,5 +261,6 @@ def extract(sources, data):
     for col, key in enumerate(("road_interest", "road_principal"), 1):
         add(key, 60, 14, col, name="performance.pdf")
     add("road_crosscheck", 28, 34, 3, name="actual.pdf")
+    add("mf_base", 9, 29, 7, "forecast", name="initial.pdf")
     add("mf_dpfo", 9, 37, 7, "forecast", name="forecast.pdf")
     return cells
