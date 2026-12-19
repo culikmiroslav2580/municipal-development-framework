@@ -1,0 +1,93 @@
+/* Headless acceptance checks: NODE_PATH=... node portal/check-browser.cjs */
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const path=require("node:path");
+const fs=require("node:fs");
+const {pathToFileURL}=require("node:url");
+const base=pathToFileURL(path.resolve(__dirname,"public")+"/").href;
+const pages=["index","demografia","financie","byvanie","uzemie","praca","strategia","metodika"];
+const compact=s=>s.replace(/\s/g,"");
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined,args:["--no-sandbox"]});
+  try{
+    for(const width of [390,768,1440]){
+      const context=await browser.newContext({viewport:{width,height:844},offline:true});
+      const page=await context.newPage();
+      const errors=[];const network=[];
+      page.on("pageerror",e=>errors.push(String(e)));
+      page.on("request",r=>{if(/^https?:/.test(r.url()))network.push(r.url())});
+      for(const name of pages){
+        await page.goto(base+name+".html");
+        assert.equal(await page.locator("h1").count(),1);
+        assert.equal(await page.locator("nav a[aria-current=page]").count(),1);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" overflow "+width);
+        for(const href of await page.locator("a[href]").evaluateAll(as=>as.map(a=>a.getAttribute("href")))){
+          if(!href.startsWith("http")&&!href.startsWith("#")){
+            assert.ok(fs.existsSync(path.resolve(__dirname,"public",href.split("#")[0])),href);
+          }
+        }
+        if(process.env.PORTAL_SCREENSHOTS && ["index","uzemie","demografia"].includes(name)){
+          await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,name+"-"+width+".png"),fullPage:false});
+        }
+      }
+      await page.goto(base+"demografia.html");
+      await page.selectOption("#scenario","3");
+      assert.equal(compact(await page.locator("#projection-result").innerText()),"12837");
+      await page.locator("#year").focus();await page.keyboard.press("Home");
+      assert.equal(compact(await page.locator("#projection-result").innerText()),"15595");
+      await page.goto(base+"byvanie.html");
+      await page.selectOption("#occupancy","3");
+      assert.equal(compact(await page.locator("#housing-result").innerText()),"4429");
+      await page.goto(base+"financie.html");
+      await page.selectOption("#finance-year","2024");
+      assert.ok(compact(await page.locator("#fin-current").innerText()).includes("10921,90"));
+      await page.goto(base+"praca.html");
+      await page.selectOption("#labour-month","1");
+      assert.equal(await page.locator("#labour-count").innerText(),"663");
+      assert.equal(compact(await page.locator("#labour-city").innerText()),"5,58%");
+      await page.goto(base+"uzemie.html");
+      const map=page.locator("#boundary-map");
+      assert.ok((await map.boundingBox()).height>=300);
+      assert.equal(await map.getAttribute("viewBox"),"0 0 600 600");
+      await page.locator("#map-plus").click();
+      assert.notEqual(await map.getAttribute("viewBox"),"0 0 600 600");
+      await page.locator("#map-reset").click();
+      assert.equal(await map.getAttribute("viewBox"),"0 0 600 600");
+      await map.focus();await page.keyboard.press("ArrowRight");
+      assert.notEqual(await map.getAttribute("viewBox"),"0 0 600 600");
+      await page.locator("#boundary-toggle").uncheck();assert.equal(await page.locator("#boundary-path").isVisible(),false);
+      await page.locator("#map-query").fill("513997");await page.locator("#map-search button").click();
+      assert.equal(await page.locator("#boundary-path").isVisible(),true);
+      assert.equal(await map.getAttribute("viewBox"),"0 0 600 600");
+      await map.scrollIntoViewIfNeeded();
+      const r=await map.boundingBox();
+      await page.mouse.move(r.x+r.width*.6,r.y+r.height*.5);await page.mouse.wheel(0,-150);
+      await page.waitForFunction(()=>document.querySelector("#boundary-map").getAttribute("viewBox")!=="0 0 600 600");
+      assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+      await context.close();
+    }
+    const nojs=await browser.newContext({javaScriptEnabled:false,offline:true,viewport:{width:390,height:844}});
+    const page=await nojs.newPage();
+    for(const name of pages){
+      await page.goto(base+name+".html");
+      assert.equal(await page.locator("h1").count(),1);
+      if(!["metodika","index"].includes(name))assert.ok(await page.locator("table").count()>0);
+      assert.equal(await page.locator("[data-enhance]:visible").count(),0);
+    }
+    await page.goto(base+"uzemie.html");
+    assert.equal(await page.locator("#boundary-path").isVisible(),true);
+    await nojs.close();
+    const touch=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844},offline:true});
+    const mobile=await touch.newPage();
+    await mobile.goto(base+"uzemie.html");
+    const box=await mobile.locator("#boundary-map").boundingBox();
+    const cdp=await touch.newCDPSession(mobile);
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:x-30,y,id:1},{x:x+30,y,id:2}]});
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x-60,y,id:1},{x:x+60,y,id:2}]});
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    assert.notEqual(await mobile.locator("#boundary-map").getAttribute("viewBox"),"0 0 600 600");
+    await touch.close();
+    console.log("PASS: 24 responsive page renders, interactions at 3 widths, mouse/keyboard/touch map, 8 offline no-JS pages, local links and no network/page errors.");
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});
