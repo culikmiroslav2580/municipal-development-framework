@@ -1,6 +1,1534 @@
 {
   "schema_version": 1,
-  "checked_on": null,
-  "sources": [],
-  "leads": []
+  "checked_on": "2026-12-19",
+  "sources": [
+    {
+      "id": "program",
+      "last_success": null,
+      "fingerprint": null,
+      "count": 0,
+      "status": "error",
+      "error": "ValueError"
+    },
+    {
+      "id": "schedule",
+      "last_success": "2026-12-19",
+      "fingerprint": "e78125d7b9d33c58376178207f33a07de771e5e39e190c05b188f91a2c976b7a",
+      "count": 4,
+      "status": "baseline"
+    },
+    {
+      "id": "enviro",
+      "last_success": "2026-12-19",
+      "fingerprint": "630d42ba2875a8c3a912338d7936f9752447c5622beb5eb1917788ffd7fa1e48",
+      "count": 12,
+      "status": "baseline"
+    },
+    {
+      "id": "enviro-current",
+      "last_success": "2026-12-19",
+      "fingerprint": "22f5c50d9a1978215d7dbe777d532265c0687aa564012c0f47c29f130aeb2a38",
+      "count": 13,
+      "status": "baseline"
+    },
+    {
+      "id": "euro-news",
+      "last_success": "2026-12-19",
+      "fingerprint": "6cc233870d7e9cb3ed2bc520d239fb9ef4f081fcfa5df4db79306272e568585d",
+      "count": 12,
+      "status": "baseline"
+    },
+    {
+      "id": "fpu",
+      "last_success": "2026-12-19",
+      "fingerprint": "d2ef7e2b8397d0ec4b8af8f43a19eeec5bfa0e1b7d55937db58fa936fde7caf3",
+      "count": 5,
+      "status": "baseline"
+    },
+    {
+      "id": "sport",
+      "last_success": "2026-12-19",
+      "fingerprint": "a7de434a4e3e1419c3647995607e802903e100823719a6858fa16cd5b864e1ec",
+      "count": 82,
+      "status": "baseline"
+    }
+  ],
+  "leads": [
+    {
+      "url": "https://envirofond.sk/dokumenty-k-monitoringu/",
+      "title": "Dokumenty k monitoringu",
+      "topics": [
+        "Kultúra"
+      ],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/dokumenty-k-verejnemu-obstaravaniu/",
+      "title": "Dokumenty k VO",
+      "topics": [
+        "Kultúra"
+      ],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/dokumenty-po-schvaleni-ziadosti/",
+      "title": "Dokumenty po schválení žiadosti",
+      "topics": [
+        "Kultúra"
+      ],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/environmentalna-vychova-vzdelavanie-a-propagacia-2026/",
+      "title": "Environmentálna výchova, vzdelávanie a propagácia (E)",
+      "topics": [
+        "Životné prostredie",
+        "Školstvo"
+      ],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/mimoriadna/",
+      "title": "Mimoriadna podpora",
+      "topics": [],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/oblast-i-2026/",
+      "title": "Klimaticky priaznivá infraštruktúra (I)",
+      "topics": [
+        "Životné prostredie"
+      ],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/odpady-2026/",
+      "title": "Odpady (C)",
+      "topics": [
+        "Životné prostredie"
+      ],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/osvedcovacie-dolozky-autorizacne-dolozky-a-zarucena-konverzia/",
+      "title": "Dokumenty na stiahnutie",
+      "topics": [
+        "Kultúra"
+      ],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/vody-vyzva-c-b1-2026/",
+      "title": "Vody – Výzva (B)",
+      "topics": [],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/wp-content/uploads/2025/03/Zoznam_cinnosti_na_ktore_mozno_predlozit_ziadost_o_podporu_na_rok_2026.pdf",
+      "title": "Zoznam činností, na ktoré možno predložiť žiadosť o podporu na rok 2026",
+      "topics": [],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/wp-content/uploads/2026/03/Zoznam-cinnosti_2027_na-web_final.pdf",
+      "title": "Zoznam činností, na ktoré možno predložiť žiadosť o podporu na rok 2027",
+      "topics": [],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/zvysovanie-energetickej-ucinnosti-l-2026/",
+      "title": "Zvyšovanie energetickej účinnosti budov (L)",
+      "topics": [
+        "Energetika"
+      ],
+      "source": "enviro",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/environmentalna-vychova-vzdelavanie-a-propagacia-2026/",
+      "title": "Environmentálna výchova, vzdelávanie a propagácia (E)",
+      "topics": [
+        "Životné prostredie",
+        "Školstvo"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/mimoriadna/",
+      "title": "Mimoriadna podpora",
+      "topics": [],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/modernizacny-fond-vyzva-mof-2-2024/",
+      "title": "Výzva MoF – 2/2025 (Teplárenstvo)",
+      "topics": [
+        "Energetika"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/modernizacny-fond-vyzva-mof-4-2025/",
+      "title": "Výzva MoF – 4/2025 – Zvyšovanie energetickej hospodárnosti existujúcich verejných budov",
+      "topics": [
+        "Energetika"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/modernizacny-fond-vyzva-mof-6-2026/",
+      "title": "Výzva MoF – 6/2026 – Zvyšovanie energetickej hospodárnosti existujúcich verejných budov",
+      "topics": [
+        "Energetika"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/modernizacny-fond-vyzva-mof-7-2026/",
+      "title": "Výzva MoF – 7/2026 – Športové haly s ľadovou plochou",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/modernizacny-fond-vyzva-mof-8-2026-ee-v-podnikoch/",
+      "title": "Výzva MoF – 8/2026 – Energetická efektívnosť v podnikoch",
+      "topics": [
+        "Energetika",
+        "Hospodárstvo"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/oblast-i-2026/",
+      "title": "Klimaticky priaznivá infraštruktúra (I)",
+      "topics": [
+        "Životné prostredie"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/odpady-2026/",
+      "title": "Odpady (C)",
+      "topics": [
+        "Životné prostredie"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/vody-vyzva-c-b1-2026/",
+      "title": "Vody – Výzva (B)",
+      "topics": [],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/vyzva-mof-3-2025-od-2-hodnotiaceho-kola-vyroba-energie-z-oze/",
+      "title": "Výzva MoF – 3/2025 – od 2. hodnotiaceho kola – OZE",
+      "topics": [
+        "Energetika"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/vyzva-mof-3-2025-vyroba-energie-z-oze/",
+      "title": "Výzva MoF – 3/2025 – od 1. hodnotiaceho kola – OZE",
+      "topics": [
+        "Energetika"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://envirofond.sk/zvysovanie-energetickej-ucinnosti-l-2026/",
+      "title": "Zvyšovanie energetickej účinnosti budov (L)",
+      "topics": [
+        "Energetika"
+      ],
+      "source": "enviro-current",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/firmy-mozu-ziskat-vyhodne-financovanie-na-investicie-digitalizaciu-ci-energeticke-uspory/",
+      "title": "Firmy môžu získať výhodné financovanie na investície, digitalizáciu či energetické úspory",
+      "topics": [
+        "Energetika",
+        "Digitalizácia"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/narodne-kohezne-forum-reflexia-20-rokov-vyuzivania-eurofondov-a-vyzvy-noveho-programoveho-obdobia/",
+      "title": "Národné kohézne fórum: Reflexia 20 rokov využívania eurofondov a výzvy nového programového obdobia",
+      "topics": [],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/nova-kanalizacia-pre-hajnacku-bezpecnejsia-cesta-aj-modernejsie-skoly-do-regionov-smeruje-157-miliona-eur/",
+      "title": "Nová kanalizácia pre Hajnáčku, bezpečnejšia cesta aj modernejšie školy: do regiónov smeruje 15,7 milióna eur",
+      "topics": [
+        "Životné prostredie",
+        "Školstvo"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/nove-ucebne-pre-mladych-bezpecnejsie-cyklotrasy-aj-navrat-historie-do-ulic-do-regionov-smeruje-viac-ako-71-miliona-eur/",
+      "title": "Nové učebne pre mladých, bezpečnejšie cyklotrasy aj návrat histórie do ulíc: do regiónov smeruje viac ako 7,1 milióna eur",
+      "topics": [
+        "Doprava"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/posledna-vyzva-urbact-je-zamerana-na-tvorbu-akcnych-sieti/",
+      "title": "Posledná Výzva URBACT je zameraná na tvorbu Akčných sietí!",
+      "topics": [],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/pozvanka-na-informacny-seminar-k-vyzve-na-obnovu-a-zmenu-vyuzitia-hnedych-priemyselnych-arealov-brownfieldov/",
+      "title": "Pozvánka na informačný seminár k výzve na obnovu a zmenu využitia hnedých priemyselných areálov (brownfieldov)",
+      "topics": [
+        "Hospodárstvo"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/pozvanka-na-okruhly-stol-k-priprave-vyzvy-na-podporu-obnovitelnych-zdrojov-energie-oze-30-aprila-2026/",
+      "title": "Pozvánka na okrúhly stôl k príprave výzvy na podporu obnoviteľných zdrojov energie (OZE) 30. apríla 2026",
+      "topics": [
+        "Energetika"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/pozvanka-na-on-line-informacny-seminar-podpora-coworkingovych-centier-a-podnikatelskych-inkubatorov/",
+      "title": "Pozvánka na on-line informačný seminár „Podpora coworkingových centier a podnikateľských inkubátorov“",
+      "topics": [
+        "Hospodárstvo"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/pozvanka-na-on-line-informacny-seminar-podpora-spoluprace-medzi-msp-a-strednymi-odbornymi-skolami-za-ucelom-zlepsenia-vzdelavania-odbornej-pripravy-a-zrucnosti/",
+      "title": "Pozvánka na on-line informačný seminár „Podpora spolupráce medzi MSP a strednými odbornými školami za účelom zlepšenia vzdelávania, odbornej prípravy a zručností“",
+      "topics": [
+        "Školstvo"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/pozvanka-na-on-line-informacny-seminar-podpora-zariadeni-na-vyrobu-elektriny-zo-slnecnej-energie-v-transformujucich-sa-regionoch/",
+      "title": "Pozvánka na on-line informačný seminár „Podpora zariadení na výrobu elektriny zo slnečnej energie v transformujúcich sa regiónoch“",
+      "topics": [
+        "Energetika",
+        "Hospodárstvo"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/pre-zaujemcov-o-ziskanie-financneho-grantu-z-priamo-riadeneho-programu-digitalna-europa-na-r-2021-2027-pripravuje-ek-specialne-informacne-dni/",
+      "title": "Pre záujemcov o získanie finančného grantu z priamo riadeného programu Digitálna Európa na r. 2021 – 2027 pripravuje EK špeciálne informačné dni.",
+      "topics": [
+        "Digitalizácia"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/ziskajte-vyhodne-financovanie-pre-svoju-firmu-pridte-na-regionalny-seminar/",
+      "title": "Získajte výhodné financovanie pre svoju firmu. Príďte na regionálny seminár.",
+      "topics": [],
+      "source": "euro-news",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fpu.sk/sk/oznamenia/24-rokovanie-rady-fondu-na-podporu-umenia/",
+      "title": "24. rokovanie Rady Fondu na podporu umenia",
+      "topics": [
+        "Kultúra"
+      ],
+      "source": "fpu",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fpu.sk/sk/oznamenia/fond-na-podporu-umenia-vyhlasil-piatu-vyzvu-na-rok-2027-a-ukoncil-tretiu-vyzvu/",
+      "title": "Fond na podporu umenia vyhlásil piatu výzvu na rok 2027 a ukončil tretiu výzvu",
+      "topics": [
+        "Kultúra"
+      ],
+      "source": "fpu",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fpu.sk/sk/oznamenia/rada-fondu-na-podporu-umenia-nezvolila-riaditela-fond-pokracuje-v-cinnosti-bez-prerusenia/",
+      "title": "Rada Fondu na podporu umenia nezvolila riaditeľa, fond pokračuje v činnosti bez prerušenia",
+      "topics": [
+        "Kultúra"
+      ],
+      "source": "fpu",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fpu.sk/sk/predpisy-upravujuce-podpornu-cinnost/",
+      "title": "Zásady a priority podpornej činnosti FPU na rok 2027",
+      "topics": [],
+      "source": "fpu",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fpu.sk/sk/vyzvy/",
+      "title": "sekcii Výzvy",
+      "topics": [],
+      "source": "fpu",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/wp-content/uploads/2026/10/Program_Slovensko_harmonogram_planovanych_vyziev_2027_verzia_3_0.pdf",
+      "title": "Harmonogram plánovaných výziev Programu Slovensko rok 2027, verzia 3.0 (PDF, 198 kB)",
+      "topics": [],
+      "source": "schedule",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/wp-content/uploads/2026/10/Program_Slovensko_harmonogram_planovanych_vyziev_2027_verzia_3_0.xlsx",
+      "title": "Harmonogram plánovaných výziev Programu Slovensko rok 2027, verzia 3.0 (XLSX, 68 kB)",
+      "topics": [],
+      "source": "schedule",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/wp-content/uploads/2026/11/Program_Slovensko_harmonogram_planovanych_vyziev_2026_verzia_4_1.pdf",
+      "title": "Harmonogram plánovaných výziev Programu Slovensko rok 2026, verzia 4.1 (PDF, 485 kB)",
+      "topics": [],
+      "source": "schedule",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/wp-content/uploads/2026/11/Program_Slovensko_harmonogram_planovanych_vyziev_2026_verzia_4_1.xlsx",
+      "title": "Harmonogram plánovaných výziev Programu Slovensko rok 2026, verzia 4.1 (XLSX, 82 kB)",
+      "topics": [],
+      "source": "schedule",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/moznosti-podpory/",
+      "title": "Možnosti podpory",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2021-04/kriteria_hodnotenia_ziadosti_infrastruktura_2021-04-23.pdf",
+      "title": "Zásady, spôsob a kritériá hodnotenia žiadostí o poskytnutie finančných prostriedkov v rámci výzvy č. 2020/001 (športová infraštruktúra)",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2021-07/zoznam_ziadosti_vyzva_FnPS_2020-001.pdf",
+      "title": "Výsledky posudzovania žiadostí o finančný príspevok v rámci výzvy určenej na výstavbu, rekonštrukciu a modernizáciu športovej infraštruktúry",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2021-08/Schema_statnej_pomoci_Fond_na_podporu_sportu_FINAL_28_06_21.pdf",
+      "title": "Schéma štátnej pomoci na výstavbu, rekonštrukciu a modernizáciu športovej infraštruktúry, poskytovanej v Slovenskej republike prostredníctvom Fondu na podporu športu",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-02/Kriteria_hodnotenia_ziadosti_infrastruktura_FNPS_aktualizacia_prilohy_c1.pdf",
+      "title": "Zásady, spôsob a kritéria hodnotenia žiadostí o poskytnutie príspevku na projekt podpory športu v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ na základe výzvy č. 2021/004 (aktualizácia 25.2.2022)",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-02/cestne_vyhlasenie_TaSV.doc",
+      "title": "Vzor čestného vyhlásenia žiadateľa o využívaní športoviska pre šport detí a mládeže",
+      "topics": [
+        "Doprava",
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-02/cv_priloha_ku_krit_6.docx",
+      "title": "Vzor potvrdenia národného športového zväzu o príprave reprezentantov",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-03/priloha_c_1_vzor_ziadosti.pdf",
+      "title": "Príloha č. 1 k výzve č. 2021/004 – Vzor žiadosti",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-05/final%20zoznam%202021_004.pdf",
+      "title": "Výsledky posudzovania žiadostí o finančný príspevok v rámci výzvy určenej na výstavbu, rekonštrukciu a modernizáciu športovej infraštruktúry (výzva FnPŠ č. 2021/004)",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-07/Usmernenie_k_vyuctovaniu_prispevku%20na%20projekt_infrastruktura_2021_004.pdf",
+      "title": "Usmernenie k vyúčtovaniu príspevku na projekt podpory športu v rámci výzvy č. 2021/004",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-10/Zaverecna_sprava_k_vyzve_2021_004.pdf",
+      "title": "Záverečná správa k výzve č. 2021/004 (Športová infraštruktúra)",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/2021_11_15_Vy%CC%81zva_s%CC%8Cportova%CC%81%20infras%CC%8Ctruktu%CC%81ra%202_FNPS%CC%8C_2021_004_final.pdf",
+      "title": "Výzva FnPŠ č. 2021/004 – výstavba, rekonštrukcia a modernizácia športovej infraštruktúry",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/6_2022_Za%CC%81pis%20o%20hlasovani%CC%81%20per%20rollam%20SR%20FNPS%CC%8C.pdf",
+      "title": "Zápis o hlasovaní „per rollam“ správnej rady Fondu na podporu športu č. 6/2022 (zmena zásad, spôsobu a kritérií hodnotenia žiadostí k výzve č. 2021/004)",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/C%CC%8Casto%20kladene%CC%81%20ota%CC%81zky_23.3.2021.pdf",
+      "title": "Často kladené otázky ku Výzve 2021/001V7_aktualizácia 23.3.2021",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/Dodatok%20c%CC%8C1.pdf",
+      "title": "Kritériá hodnotenia žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ na základe Výzvy č. 2020/001 vyhlásenej dňa 31.12.2020",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/Dopl%C5%88uj%C3%BAce%20inform%C3%A1cie%20k%20v%C3%BDzve%20%C4%8D.%202022-002.pdf",
+      "title": "Doplňujúce informácie k Výzve č. 2022/002",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/Krite%CC%81ria%CC%81%20hodnotenia%20z%CC%8Ciadosti%CC%81%20infras%CC%8Ctruktu%CC%81ra%20%E2%80%93%20final%2031.12.2020.pdf",
+      "title": "Zásady, spôsob a kritériá hodnotenia žiadostí o poskytnutie finančných prostriedkov z Fondu na podporu športu k Výzve",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/Pri%CC%81loha%20c%CC%8C.%202_C%CC%8Cestne%CC%81_vyhla%CC%81senie_pre_u%CC%81c%CC%8Cely_posu%CC%81denia%20SP_2021_004.docx",
+      "title": "Príloha č. 2 k výzve č. 2021/004 – Čestné vyhlásenie žiadateľa o poskytnutie príspevku",
+      "topics": [
+        "Doprava"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/Pri%CC%81loha%20c%CC%8C.%203_Vyhla%CC%81senie_s%CC%8Cportova%CC%81_infras%CC%8Ctruktu%CC%81ra_SP_2021_004.docx",
+      "title": "Príloha č. 3 k výzve č. 2021/004 – Vyhlásenie žiadateľa o poskytnutie pomoci podľa Schémy štátnej pomoci na výstavbu, rekonštrukciu a modernizáciu športovej infraštruktúry",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/V%C3%BDzva_%C5%A1portov%C3%A1%20infra%C5%A1trukt%C3%BAra%20%C4%8D.%203_FNP%C5%A0_2022_002.pdf",
+      "title": "Výzva na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ číslo: 2022/002",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/Vy%CC%81zva%202021%20-%20pla%CC%81n%20udrz%CC%8Catel%CC%8Cnosti%20S%CC%8CI%20v2%20%281%29%281%29%20%283%29.xlsx",
+      "title": "Príloha č. 4 k výzve č. 2021/004 - Vzor plánu udržateľnosti projektu a prevádzkového modelu",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/Vy%CC%81zva_s%CC%8Cportova%CC%81%20infras%CC%8Ctruktu%CC%81ra_final%2031.12.2020.pdf",
+      "title": "Výzva číslo: 2020/001",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/Vy%CC%81zva_s%CC%8Cportova%CC%81%20infras%CC%8Ctruktu%CC%81ra_final%2031.12.2020_dodatok%5B6%5D.pdf",
+      "title": "Výzva č. 2020/001 v znení dodatku č. 1",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/Zoznam%20poz%CC%8Cadovany%CC%81ch%20pri%CC%81loh%20k%20Z%CC%8Ciadosti%20o%20poskytnutie%20pri%CC%81spevku%20v%20ra%CC%81mci%20programu%20%E2%80%9EVy%CC%81stavba%2C%20rekons%CC%8Ctrukcia%20a%20moderniza%CC%81cia%20s%CC%8Cportovej%20infras%CC%8Ctruktu%CC%81ry%E2%80%9C%20na%20za%CC%81klade%20Vy%CC%81zvy%20c%CC%8C.2020_001%20vyhla%CC%81senej%20dn%CC%8Ca%2031.12.2020.pdf",
+      "title": "Zoznam požadovaných príloh k Žiadosti o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ na základe Výzvy č. 2020/001 vyhlásenej dňa 31.12.2020",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2022-12/cv_priloha_s_2.docx",
+      "title": "Vzor potvrdenia národného športového zväzu o organizácii medzinárodného športového podujatia",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-02/Schema_sportova_infrastruktura_v_zneni_dodatku_1%20s%20pr%C3%ADlohami.pdf",
+      "title": "Schéma štátnej pomoci na výstavbu, rekonštrukciu a modernizáciu športovej infraštruktúry, poskytovanej v Slovenskej republike prostredníctvom Fondu na podporu športu v znení dodatku č. 1",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-03/Pr%C3%ADloha%20%C4%8D.%207.%20-%20Vzor%20potvrdenia%20o%20organiz%C3%A1cii%20v%C3%BDznamn%C3%BDch%20%C5%A1portov%C3%BDch%20podujat%C3%AD.docx",
+      "title": "Príloha č. 7. - Vzor potvrdenia o organizácii významných športových podujatí",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-03/V%C3%BDzva%20na%20predkladanie%20%C5%BEiadost%C3%AD%202022%3A22%20v%20znen%C3%AD%20dodatku%20%C4%8D.%201.pdf",
+      "title": "Výzva na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ číslo: 2022/002 v znení dodatku č. 1",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-03/Z%C3%A1sady%20sp%C3%B4sob%20a%20krit%C3%A9ri%C3%A1%20hodnotenia%20%C5%BEiadost%C3%AD%20k%20v%C3%BDzve%20%C4%8D.%202022_002_0.pdf",
+      "title": "Zásady spôsob a kritériá hodnotenia žiadostí k výzve č. 2022_002",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-05/Usmernenie_k_vyuctovaniu_financneho_prispevku_infra%C5%A1tr%C3%BAra%202-06052022_aktualiz%C3%A1cia.pdf",
+      "title": "Usmernenie k vyúčtovaniu v rámci výzvy č. 2021/004, aktualizácia 9.3.2023",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-06/vysledky_posudzovania_infra3.pdf",
+      "title": "Výsledky posudzovania žiadostí v rámci výzvy č. 2022/002 „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/C%CC%8CV_%20TS%CC%8CV.docx",
+      "title": "Príloha č. 2 zásad - Vzor čestného vyhlásenia k telesnej a športovej výchove",
+      "topics": [
+        "Doprava",
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/CV_priprava_repre%20%281%29%20%281%29.docx",
+      "title": "Príloha č. 3 zásad - Vzor potvrdenia o príprave reprezentácie na športovisku",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/Pla%CC%81n%20udrz%CC%8Catel%CC%8Cnosti%202023_001.xlsx",
+      "title": "Príloha č. 2 výzvy - Vzor plánu udržateľnosti projektu a prevádzkového modelu",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/Pri%CC%81loha%20c%CC%8C.%201%20-%20Vzor%20formula%CC%81ra%20z%CC%8Ciadosti.pdf",
+      "title": "Príloha č. 1 výzvy – Vzorový formulár žiadosti",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/Pri%CC%81loha%20c%CC%8C.%203b%29%20Vzor%20c%CC%8Cestne%CC%81ho%20vyhla%CC%81senia%20s%CC%8Ctatuta%CC%81ra%20o%20zabezpec%CC%8Ceni%CC%81%20spolufinancovania.docx",
+      "title": "Príloha č. 3b) výzvy - Vzor čv štatutára o zabezpečení spolufinancovania",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/Pri%CC%81loha%20c%CC%8C.3%20a%29%20Vzor%20textu%20uznesenia.docx",
+      "title": "Príloha č. 3a) výzvy - Vzor textu uznesenia",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/Usmernenie_k_vyuctovaniu_financneho_prispevku_infras%CC%8Ctru%CC%81ra%203%20final%20.pdf",
+      "title": "Usmernenie k vyúčtovaniu príspevku na projekt podpory športu v rámci výzvy č. 2022/002",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/Vyzva_infra4.pdf",
+      "title": "Výzva na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ č. 2023/001",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/doplnujuce_informacie_infra4.pdf",
+      "title": "Doplňujúce informácie k Výzve č. 2023/001 na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/udaje_rt.docx",
+      "title": "Príloha č. 4 výzvy - Vzor formulára pre údaje pre vyžiadanie výpisu z registra trestov",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-11/zasady_sposob_a_kriteria_hodnotenia_infra4.pdf",
+      "title": "Zásady, spôsob a kritériá hodnotenia žiadostí o poskytnutie príspevku na projekt podpory športu k výzve na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ č. 2023/001",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-12/Dodatok%20%C4%8D.%201%20k%20V%C3%BDzve%202023-001_%C5%A0portov%C3%A1%20infra%C5%A1trukt%C3%BAra_v%20znen%C3%AD%20zmien%20prijat%C3%BDch%20na%20zasadnut%C3%AD.pdf",
+      "title": "Dodatok č. 1 k výzve na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ číslo: 2023/001",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-12/INFRA%204%20FAQ_15.12.2023.pdf",
+      "title": "Často kladené otázky (FAQ) k výzve č. 2023/001 „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-12/Sch%C3%A9ma%20%C5%A1t%C3%A1tnej%20pomoci%20na%20v%C3%BDstavbu%2C%20rekon%C5%A1trukciu%20a%20moderniz%C3%A1ciu%20%C5%A1portovej%20infra%C5%A1trukt%C3%BAry%20v%20znen%C3%AD%20dodatku%20%C4%8D.%202_FNP%C5%A0_final.pdf",
+      "title": "Schéma štátnej pomoci na výstavbu, rekonštrukciu a modernizáciu športovej infraštruktúry, poskytovanej v Slovenskej republike prostredníctvom Fondu na podporu športu v znení dodatku č. 2",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-12/V%C3%BDberov%C3%A9%20konanie%20na%20%C4%8Dlenov%20odbornej%20komisie%20pre%20%C5%A1portov%C3%BA%20infra%C5%A1trukt%C3%BAru%20FNP%C5%A0_final.pdf",
+      "title": "Výberové konanie na členov odbornej komisie pre športovú infraštruktúru FNPŠ",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2023-12/V%C3%BDzva%20%C4%8D.%202023_001%20v%20znen%C3%AD%20dodatku%20%C4%8D.%201.pdf",
+      "title": "Výzva na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ v znení dodatku č.1",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-02/CV_vyznamne_podujatie%20oprava_3.docx",
+      "title": "Príloha č. 4 zásad - Vzor potvrdenia o organizácii významných športových podujatí",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-05/infra4_zoznam_schvalene.pdf",
+      "title": "Výsledky posudzovania žiadostí v rámci výzvy č. 2023/001 \"Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry\"",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-09/OBCE_3000_Pr%C3%ADloha%20%C4%8D.%203%20Vzor%20textu%20uznesenia%20zastupite%C4%BEstva%20o%20zabezpe%C4%8Den%C3%AD%20spolufinancovania.docx",
+      "title": "Príloha č. 3 - Vzor textu uznesenia zastupiteľstva o zabezpečení spolufinancovania - OBCE do 3000",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-09/OBCE_3000_V%C3%BDzva_obce%20do%203000_final.pdf",
+      "title": "Výzva na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry v obciach do 3000 obyvateľov“ číslo 2024/001",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-10/INFRA4_Usmernenie_k_vyuctovaniu_financneho_prispevku_infra%C5%A1tr%C3%BAra%204_final.pdf",
+      "title": "Usmernenie k vyúčtovaniu príspevku na projekt podpory športu v rámci výzvy č. 2023/001 „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-10/OBCE_Pr%C3%ADloha%20%C4%8D.%206%20Vzor%20vyhl%C3%A1senia%20pre%20vyu%C5%BEitie%20%C5%A0I%20na%20%C3%BA%C4%8Dely%20telesnej%20a%20%C5%A1portovej%20v%C3%BDchovy.docx",
+      "title": "Príloha č. 6 - Vzor vyhlásenia pre využitie ŠI na účely telesnej a športovej výchovy - OBCE do 3000",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-10/OBCE_Pr%C3%ADloha%20%C4%8D.%207%20Vzor%20vyhl%C3%A1senia%20pre%20vyu%C5%BEitie%20%C5%A0I%20%C5%A1portov%C3%BDmi%20organiz%C3%A1ciami%20na%20%C3%BA%C4%8Dely%20pr%C3%A1ce%20s%20de%C5%A5mi%20a%20ml%C3%A1de%C5%BEou.docx",
+      "title": "Príloha č. 7 - Vzor vyhlásenia pre využitie ŠI športovými organizáciami na účely práce s deťmi a mládežou - OBCE do 3000",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-12/00_V%C3%BDzva%20%C4%8D.%202024002_SR.pdf",
+      "title": "INFRA 5 - Výzva na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry\" č. 2024/002",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-12/03_Pr%C3%ADloha%20%C4%8D.%203a%29%20Vzor%20textu%20uznesenia%20o%20zabezpe%C4%8Den%C3%AD%20spolufinancovania.docx",
+      "title": "INFRA 5 - 03_Príloha č. 3a) Vzor textu uznesenia o zabezpečení spolufinancovania",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-12/04_Pr%C3%ADloha%20%C4%8D.%203b%29%20Vzor%20%C4%8Destn%C3%A9ho%20vyhl%C3%A1senia%20%C5%A1tatut%C3%A1rneho%20org%C3%A1nu%20o%20zabezpe%C4%8Den%C3%AD%20spolufinancovania.docx",
+      "title": "INFRA 5 - 04_Príloha č. 3b) Vzor čestného vyhlásenia štatutárneho orgánu o zabezpečení spolufinancovania",
+      "topics": [
+        "Doprava"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-12/06_Pr%C3%ADloha%20%C4%8D.%205_Sch%C3%A9ma%20%C5%A1t%C3%A1tnej%20pomoci%20pre%20v%C3%BDstavbu%2C%20rekon%C5%A1trukciu%20a%20moderniz%C3%A1ciu%20%C5%A1portovej%20infra%C5%A1trukt%C3%BAry%20vr%C3%A1tane%20jej%20pr%C3%ADlohy%20%C4%8D.%201%2C%20%C4%8D.%202%20a%20%C4%8D.%203.pdf",
+      "title": "INFRA 5- 06_Príloha č. 5_Schéma štátnej pomoci pre výstavbu, rekonštrukciu a modernizáciu športovej infraštruktúry vrátane jej prílohy č. 1, č. 2 a č. 3",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-12/07_Pr%C3%ADloha%20%C4%8D.%206_Vzor%20%C4%8Destn%C3%A9ho%20vyhl%C3%A1senia%20o%20skuto%C4%8Dnosti%2C%20%C5%BEe%20%C5%A1portovisko%20je%20majetok%20%C5%A1koly%20%26%23x3a%3B%20o%20vyu%C5%BEit%C3%AD%20%C5%A1portoviska%20na%20%C3%BA%C4%8Dely%20T%C5%A0V.docx",
+      "title": "INFRA 5 - 07_Príloha č. 6_Vzor čestného vyhlásenia o skutočnosti, že športovisko je majetok školy; o využití športoviska na účely TŠV",
+      "topics": [
+        "Doprava",
+        "Šport a voľný čas",
+        "Školstvo"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-12/08_Pr%C3%ADloha%20%C4%8D.%207_Vzor%20%C4%8Destn%C3%A9ho%20vyhl%C3%A1senia%20podpore%20projektu.docx",
+      "title": "INFRA 5 - 08_Príloha č. 7_Vzor čestného vyhlásenia podpore projektu",
+      "topics": [
+        "Doprava"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2024-12/10_%C5%A0tat%C3%BAt%20odbornej%20komisie_%C5%A1portov%C3%A1%20infra%C5%A1trukt%C3%BAra.pdf",
+      "title": "INFRA 5 - 10_Štatút odbornej komisie_športová infraštruktúra",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-06/Usmernenie_k_vyuctovaniu_financneho_prispevku_OBCE%201_0.pdf",
+      "title": "Usmernenie k vyúčtovaniu príspevku na projekt podpory športu v rámci výzvy č. 2024/001 - OBCE 1",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-07/INFRA%205%20vysledky%20opraven%C3%A9_0.pdf",
+      "title": "Výsledky posudzovania žiadostí „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ číslo: 2024/002, tzv. INFRA 5",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-07/OBCE%201%20V%C3%9DSLEDKY%20oprava%20n%C3%A1zvov.pdf",
+      "title": "Výsledky posudzovania žiadostí \"Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry pre obce do 3000 obyvateľov č. 2024/001",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-09/Kriteria_hodnotenia_ziadosti_infrastruktura_2025_001_final%20%282%29.pdf",
+      "title": "OBCE 2_Zásady, spôsob a kritériá hodnotenia žiadostí o poskytnutie príspevku na projekt podpory športu k výzve OBCE 2",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-09/OBCE%202_3000_V%C3%BDzva_2025_001%20%281%29.pdf",
+      "title": "OBCE2_Výzva na predkladanie žiadostí o poskytnutie príspevku v rámci programu „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry v obciach do 3000 obyvateľov“ číslo: 2025/001",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-09/OBCE2_Pr%C3%ADloha_A_Potvrdenie_%C5%A0portov%C3%A1%20organiz%C3%A1cia%20pr%C3%A1ca%20s%20ml%C3%A1de%C5%BEou.docx",
+      "title": "OBCE2_Príloha_A_Potvrdenie_Športová organizácia práca s mládežou",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-09/OBCE2_Pr%C3%ADloha_B_Potvdenie%20%C5%A1kolsk%C3%A9ho%20zariadenia.docx",
+      "title": "OBCE2_Príloha_B_Potvdenie školského zariadenia",
+      "topics": [
+        "Školstvo"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-09/Pr%C3%ADloha_3_Vzorov%C3%BD%20text%20uznesenia%20o%20zabezpe%C4%8Den%C3%AD%20spolufinancovania.docx",
+      "title": "OBCE2_Príloha_3_Vzorový text uznesenia o zabezpečení spolufinancovania",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-09/Sch%C3%A9ma%20%C5%A1t%C3%A1tnej%20pomoci%20na%20v%C3%BDstavbu%2C%20rekon%C5%A1trukciu%20a%20moderniz%C3%A1ciu%20%C5%A1portovej%20infra%C5%A1trukt%C3%BAry%20v%20znen%C3%AD%20dodatku%20%C4%8D.%203_.pdf",
+      "title": "OBCE2_Príloha_5_Schéma štátnej pomoci na výstavbu, rekonštrukciu a modernizáciu športovej infraštruktúry v znení dodatku č. 3",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-12/INFRA6_03a_Pr%C3%ADloha_Vzorov%C3%BD%20text%20uznesenia%20o%20zabezpe%C4%8Den%C3%AD%20spolufinancovania_0.docx",
+      "title": "INFRA6_03a_Príloha_Vzorový text uznesenia o zabezpečení spolufinancovania",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-12/INFRA6_03b_Pr%C3%ADloha_Vzorov%C3%BD%20text%20%C4%8Destn%C3%A9ho%20vyhl%C3%A1senia%20o%20zabezpe%C4%8Den%C3%AD%20spolufinancovania_0.docx",
+      "title": "INFRA6_03b_Príloha_Vzorový text čestného vyhlásenia o zabezpečení spolufinancovania",
+      "topics": [
+        "Doprava"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2025-12/INFRA6_04_Pr%C3%ADloha%20%C4%8D.%203_Vzor%20vyhl%C3%A1senia%20%C5%A1portov%C3%A1%20infra%C5%A1trukt%C3%BAra_%C5%A1t%C3%A1tna%20pomoc_0.pdf",
+      "title": "INFRA6_04_Príloha č. 3_Vzor vyhlásenia športová infraštruktúra_štátna pomoc",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2026-01/00_V%C3%BDzva%20na%20predkladanie%20%C5%BEiadost%C3%AD%20o%20poskytnutie%20pr%C3%ADspevku_2025_002_aktualizovan%C3%A9%20znenie%2022_01_2026.pdf",
+      "title": "INFRA6_00_Výzva na predkladanie žiadostí o poskytnutie príspevku_2025_002",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2026-01/B1_Pr%C3%ADloha_Potvrdenie%20o%20podpore%20projektu%20zo%20strany%20%C5%A1portov%C3%A9ho%20hnutia%20-%20SO%C5%A0V_aktualizovan%C3%A9%20znenie%2014_01_2026.docx",
+      "title": "INFRA6_B1_PrílohaB1_Potvrdenie o podpore projektu zo strany športového hnutia - SOŠV",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2026-01/B2_Pr%C3%ADloha_Potvrdenie%20o%20podpore%20projektu%20zo%20strany%20%C5%A1portov%C3%A9ho%20hnutia%20-%20N%C5%A0Z_aktualizovan%C3%A9%20znenie%2014_01_2026.docx",
+      "title": "INFRA6_B2_PrílohaB2_Potvrdenie o podpore projektu zo strany športového hnutia - NŠZ",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2026-02/INFRA6_A_Pr%C3%ADloha_Potvdenie%20%C5%A1kolsk%C3%A9ho%20zariadenia_0%20%281%29.docx",
+      "title": "INFRA6_A_PrílohaA_Potvdenie školského zariadenia",
+      "topics": [
+        "Školstvo"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2026-02/OBCE%202%20-%20rozhodnutie%20SR_1.pdf",
+      "title": "Výsledky posudzovania žiadostí Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry v obciach do 3000 obyvateľov č. 2025/001",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2026-04/INFO_ZIADATEL_PODPIS_ZMLUVY_2025_001%20%281%29.pdf",
+      "title": "OBCE 2 - Informácia pre žiadateľa - Podpis zmluvy o poskytnutí príspevku",
+      "topics": [],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2026-04/Usmernenie_k_vyuctovaniu_financneho_prispevku_infra%C5%A1tr%C3%BAra%205_final.pdf",
+      "title": "Usmernenie k vyúčtovaniu príspevku na projekt podpory športu v rámci výzvy č. 2024/002 „Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry“ INFRA 5",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2026-06/Zoznam%20%C5%BEiadost%C3%AD%20pod%C4%BEa%20rozhodnutia%20Spr%C3%A1vnej%20rady%20Fondu%20na%20podporu%20%C5%A1portu_2025_002_INFRA%206.pdf",
+      "title": "INFRA 6: Výsledky posudzovania žiadostí Výstavba, rekonštrukcia a modernizácia športovej infraštruktúry č. 2025/002",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://www.fnps.sk/sites/default/files/2026-11/2026_10_23_Usmernenie%20k%20vy%C3%BA%C4%8Dtovaniu%20pr%C3%ADspevku%20v%20r%C3%A1mci%20v%C3%BDzvy%20%C4%8D.%202025_001_obce%202.pdf",
+      "title": "OBCE 2 - Usmernenie k vyúčtovaniu príspevku na projekt podpory športu v rámci výzvy č. 2025/001",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "source": "sport",
+      "first_seen": "2026-12-19",
+      "last_seen": "2026-12-19",
+      "present": true,
+      "changed_on": null
+    }
+  ]
 }
