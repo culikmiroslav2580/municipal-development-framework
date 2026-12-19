@@ -413,8 +413,77 @@ def investment_monitor():
     return content
 
 
+GRANT_STATUSES = {"open": "Otvorený podľa kontroly", "announced": "Vyhlásená – stav na overenie",
+                  "planned": "Plánované / harmonogram", "closed": "Ukončená podľa kontroly",
+                  "lead": "Automatický signál", "archived": "Už nezachytený odkaz"}
+
+
+def grant_radar():
+    def read(name):
+        return json.loads((BASE / "data" / name).read_text(encoding="utf-8"))
+
+    registry, reviewed, snapshot = (read(n) for n in ("grant-sources.json", "grant-reviewed.json", "grant-snapshot.json"))
+    projects = read("investment-monitor.json")["projects"]
+    sources = {s["id"]: s for s in registry["sources"]}
+    states = {s["id"]: s for s in snapshot["sources"]}
+    rows = reviewed["entries"]
+    checked = reviewed["checked_on"]
+    urls = {row["url"] for row in rows}
+    # Preserve per-source history in JSON; display one record per URL.
+    leads = {}
+    for lead in snapshot["leads"]:
+        if lead["url"] in urls or lead["source"] not in sources:
+            continue
+        previous = leads.get(lead["url"])
+        if previous is None or (lead["present"], lead["last_seen"]) > (previous["present"], previous["last_seen"]):
+            leads[lead["url"]] = lead
+    ordered = sorted(leads.values(), key=lambda row: (row["present"], row["first_seen"], row["last_seen"], row["title"]), reverse=True)
+    total = len(rows) + len(ordered)
+    healthy = sum(s.get("status") in {"baseline", "changed", "unchanged"} for s in states.values())
+    content = '<section class="card" id="dotacny-radar"><h2>Dotačný radar</h2><p>Výzvy, pripravované programy a nové signály financovania pre projektovú prípravu samosprávy.</p>'
+    content += '<div class="grid three">' + metric("Preskúmané záznamy", str(len(rows)), "Kontrola " + checked, True) + metric("Automatické signály", str(sum(row["present"] for row in ordered)), "Odkazy na preverenie") + metric("Dostupnosť zdrojov", f"{healthy}/{len(sources)}", snapshot["checked_on"] or "Prvý automatický zber čaká") + '</div>'
+    content += note("Stav preskúmaných záznamov platí k dátumu kontroly, nie automaticky k dnešku. Signál ani tematická zhoda neznamená otvorenú výzvu, oprávnenosť alebo schválené financovanie. Pred podaním overte originálne podmienky.", True)
+    content += '<div class="controls" data-grant-controls hidden><label>Hľadať<input id="grant-query" type="search" placeholder="Názov, kód, projekt"></label><label>Stav<select id="grant-status"><option value="">Všetky</option>' + "".join(f'<option value="{key}">{esc(label)}</option>' for key, label in GRANT_STATUSES.items()) + '</select></label><label>Oblasť<select id="grant-topic"><option value="">Všetky</option>' + "".join(f'<option>{esc(name)}</option>' for name in registry["topics"]) + '</select></label></div>'
+    content += f'<p id="grant-count" role="status">{total} záznamov</p><div class="project-list">'
+    for row in sorted(rows, key=lambda row: (row["deadline"] is None, row["deadline"] or "", row["title"])):
+        status = row["status"]
+        if status == "open" and row["deadline"] and row["deadline"] < (snapshot["checked_on"] or checked):
+            status = "closed"  # historical deadline passed, not live verification
+            state_label = "Evidovaný termín uplynul"
+        else:
+            state_label = GRANT_STATUSES[status]
+        content += f'<details class="project-record" data-grant data-status="{status}" data-topics="{esc("|".join(row["topics"]))}" id="grant-{esc(row["id"])}"><summary>{esc(row["title"])} <span class="badge conditional">{esc(state_label)}</span><span class="hint project-date">{esc(sources[row["source"]]["label"])} · {esc(row["code"] or "Bez evidovaného kódu")} · kontrola {esc(checked)}</span></summary>'
+        content += '<p>' + esc(row["relevance"]) + '</p>'
+        content += table("Overené parametre", ["Položka", "Hodnota"], [
+            ("Termín podania", row["deadline"] or "Neoverený / neurčený"),
+            ("Alokácia celej výzvy", "Neoverená" if row["allocation_eur"] is None else euro(round(row["allocation_eur"] * 100))),
+            ("Spolufinancovanie žiadateľa", "Neoverené" if row["cofinance_pct"] is None else f'{row["cofinance_pct"]} %')])
+        content += '<p><strong>Ďalší krok:</strong> ' + esc(row["next"]) + '</p>'
+        matches = [p for p in projects if p["area"] in row["topics"]]
+        if matches:
+            content += '<p><strong>Tematicky súvisiace projekty (nie posúdenie oprávnenosti):</strong> ' + " · ".join(f'<a href="#project-{esc(p["id"])}">{esc(p["title"])}</a>' for p in matches) + '</p>'
+        content += '<p class="source">' + radar_link(row["url"], "Oficiálny zdroj") + (' · ' + radar_link(row["evidence_url"], "Dôkaz kontroly") if row.get("evidence_url") else "") + '</p></details>'
+    for row in ordered:
+        status = "lead" if row["present"] else "archived"
+        content += f'<details class="project-record" data-grant data-status="{status}" data-topics="{esc("|".join(row["topics"]))}"><summary>{esc(row["title"])} <span class="badge context">{esc(GRANT_STATUSES[status])}</span><span class="hint project-date">{esc(sources[row["source"]]["label"])} · prvý záchyt {esc(row["first_seen"])} · naposledy {esc(row["last_seen"])}</span></summary>'
+        if row.get("changed_on"):
+            content += f'<p>Posledná zmena názvu alebo klasifikácie: {esc(row["changed_on"])}.</p>'
+        content += '<p>Automatický odkaz – termín, alokácia, oprávnenosť a aktuálny stav neoverené. Nezachytenie odkazu neznamená ukončenie výzvy.</p>'
+        matches = [p for p in projects if p["area"] in row["topics"]]
+        if matches:
+            content += '<p><strong>Tematická zhoda:</strong> ' + " · ".join(f'<a href="#project-{esc(p["id"])}">{esc(p["title"])}</a>' for p in matches) + '</p>'
+        content += '<p>' + radar_link(row["url"], "Preveriť originál") + '</p></details>'
+    labels = {"baseline": "Prvý zber", "changed": "Odkazy zmenené", "unchanged": "Bez zmeny odkazov", "error": "Zber neúspešný"}
+    content += '</div><details><summary>Stav monitorovaných zdrojov a metodika</summary>'
+    content += table("Denný zber (verejné odkazy)", ["Zdroj", "Stav", "Posledný úspech", "Odkazy"], [
+        [src["label"], labels.get(states.get(sid, {}).get("status"), "Čaká na prvý zber"), states.get(sid, {}).get("last_success") or "—", states.get(sid, {}).get("count", "—")] for sid, src in sources.items()])
+    content += '<p>Oficiálne zdroje: ' + " · ".join(radar_link(s["url"], s["label"]) for s in sources.values()) + '</p>'
+    content += '<p>Automatická kontrola sleduje dostupné HTML odkazy a ich názvy, nie obsah všetkých príloh ani úplný katalóg. Pri chybe ponechá posledné známe záznamy. Historické odkazy zostávajú v registri. Tematická klasifikácia je orientačná.</p><p class="source"><a href="source/data/grant-reviewed.json">Preskúmané záznamy</a> · <a href="source/data/grant-sources.json">Register zdrojov</a> · <a href="source/data/grant-snapshot.json">Snímka zberu</a> · <a href="source/collect_grants.py">Zberový skript</a></p></details></section><script src="assets/grant-radar.js" defer></script>'
+    return content
+
+
 def strategy_hub():
-    return strategy().replace('</p><section class="card">', '</p>' + investment_monitor() + '<section class="card">', 1) + card('<div class="grid three module-grid">' + ui_link("demografia.html", "Populačné scenáre", "Podmienené projekcie do roku 2040.") + ui_link("financie.html", "Finančné citlivosti", "Modelové dopady na bežné saldo.") + ui_link("byvanie.html", "Scenáre bývania", "Ilustrácia obsadenosti bytov.") + '</div>', "Rozvojové scenáre") + card('<p>Pre rozhodovanie najprv skontrolujte dostupnosť dôkazov a obmedzenia jednotlivých scenárov. Audit programu nie je potvrdením realizácie opatrení.</p><div class="grid">' + ui_link("metodika.html", "Metodika a zdroje", "Definície, pripnuté podklady a licencie.") + ui_link("legislativa.html", "Odporúčané kroky k legislatíve", "Prípady na odborné posúdenie a potrebné lokálne vstupy.") + '</div>', "Podklady na rozhodovanie")
+    return strategy().replace('</p><section class="card">', '</p><div class="jump-nav"><a href="#monitor-projektov">Monitor investícií</a><a href="#dotacny-radar">Dotačný radar</a></div>' + investment_monitor() + grant_radar() + '<section class="card">', 1) + card('<div class="grid three module-grid">' + ui_link("demografia.html", "Populačné scenáre", "Podmienené projekcie do roku 2040.") + ui_link("financie.html", "Finančné citlivosti", "Modelové dopady na bežné saldo.") + ui_link("byvanie.html", "Scenáre bývania", "Ilustrácia obsadenosti bytov.") + '</div>', "Rozvojové scenáre") + card('<p>Pre rozhodovanie najprv skontrolujte dostupnosť dôkazov a obmedzenia jednotlivých scenárov. Audit programu nie je potvrdením realizácie opatrení.</p><div class="grid">' + ui_link("metodika.html", "Metodika a zdroje", "Definície, pripnuté podklady a licencie.") + ui_link("legislativa.html", "Odporúčané kroky k legislatíve", "Prípady na odborné posúdenie a potrebné lokálne vstupy.") + '</div>', "Podklady na rozhodovanie")
 
 
 PAGES = dict(index=dashboard, analytika=analytics_hub, demografia=demography, financie=finance, byvanie=housing, uzemie=territory, praca=labour, legislativa=legislative_radar, kalkulacky=calculator_hub, strategia=strategy_hub, metodika=methodology)
@@ -441,7 +510,7 @@ def build(out):
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "release.json"]:
+    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "assets/grant-radar.js", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)

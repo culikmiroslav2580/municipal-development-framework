@@ -184,3 +184,16 @@ energií, populácie, investícií, grantov, istiny a dodatočného úroku zadá
 používateľ. Model počíta ročne nominálne sumy, bez nových úverov a rezerv;
 medziročné prebytky sa nezapočítavajú do súčtu nedostatkov. Pôvodný SOZA/PPO
 engine a analytické modely sa nemenia. Test: node portal/check-budget-impact.cjs.
+
+### Dotačný radar
+
+V stratégii (kotva `#dotacny-radar`) sú oddelené dátované preskúmané prípady a
+automatické signály financovania. Register zdrojov a témy sú v
+`data/grant-sources.json`, ručne preskúmané dôkazy v `data/grant-reviewed.json`.
+Denný workflow `grant-monitor.yml` z hlavnej vetvy zbiera nové odkazy
+(`python3 portal/collect_grants.py`), zachováva prvý a posledný záchyt a predchádzajúce
+výsledky pri výpadku, potom regeneruje publikáciu. Zbierajú sa verejné HTML odkazy,
+nie kompletné databázy výziev či obsah PDF. Chybný alebo prázdny zdroj je označený
+ako neúspešný, nie ako zdroj bez výziev. Prvý zber prebehne až po nasadení workflow.
+Termíny, stav, oprávnenosť, alokácie a spolufinancovanie vyžadujú doloženú kontrolu;
+tematická zhoda s investíciou nie je potvrdená oprávnenosť ani financovanie.
