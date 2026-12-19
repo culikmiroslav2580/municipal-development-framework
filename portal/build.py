@@ -16,7 +16,12 @@ BASE = Path(__file__).resolve().parent
 D = json.loads((BASE / "data/evidence.json").read_text())
 B = json.loads((BASE / "data/boundary.json").read_text())
 REPO = "https://github.com/culikmiroslav2580/municipal-development-framework"
-NAV = [("index", "Prehľad"), ("demografia", "Demografia"), ("financie", "Financie"), ("byvanie", "Bývanie"), ("uzemie", "Územie a geológia"), ("praca", "Trh práce"), ("strategia", "Stratégia"), ("legislativa", "Legislatívny radar"), ("metodika", "Metodika a zdroje")]
+# Shared presentation identity and information architecture; analytical inputs stay separate.
+UI = {"name": "Handlová 2040", "municipality": "Handlová", "edition": "19. 12. 2026"}
+PAGE_LABELS = {"index":"Prehľad mesta","analytika":"Analytika","demografia":"Demografia","financie":"Financie","byvanie":"Bývanie","uzemie":"Územie a geológia","praca":"Trh práce","legislativa":"Legislatívny radar","kalkulacky":"Kalkulačky","strategia":"Stratégia","metodika":"Metodika a zdroje"}
+SECTIONS = [["index","Prehľad mesta","overview",[]],["analytika","Analytika","analytics",["demografia","financie","byvanie","uzemie","praca"]],["legislativa","Legislatívny radar","radar",[]],["kalkulacky","Kalkulačky","calculator",[]],["strategia","Stratégia","strategy",["metodika"]]]
+GLYPHS = {"overview":"<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>","analytics":"<path d=\"M4 19V5M4 19h16M8 15v-4m5 4V7m5 8v-6\"/>","radar":"<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"m12 12 7-7\"/>","calculator":"<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 12h1m6 0h1m-8 4h1m6 0h1\"/>","strategy":"<path d=\"M5 20V4m0 1h13l-3 4 3 4H5\"/>"}
+
 RADAR_URL = "https://handlova-2040.vercel.app/legislativa.html"
 ALERT_FEED = "legislative-alerts.xml"
 ALERT_LIMIT = 40
@@ -132,12 +137,16 @@ def demography():
     return heading("Demografia", "Mestská evidencia k 1. januáru a podmienené lineárne scenáre do roku 2040.") + card(projection_controls()+scenario_chart()+note("Ročné úbytky −152, −165 a −197 osôb. Scenáre nie sú intervalom spoľahlivosti. Vekové projekcie nie sú k dispozícii.")+projection_table()+source("demography"), "Scenáre 2026–2040") + card(table("Pozorované stavy", ["Rok", "Obyvatelia"], [[r[0],num(r[1])] for r in D["history"]],(1,))+table("Doložené ročné bilancie", ["Rok","Narodení","Zomretí","Prisťahovaní","Odsťahovaní","Zmena"], [[*r,r[1]-r[2]+r[3]-r[4]] for r in D["balance"]],(1,2,3,4,5))+source("balance"),"Pozorované stavy a pohyb")
 
 
+def finance_chart(f):
+    return chart("Celkové príjmy a výdavky v miliónoch eur", [r[0] for r in f],[(name,[r[i]/1e8 for r in f],COLORS[i-1],False,None) for i,name in [(1,"Príjmy"),(2,"Výdavky")]],0,22,[0,5,10,15,20],lambda x:f"{x} M",ident="finance-chart",marker=True)
+
+
 def finance():
     f=D["finance"]
     options="".join(f'<option{" selected" if r[0]==2025 else ""}>{r[0]}</option>' for r in f)
     controls=f'<div class="controls js-only" data-enhance hidden><label>Rozpočtový rok<select id="finance-year">{options}</select></label></div>'
     values='<div class="grid" aria-live="polite">'+"".join(metric(label,euro(f[-1][i]),detail,i==3,ident) for i,label,detail,ident in [(1,"Celkové príjmy","Vrátane finančných operácií","fin-income"),(2,"Celkové výdavky","Vrátane finančných operácií","fin-expense"),(3,"Hrubé saldo","Rozdiel celkových príjmov a výdavkov","fin-balance"),(4,"Bežné saldo","Bežné príjmy mínus výdavky","fin-current")])+'</div>'
-    graph=chart("Celkové príjmy a výdavky v miliónoch eur", [r[0] for r in f],[(name,[r[i]/1e8 for r in f],COLORS[i-1],False,None) for i,name in [(1,"Príjmy"),(2,"Výdavky")]],0,22,[0,5,10,15,20],lambda x:f"{x} M",ident="finance-chart",marker=True)
+    graph=finance_chart(f)
     c=D["finance_checks"]
     checks=table("Kontrolné rozdiely účtu 2025",["Kontrola","Publikované","Prepočet","Rozdiel"],[["Schválené príjmy RO, s. 9",euro(c["approved_reported_cents"]),euro(c["approved_sum_cents"]),euro(c["approved_reported_cents"]-c["approved_sum_cents"])],["Plnenie RO, s. 3","95,6 %","95,0 %","+0,6 p. b."],["Plnenie ZŠ, s. 9","100,9 %","100,8 %","+0,1 p. b."]],(1,2,3))
     return heading("Financie mesta","Skutočné plnenie rozpočtov 2021–2025 v nominálnych eurách. Dátový stav je čiastočný.")+card(controls+values+graph+table("Skutočnosť, €",["Rok","Celkové príjmy","Celkové výdavky","Hrubé saldo","Bežné saldo"],[[r[0],*[euro(v) for v in r[1:]]] for r in f],(1,2,3,4))+source("finance"),"Rozpočtová bilancia")+card(checks+note("Rezíduum −14 619 € sa týka schváleného plánu; skutočnosť RO je na oboch stranách 650 409,80 €. Plnenie je podiel skutočnosti a upraveného rozpočtu. Rozdiely vyžadujú vysvetlenie mesta a samy nedokazujú stratu peňazí.",True)+source("finance"),"Nezrovnalosti v záverečnom účte 2025")+card(table("DPFO a dlh",["Ukazovateľ","Hodnota"],[["DPFO · pôvodná prognóza",euro(c["dpfo_initial_cents"])],["DPFO · júnová prognóza",euro(c["dpfo_june_cents"])],["DPFO · vykázaná skutočnosť",euro(c["dpfo_actual_cents"])],["Vykázaný dlh podľa správy",euro(c["debt_reported_cents"])],["Nezávislé zákonné posúdenie dlhu","Nedostupné"]],(1,))+note("Rozsah prognózy a skutočnosti DPFO nie je nezávisle zjednotený. Úplná právna rekonciliácia chýba.")+source("finance"),"Podielové dane a dlh")+card(table("Podmienené bežné saldo, 2040",["Variant · variabilná časť, príjmový šok, inflácia, investičný násobok",*SCENARIOS,"Investície mimo salda"],[[r[0],*[euro(v) for v in r[1:]]] for r in D["fiscal_scenarios"]],(1,2,3,4))+note("Ilustrácie z fázy 4: bežné náklady sa delia na fixnú a variabilnú časť, škálujú sa cenami a iba variabilná časť populáciou. Príjmy sú podmienené šokom. Výsledky negarantujú úspory ani neodporúčajú zadlženie.")+source("finance"),"Finančné citlivosti 2040")
@@ -277,7 +286,8 @@ def legislative_radar():
     content = heading("Legislatívny radar", "Prehľad verejných zdrojov a možných dopadov na samosprávu.")
     content += note("Automatické nálezy sú iba odkazy na preverenie, nie potvrdené zmeny práva. Odtlačok stránky nezaručuje úplnosť. Právne povinnosti a miestne finančné dopady vyžadujú samostatnú odbornú kontrolu.")
     content += '<div class="grid three">' + metric("Zachytené odkazy", num(len(leads)), "Historické záznamy, nie počet zákonov", True) + metric("Úspešný zber", f"{success}/{len(statuses)}", f"Nedostupné: {errors}; čakajú: {statuses.count('pending')}") + metric("Prípady na posúdenie", str(len(registry["review_cases"])), "Bez nezávislej odbornej recenzie") + '</div>'
-    content += alert_panel(registry, snapshot)
+    content += "<div class=\"jump-nav\" aria-label=\"Obsah radaru\"><a href=\"#radar-alerts\">Upozornenia</a><a href=\"#radar-cases\">Prípady</a><a href=\"#radar-archive\">Záznamy a filtre</a><a href=\"#radar-monitor\">Stav zberu</a><a href=\"#radar-history\">História</a></div>"
+    content += '<div id="radar-alerts">' + alert_panel(registry, snapshot) + '</div><div id="radar-cases"><h2>Prípady na posúdenie</h2>'
     for case in registry["review_cases"]:
         details = f'<p>{badge(esc(case["status"]), "conditional")} {esc(case["kind"])}</p><p>{esc(case["summary"])}</p>'
         details += f'<p><strong>{esc(case["date_label"])}:</strong> {esc(case["date"])} · Kontrola zdroja: {esc(case["checked_on"])}</p>'
@@ -286,11 +296,11 @@ def legislative_radar():
         details += '<h3>Potrebné lokálne údaje</h3><ul>' + "".join(f'<li>{esc(item)}</li>' for item in case["required_inputs"]) + '</ul>'
         details += '<p><strong>Ročný finančný dopad:</strong> Nevyčíslený – chýbajú overené vstupy.</p><p><strong>Termín konkrétnej povinnosti:</strong> Neoverený.</p>'
         details += f'<p>{esc(case["review_status"])}</p><p class="source">Primárne zdroje: ' + " · ".join(radar_link(ref["url"], ref["label"]) for ref in case["references"]) + '</p>'
-        content += card(details, esc(case["title"]))
-    content += (BASE / "soza-impact.html").read_text(encoding="utf-8")
-    content += (BASE / "ppo-impact.html").read_text(encoding="utf-8")
+        content += card('<details class="review-detail"><summary>' + esc(case["title"]) + '</summary>' + details + '</details>')
+    content += '</div>' + "<section class=\"card compact-card\" id=\"soza-impact\"><div class=\"section-label\"><h2>Finančné dopady SOZA</h2><span class=\"badge conditional\">2027 · návrh</span></div><p>Porovnanie odmien je v samostatnej sekcii Kalkulačky.</p><a class=\"button\" href=\"kalkulacky.html#soza-impact\">Otvoriť kalkulačku SOZA →</a></section>" + '<section class="card compact-card" id="ppo-impact"><div class="section-label"><h2>Finančné dopady reformy opatrovania</h2><span class="badge conditional">2027 · scenár</span></div><p>Porovnajte potrebu vlastného financovania obecnej terénnej služby.</p><a class="button" href="kalkulacky.html#ppo-impact">Otvoriť kalkulačku PPO →</a></section>' + '<div id="radar-monitor">'
     content += card("<p>Posledný pokus o zber (UTC): " + esc(snapshot.get("checked_at", "Zatiaľ bez výsledkov")) + "</p>" + table("Dostupnosť zdrojov", ["Zdroj", "Stav", "Posledný úspech (UTC)", "Chyba"], [(source["name"], labels.get(results.get(source["id"], {}).get("status", "pending"), "Neznámy"), results.get(source["id"], {}).get("last_success") or "—", results.get(source["id"], {}).get("error") or "—") for source in registry["sources"]]), "Stav automatického zberu")
     content += card("<ul>" + "".join(f'<li>{radar_link(source["url"], source["name"])}</li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
+    content += '</div><div id="radar-archive">'
     topics = [topic["name"] for topic in registry["topics"]]
     controls = '<div class="controls" data-enhance hidden><label>Hľadať<input id="radar-query" type="search" placeholder="Názov alebo zdroj"></label><label>Oblasť<select id="radar-topic"><option value="">Všetky</option>' + "".join(f'<option>{esc(topic)}</option>' for topic in topics) + '</select></label><label>Zdroj<select id="radar-source"><option value="">Všetky</option>' + "".join(f'<option value="{esc(key)}">{esc(name)}</option>' for key, name in names.items()) + '</select></label></div>'
     entries = []
@@ -298,24 +308,92 @@ def legislative_radar():
         categories = row["categories"]
         entries.append(f'<li data-radar-lead data-topic="{esc("|".join(categories))}" data-source="{esc(row["source"])}"><strong>{radar_link(row["url"], row["title"])}</strong><p>{esc(names.get(row["source"], row["source"]))} · {esc(", ".join(categories))} · Neoverený odkaz<br>Prvý záchyt: {esc(row["first_seen"])} · Posledný záchyt: {esc(row["last_seen"])}</p></li>')
     content += card('<p>Archív automaticky zachytených odkazov. Starší záznam nemusí byť stále dostupný ani relevantný. Kategórie sú heuristické; výsledky vyžadujú kontrolu.</p><details><summary>Prehľad odkazov (' + str(len(leads)) + ')</summary>' + controls + f'<p id="radar-count" role="status">{len(leads)} záznamov</p><ul class="radar-leads">' + "".join(entries) + '</ul></details>', "Zachytené záznamy")
+    content += '</div><div id="radar-history">'
     history = list(reversed(snapshot.get("history", [])))
     content += card(table("História kontroly", ["Zdroj", "Čas (UTC)", "Udalosť"], [(names.get(row["id"], row["id"]), row["at"], labels.get(row["status"], row["status"])) for row in history]) if history else "<p>Zatiaľ bez histórie.</p>", "História zmien zdrojov")
-    return content
+    return content + "</div>"
 
 
-PAGES = dict(index=overview, demografia=demography, financie=finance, byvanie=housing, uzemie=territory, praca=labour, strategia=strategy, legislativa=legislative_radar, metodika=methodology)
+def ui_icon(name):
+    return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + GLYPHS[name] + '</svg>'
+
+
+def ui_section(key):
+    return next(section for section in SECTIONS if key == section[0] or key in section[3])
+
+
+def ui_navigation(key):
+    root, label, icon, children = ui_section(key)
+    primary = []
+    for target, name, glyph, nested in SECTIONS:
+        active = ' class="nav-active"' if target == root else ''
+        current = ' aria-current="page"' if key == target else ''
+        primary.append(f'<a href="{target}.html" data-primary{active}{current}>{ui_icon(glyph)}<span>{esc(name)}</span></a>')
+    secondary = ''
+    if children:
+        links = [(root, "Všetky oblasti" if root == "analytika" else "Program rozvoja")] + [(child, PAGE_LABELS[child]) for child in children]
+        secondary = '<nav class="section-nav" aria-label="Sekcie ' + esc(label) + '">' + ''.join(
+            f'<a href="{target}.html"{" aria-current="+chr(34)+"page"+chr(34) if key==target and key!=root else ""}{" class="+chr(34)+"tab-active"+chr(34) if key==target else ""}>{esc(name)}</a>'
+            for target, name in links) + '</nav>'
+    return '<nav class="nav" aria-label="Hlavná navigácia">' + ''.join(primary) + '</nav>', secondary
+
+
+def ui_link(target, title, description):
+    return f'<a class="topic-card" href="{target}"><h3>{esc(title)}<span aria-hidden="true">→</span></h3><p>{esc(description)}</p></a>'
+
+
+ANALYTIC_TOPICS = [
+    ("demografia.html", "Demografia", "Pozorované stavy, bilancie a scenáre do roku 2040."),
+    ("financie.html", "Financie", "Rozpočtová bilancia, kontrolné rozdiely, dlh a citlivosti."),
+    ("byvanie.html", "Bývanie", "Historický bytový fond a model obsadenosti."),
+    ("uzemie.html", "Územie a geológia", "Administratívna hranica, plánovacie a geologické podklady."),
+    ("praca.html", "Trh práce", "Mesačné ukazovatele registrovaného trhu práce."),
+]
+
+
+def analytics_hub():
+    return heading("Analytika", "Vyberte tematický modul. Každý obsahuje ukazovatele, metodické obmedzenia a pôvodné zdroje.") + '<div class="grid three module-grid">' + ''.join(ui_link(*topic) for topic in ANALYTIC_TOPICS) + '</div>' + note("Pozorované údaje, modelové scenáre a nedostupné hodnoty majú odlišný význam. Podrobnosti sú v metodike.") + '<p><a href="metodika.html">Metodika a register zdrojov →</a></p>'
+
+
+def calculator_hub():
+    return heading("Kalkulačky", "Podmienené rozpočtové výpočty pre samosprávy. Výsledky závisia od zadaných parametrov a stavu zdrojov.") + '<div class="jump-nav" aria-label="Výber kalkulačky"><a href="#soza-impact">SOZA · kultúra</a><a href="#ppo-impact">PPO · sociálne služby</a></div><p class="section-kicker">Kultúra · autorské odmeny</p>' + (BASE / "soza-impact.html").read_text(encoding="utf-8") + '<p class="section-kicker">Sociálne služby · opatrovanie</p>' + (BASE / "ppo-impact.html").read_text(encoding="utf-8")
+
+
+def dashboard():
+    h, p, f, l = D["history"], D["projection"], D["finance"], D["labour"]
+    reg, snap = radar_data()
+    states = {row["id"]: row.get("status") for row in snap.get("sources", [])}
+    ok = sum(states.get(row["id"]) in ("baseline", "changed", "unchanged") for row in reg["sources"])
+    metrics = '<div class="dashboard-kpis">' + metric("Obyvatelia · 1. 1. 2026", num(h[-1][1]), "Mestská evidencia", True) + metric("Obyvatelia · 1. 1. 2040", num(p[-1][2]), "Referenčný scenár") + metric("Bežné saldo · 2025", euro(f[-1][4]), "Bežné príjmy mínus výdavky") + metric("PDU · december 2025", pct(l[-1][2]), "Registrovaný trh práce") + '</div>'
+    alerts = radar_alerts(reg, snap)[:3]
+    alert_list = '<ul class="dashboard-alerts">' + ''.join(f'<li><a href="legislativa.html#{esc(a["id"])}">{esc(a["title"])}</a><span>{esc(a["at"][:10])} · signál monitorovania</span></li>' for a in alerts) + '</ul>' if alerts else '<p>Zatiaľ nie sú zaznamenané nové udalosti.</p>'
+    radar = card(f'<p class="status-line"><strong>{ok}/{len(reg["sources"])}</strong> zdrojov úspešne skontrolovaných · {len(reg["review_cases"])} prípadov na posúdenie</p>' + alert_list + '<p class="hint">Signály monitorovania nie sú potvrdené právne povinnosti.</p><a class="button secondary" href="legislativa.html">Otvoriť radar →</a>', "Legislatívne upozornenia")
+    original = overview()
+    graph = original[original.index('<section class="card">'):original.index('<h2>Oblasti rozvoja</h2>')]
+    budget = card(finance_chart(f) + '<a href="financie.html">Podrobnosti rozpočtu →</a>' + source("finance"), "Príjmy a výdavky · 2021–2025")
+    return heading("Prehľad mesta", "Rozhodovacie ukazovatele, rozvojové scenáre a stav monitorovania v jednom pracovnom priestore.") + metrics + '<div class="dashboard-main">' + graph + radar + '</div>' + budget + '<h2>Pracovné oblasti</h2><div class="grid three module-grid">' + ui_link("analytika.html", "Analytika", "Demografia, rozpočet, bývanie, územie a trh práce.") + ui_link("kalkulacky.html", "Kalkulačky", "Finančné dopady podľa zadaných parametrov.") + ui_link("strategia.html", "Stratégia", "Program rozvoja, scenáre, metodika a zdroje.") + '</div>' + note("Dátový stav niektorých modulov je čiastočný. Aktuálna disponibilná stavebná kapacita a geologické priestorové metriky zostávajú neurčené.", True)
+
+
+def strategy_hub():
+    return strategy() + card('<div class="grid three module-grid">' + ui_link("demografia.html", "Populačné scenáre", "Podmienené projekcie do roku 2040.") + ui_link("financie.html", "Finančné citlivosti", "Modelové dopady na bežné saldo.") + ui_link("byvanie.html", "Scenáre bývania", "Ilustrácia obsadenosti bytov.") + '</div>', "Rozvojové scenáre") + card('<p>Pre rozhodovanie najprv skontrolujte dostupnosť dôkazov a obmedzenia jednotlivých scenárov. Audit programu nie je potvrdením realizácie opatrení.</p><div class="grid">' + ui_link("metodika.html", "Metodika a zdroje", "Definície, pripnuté podklady a licencie.") + ui_link("legislativa.html", "Odporúčané kroky k legislatíve", "Prípady na odborné posúdenie a potrebné lokálne vstupy.") + '</div>', "Podklady na rozhodovanie")
+
+
+PAGES = dict(index=dashboard, analytika=analytics_hub, demografia=demography, financie=finance, byvanie=housing, uzemie=territory, praca=labour, legislativa=legislative_radar, kalkulacky=calculator_hub, strategia=strategy_hub, metodika=methodology)
 
 
 def page(key):
-    nav = "".join(f'<a href="{k}.html"{" aria-current="+chr(34)+"page"+chr(34) if k==key else ""}>{name}</a>' for k,name in NAV)
+    nav, subnav = ui_navigation(key)
     subset = {"demografia":["projection"],"byvanie":["projection"],"financie":["finance"],"praca":["labour"]}.get(key,[])
     data = json.dumps({k:D[k] for k in subset}, ensure_ascii=False).replace("<", "\\u003c")
-    title = dict(NAV)[key]
+    title = PAGE_LABELS[key]
+    root, section, _, _children = ui_section(key)
+    breadcrumb = esc(section) if key == root else esc(section) + ' <span aria-hidden="true">/</span> ' + esc(title)
     feed_link = f'<link rel="alternate" type="application/rss+xml" title="Legislatívne upozornenia" href="{ALERT_FEED}">' if key == "legislativa" else ""
     return f'''<!doctype html>
-<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Analytický portál rozvoja Handlovej, vydanie 19. 12. 2026."><title>{title} | Handlová 2040</title><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer></script>{feed_link}</head>
-<body><a class="skip" href="#obsah">Preskočiť na obsah</a><header class="topbar"><div class="top-inner"><a class="brand" href="index.html">Handlová 2040<small>Analytický portál</small></a><span class="edition">Vydanie 19. 12. 2026<br>Analytická štúdia</span></div><nav class="nav" aria-label="Hlavná navigácia">{nav}</nav></header><main id="obsah">{PAGES[key]()}</main><footer>Municipal Development Framework · Handlová 2040 · <a href="metodika.html">Metodika, zdroje a licencie</a> · <a href="{REPO}">Zdrojový kód</a></footer><script id="page-data" type="application/json">{data}</script></body></html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Analytický portál rozvoja Handlovej, vydanie 19. 12. 2026."><title>{title} | {esc(UI["name"])}</title><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer></script>{feed_link}</head>
+<body><a class="skip" href="#obsah">Preskočiť na obsah</a><div class="app-shell"><aside class="sidebar"><a class="brand" href="index.html">{esc(UI["name"])}<small>Municipal Development Framework</small></a><p class="sidebar-label">Pracovný priestor</p>{nav}<div class="sidebar-foot"><span>Analytická štúdia</span><small>Nie je oficiálne stanovisko mesta.</small></div></aside><div class="workspace"><header class="workspace-header"><p class="breadcrumb">{breadcrumb}</p><p class="edition">Vydanie {esc(UI["edition"])} · Pilot</p></header>{subnav}<main id="obsah">{PAGES[key]()}</main><footer>Municipal Development Framework · {esc(UI["name"])} · <a href="metodika.html">Metodika, zdroje a licencie</a> · <a href="{REPO}">Zdrojový kód</a></footer></div></div><script id="page-data" type="application/json">{data}</script></body></html>
 '''
+
 
 
 def build(out):

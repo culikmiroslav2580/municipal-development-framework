@@ -3,13 +3,13 @@ on:
   pull_request:
     paths:
       - 'portal/**'
-      - 'tests/test_legislative_radar.py'
+      - 'tests/**'
       - '.github/workflows/portal-browser.yml'
   push:
     branches: [main]
     paths:
       - 'portal/**'
-      - 'tests/test_legislative_radar.py'
+      - 'tests/**'
       - '.github/workflows/portal-browser.yml'
   workflow_dispatch:
 
@@ -19,7 +19,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Match repository object format
         env:
@@ -43,6 +43,10 @@ jobs:
           git diff --exit-code -- portal/public
       - name: Test legislative snapshot and review cases offline
         run: python3 -m unittest discover -s tests -p test_legislative_radar.py
+      - name: Install complete regression suite dependencies
+        run: python3 -m pip install '.[dev,audit,spatial]'
+      - name: Run complete Python regression suite
+        run: python3 -m pytest -q
       - name: Install browser test dependencies
         run: |
           npm install --prefix "$RUNNER_TEMP/portal-browser" --no-audit --no-fund --save-exact playwright@1.58.2

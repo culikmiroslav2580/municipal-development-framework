@@ -116,11 +116,30 @@ Všetky testovacie sumy sú syntetické alebo reprodukujú dva ilustračné prí
 v návrhu SOZA (16 000 a 54 000 EUR). Automatický výpočet nepreberá aktualizácie
 sadzieb z radaru; po zmene tarify je potrebná odborná aktualizácia a testy.
 
-## Kalkulačka PPO – reforma opatrovania (kandidát)
+## UI redesign – päť pracovných oblastí
 
-Rozpočtový scenár pre obec ako poskytovateľa terénnej opatrovateľskej
-služby; nie výpočet individuálneho nároku, pobytovej služby či dotácie
-externému poskytovateľovi. Zákonné mesačné stropy formálnej starostlivosti
+Spoločná navigácia a aplikačný rámec sú definované v `portal/build.py` (UI,
+PAGE_LABELS, SECTIONS, ui_navigation, ui_link). Na desktope je ľavý panel,
+na tablete a mobile kompaktné menu; analytika a stratégia majú vnorené
+odkazy na pôvodné statické stránky. Nové stránky `analytika.html` a
+`kalkulacky.html` používajú rovnaký generátor. Pôvodných deväť URL, RSS,
+identifikátory grafov, zdrojov a upozornení zostali zachované. Starý odkaz
+`legislativa.html#soza-impact` vedie na blok s odkazom na samostatnú kalkulačku.
+Bez JavaScriptu zostávajú navigácia, odkazy, tabuľky, metodika a RSS dostupné.
+Nejde o multi-tenant implementáciu: konfigurácia identity a navigácie je
+pripravená na opätovné použitie, konkrétne analytické údaje a texty sú pilotné.
+Tarifný engine, zber, RSS generovanie, analytické údaje a modely sa nemenia.
+
+CI overuje deterministický build, celú Python sadu a browser interakcie
+pri 390/768/1440 px; snímky všetkých jedenástich stránok a vyplnenej
+kalkulačky sú v artefakte handlova-browser-screenshots.
+
+## Kalkulačka PPO – reforma opatrovania
+
+Na stránke Kalkulačky je samostatný rozpočtový scenár pre obec ako
+poskytovateľa terénnej opatrovateľskej služby; radar naň odkazuje.
+Nejde o výpočet individuálneho nároku, pobytovej služby či dotácie
+externému poskytovateľovi. Mesačné stropy formálnej starostlivosti
 (časová verzia 1. 1. 2027) a bežný kombinovaný režim bez kumulácie sú
 pripnuté k zákonu 406/2025 a zverejneným sumám MPSVR. Podklady boli
 skontrolované 19. 12. 2026; odborná recenzia neprebehla.

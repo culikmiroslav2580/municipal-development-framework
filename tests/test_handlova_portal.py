@@ -78,13 +78,13 @@ def test_html_structure_and_local_links():
 
     public = PORTAL / "public"
     pages = list(public.glob("*.html"))
-    assert len(pages) == 9
+    assert len(pages) == 11
     for page in pages:
         scan = Scan()
         scan.feed(page.read_text())
         assert len(scan.ids) == len(set(scan.ids)), page
         assert scan.tags.count("h1") == 1
-        if page.stem != "metodika":
+        if page.stem not in ("metodika", "analytika"):
             assert "table" in scan.tags
         for link in scan.links:
             parsed = urlsplit(link)
@@ -92,3 +92,21 @@ def test_html_structure_and_local_links():
                 assert (public / parsed.path).is_file(), link
             if not parsed.scheme and not parsed.path and parsed.fragment:
                 assert parsed.fragment in scan.ids, link
+
+
+def test_redesign_navigation_and_legacy_urls():
+    builder = module("portal_ui", PORTAL / "build.py")
+    assert len(builder.SECTIONS) == 5
+    for key in builder.PAGES:
+        html = builder.page(key)
+        assert html.count("data-primary") == 5
+        assert html.count('aria-current="page"') == 1
+        assert html.count('class="nav-active"') == 1
+    assert 'href="kalkulacky.html#soza-impact"' in builder.page("legislativa")
+    assert 'id="soza-impact"' in builder.page("kalkulacky")
+    assert 'href="kalkulacky.html#ppo-impact"' in builder.page("legislativa")
+    assert 'id="ppo-impact"' in builder.page("kalkulacky")
+    assert 'id="radar-rss"' in builder.page("legislativa")
+    assert 'id="zdroje"' in builder.page("metodika")
+    assert 'id="overview-chart"' in builder.page("index")
+    assert 'id="finance-chart"' in builder.page("index")
