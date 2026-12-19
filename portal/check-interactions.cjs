@@ -38,10 +38,10 @@ assert.equal(compact(n["labour-city"].textContent),"5,58%");
 console.log("PASS: scenario, year, occupancy, finance and labour event logic");
 
 const radarEntries=[
-  {dataset:{topic:"Kultúra",source:"soza"},textContent:"Autorské odmeny SOZA"},
-  {dataset:{topic:"Sociálne služby",source:"mpsvr"},textContent:"Príspevok na pomoc"},
+  {dataset:{topic:"Kultúra",source:"soza",priority:"high"},textContent:"Autorské odmeny SOZA"},
+  {dataset:{topic:"Sociálne služby",source:"mpsvr",priority:"review"},textContent:"Príspevok na pomoc"},
 ];
-n=run({"radar-query":"","radar-topic":"","radar-source":"","radar-count":""},{},radarEntries);
+n=run({"radar-query":"","radar-topic":"","radar-source":"","radar-priority":"","radar-count":""},{},radarEntries);
 assert.equal(n["radar-count"].textContent,"2 z 2 záznamov");
 n["radar-query"].value="autorske";n["radar-query"].listeners.input();
 assert.equal(radarEntries[0].hidden,false);assert.equal(radarEntries[1].hidden,true);
@@ -50,3 +50,10 @@ assert.equal(n["radar-count"].textContent,"0 z 2 záznamov");
 n["radar-query"].value="";n["radar-query"].listeners.input();
 assert.equal(n["radar-count"].textContent,"1 z 2 záznamov");
 console.log("PASS: radar text, category and source filter logic");
+
+n["radar-source"].value="";n["radar-source"].listeners.change();
+n["radar-priority"].value="high";n["radar-priority"].listeners.change();
+assert.equal(radarEntries[0].hidden,false);assert.equal(radarEntries[1].hidden,true);
+n["radar-priority"].value="review";n["radar-priority"].listeners.change();
+assert.equal(radarEntries[0].hidden,true);assert.equal(radarEntries[1].hidden,false);
+console.log("PASS: priority filter");

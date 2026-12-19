@@ -99,6 +99,7 @@ const radarQuery = document.getElementById("radar-query");
 if (radarQuery) {
   const topic = document.getElementById("radar-topic");
   const source = document.getElementById("radar-source");
+  const priority = document.getElementById("radar-priority");
   const entries = [...document.querySelectorAll("[data-radar-lead]")];
   const normalize = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("sk");
   const update = () => {
@@ -107,6 +108,7 @@ if (radarQuery) {
     for (const entry of entries) {
       const match = (!topic.value || entry.dataset.topic.split("|").includes(topic.value)) &&
         (!source.value || entry.dataset.source === source.value) &&
+        (!priority || !priority.value || entry.dataset.priority === priority.value) &&
         (!query || normalize(entry.textContent).includes(query));
       entry.hidden = !match;
       if (match) count++;
@@ -116,5 +118,6 @@ if (radarQuery) {
   radarQuery.addEventListener("input", update);
   topic.addEventListener("change", update);
   source.addEventListener("change", update);
+  if (priority) priority.addEventListener("change", update);
   update();
 }

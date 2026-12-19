@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/legislative-monitor.yml'
       - 'portal/collect_legislation.py'
+      - 'portal/legislative_relevance.py'
       - 'portal/build.py'
       - 'portal/data/legislative-sources.json'
 permissions:
