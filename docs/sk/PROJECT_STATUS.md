@@ -143,3 +143,13 @@ výsledky a kontrola 1 248 PDU v oboch tabuľkách. Handlová v decembri
 727 UoZ, 638 disponibilných UoZ v PV, PDU 6,17 %, súhrn obcí
 okresu 4,28 %. PASS pre ohraničený modul. Ďalšie domény ostávajú
 otvorené a fáza 6 ostáva PARTIAL.
+
+## Fáza 7 · banské diela a geologické podmienky · 19. 12. 2026
+
+PR #10 a #11 zlúčené. [Dokumentárny a priestorový audit](PHASE_7_MINING.md).
+Overená hranica a rozhodnutie OÚ z 29.7.2025; MŽP SR v stanovisku
+uvádza dve ložiská uhlia, staré banské diela, dve evidované sanované
+záťaže, zosuvy a radónové podmienky. Priamy dotaz 0/4 vrstiev
+(HTTP 503), dvojitý reprodukovateľný offline beh, priestorové metriky
+null. Syntetické kontroly importu a prienikov, bez odvodzovania
+bezpečnosti územia. Modul zostáva dátovo PARTIAL.

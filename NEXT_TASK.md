@@ -23,3 +23,10 @@ offline kontrola a výpočty PDU, dátovo PASS v tomto rozsahu.
 Ďalší krok: overiť dostupnosť odborných vrstiev starých banských
 diel a podmienky ich použitia, bez odvodzovania individuálneho
 rizika z polohy bodov. Fáza 6 ostáva PARTIAL.
+
+PR #10 a #11 zlúčené. [Modul geologických podmienok](docs/sk/PHASE_7_MINING.md)
+má dokladované javy zo stanoviska MŽP SR, pripnuté rozhodnutie a hranicu.
+Import 4 priestorových vrstiev je pripravený, živý zdroj vracia 503.
+Stav PARTIAL. Reálny výrez, aktuálne odborné a plánovacie podklady
+ostávajú otvorené. Ďalší nezávislý krok podľa plánu je ohraničenie
+portálu fázy 8; nezahrnúť neoverené kapacitné a geologické hodnoty.
