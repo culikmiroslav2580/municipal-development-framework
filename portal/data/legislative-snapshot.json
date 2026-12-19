@@ -1,52 +1,51 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-19T21:23:32.954214+00:00",
+  "checked_at": "2026-12-19T21:29:02.511432+00:00",
   "sources": [
     {
       "id": "slovlex",
       "url": "https://www.slov-lex.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": "00d2d45be81fad1ffa80a97904e9c320786d6e7396fb109dff82240e6e3a0ecd",
-      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "last_success": "2026-12-19T21:29:02.511432+00:00",
       "status": "unchanged"
     },
     {
       "id": "nrsr",
       "url": "https://www.nrsr.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": "b633ba3db4050a84b317602eccd48376480ccd53d162c5294a9192215d9ee6ae",
-      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "last_success": "2026-12-19T21:29:02.511432+00:00",
       "status": "unchanged"
     },
     {
       "id": "eurlex",
       "url": "https://eur-lex.europa.eu/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
-      "fingerprint": null,
-      "last_success": null,
-      "status": "error",
-      "error": "No readable content"
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
+      "fingerprint": "c380c9113b8b7d33bfcf1e1bdcca8357267d2c48981d5b84721f58cfba07c34a",
+      "last_success": "2026-12-19T21:29:02.511432+00:00",
+      "status": "baseline"
     },
     {
       "id": "soza",
       "url": "https://www.soza.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": "372abfcf339f3f8f1bb63124a1aa38b181207dfb3e72a26650d08c4e373a1742",
-      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "last_success": "2026-12-19T21:29:02.511432+00:00",
       "status": "unchanged"
     },
     {
       "id": "mpsvr",
       "url": "https://www.employment.gov.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": "23e5949dda7a6a0f75c6f5b30c8a7f0b9bd21fcc082124791a64323a9f918229",
-      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "last_success": "2026-12-19T21:29:02.511432+00:00",
       "status": "unchanged"
     },
     {
       "id": "statistics",
       "url": "https://slovak.statistics.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": null,
       "last_success": null,
       "status": "error",
@@ -55,41 +54,42 @@
     {
       "id": "finance",
       "url": "https://www.mfsr.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": "56e7ef7a2068df67cbbdd2f726c57c7a4781c3933846356396dd4830757e5711",
       "last_success": "2026-12-19T21:23:32.954214+00:00",
-      "status": "unchanged"
+      "status": "error",
+      "error": "<urlopen error timed out>"
     },
     {
       "id": "upsvr",
       "url": "https://www.upsvr.gov.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": "c42f267c2bdc8b2e56081e382aa0932816597c8891f31f3984d85fb60d68d24a",
-      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "last_success": "2026-12-19T21:29:02.511432+00:00",
       "status": "unchanged"
     },
     {
       "id": "crz",
       "url": "https://www.crz.gov.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": "92a36f1dcab8fc6ef3c5981b012f44dc5654a6c3186bf2fd527820bba6349369",
-      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "last_success": "2026-12-19T21:29:02.511432+00:00",
       "status": "unchanged"
     },
     {
       "id": "zmos",
       "url": "https://www.zmos.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": "d1df5fa9acfa1ac12596036336311e811a53740c8baebbc0ef5455d7bade72de",
-      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "last_success": "2026-12-19T21:29:02.511432+00:00",
       "status": "unchanged"
     },
     {
       "id": "handlova",
       "url": "https://www.handlova.sk/",
-      "checked_at": "2026-12-19T21:23:32.954214+00:00",
+      "checked_at": "2026-12-19T21:29:02.511432+00:00",
       "fingerprint": "b67ab112199fbad43f59a07642cf91d6dfacb4426d3e0635e070f2c4f60ae1a1",
-      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "last_success": "2026-12-19T21:29:02.511432+00:00",
       "status": "unchanged"
     }
   ],
@@ -147,6 +147,1278 @@
       "at": "2026-12-19T21:08:15.434656+00:00",
       "status": "baseline",
       "fingerprint": "b67ab112199fbad43f59a07642cf91d6dfacb4426d3e0635e070f2c4f60ae1a1"
+    },
+    {
+      "id": "eurlex",
+      "at": "2026-12-19T21:29:02.511432+00:00",
+      "status": "baseline",
+      "fingerprint": "c380c9113b8b7d33bfcf1e1bdcca8357267d2c48981d5b84721f58cfba07c34a"
+    }
+  ],
+  "leads": [
+    {
+      "title": "História SOZA",
+      "url": "https://www.soza.sk/o-soza/historia-soza",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Autorský zákon",
+      "url": "https://www.soza.sk/o-soza/autorsky-zakon",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "PR aktivity SOZA",
+      "url": "https://www.soza.sk/o-soza/pr-aktivity-soza",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Ako sa stať členom SOZA",
+      "url": "https://www.soza.sk/autori-a-vydavatelia/ako-sa-stat-clenom-soza",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálny a kultúrny fond SOZA",
+      "url": "https://www.soza.sk/o-soza/socialny-a-kulturny-fond-soza",
+      "categories": [
+        "Sociálne služby",
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "03.12.2026 Vianoce bez hudby? Nepredstaviteľné. Nezabudnime však na jej autorov Za každou piesňou stojí autor, ktorý má právo na autorskú odmenu. Čítať viac",
+      "url": "https://www.soza.sk/magazin/vianoce-bez-hudby-nepredstavitene-nezabudnime-vsak-na-jej-autorov",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "30.11.2026 We Are Domi vydali singel „World’s Best Liar Zo SOZA Songwriting Campu k poslucháčom. Čítať viac",
+      "url": "https://www.soza.sk/magazin/we-are-domi-vydali-singel-worlds-best-liar",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "19.11.2026 SOZA s hlbokým zármutkom spomína na Adama Hudeca Vo veku 77 rokov nás opustil skladateľ, dirigent, spevák, hobojista a člen Dozornej rady SOZA, Adam Hudec. Čítať viac",
+      "url": "https://www.soza.sk/magazin/soza-s-hlbokym-zarmutkom-spomina-na-adama-hudeca",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "18.12.2026 Komuniké zo zasadnutia DR SOZA zo dňa 9.12.2026",
+      "url": "https://www.soza.sk/aktuality/komunike-zo-zasadnutia-dr-soza-zo-dna-9122026",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "09.11.2026 Komuniké zo zasadnutia DR SOZA zo dňa 4. 11. 2026",
+      "url": "https://www.soza.sk/aktuality/komunike-zo-zasadnutia-dr-soza-zo-dna-4-11-2026",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "20.10.2026 Komuniké zo zasadnutia DR SOZA zo dňa 14. 10. 2026",
+      "url": "https://www.soza.sk/aktuality/komunike-zo-zasadnutia-dr-soza-zo-dna-14-10-2026",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "návod na vyplnenie žiadosti",
+      "url": "https://www.soza.sk/storage/N%C3%A1vody%20SOZA/NAVOD_POUZIVATEL_Ziadost_o_LZ_pre_podujatie_vz2.pdf",
+      "categories": [
+        "Životné prostredie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Kariéra v SOZA",
+      "url": "https://www.soza.sk/kariera-v-soza",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "soza",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Práca a zamestnanosť",
+      "url": "https://www.employment.gov.sk/sk/praca-zamestnanost/",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Podpora zamestnanosti",
+      "url": "https://www.employment.gov.sk/sk/praca-zamestnanost/podpora-zamestnanosti/strategicke-dokumenty/",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Zamestnanec a zamestnávateľ",
+      "url": "https://www.employment.gov.sk/sk/praca-zamestnanost/vztah-zamestnanca-zamestnavatela/",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Ústredie práce sociálnych vecí a rodiny",
+      "url": "https://www.employment.gov.sk/sk/organizacie-ministerstva/ustredie-prace-socialnych-veci-rodiny/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálna ekonomika, sociálne podniky, rodinné podniky",
+      "url": "https://www.employment.gov.sk/sk/praca-zamestnanost/socialna-ekonomika/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálna a rodinná politika",
+      "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálne služby",
+      "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/socialne-sluzby/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálnoprávna ochrana detí a sociálna kuratela",
+      "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/socialnopravna-ochrana-deti-socialna-kuratela/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálne poistenie a dôchodkový systém",
+      "url": "https://www.employment.gov.sk/sk/socialne-poistenie-dochodkovy-system/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Poistenie v nezamestnanosti",
+      "url": "https://www.employment.gov.sk/sk/socialne-poistenie-dochodkovy-system/socialne-poistenie/poistenie-nezamestnanosti/",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "KALKULAČKA príspevku na opatrovanie",
+      "url": "https://www.employment.gov.sk/isp/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Voľné pracovné miesta",
+      "url": "https://www.employment.gov.sk/sk/ministerstvo/volne-pracovne-miesta/",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Rozpočet ministerstva",
+      "url": "https://www.employment.gov.sk/sk/ministerstvo/rozpocet-ministerstva/rozpocet-ministerstva-rok-2022.html",
+      "categories": [
+        "Financie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Verejné obstarávanie",
+      "url": "https://www.employment.gov.sk/sk/ministerstvo/verejne-obstaravanie/",
+      "categories": [
+        "Verejné obstarávanie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Prezident dal zelenú zákonu Bez školy nebudú dávky",
+      "url": "https://www.employment.gov.sk/sk/uvodna-stranka/informacie-media/aktuality/prezident-dal-zelenu-zakonu-bez-skoly-nebudu-davky.html",
+      "categories": [
+        "Školstvo"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Mgr. Erik Tomáš minister práce, sociálnych vecí a rodiny SR",
+      "url": "https://www.employment.gov.sk/sk/ministerstvo/minister/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Rezort práce spustil informačnú kampaň k reforme financovania sociálnych služieb",
+      "url": "https://www.employment.gov.sk/sk/uvodna-stranka/informacie-media/aktuality/rezort-prace-spustil-informacnu-kampan-k-reforme-financovania-socialnych-sluzieb.html",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "V roku 2027 pôjde na starostlivosť o odkázaných ľudí 1,7 miliardy eur",
+      "url": "https://www.employment.gov.sk/sk/uvodna-stranka/informacie-media/aktuality/v-roku-2027-pojde-starostlivost-odkazanych-ludi-17-miliardy-eur.html",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "POZOR NA PODVODNÚ STRÁNKU, KTORÁ ZNEUŽÍVA IDENTITU MINISTERSTVA PRÁCE",
+      "url": "https://www.employment.gov.sk/sk/uvodna-stranka/informacie-media/aktuality/pozor-podvodnu-stranku-ktora-zneuziva-identitu-ministerstva-prace.html",
+      "categories": [
+        "Životné prostredie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Inšpekcia v sociálnych veciach",
+      "url": "https://www.employment.gov.sk/sk/inspekcia-socialnych-veciach/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Vzdelávanie zamestnancov rezortu",
+      "url": "https://www.employment.gov.sk/sk/uvodna-stranka/vzdelavanie-zamestnancov-rezortu/",
+      "categories": [
+        "Školstvo",
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Národné kompetenčné centrum pre sociálne inovácie",
+      "url": "https://www.employment.gov.sk/sk/uvodna-stranka/narodne-kompetencne-centrum-socialne-inovacie/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Metodika k rovnakému odmeňovaniu mužov a žien za rovnakú prácu alebo za prácu rovnakej hodnoty",
+      "url": "https://www.employment.gov.sk/sk/ministerstvo/rovnost/odmenovanie/",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Uzatvorená reprezentatívna kolektívna zmluva vyššieho stupňa v znení dodatku č. 1 až 13 v stavebníctve. Účinnosť 1. novembra 2026",
+      "url": "https://www.employment.gov.sk/files/system/menu/sk-lave-menu-homepage/oznamenie-web_stavebn-dod-13.pdf",
+      "categories": [
+        "Územie a výstavba"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Poskytovatelia sociálnych služieb - Informačný systém sociálnych služieb",
+      "url": "https://sos.mpsvr.gov.sk/pm/poskytovatel-sos",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "MAPA SOCIÁLNYCH SLUŽIEB",
+      "url": "https://www.employment.gov.sk/sk/ministerstvo/vyskum-oblasti-prace-socialnych-veci-institut-socialnej-politiky/mapa-socialnych-sluzieb-3.html",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Akreditácie pre SPOD a SK a sociálne služby",
+      "url": "https://www.employment.gov.sk/sk/ministerstvo/akreditacie/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Podpora zamestnanosti",
+      "url": "https://www.employment.gov.sk/sk/praca-zamestnanost/podpora-zamestnanosti/",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Koronavírus - pracovná a sociálna oblasť",
+      "url": "https://www.employment.gov.sk/sk/koronavirus-pracovna-socialna-oblast/",
+      "categories": [
+        "Sociálne služby",
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálne poistenie a dôchodkové sporenie",
+      "url": "https://www.employment.gov.sk/sk/socialne-poistenie-dochodkove-sporenie/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálne poistenie",
+      "url": "https://www.employment.gov.sk/sk/socialne-poistenie-dochodkovy-system/socialne-poistenie/",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Náhrada príjmu pri pracovnej neschopnosti",
+      "url": "https://www.employment.gov.sk/sk/socialne-poistenie-dochodkovy-system/nahrada-prijmu-pri-pracovnej-neschopnosti/",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Hľadám informácie o sociálnych dávkach",
+      "url": "https://www.upsvr.gov.sk/socialne-veci-a-rodina-2.html?page_id=237",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Občan Evidencia na úrade (ako, kde a kedy sa zaevidovať), aké informácie poskytuje úrad uchádzačovi o zamestnanie.",
+      "url": "https://www.upsvr.gov.sk/obcan.html?page_id=235",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Zamestnávateľ Nahlasovanie voľných pracovných miest, zamestnávanie občanov so ZP, hromadné prepúšťanie.",
+      "url": "https://www.upsvr.gov.sk/zamestnavatel.html?page_id=238",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálne veci a rodina",
+      "url": "https://www.upsvr.gov.sk/socialne-veci-a-rodina.html?page_id=212",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Služby zamestnanosti",
+      "url": "https://www.upsvr.gov.sk/sluzby-zamestnanosti.html?page_id=213",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Voľné pracovné miesta",
+      "url": "https://www.upsvr.gov.sk/volne-pracovne-miesta.html?page_id=12925",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Zariadenia sociálnoprávnej ochrany detí a sociálnej kurately",
+      "url": "https://www.upsvr.gov.sk/zariadenia-socialnopravnej-ochrany-deti-a-socialnej-kurately.html?page_id=123887",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Európsky sociálny fond",
+      "url": "https://www.upsvr.gov.sk/europsky-socialny-fond.html?page_id=214",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Správa majetku",
+      "url": "https://www.upsvr.gov.sk/sprava-majetku.html?page_id=297043",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sprostredkovatelia zamestnania za úhradu",
+      "url": "https://www.upsvr.gov.sk/sluzby-zamestnanosti/nestatne-sluzby-zamestnanosti/sprostredkovanie-zamestnania-za-uhradu.html?page_id=13025",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálne podniky",
+      "url": "https://www.upsvr.gov.sk/sluzby-zamestnanosti/informacie-pre-zamestnavatela/socialne-podniky-pracovnej-integracie.html?page_id=12977",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Hľadám informácie o voľných pracovných miestach",
+      "url": "https://www.upsvr.gov.sk/hladam.../hladam-informacie-o-volnych-pracovnych-miestach.html?page_id=254",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Upozornenie pre agentúry dočasného zamestnávania (ADZ): novela zákona o službách zamestnanosti priniesla nové povinnosti a stanovila nové lehoty pre ADZ",
+      "url": "https://www.upsvr.gov.sk/sluzby-zamestnanosti/aktuality/upozornenie-pre-agentury-docasneho-zamestnavania-adz-novela-zakona-o-sluzbach-zamestnanosti-priniesla-nove-povinnosti-a-stanovila-nove-lehoty-pre-adz.html?page_id=1575549",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Informácia pre ABSOLVENTOV o zaevidovaní sa na úrade práce, sociálnych vecí a rodiny",
+      "url": "https://www.upsvr.gov.sk/sluzby-zamestnanosti/aktuality/informacia-pre-absolventov-o-zaevidovani-sa-na-urade-prace-socialnych-veci-a-rodiny.html?page_id=92514",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nezamestnanosť sa v novembri udržala pod 4 percentami",
+      "url": "https://www.upsvr.gov.sk/media/medialne-spravy/nezamestnanost-sa-v-novembri-udrzala-pod-4-percentami.html?page_id=1575870",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nezamestnanosť klesla pod štyri percentá",
+      "url": "https://www.upsvr.gov.sk/media/medialne-spravy/nezamestnanost-klesla-pod-styri-percenta.html?page_id=1567507",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Rezort práce dnes spustil informačnú kampaň k reforme financovania sociálnych služieb",
+      "url": "https://www.upsvr.gov.sk/media/medialne-spravy/rezort-prace-dnes-spustil-informacnu-kampan-k-reforme-financovania-socialnych-sluzieb.html?page_id=1566264",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nezamestnanosť v septembri mierne klesla a na trhu práce sa uplatnilo viac ako 18-tisíc ľudí",
+      "url": "https://www.upsvr.gov.sk/media/medialne-spravy/nezamestnanost-v-septembri-mierne-klesla-a-na-trhu-prace-sa-uplatnilo-viac-ako-18-tisic-ludi.html?page_id=1559052",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "August priniesol pokles nezamestnanosti",
+      "url": "https://www.upsvr.gov.sk/media/medialne-spravy/august-priniesol-pokles-nezamestnanosti.html?page_id=1550643",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "upsvr",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Zmluva o poskytovaní služieb pri nakladaní s odpadom",
+      "url": "https://www.crz.gov.sk/zmluva/13257310/",
+      "categories": [
+        "Životné prostredie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto B-015",
+      "url": "https://www.crz.gov.sk/zmluva/13257306/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto C-108",
+      "url": "https://www.crz.gov.sk/zmluva/13257304/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto A-119",
+      "url": "https://www.crz.gov.sk/zmluva/13257302/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto C-029",
+      "url": "https://www.crz.gov.sk/zmluva/13257300/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto C-148",
+      "url": "https://www.crz.gov.sk/zmluva/13257298/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto C-228",
+      "url": "https://www.crz.gov.sk/zmluva/13257296/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto C-231",
+      "url": "https://www.crz.gov.sk/zmluva/13257294/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto A-129",
+      "url": "https://www.crz.gov.sk/zmluva/13257292/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto E-002",
+      "url": "https://www.crz.gov.sk/zmluva/13257290/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nájomná zmluva na hrobové miesto C-210",
+      "url": "https://www.crz.gov.sk/zmluva/13257288/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Oficiálna stránka mesta Mesto Handlová",
+      "url": "https://www.handlova.sk/",
+      "categories": [
+        "Samospráva"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Pracovný poriadok",
+      "url": "https://www.handlova.sk/13985/pracovny-poriadok",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Etický kódex zamestnanca mesta",
+      "url": "https://www.handlova.sk/5419/eticky-kodex-zamestnanca-mesta",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Zamestnanie - výberové konania",
+      "url": "https://www.handlova.sk/5425/zamestnanie-vyberove-konania",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Verejné obstarávanie",
+      "url": "https://www.handlova.sk/5436/verejne-obstaravanie",
+      "categories": [
+        "Verejné obstarávanie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Transparentné mesto",
+      "url": "https://www.handlova.sk/9157/transparentne-mesto",
+      "categories": [
+        "Samospráva"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Samosprávne témy",
+      "url": "https://www.handlova.sk/22228/samospravne-temy",
+      "categories": [
+        "Samospráva"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "VZN / Všeobecne záväzné nariadenia",
+      "url": "https://www.handlova.sk/11486/vzn-vseobecne-zavazne-nariadenia",
+      "categories": [
+        "Samospráva"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Prebytočný majetok mesta",
+      "url": "https://www.handlova.sk/13686/prebytocny-majetok-mesta",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Kompetencie samosprávy",
+      "url": "https://www.handlova.sk/5448/kompetencie-samospravy",
+      "categories": [
+        "Samospráva"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Dane a poplatky",
+      "url": "https://www.handlova.sk/6415/oddelenie-dani-a-podnikatelskej-cinnosti",
+      "categories": [
+        "Financie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Odpady, skládka, veľkokapacitné kontajnery",
+      "url": "https://www.handlova.sk/5469/odpady-skladka-velkokapacitne-kontajnery",
+      "categories": [
+        "Životné prostredie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nehnuteľnosti a majetok",
+      "url": "https://www.handlova.sk/6895/sprava-majetku-mesta",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálna pomoc",
+      "url": "https://www.handlova.sk/6416/oddelenie-socialne",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Dotácie z rozpočtu mesta",
+      "url": "https://www.handlova.sk/13980/dotacie-z-rozpoctu-mesta",
+      "categories": [
+        "Financie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Školy v Handlovej",
+      "url": "https://www.handlova.sk/5470/skoly-v-handlovej",
+      "categories": [
+        "Školstvo"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nahlasovanie dlhodobo stojacich vozidiel",
+      "url": "https://www.handlova.sk/10772/nahlasovanie-dlhodobo-stojaceho-vozidla",
+      "categories": [
+        "Financie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Životné prostredie a výrub drevín",
+      "url": "https://www.handlova.sk/6867/referat-ochrany-prirody-a-krajiny",
+      "categories": [
+        "Životné prostredie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Nahlasovanie porúch elektrina, voda, plyn",
+      "url": "https://www.handlova.sk/10450/nahlasovanie-poruch-elektrina-voda-plyn",
+      "categories": [
+        "Životné prostredie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Územné plánovanie a stavebné povolenia",
+      "url": "https://www.handlova.sk/9644/uzemne-planovanie-a-stavebne-povolenia",
+      "categories": [
+        "Územie a výstavba"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sprievodca mestom",
+      "url": "https://www.handlova.sk/sprievodca-mestom",
+      "categories": [
+        "Životné prostredie",
+        "Samospráva"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Sociálne služby, programy a združenia v meste",
+      "url": "https://www.handlova.sk/5473/socialne-sluzby-programy-a-zdruzenia-v-meste",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "17.12.2026 o 13:36 Pracovné stretnutie ku železničným grafikonom prinesie riešenie Župa zvolala na dnes stretnutie za účasti primátorov Handlovej, Prievidze a železníc",
+      "url": "https://www.handlova.sk/novinka/146575/pracovne-stretnutie-ku-zeleznicnym-grafikonom-prinesie-riesenie",
+      "categories": [
+        "Zamestnanci"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Najnovšie správy 14.12.2026 Mesto po odstávke opäť spúšťa vysielanie mestského rozhlasu",
+      "url": "https://www.handlova.sk/novinka/146191/mesto-po-odstavke-opat-spusta-vysielanie-mestskeho-rozhlasu",
+      "categories": [
+        "Samospráva"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Najnovšie správy 8.12.2026 Ulica Poštová je uzavretá z dôvodu dokončovacích prác na budovaní tepelných rozvodov",
+      "url": "https://www.handlova.sk/novinka/145874/ulica-postova-je-uzavreta-z-dovodu-dokoncovacich-prac-na-budovani-tepelnych-rozvodov",
+      "categories": [
+        "Životné prostredie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Najnovšie správy 8.12.2026 Mesto vyhlásilo druhé kolo výberového konania na členov MOPS",
+      "url": "https://www.handlova.sk/novinka/145868/mesto-vyhlasilo-druhe-kolo-vyberoveho-konania-na-clenov-mops",
+      "categories": [
+        "Samospráva"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Pamätná ­izba ­– ­Heimatstube O zachovachovanie tradičnej kultúry starých nemeckých zvykov v Handlovej sa od roku 1990 snaží Dom stretávania karpatských Nemcov.",
+      "url": "https://www.handlova.sk/6405/pamatna-izba-heimatstube",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Franzov ­kamenný ­dom Franzov dom ako národná kultúrna pamiatka V roku 2022 získala táto budova regionálne ocenenie PRO PATRIA za záchranu a obnovu tradičnej architektúry regiónu Horná Nitra.",
+      "url": "https://www.handlova.sk/15239/franzov-kamenny-dom",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Kino ­Baník Nachádza sa v budove Domu kultúry a knižnice mesta Handlová",
+      "url": "https://www.handlova.sk/6401/kino-banik",
+      "categories": [
+        "Kultúra"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
+    },
+    {
+      "title": "Hvezdáreň Hvezdáreň je otvorená každému kto prejaví záujem ju navštíviť, čí sú to školy, škôlky, rodinky s deťmi alebo jednotlivci.",
+      "url": "https://www.handlova.sk/6399/hvezdaren",
+      "categories": [
+        "Školstvo"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-19T21:29:02.511432+00:00",
+      "last_seen": "2026-12-19T21:29:02.511432+00:00"
     }
   ]
 }
