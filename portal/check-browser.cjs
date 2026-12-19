@@ -39,6 +39,9 @@ const compact=s=>s.replace(/\s/g,"");
 
       }
       await page.goto(base+"legislativa.html");
+      assert.equal(await page.locator("#radar-rss").getAttribute("href"),"legislative-alerts.xml");
+      assert.equal(await page.locator('link[type="application/rss+xml"]').getAttribute("href"),"legislative-alerts.xml");
+      assert.ok(fs.readFileSync(path.resolve(__dirname,"public/legislative-alerts.xml"),"utf8").includes('<rss version="2.0">'));
       await page.locator("details summary").first().click();
       const entries=page.locator("[data-radar-lead]");
       const total=await entries.count();
