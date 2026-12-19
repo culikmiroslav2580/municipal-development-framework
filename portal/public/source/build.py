@@ -2,9 +2,13 @@
 # ruff: noqa: E501
 import argparse
 import html
+import hashlib
 import json
 import math
 import shutil
+import xml.etree.ElementTree as ET
+from datetime import datetime
+from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -13,6 +17,9 @@ D = json.loads((BASE / "data/evidence.json").read_text())
 B = json.loads((BASE / "data/boundary.json").read_text())
 REPO = "https://github.com/culikmiroslav2580/municipal-development-framework"
 NAV = [("index", "Prehľad"), ("demografia", "Demografia"), ("financie", "Financie"), ("byvanie", "Bývanie"), ("uzemie", "Územie a geológia"), ("praca", "Trh práce"), ("strategia", "Stratégia"), ("legislativa", "Legislatívny radar"), ("metodika", "Metodika a zdroje")]
+RADAR_URL = "https://handlova-2040.vercel.app/legislativa.html"
+ALERT_FEED = "legislative-alerts.xml"
+ALERT_LIMIT = 40
 COLORS = ["#237765", "#176d81", "#a45e20"]
 SCENARIOS = ["Nižší úbytok", "Referenčný", "Vyšší úbytok"]
 MONTHS = ["Január", "Február", "Marec", "Apríl", "Máj", "Jún", "Júl", "August", "September", "Október", "November", "December"]
@@ -190,13 +197,79 @@ def radar_link(url, label):
     return f'<a href="{esc(url)}">{esc(label)}</a>'
 
 
-def legislative_radar():
+def radar_data():
     registry = json.loads((BASE / "data/legislative-sources.json").read_text(encoding="utf-8"))
-    snapshot_path = BASE / "data/legislative-snapshot.json"
-    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8")) if snapshot_path.exists() else {}
+    path = BASE / "data/legislative-snapshot.json"
+    return registry, json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def radar_alerts(registry, snapshot):
+    """Stable alerts from monitoring history; never infer legal status or deadlines."""
+    sources = {row["id"]: row for row in registry["sources"]}
+    labels = {
+        "changed": ("Zmena obsahu zdroja", "Obsah stránky sa zmenil. Rozsah a právny význam zmeny treba overiť."),
+        "new_leads": ("Nové odkazy na preverenie", "Automaticky zachytené odkazy; nejde o potvrdené právne zmeny."),
+        "error": ("Výpadok monitorovania", "Zdroj sa nepodarilo skontrolovať. Aktualita údajov nie je zaručená."),
+        "recovered": ("Monitorovanie obnovené", "Zdroj je znovu dostupný; právny stav treba naďalej overovať."),
+    }
+    alerts = {}
+    for event in snapshot.get("history", []):
+        kind = event["status"]
+        if kind not in labels or event["id"] not in sources:
+            continue
+        source = sources[event["id"]]
+        identity = json.dumps([event["id"], event["at"], kind], ensure_ascii=False)
+        ident = "alert-" + hashlib.sha256(identity.encode()).hexdigest()[:24]
+        label, detail = labels[kind]
+        if kind == "new_leads":
+            detail += f' Počet: {event["count"]}. Oblasti: {", ".join(event["categories"])}.'
+        alerts[ident] = dict(id=ident, at=event["at"], kind=kind,
+                             title=f'{label}: {source["name"]}', detail=detail,
+                             source_url=source["url"])
+    return sorted(alerts.values(), key=lambda row: (row["at"], row["id"]), reverse=True)[:ALERT_LIMIT]
+
+
+def alert_feed(registry, snapshot):
+    """Generate an RSS 2.0 feed with stable GUIDs and UTC publication timestamps."""
+    root = ET.Element("rss", version="2.0")
+    channel = ET.SubElement(root, "channel")
+    for tag, value in (("title", "Handlová 2040 – legislatívny radar"),
+                       ("link", RADAR_URL),
+                       ("description", "Signály monitorovania zdrojov, nie overené právne povinnosti."),
+                       ("language", "sk")):
+        ET.SubElement(channel, tag).text = value
+    if snapshot.get("checked_at"):
+        ET.SubElement(channel, "lastBuildDate").text = format_datetime(datetime.fromisoformat(snapshot["checked_at"]))
+    for alert in radar_alerts(registry, snapshot):
+        item = ET.SubElement(channel, "item")
+        for tag, value in (("title", alert["title"]),
+                           ("link", RADAR_URL + "#" + alert["id"]),
+                           ("description", alert["detail"] + " Zdroj: " + alert["source_url"]),
+                           ("pubDate", format_datetime(datetime.fromisoformat(alert["at"])))):
+            ET.SubElement(item, tag).text = value
+        ET.SubElement(item, "guid", isPermaLink="false").text = RADAR_URL + "#" + alert["id"]
+        ET.SubElement(item, "category").text = alert["kind"]
+    ET.indent(root)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
+
+
+def alert_panel(registry, snapshot):
+    alerts = radar_alerts(registry, snapshot)
+    entries = []
+    for alert in alerts:
+        kind = "conditional" if alert["kind"] in ("changed", "new_leads", "error") else "context"
+        entries.append(f'<li id="{alert["id"]}" data-radar-alert><strong>{badge("Signál na preverenie" if alert["kind"] in ("changed", "new_leads") else "Technický stav", kind)} {esc(alert["title"])}</strong><p>{esc(alert["detail"])}<br><time datetime="{esc(alert["at"])}">{esc(alert["at"])}</time> (UTC) · {radar_link(alert["source_url"], "Otvoriť zdroj")}</p></li>')
+    body = '<p>Odber bez registrácie: pridajte <a id="radar-rss" href="' + ALERT_FEED + '">RSS kanál upozornení</a> do svojej RSS čítačky. Tá môže doručovať upozornenia podľa vlastného nastavenia. Priame e-maily a SMS portál neposiela.</p>'
+    body += '<p>Kontrola prebieha denne. Prvý zber a nezmenené výsledky nespúšťajú upozornenia. Zobrazuje sa najviac 40 posledných udalostí; technické výpadky nie sú legislatívne zmeny.</p>'
+    body += ('<ul class="radar-leads">' + "".join(entries) + '</ul>') if entries else '<p>Zatiaľ nie sú zaznamenané nové udalosti. Prvé odtlačky zdrojov nie sú upozornenia.</p>'
+    return card(body, "Automatické upozornenia")
+
+
+def legislative_radar():
+    registry, snapshot = radar_data()
     names = {source["id"]: source["name"] for source in registry["sources"]}
     results = {row["id"]: row for row in snapshot.get("sources", [])}
-    labels = {"baseline": "Prvý odtlačok", "changed": "Zmena obsahu", "unchanged": "Bez zmeny", "error": "Nedostupný", "pending": "Čaká na prvú kontrolu"}
+    labels = {"baseline": "Prvý odtlačok", "changed": "Zmena obsahu", "unchanged": "Bez zmeny", "error": "Nedostupný", "pending": "Čaká na prvú kontrolu", "new_leads": "Nové odkazy na preverenie", "recovered": "Monitorovanie obnovené"}
     leads = sorted(snapshot.get("leads", []), key=lambda row: (row["last_seen"], row["url"]), reverse=True)
     statuses = [results.get(source["id"], {}).get("status", "pending") for source in registry["sources"]]
     success = sum(status in ("baseline", "changed", "unchanged") for status in statuses)
@@ -204,6 +277,7 @@ def legislative_radar():
     content = heading("Legislatívny radar", "Prehľad verejných zdrojov a možných dopadov na samosprávu.")
     content += note("Automatické nálezy sú iba odkazy na preverenie, nie potvrdené zmeny práva. Odtlačok stránky nezaručuje úplnosť. Právne povinnosti a miestne finančné dopady vyžadujú samostatnú odbornú kontrolu.")
     content += '<div class="grid three">' + metric("Zachytené odkazy", num(len(leads)), "Historické záznamy, nie počet zákonov", True) + metric("Úspešný zber", f"{success}/{len(statuses)}", f"Nedostupné: {errors}; čakajú: {statuses.count('pending')}") + metric("Prípady na posúdenie", str(len(registry["review_cases"])), "Bez nezávislej odbornej recenzie") + '</div>'
+    content += alert_panel(registry, snapshot)
     for case in registry["review_cases"]:
         details = f'<p>{badge(esc(case["status"]), "conditional")} {esc(case["kind"])}</p><p>{esc(case["summary"])}</p>'
         details += f'<p><strong>{esc(case["date_label"])}:</strong> {esc(case["date"])} · Kontrola zdroja: {esc(case["checked_on"])}</p>'
@@ -235,8 +309,9 @@ def page(key):
     subset = {"demografia":["projection"],"byvanie":["projection"],"financie":["finance"],"praca":["labour"]}.get(key,[])
     data = json.dumps({k:D[k] for k in subset}, ensure_ascii=False).replace("<", "\\u003c")
     title = dict(NAV)[key]
+    feed_link = f'<link rel="alternate" type="application/rss+xml" title="Legislatívne upozornenia" href="{ALERT_FEED}">' if key == "legislativa" else ""
     return f'''<!doctype html>
-<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Analytický portál rozvoja Handlovej, vydanie 19. 12. 2026."><title>{title} | Handlová 2040</title><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer></script></head>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Analytický portál rozvoja Handlovej, vydanie 19. 12. 2026."><title>{title} | Handlová 2040</title><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer></script>{feed_link}</head>
 <body><a class="skip" href="#obsah">Preskočiť na obsah</a><header class="topbar"><div class="top-inner"><a class="brand" href="index.html">Handlová 2040<small>Analytický portál</small></a><span class="edition">Vydanie 19. 12. 2026<br>Analytická štúdia</span></div><nav class="nav" aria-label="Hlavná navigácia">{nav}</nav></header><main id="obsah">{PAGES[key]()}</main><footer>Municipal Development Framework · Handlová 2040 · <a href="metodika.html">Metodika, zdroje a licencie</a> · <a href="{REPO}">Zdrojový kód</a></footer><script id="page-data" type="application/json">{data}</script></body></html>
 '''
 
@@ -245,6 +320,7 @@ def build(out):
     out.mkdir(parents=True, exist_ok=True)
     for key in PAGES:
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
+    (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
     for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "release.json"]:
         dest = out / "source" / path
