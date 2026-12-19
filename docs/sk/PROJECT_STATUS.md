@@ -1,3 +1,11 @@
+## Fáza 6 · 19. 12. 2026
+
+[Územný plán a kapacita](PHASE_6_CAPACITY.md) · Dátový stav PARTIAL.
+VZN 1/2013 a dve lokality s historickým návrhom 142 bytov.
+Aktuálna účinnosť celého plánu, priestorové obmedzenia a disponibilné
+byty neoverené; porovnanie s celkovým dopytom 2040 nedostupné.
+PR #7 a #8 zlúčené. Fáza 7 nezačala.
+
 ## Fáza 5 · pracovná vetva z main f240295d · 19. 12. 2026
 
 [Kontrola bývania a priestoru](PHASE_5_HOUSING.md) nad 40 pripnutými
