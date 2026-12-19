@@ -297,7 +297,7 @@ def legislative_radar():
         details += '<p><strong>Ročný finančný dopad:</strong> Nevyčíslený – chýbajú overené vstupy.</p><p><strong>Termín konkrétnej povinnosti:</strong> Neoverený.</p>'
         details += f'<p>{esc(case["review_status"])}</p><p class="source">Primárne zdroje: ' + " · ".join(radar_link(ref["url"], ref["label"]) for ref in case["references"]) + '</p>'
         content += card('<details class="review-detail"><summary>' + esc(case["title"]) + '</summary>' + details + '</details>')
-    content += '</div>' + "<section class=\"card compact-card\" id=\"soza-impact\"><div class=\"section-label\"><h2>Finančné dopady SOZA</h2><span class=\"badge conditional\">2027 · návrh</span></div><p>Porovnanie odmien je v samostatnej sekcii Kalkulačky.</p><a class=\"button\" href=\"kalkulacky.html#soza-impact\">Otvoriť kalkulačku SOZA →</a></section>" + '<div id="radar-monitor">'
+    content += '</div>' + "<section class=\"card compact-card\" id=\"soza-impact\"><div class=\"section-label\"><h2>Finančné dopady SOZA</h2><span class=\"badge conditional\">2027 · návrh</span></div><p>Porovnanie odmien je v samostatnej sekcii Kalkulačky.</p><a class=\"button\" href=\"kalkulacky.html#soza-impact\">Otvoriť kalkulačku SOZA →</a></section>" + '<section class="card compact-card" id="ppo-impact"><div class="section-label"><h2>Finančné dopady reformy opatrovania</h2><span class="badge conditional">2027 · scenár</span></div><p>Porovnajte potrebu vlastného financovania obecnej terénnej služby.</p><a class="button" href="kalkulacky.html#ppo-impact">Otvoriť kalkulačku PPO →</a></section>' + '<div id="radar-monitor">'
     content += card("<p>Posledný pokus o zber (UTC): " + esc(snapshot.get("checked_at", "Zatiaľ bez výsledkov")) + "</p>" + table("Dostupnosť zdrojov", ["Zdroj", "Stav", "Posledný úspech (UTC)", "Chyba"], [(source["name"], labels.get(results.get(source["id"], {}).get("status", "pending"), "Neznámy"), results.get(source["id"], {}).get("last_success") or "—", results.get(source["id"], {}).get("error") or "—") for source in registry["sources"]]), "Stav automatického zberu")
     content += card("<ul>" + "".join(f'<li>{radar_link(source["url"], source["name"])}</li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
     content += '</div><div id="radar-archive">'
@@ -356,7 +356,7 @@ def analytics_hub():
 
 
 def calculator_hub():
-    return heading("Kalkulačky", "Podmienené rozpočtové výpočty pre samosprávy. Výsledky závisia od zadaných parametrov a stavu zdrojov.") + '<p class="section-kicker">Kultúra · autorské odmeny</p>' + (BASE / "soza-impact.html").read_text(encoding="utf-8")
+    return heading("Kalkulačky", "Podmienené rozpočtové výpočty pre samosprávy. Výsledky závisia od zadaných parametrov a stavu zdrojov.") + '<div class="jump-nav" aria-label="Výber kalkulačky"><a href="#soza-impact">SOZA · kultúra</a><a href="#ppo-impact">PPO · sociálne služby</a></div><p class="section-kicker">Kultúra · autorské odmeny</p>' + (BASE / "soza-impact.html").read_text(encoding="utf-8") + '<p class="section-kicker">Sociálne služby · opatrovanie</p>' + (BASE / "ppo-impact.html").read_text(encoding="utf-8")
 
 
 def dashboard():
@@ -402,7 +402,7 @@ def build(out):
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "soza-impact.html", "release.json"]:
+    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)
