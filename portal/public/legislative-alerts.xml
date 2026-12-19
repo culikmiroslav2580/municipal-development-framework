@@ -5,7 +5,23 @@
     <link>https://handlova-2040.vercel.app/legislativa.html</link>
     <description>Signály monitorovania zdrojov, nie overené právne povinnosti.</description>
     <language>sk</language>
-    <lastBuildDate>Sat, 19 Dec 2026 22:22:20 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 22:42:15 +0000</lastBuildDate>
+    <item>
+      <title>Výpadok monitorovania: Národná rada SR</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-e024f2d0e76829e9390f954b</link>
+      <description>Zdroj sa nepodarilo skontrolovať. Aktualita údajov nie je zaručená. Zdroj: https://www.nrsr.sk/</description>
+      <pubDate>Sat, 19 Dec 2026 22:42:15 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-e024f2d0e76829e9390f954b</guid>
+      <category>error</category>
+    </item>
+    <item>
+      <title>Výpadok monitorovania: EUR-Lex</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-2954e107903789a93e2c2d91</link>
+      <description>Zdroj sa nepodarilo skontrolovať. Aktualita údajov nie je zaručená. Zdroj: https://eur-lex.europa.eu/</description>
+      <pubDate>Sat, 19 Dec 2026 22:42:15 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-2954e107903789a93e2c2d91</guid>
+      <category>error</category>
+    </item>
     <item>
       <title>Monitorovanie obnovené: EUR-Lex</title>
       <link>https://handlova-2040.vercel.app/legislativa.html#alert-913ff431e70fad56e61d5f0c</link>
