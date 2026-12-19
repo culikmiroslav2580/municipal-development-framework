@@ -213,6 +213,7 @@ def legislative_radar():
         details += '<p><strong>Ročný finančný dopad:</strong> Nevyčíslený – chýbajú overené vstupy.</p><p><strong>Termín konkrétnej povinnosti:</strong> Neoverený.</p>'
         details += f'<p>{esc(case["review_status"])}</p><p class="source">Primárne zdroje: ' + " · ".join(radar_link(ref["url"], ref["label"]) for ref in case["references"]) + '</p>'
         content += card(details, esc(case["title"]))
+    content += (BASE / "soza-impact.html").read_text(encoding="utf-8")
     content += card("<p>Posledný pokus o zber (UTC): " + esc(snapshot.get("checked_at", "Zatiaľ bez výsledkov")) + "</p>" + table("Dostupnosť zdrojov", ["Zdroj", "Stav", "Posledný úspech (UTC)", "Chyba"], [(source["name"], labels.get(results.get(source["id"], {}).get("status", "pending"), "Neznámy"), results.get(source["id"], {}).get("last_success") or "—", results.get(source["id"], {}).get("error") or "—") for source in registry["sources"]]), "Stav automatického zberu")
     content += card("<ul>" + "".join(f'<li>{radar_link(source["url"], source["name"])}</li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
     topics = [topic["name"] for topic in registry["topics"]]
@@ -246,7 +247,7 @@ def build(out):
     for key in PAGES:
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "release.json"]:
+    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "soza-impact.html", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)

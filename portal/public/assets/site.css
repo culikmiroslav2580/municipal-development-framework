@@ -126,3 +126,15 @@ main{padding:0}.card{break-inside:avoid;border:1px solid #bbb}.topbar{background
 .radar-leads li{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .radar-leads p{font-size:.875rem;margin:4px 0;color:var(--muted)}
 #radar-query{width:100%;min-width:0}
+
+/* SOZA impact calculator uses the portal's existing components. */
+.soza-group{min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.soza-group legend{font-weight:700;color:var(--deep);padding:0 6px}
+#soza-impact input[type=number],#soza-impact input[type=text]{min-width:0;width:100%;border:1px solid #aebfb4;background:white;border-radius:9px;color:var(--ink);padding:9px 10px}
+#soza-impact select{width:100%;min-width:0}
+#soza-impact .controls label{min-width:min(100%,180px)}
+#soza-impact [data-soza-add]{margin-bottom:6px}
+#soza-impact [data-soza-status]{margin-top:12px}
+#soza-impact .metric .value{overflow-wrap:anywhere}
+@media(max-width:550px){#soza-impact .controls label{flex-basis:100%}.soza-group{padding:10px}}
+@media print{#soza-impact [data-soza-controls] button{display:none}}
