@@ -263,3 +263,19 @@ summary{color:#245b86;min-height:42px;display:list-item;padding:9px 0}
 #ppo-impact .metric .value{overflow-wrap:anywhere}
 @media(max-width:550px){#ppo-impact .controls label{flex-basis:100%}#ppo-impact .ppo-group{padding:10px}}
 @media print{#ppo-impact [data-ppo-controls] button{display:none}}
+
+/* Plain-language calculator catalogue and single-tool workspace. */
+.calculator-catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0 20px}
+.calculator-choice{display:flex;flex-direction:column;gap:12px;padding:22px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);text-decoration:none;min-width:0;min-height:210px}
+.calculator-choice:hover,.calculator-choice[aria-current=true]{border-color:#315b80;background:#f4f8fc}
+.calculator-choice strong{font-size:21px;line-height:1.25}.calc-category{color:#536477;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.calc-open{margin-top:auto;background:#244865;color:white;padding:11px 14px;border-radius:7px;min-height:44px;font-weight:650;text-align:center}
+.calc-back{display:inline-flex;align-items:center;min-height:44px;font-weight:650;margin:5px 0 10px}
+.calculator-panel{min-width:0}.calculator-panel section{scroll-margin-top:16px}
+.budget-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 20px}
+.budget-fields label{display:flex;flex-direction:column;gap:5px;font-weight:650;font-size:14px;min-width:0}
+.budget-fields input,.budget-fields select{width:100%;min-width:0;min-height:44px;border:1px solid #aebdcb;border-radius:7px;padding:9px 10px;background:white;color:var(--ink);font-size:16px}
+.budget-result-title{margin-top:24px}.budget-base .value,#budget-impact [data-budget-total]{font-size:clamp(20px,2.1vw,30px);overflow-wrap:anywhere}
+#budget-impact [data-budget-status]{color:var(--muted);font-weight:650}
+@media(max-width:1000px){.calculator-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.budget-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.calculator-catalog,.budget-fields{grid-template-columns:1fr}.calculator-choice{min-height:0;padding:16px;gap:9px}.calculator-choice strong{font-size:19px}}
