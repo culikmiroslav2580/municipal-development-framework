@@ -49,6 +49,7 @@ jobs:
           "$RUNNER_TEMP/portal-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Test interactions and responsive layouts offline
         run: |
+          node portal/check-soza-impact.cjs
           node portal/check-interactions.cjs
           mkdir -p "$RUNNER_TEMP/portal-screens"
           NODE_PATH="$RUNNER_TEMP/portal-browser/node_modules" PORTAL_SCREENSHOTS="$RUNNER_TEMP/portal-screens" node portal/check-browser.cjs

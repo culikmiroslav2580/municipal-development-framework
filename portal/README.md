@@ -84,3 +84,34 @@ Identifikátor udalosti je stabilný podľa zdroja, času a typu; kanál
 a panel obsahujú najviac 40 najnovších udalostí, úplná história
 zostáva v snapshote. Čas záchytu nie je dátum účinnosti zákona.
 Pri presadení portálu na inú doménu upravte RADAR_URL v build.py.
+
+## Kalkulačka SOZA: finančné dopady (kandidát na review)
+
+Na stránke Legislatívny radar je porovnanie základnej odmeny 2026 a návrhu 2027
+pre verejné miestne podujatia na voľnom priestranstve bez vstupného (2026 C.2.4.6–8;
+2027 C.2.2.6). Primárne zdroje, verzie, rozsah a metodika sú priamo v rozhraní.
+Kontrola 19. 12. 2026: oficiálna stránka označuje 2027 za návrh; číselné údaje
+boli porovnané s textom návrhu a informačným dokumentom SOZA. Strany 45–46
+platnej verzie boli vizuálne skontrolované; vizuálne načítanie návrhu zlyhalo.
+
+Výpočet je bez DPH a pred zľavami, neuplatňuje osobitné licenčné dohody ani
+sankcie. Používateľ dodáva skutočné alebo scenárové náklady, celé EUR a celé
+tarifné hodiny/dni; nie sú predvyplnené miestne údaje. V roku 2026 sa do základu
+zahŕňa kreatívna zložka a ozvučenie, v návrhu 2027 iba kreatívna zložka.
+Pri iných tarifách je možné porovnávať vlastné doložené odmeny alebo vlastné
+odhady; nejde o automatický výpočet podľa príslušného sadzobníka. Výsledok je
+podmienený, nie faktúra; DPH a zľavy treba posúdiť zvlášť. Neúplný riadok
+blokuje agregáciu. Bez siete a bez uloženia vstupov na server; žiadne nové
+závislosti. Kalkulačka nemá tvrdé väzby na počet obyvateľov ani rozpočet Handlovej.
+
+```sh
+node portal/check-soza-impact.cjs
+python portal/build.py
+python -m unittest discover -s tests -p test_legislative_radar.py
+node portal/check-interactions.cjs
+# S Playwright/Chromium:
+node portal/check-browser.cjs
+```
+Všetky testovacie sumy sú syntetické alebo reprodukujú dva ilustračné príklady
+v návrhu SOZA (16 000 a 54 000 EUR). Automatický výpočet nepreberá aktualizácie
+sadzieb z radaru; po zmene tarify je potrebná odborná aktualizácia a testy.

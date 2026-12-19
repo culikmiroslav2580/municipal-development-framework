@@ -1,0 +1,37 @@
+<section class="card" id="soza-impact" aria-labelledby="soza-impact-title">
+<h2 id="soza-impact-title">Kalkulačka finančných dopadov · SOZA</h2>
+<p>Porovnajte ročné autorské odmeny pri rovnakom portfóliu podujatí. Automatický výpočet pokrýva miestne verejné kultúrne podujatia, koncerty a reprodukovanú hudbu na voľnom priestranstve bez vstupného. Nie je určený pre reprezentačné, propagačné, firemné, pozvánkové ani platené podujatia.</p>
+<div class="grid">
+<div><p><span class="badge observed">Platný sadzobník 2026</span></p><p>Časť C, body 2.4.6 až 2.4.8: 12 % pri živej hudbe, 14 % pri výhradne reprodukovanej; zohľadňuje aj ozvučenie a hodinové alebo denné minimum.</p><p class="source"><a href="https://www.soza.sk/storage/Dokumenty%20-%20Pouzivatelia/Organizujem%20podujatie/Sadzobnik%20autorskych_odmien_podujatia_2026_compressed.pdf#page=45">SOZA 2026, str. 45–46 (PDF)</a></p></div>
+<div><p><span class="badge conditional">Návrh 2027 · nie konečná sadzba</span></p><p>Časť C, bod 2.2.6: do 4 000 € kreatívnych nákladov paušál podľa obyvateľov; nad 4 000 € percento z celého základu a fixná zložka. Ozvučenie už nie je v základe.</p><p class="source"><a href="https://www.soza.sk/storage/Sadzobniky/N%C3%A1vrh%20Sadzobn%C3%ADka%20podujatia%202027_web.pdf#page=19">SOZA, návrh 2027, str. 19–21 (PDF)</a> · <a href="https://www.soza.sk/storage/Sadzobniky/Inform%C3%A1cia%20o%20zmen%C3%A1ch%20Sadzobn%C3%ADka%20pre%20podujatia%20na%20rok%202027_.pdf">Vysvetlenie zmien (PDF)</a></p></div>
+</div>
+<aside class="note warning">Vstupy zadáva používateľ; nejde o evidované výdavky Handlovej. Výsledok je základná odmena bez DPH, pred zľavami a bez osobitných dohôd, sankcií či ďalších poplatkov. Návrh sa môže zmeniť vrátane úpravy nominálnych sadzieb. Pri iných kategóriách zadajte vlastné doložené odmeny alebo scenárové predpoklady; automatický tarifný výpočet ich nepokrýva.</aside>
+<div data-soza-controls hidden>
+<h3>Parametre samosprávy</h3>
+<div class="controls"><label>Typ sídla podľa tarify 2026<select data-field="type"><option value="">Vyberte</option><option value="city">Mesto</option><option value="village">Obec</option></select></label><label>Počet obyvateľov (pre paušál 2027)<input data-field="population" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="Zadajte počet"></label></div>
+<p class="hint">Použite počet obyvateľov príslušnej samosprávy podľa aktuálneho podkladu; pri vyšších nákladoch nie je potrebný. Každá skupina môže obsahovať viac rovnakých podujatí za rok. Dni/hodiny a náklady uvádzajte za jedno podujatie; rôzne parametre zadajte do ďalšej skupiny. Pri automatickom výpočte predpokladáme celé tarifné jednotky a celé EUR, nie zaokrúhľovanie neúplných vstupov.</p>
+<div data-soza-rows></div>
+<button type="button" class="button secondary" data-soza-add>+ Pridať skupinu podujatí</button>
+<p class="hint">Najviac 50 skupín. Pri nulovom počte podujatí skupinu odstráňte.</p>
+<div class="grid three" aria-live="polite">
+<div class="metric"><span class="label">Ročne 2026</span><strong class="value" data-total="2026">—</strong><span class="detail">Bez DPH · základná odmena / vlastné vstupy</span></div>
+<div class="metric"><span class="label">Ročne 2027</span><strong class="value" data-total="2027">—</strong><span class="detail">Bez DPH · návrh / vlastné vstupy</span></div>
+<div class="metric emphasis"><span class="label">Ročný rozdiel (2027 − 2026)</span><strong class="value" data-total="delta">—</strong><span class="detail">Zmena: <span data-total="percent">—</span></span></div>
+</div>
+<p role="status" data-soza-status></p>
+</div>
+<noscript><p class="hint">Interaktívny výpočet potrebuje JavaScript. Metodika a sadzby zostávajú dostupné aj bez neho.</p></noscript>
+<template>
+<fieldset class="soza-group"><legend>Skupina podujatí</legend>
+<div class="controls"><label>Názov skupiny (nepovinné)<input type="text" maxlength="100" placeholder="Vlastné pomenovanie"></label><label>Typ podujatia<select data-field="kind"><option value="">Vyberte kategóriu</option><option value="festivalLive">Kultúrno-spoločenské, živá alebo kombinovaná hudba</option><option value="festivalRecorded">Kultúrno-spoločenské, výhradne reprodukovaná hudba</option><option value="concert">Samostatný koncert</option><option value="recorded">Samostatná reprodukovaná hudba</option><option value="manual">Iná kategória / vlastné doložené odmeny</option></select></label><label>Počet rovnakých podujatí za rok<input data-field="count" type="number" min="1" max="10000" step="1" inputmode="numeric"></label></div>
+<div class="controls" data-auto><label>Kreatívne náklady a honoráre s chráneným repertoárom (EUR bez DPH)<input data-field="creative" type="number" min="0" max="10000000" step="1" inputmode="numeric"></label><label>Ozvučenie (EUR bez DPH, len základ 2026)<input data-field="sound" type="number" min="0" max="10000000" step="1" inputmode="numeric"></label><label><span data-unit>Celé tarifné dni na podujatie (2026)</span><input data-field="units" type="number" min="1" max="366" step="1" inputmode="numeric"></label></div>
+<div class="controls" data-manual hidden><label>Vlastná odmena 2026 (EUR bez DPH)<input data-field="manual2026" type="text" inputmode="decimal" disabled></label><label>Vlastný odhad 2027 (EUR bez DPH)<input data-field="manual2027" type="text" inputmode="decimal" disabled></label></div>
+<p data-row-result class="hint"></p><button type="button" class="button secondary" data-soza-remove>Odstrániť skupinu</button>
+</fieldset>
+</template>
+<h3>Metodika porovnania</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Overené základné sadzby SOZA 2026"><table><caption class="sr-only">Základná odmena SOZA 2026 bez DPH</caption><thead><tr><th>Typ (2026)</th><th>Sadzba</th><th>Minimum mesto</th><th>Minimum obec</th></tr></thead><tbody><tr><td>Kultúrno-spoločenské, živá / kombinovaná</td><td>12 %</td><td>135 €/deň</td><td>90 €/deň</td></tr><tr><td>Kultúrno-spoločenské, výhradne reprodukovaná</td><td>14 %</td><td>135 €/deň</td><td>90 €/deň</td></tr><tr><td>Koncert</td><td>12 %</td><td>70 €/hod.</td><td>45 €/hod.</td></tr><tr><td>Reprodukovaná hudba</td><td>14 %</td><td>50 €/hod.</td><td>33 €/hod.</td></tr></tbody></table></div>
+<p class="hint">2026: vyššia z percentuálnej odmeny a minima. 2027: návrh používa 45 / 90 / 135 / 180 € za podujatie pri počte obyvateľov do 500 / 1 500 / 5 000 / nad 5 000 a kreatívnych nákladoch do 4 000 €. Vyššie pásma: 4,8 % + 36 € (4 001–12 000 €), 4,2 % + 108 € (12 001–50 000 €), 4 % + 208 € (nad 50 000 €). Ročne = súčet odmien za podujatie × počet podujatí. Porovnanie drží rovnaké parametre oboch rokov.</p>
+<p class="source">Kontrola primárnych zdrojov 19. 12. 2026. <a href="https://www.soza.sk/pouzivatelia-hudby/sadzobniky-a-tlaciva-organizujem-podujatie">Aktuálne znenia SOZA</a>. Pred použitím v rozpočte overte finálne znenie, tarifné zaradenie, zľavy, režim DPH a konkrétnu licenčnú zmluvu.</p>
+</section>
+<script src="assets/soza-impact.js" defer></script>
