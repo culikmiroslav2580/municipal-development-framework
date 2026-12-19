@@ -98,3 +98,9 @@ programu. Presné uznesenie, úplný inventár dodatkov a ročné vyhodnotenia
 aktuálneho PRM ostávajú otvorené. Dôkazový stav je PARTIAL. Modul overuje
 piny a strany offline. Dva reálne behy sú bajtovo zhodné. Python 3.12.14,
 342 testov prešlo vrátane baseline 334, Ruff bez nálezov.
+
+## Uzavretie fázy 3 a schválenie fázy 4 · 19.12.2026
+
+**FÁZA 3 UZAVRETÁ (ACCEPTED_WITH_EVIDENCE_LIMITATIONS).** Vlastník schválil zlúčenie PR #6 vrátane opravy 1868891. Technický checkpoint podľa Codexu: Ruff PASS, 16/16 cielených a 350/350 úplných testov, syntetický deterministický replay; nezávislé spustenie sa nevykonalo. Metóda 1.0.1 oddeľuje aktuálne slovné závery od manual_finding. Pôvodný reálny audit 17 záznamov a troch opatrení, dva identické reálne behy a ich hashe patria metóde 1.0.0; po oprave sa neopakovali. Dôkazový stav ostáva PARTIAL: ide o výberovú vzorku, nie úplný audit; schvaľovacie uznesenie, väzba PDF na schválenú prílohu, dodatky, ročné vyhodnotenia, nezávislá odborná recenzia a práva publikácie zostávajú otvorené.
+
+**FÁZA 4 SCHVÁLENÁ.** Postupuj podľa [CODEX_PHASE_4.md](../CODEX_PHASE_4.md) z aktuálneho main. Pilot Handlová: účtovná identita, reálny rozpočtový import, bilancia a dlh, podielové dane s historicky účinnou metodikou, podmienené finančné scenáre. Priorita: najprv jeden overený uzavretý rok, potom rozšírenie. Nevytvárať právne verdikty ani projekcie z nedoložených údajov. Fáza 5 nie je schválená.
