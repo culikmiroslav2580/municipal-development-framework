@@ -172,4 +172,21 @@ ACTION:DISPLAY
 DESCRIPTION:RIS.SAM – plnenie za 3. štvrťrok
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:fpu-5-2027-20270111@handlova-2040.vercel.app
+DTSTAMP:20261220T000000Z
+DTSTART:20270111T140000Z
+SUMMARY:FPU – výzva 5/2027 – uzávierka
+DESCRIPTION:Umenie a podpora detí a mládeže\; termín 11. 1. 2027 do 15:
+ 00. Oprávnenosť mesta alebo kultúrnej organizácie závisí od podprogr
+ amu. | https://www.fpu.sk/sk/oznamenia/fond-na-podporu-umenia-vyhlasil-pia
+ tu-vyzvu-na-rok-2027-a-ukoncil-tretiu-vyzvu/
+URL:https://www.fpu.sk/sk/oznamenia/fond-na-podporu-umenia-vyhlasil-piatu-v
+ yzvu-na-rok-2027-a-ukoncil-tretiu-vyzvu/
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:FPU – výzva 5/2027
+END:VALARM
+END:VEVENT
 END:VCALENDAR

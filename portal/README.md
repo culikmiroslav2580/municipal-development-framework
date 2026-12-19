@@ -185,6 +185,19 @@ používateľ. Model počíta ročne nominálne sumy, bez nových úverov a reze
 medziročné prebytky sa nezapočítavajú do súčtu nedostatkov. Pôvodný SOZA/PPO
 engine a analytické modely sa nemenia. Test: node portal/check-budget-impact.cjs.
 
+### Dotačný radar
+
+V stratégii (kotva `#dotacny-radar`) sú oddelené dátované preskúmané prípady a
+automatické signály financovania. Register zdrojov a témy sú v
+`data/grant-sources.json`, ručne preskúmané dôkazy v `data/grant-reviewed.json`.
+Denný workflow `grant-monitor.yml` z hlavnej vetvy zbiera nové odkazy
+(`python3 portal/collect_grants.py`), zachováva prvý a posledný záchyt a predchádzajúce
+výsledky pri výpadku, potom regeneruje publikáciu. Zbierajú sa verejné HTML odkazy,
+nie kompletné databázy výziev či obsah PDF. Chybný alebo prázdny zdroj je označený
+ako neúspešný, nie ako zdroj bez výziev. Prvý zber prebehne až po nasadení workflow.
+Termíny, stav, oprávnenosť, alokácie a spolufinancovanie vyžadujú doloženú kontrolu;
+tematická zhoda s investíciou nie je potvrdená oprávnenosť ani financovanie.
+
 ## Kalendár a nový investičný úver
-Kalendár v legislatívnom radare (#kalendar), dostupný aj z prehľadu mesta, má 11 dátovaných položiek s rozlíšením podmienených lehôt, účinnosti, financovania a kandidátskej dotačnej uzávierky. Filtre a odpočet dní Europe/Bratislava; ICS export s 7-dňovou pripomienkou je manuálny import, bez synchronizácie. Termíny sa overujú ručne, radar ďalej monitoruje zdroje. Bez JS je zoznam a export dostupný. Nie je to úplná evidencia plnenia.
+Kalendár v legislatívnom radare (#kalendar), dostupný aj z prehľadu mesta, má 12 dátovaných položiek s rozlíšením podmienených lehôt, účinnosti, financovania a dvoch kandidátskych dotačných uzávierok. Filtre a odpočet dní Europe/Bratislava; ICS export s 7-dňovou pripomienkou je manuálny import, bez synchronizácie. Termíny sa overujú ručne, radar ďalej monitoruje zdroje. Bez JS je zoznam a export dostupný. Nie je to úplná evidencia plnenia.
 Simulátor modeluje jeden nový investičný úver: rovnomerná istina, fixný ročný úrok, čerpanie na začiatku roka, splátka na konci. Úrok je bežný výdavok, istina a čerpanie finančné operácie. Obmedzenie na nepokrytý kapitálový výdavok, splátkový kalendár aj po 2040. Predbežný § 17 ods. 6 test vyžaduje ručné doložené agregáty pre rok 2026/2027; 60 % a 25 % sa porovnávajú bez zaokrúhľovania percent. Výnimky, ručenia, dodávateľské úvery a krátenie základne sú zodpovednosťou overovateľa. Hranice 50/58/60 a ods. 13/14 vysvetlené; bez právneho stanoviska či prognózy budúcich pravidiel. Pôvodný nulový úver zachováva výsledky.
