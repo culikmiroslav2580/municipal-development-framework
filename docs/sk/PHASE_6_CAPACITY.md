@@ -110,3 +110,61 @@ Python 3.12.16, nainštalovaný balík, 404/404 testov za 135,43 s.
 Prvé spustenie sa prekrylo s opätovnou inštaláciou a skončilo chybou
 importu. Po dokončení inštalácie úplná sada prešla. Po doplnení pinu
 VZN sme zopakovali 10/10 cielených testov, Ruff a oba reálne výpočty.
+
+## Kontrola návrhu ZaD 4
+
+[Mestská správa za rok 2025](https://www.handlova.sk/data/news_files/handlova.sk/133159/hodnotiaca-sprava-pr-mesta-handlova-k-31122025-automaticky-obnovene.pdf)
+na s. 7 uvádza plán schválenia na 3. štvrťrok 2026. Účinnosť sa nepodarilo
+overiť v [registri VZN](https://www.handlova.sk/zverejnovanie/647/vzn).
+[Návrh na prerokovanie](https://www.handlova.sk/novinka/93499/navrh-upn-mesta-handlova-zmeny-a-doplnky-c-4-k-verejnemu-pripomienkovaniu-a-prerokovaniu)
+preto vyhodnocujeme zvlášť. Výsledky sa nepripočítavajú k 142 historickým bytom.
+
+* Sprievodná správa, s. 16, pridáva 16 FPB pre rodinné domy.
+  Ide o 6-2-24 a v Novej Lehote 9-1-52 až 59 a 9-1-61 až 67.
+* Na s. 21 a 23 má len 15 z nich údaje pre dimenzovanie sietí.
+  Súčet je 588 obyvateľov pre vodu a 196 bytov pre elektrinu
+  (196 × 11 kW × 0,3 = 646,8 kW). V každom z 15 riadkov vychádzajú
+  traja obyvatelia na byt. Obe tabuľky vynechávajú 9-1-66.
+  Neznámy počet zostáva null. Súčet nevyjadruje disponibilné bývanie.
+* Opis ÚPC 6-2 na s. 18 spomína násyp, komunikácie a rekreáciu.
+  Treba preveriť vzťah k IBV 6-2-24. Pre 5-2-5 treba overiť tlak vody
+  nad 520 m n. m. (s. 22). V [rozhodnutí OÚ, s. 8](https://www.handlova.sk/data/news_files/handlova.sk/113655/rozhodnutie-ou-pd-strategicky-dokument.pdf)
+  sa líšia stanoviská k budúcej kanalizácii v Morovne a Novej Lehote.
+
+### Reprodukcia
+
+V prostredí s doplnkom spatial uložiť archív z poľa archive v
+[src/municipal_framework/assets/sk-zad4.json](../../src/municipal_framework/assets/sk-zad4.json)
+ako zad.zip a odpoveď z obec.gml → url v
+[sk-housing.json](../../src/municipal_framework/assets/sk-housing.json) ako city.gml.
+Originály ponechať lokálne. Ďalšie kroky fungujú offline.
+
+```sh
+python -m municipal_framework.sk.plan_review zad.zip city.gml > review.json
+sha256sum review.json
+```
+
+Dve zhodné spustenia dali SHA-256
+`b07d0eb073ecbf2e5b1de3e0864184b439e87f68ba49de46fbb11cd2167f7fee`.
+Kontrola overí odtlačky 21 PDF a normalizovanej hranice mesta.
+Z každého z 19 regulačných listov vezme rohy najväčšieho mapového rámu
+(GPTS), prevedie ich z EPSG 4326 do 5514 a zjednotí plochy.
+Prienik rámov s obcou tvorí približne 99,96 % jej plochy. Rámy môžu
+zahŕňať aj prázdne miesta. Pokrytie regulatívmi ostáva neznáme.
+Úspešný beh kontroly znamená úspešné načítanie návrhu. Stav kapacity
+v JSON aj v samostatnom audite ostáva PARTIAL.
+
+### Žiadosť mestu
+
+**Predmet – Handlová, aktuálny územný plán a kapacita bývania**
+
+Dobrý deň,
+
+prosíme o odkazy alebo dostupné podklady k aktuálnemu stavu územného plánu Handlovej.
+
+1. Ktoré znenie je účinné? Prosíme o úplné znenie, uznesenie, VZN a dátum účinnosti posledných zmien vrátane informácie o stave ZaD 4.
+2. Máte k dispozícii vektorové hranice FPB, regulatívy a vrstvy obmedzení s údajmi o pokrytí, dátume, súradnicovom systéme a podmienkach použitia?
+3. Pre FPB 3-2-1, 5-2-5, 6-2-24 a 9-1-52 až 59 a 9-1-61 až 67 prosíme o dostupné súhrnné počty existujúcich, povolených, rozostavaných a zostávajúcich realizovateľných bytov k rovnakému dátumu. Ak evidujete voľné obývateľné byty, prosíme uviesť ich samostatne.
+4. Prosíme o vysvetlenie chýbajúceho FPB 9-1-66 v bilanciách vody a elektriny a o potvrdenie funkcie 6-2-24. Aká je dostupná kapacita sietí vrátane zásobovania vodou nad 520 m v 5-2-5 a kanalizácie v Morovne a Novej Lehote?
+
+Ďakujeme za pomoc.
