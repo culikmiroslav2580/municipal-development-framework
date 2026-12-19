@@ -10,7 +10,7 @@ requires-python = ">=3.12,<3.15"
 license = "AGPL-3.0-only"
 license-files = ["LICENSES/AGPL-3.0-only.txt", "LICENSES/CC-BY-SA-4.0.txt", "THIRD-PARTY-NOTICES.md"]
 readme = "README.md"
-dependencies = ["duckdb==1.4.4", "polars==1.36.1", "PyYAML==6.0.3", "jsonschema==4.26.0", "xlrd==2.0.2", "pypdf==7.4.0"]
+dependencies = ["duckdb==1.4.4", "polars==1.36.1", "PyYAML==6.0.3", "jsonschema==4.26.0", "xlrd==2.0.2", "pypdf==7.4.0", "openpyxl==3.1.5"]
 
 [project.optional-dependencies]
 audit = ["PyMuPDF==1.26.7"]

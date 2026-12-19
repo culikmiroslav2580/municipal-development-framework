@@ -1,0 +1,108 @@
+{
+  "source": "https://www.upsvr.gov.sk/statistiky/mesacne-statistiky-miest-a-obci/2025.html?page_id=1419220",
+  "accessed": "2026-12-19",
+  "municipalities": [
+    "Bojnice",
+    "Bystričany",
+    "Chrenovec-Brusno",
+    "Chvojnica",
+    "Cigeľ",
+    "Diviacka Nová Ves",
+    "Diviaky nad Nitricou",
+    "Dlžín",
+    "Dolné Vestenice",
+    "Handlová",
+    "Horná Ves",
+    "Horné Vestenice",
+    "Jalovec",
+    "Kamenec pod Vtáčnikom",
+    "Kanianka",
+    "Kocurany",
+    "Kostolná Ves",
+    "Koš",
+    "Kľačno",
+    "Lazany",
+    "Lehota pod Vtáčnikom",
+    "Liešťany",
+    "Lipník",
+    "Malinová",
+    "Malá Čausa",
+    "Nedožery-Brezany",
+    "Nevidzany",
+    "Nitrianske Pravno",
+    "Nitrianske Rudno",
+    "Nitrianske Sučany",
+    "Nitrica",
+    "Nováky",
+    "Opatovce nad Nitrou",
+    "Oslany",
+    "Podhradie",
+    "Poluvsie",
+    "Poruba",
+    "Pravenec",
+    "Prievidza",
+    "Radobica",
+    "Rudnianska Lehota",
+    "Ráztočno",
+    "Sebedražie",
+    "Seč",
+    "Temeš",
+    "Tužina",
+    "Valaská Belá",
+    "Veľká Čausa",
+    "Zemianske Kostoľany",
+    "Čavoj",
+    "Čereňany",
+    "Šútovce"
+  ],
+  "months": {
+    "2025-01": {
+      "sha256": "2e21a1d5081f7c978f87a7c576a462a1dc5919af914417112ccafbcb7874de24",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2501.xlsx"
+    },
+    "2025-02": {
+      "sha256": "8415f8f9248605ea560a2a8dcd6303c9fca28524149421c9056f6ab372d48565",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2502.xlsx"
+    },
+    "2025-03": {
+      "sha256": "7118408ff46b9a531f8f8bdf44949bf6a9ff5f691630654961e409ac4e6d2bb8",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2503.xlsx"
+    },
+    "2025-04": {
+      "sha256": "2be7cff83608ce48d3ce9766f66c7a498dd20c3cd919959bd037ef825f640078",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2504.xlsx"
+    },
+    "2025-05": {
+      "sha256": "89cbf08efacacbd30ac4c6bcf308e797f8a4cecac6539c085bc404ab8735ba2b",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2505.xlsx"
+    },
+    "2025-06": {
+      "sha256": "c2a5717f06440449815c02ee3723c647ea87dcee581df591fa7acc8c747af230",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2506.xlsx"
+    },
+    "2025-07": {
+      "sha256": "e29a2b5ae34e3fa7f4acd785fe11667fc472863966e737c99bd622bbf36ed4b7",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2507.xlsx"
+    },
+    "2025-08": {
+      "sha256": "5029a1ff95e868c05139c3c9614ca7771f0720bd8fd8a7135e39640da9816eba",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2508.xlsx"
+    },
+    "2025-09": {
+      "sha256": "2578a908a32a6ff94e589e627ad7d629f2ec0a3b3524bb4f764b88c04d1d22f2",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2509.xlsx"
+    },
+    "2025-10": {
+      "sha256": "05a83dfa5fb804d52819c20436f8b13a979da2fa2de2db02604f4c51e1a29cd4",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2510.xlsx"
+    },
+    "2025-11": {
+      "sha256": "da30541847fe94d8dee4787cfb07fd8b5dfd11d315dd71541d41e4ac2b1e0dc9",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2511.xlsx"
+    },
+    "2025-12": {
+      "sha256": "0a0934794dbbd567ec4526da17daec07b217e839a76a26be9130ce9ec0be58d4",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2025/UoZobce_MS_2512.xlsx"
+    }
+  }
+}
