@@ -792,6 +792,11 @@ def main(argv=None):
     diff.add_argument("--target-sha256", required=True)
     diff.add_argument("--source-sha256", required=True)
     diff.add_argument("--out", type=Path, required=True)
+    housing = commands.add_parser("audit-housing-sk", help="Handlová housing and spatial audit")
+    housing.add_argument("--inputs", type=Path, required=True)
+    housing.add_argument("--out", type=Path, required=True)
+    housing.add_argument("--flow", type=Path)
+    housing.add_argument("--flow-sha256")
     args = parser.parse_args(argv)
     if args.command == "audit-finance-sk":
         return finance_cli.run(args)
@@ -805,6 +810,10 @@ def main(argv=None):
         return population_cli.run(args)
     if args.command == "resolve-territory":
         return territory_cli.run(args)
+    if args.command == "audit-housing-sk":
+        from municipal_framework.sk import housing_analysis
+
+        return housing_analysis.cli(args)
     if args.command == "analyse":
         from municipal_framework.workflow import run as analyse
 

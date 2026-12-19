@@ -1,0 +1,242 @@
+{
+  "PHASE_2_PROJECTION.md": {
+    "accessed": "2026-12-19",
+    "content_sha256": "340b8e7aeb8ec34531ff6e575f9a1d2e5bb363de6a71bad597cafe8c21486643",
+    "sha256": "340b8e7aeb8ec34531ff6e575f9a1d2e5bb363de6a71bad597cafe8c21486643",
+    "url": "docs/sk/PHASE_2_PROJECTION.md"
+  },
+  "SLO2021II.csv": {
+    "accessed": "2026-12-19",
+    "content_sha256": "ee9aa4cfb73f1babb68c6bd771b51b385955c16466a19a06c337be3111c94036",
+    "sha256": "ee9aa4cfb73f1babb68c6bd771b51b385955c16466a19a06c337be3111c94036",
+    "url": "https://www.scitanie.sk/storage/app/media/dokumenty/SLO2021II.csv"
+  },
+  "SLO2021IV.csv": {
+    "accessed": "2026-12-19",
+    "content_sha256": "a66f163401e9a55e6f785fb5dadbe8e1b72b5923b6616f0ec6a2289acdbbb46b",
+    "sha256": "a66f163401e9a55e6f785fb5dadbe8e1b72b5923b6616f0ec6a2289acdbbb46b",
+    "url": "https://www.scitanie.sk/storage/app/media/dokumenty/SLO2021IV.csv"
+  },
+  "cp-0.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "bb798ff4e2b9d5711c7ed2e1c161fde2bb543265ca9d9d005dbeb2bf362aafbe",
+    "sha256": "adff95476b304ae8707835e78cec351c25d0f94c1464d9c2b0d3c7d788d62919",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=0"
+  },
+  "cp-10000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "45038f1dbdb0a398cb52fab1e47729010480bad0a91d61467261900d6bd09b61",
+    "sha256": "c0b0b252f6948db8eeff83cbe508fc2eb53bd78ad83793377cd3c873bcab893d",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=10000"
+  },
+  "cp-12000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "be33f14295fc27ccc812738ae5e55b2023f279e3f2c7bbd4f6536b7d9ad2e543",
+    "sha256": "604a3b2563b21190d12d1693ca1efdfd0b665a79d260a27acbbc5aa1a75663fe",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=12000"
+  },
+  "cp-14000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "af170dd94637766b9724f833bb6cba0c7d0a81b333ef8b341e16b21a7cb129ca",
+    "sha256": "0823042f6dedd1ba633a0fe347554da7a72a22ad7df0c499352d4264c330e698",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=14000"
+  },
+  "cp-16000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "1cde9241a2817a171a1633f3643e6ab192ad5f07e7f99f04b12e7dc10abebfaf",
+    "sha256": "51e3f4f80fe4adb378751169c25be7967e5476fb83de1d9651c4133109a1a783",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=16000"
+  },
+  "cp-18000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "2f2cd09ba77b35c1fcd980a9ff37c94023dcc7c6827fbabfe141616c1dc0cfdb",
+    "sha256": "71cc96d8936124112fb9f57b76e3f18b82b96a0c1b01b9f908648d8a87d81741",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=18000"
+  },
+  "cp-2000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "e0ef1ae1ff676239ec8888c149fe78a350a7436a2c3a8a67b6975b3a810d6ef6",
+    "sha256": "1944aff26b9e2cb3536d8fd6ccb2bc623f64bbbd06b2499e1a4ecade527cc46f",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=2000"
+  },
+  "cp-20000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "892042cdae8b08c069dcb456288b4b6ffe96ca638498e25ad8f61cd1c9b83d9e",
+    "sha256": "298f63e7c969a9b73e18f8a96f80a3c5a42fe03011d7f6d62eb5fa18e8216ff1",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=20000"
+  },
+  "cp-22000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "b728c4b19454f858693fe1516a4636d67219ecbdc44baf7d0710817f57aaff56",
+    "sha256": "721fb5f2e497b0765bdd020de1efbc2bd38424b2256571d3df1a86d5ae80c40b",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=22000"
+  },
+  "cp-24000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "03d75f19b5eb76a47a80d661eddba9d411d8486d9a20757957ac258a55b2493b",
+    "sha256": "86398d4867001644e4675fd8b80c6de3562a998632050cc03c5bddfd77602872",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=24000"
+  },
+  "cp-26000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "75b6a85bcb39f6aec1f22b2bf1b24e5c6f7575e48ced1a1e046d62edb2d76510",
+    "sha256": "afafe376f9c02872a00629da4632a3927be42f6e0a4bcccca4dca87f8722c280",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=26000"
+  },
+  "cp-28000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "ca307eba147f0bfbe393f416edd85a695a6dc08fee041ab80392c96bc1ca843b",
+    "sha256": "125a64c53f2346457eafbf1e579b6b91bf7d81e6c0fdcbe0c6911ebcee3377bd",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=28000"
+  },
+  "cp-30000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "5b38e23da1b9d9e6831295b1593d5d093f23debda7718a62b305d8b66c598fcd",
+    "sha256": "3009003acfe7b5f98b86eb2d7276082fb624df5f8c38846f40692594f579a025",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=30000"
+  },
+  "cp-4000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "74a50b29969b71576d1eb81d3d3e5f0575cce7f4ec810bb9b0e6918311a63c4b",
+    "sha256": "a9d8501ddc7bec95a04732218ebe823d900cea11439c1e1beab68f0cadea17a9",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=4000"
+  },
+  "cp-6000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "6fe07b6679cb6a1cf395a338a4d3ca9aa2279ea35e04cfe9dd80b024fd9c50e7",
+    "sha256": "e6732da543e1b3f3b244efe51caee66636ae53b3dc6521ab6ca243bb3fa7a531",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=6000"
+  },
+  "cp-8000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "70c35a8918a7f847b54552323e7ee562b473a09f4a1d726fd77afcd1292b2592",
+    "sha256": "1ad902bde8a1a7752568cf3d570196e6019327326d2b35a375df03fb5e208553",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralParcel&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=8000"
+  },
+  "cpZone.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "4ef49722c021a8cc4506a2f0f73f191c2480504c5c018aace40978ba6db50161",
+    "sha256": "08b9cba97dcc32e682e0d47f1b559a7f80163f8f37ac61eb4f9d8008d9260fef",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp%3ACP.CadastralZoning&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=200"
+  },
+  "cp_uo-0.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "2cf4627ccd956ad4e108b729a63fea6cfabdcda2daecda7a5a3c20cfd0fb5851",
+    "sha256": "b229a8517037fb0ba0e1c653abbae933d28995ff4a54d35787c1961e0486e483",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=0"
+  },
+  "cp_uo-10000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "9a14878347970ad6ff299eb2530919c51f25b45ac10c97e70f587c063391efa5",
+    "sha256": "d30df34429c1b115a7075d48fa0e795cb33d6a7d6eac33939b1b53155abfea62",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=10000"
+  },
+  "cp_uo-12000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "e97620b361f34c9633c8ab900abdc28bf349c8fe88a451d9434a429b4cca2b01",
+    "sha256": "2e44f62aac4c9b97d64facbc2fe8ad720cd5d40ef4310614c530c11a261e620f",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=12000"
+  },
+  "cp_uo-14000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "53f6baf212a491a34c076522f4cf1f9dfe0aacb23b4472c4854868b31a3e62c1",
+    "sha256": "96c8fd185528e7cfb0d5278e228729a350bf3ab73448cf7782d87e00e4792c87",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=14000"
+  },
+  "cp_uo-16000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "b627ccb36329bbe0bb310dd84db7303d8847588fc638a926814ddccc0b4834a7",
+    "sha256": "f4a7d069a26c3c39f94adb83c7759dc2fafc65a945a646abd74466cbbc92b8d4",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=16000"
+  },
+  "cp_uo-18000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "485788581ba36263eeec6c68f2a9afd8413d6a75a6c7fdf186e970b884be58e4",
+    "sha256": "cc6839ee42c27d0888118e98f56a12f04f21229ce81ceb26e1174d439715b102",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=18000"
+  },
+  "cp_uo-2000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "f1b332c8eba7386e44119cefd71f27baa1d62d675bc998506e37e54998ba23e8",
+    "sha256": "fc2baebac85f55ee5f2d46400935bfef73821cfb5295d9a0878fdac07d8d930d",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=2000"
+  },
+  "cp_uo-20000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "a74c4ecd74807db3063621a27a00104c8ea14ee52d6da591d29ed5901949caec",
+    "sha256": "29752bbcfd15c36efdaba7b08556d8d4266fd6b86da6f742b52c91e80ec647b6",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=20000"
+  },
+  "cp_uo-22000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "64e94db39b4fda50281df7cf24af5551a3c92e70db58af1ca24556119e5ec154",
+    "sha256": "2d94aea051dd77afa14a7f73f0103986738af90c69a990ff6d0f077842f50f58",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=22000"
+  },
+  "cp_uo-24000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "4036de04a944b0f189a0a7721e2255e4149eeca1e8ba1449d2fdf021fec8af65",
+    "sha256": "e5833f05e39932a3a93fa70009ef8d30e03feeb902e31c28e8809736776cff3f",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=24000"
+  },
+  "cp_uo-26000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "22e325cf54fa0cdf6795f27f504725ef5f6dfbe461a24ca293d62c3fc19d8e00",
+    "sha256": "a37f58f1cbd8488ec05663c27c4f6bafa73494ff1f1e9cc2ee96d0b7a982baf9",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=26000"
+  },
+  "cp_uo-28000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "042206023f3d0dac679b0d3428afa0a97faad0a4d2b1578df1ebda94f3b62683",
+    "sha256": "bd5f9797d360b1db0f172afd6efa14bd1c497c39fff288d37bd03306904111c1",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=28000"
+  },
+  "cp_uo-30000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "6eff76ca6fdfad8030453b2b2ff354a18535468d73832cd83b6f8777c211eabf",
+    "sha256": "2e73c03e010c061ecdcf2830e5149a292c4a2aa0eee025a3b953eeb92a0ff6b0",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=30000"
+  },
+  "cp_uo-32000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "268b736f84b5dfc54989f929d3493c8d22263665d8c9fb1aa9684dd5e49c4df3",
+    "sha256": "563f771964af8d6be1190a750d94449ce6b2a4566c59091c4e1012bf12673e98",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=32000"
+  },
+  "cp_uo-34000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "04e4ea1438a7e2f516d2e5c6ea7d0d0160c596c90c9df9e07a6fe713056efbb8",
+    "sha256": "6dc423022e43e7a444fcbcf17ce1490e7a305508aef905cbb5d901eabcc803ba",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=34000"
+  },
+  "cp_uo-4000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "c415c0cf623a1c8eeceba153ce65aa22e0fcc70b37d163f2b1fb80c7dea3f0ad",
+    "sha256": "ffa9af10105e9c13692c5f1744e6bd8a645f46416770e6a75ea724de27579fb6",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=4000"
+  },
+  "cp_uo-6000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "0d58da4c0cf6357bae006e437a4187691577abe3289ca46a957d2d4a42962ec5",
+    "sha256": "f44ad55348ba0a0e0863dd92e974cb9363fca9ea40eacd8c0cbaf37a6669befb",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=6000"
+  },
+  "cp_uo-8000.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "3ba6259b868d6890d362f806aa1fa017df79d235e8670bb609d8bb1ee5833d84",
+    "sha256": "8faecf09a66c5cba5e423f1221c42d0f0d290c569ffa3191ec83a6d94ac9a9b8",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralParcelUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=2000&startIndex=8000"
+  },
+  "cp_uoZone.json": {
+    "accessed": "2026-12-19",
+    "content_sha256": "4ef49722c021a8cc4506a2f0f73f191c2480504c5c018aace40978ba6db50161",
+    "sha256": "e7b31a77b54aff25628b6c3b1fef555580e25868c42ac1a2a35bb8ea79ab71f0",
+    "url": "https://inspirews.skgeodesy.sk/geoserver/cp_uo/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=cp_uo%3ACP.CadastralZoningUO&bbox=48.626%2C18.656%2C48.765%2C18.825%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&outputFormat=application%2Fjson&srsName=EPSG%3A4326&count=200"
+  },
+  "obec.gml": {
+    "accessed": "2026-12-19",
+    "content_sha256": "10e7983750f61cb5402ee964517175aa47fb8a722e889b35c67275a5c83b6c66",
+    "sha256": "c37fe0e7c16830a29f64eee54f174de704001961d4dfbc4ea693547c7e21a533",
+    "url": "https://zbgisws.skgeodesy.sk/zbgis_administrativne_hranice_wfs/service.svc/get?service=WFS&version=2.0.0&request=GetFeature&typeNames=zbgis_administrativne_hranice_wfs%3Aobec&count=1&filter=%3Cfes%3AFilter+xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3E%C4%8C%C3%ADslo_obce%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E513997%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E"
+  }
+}

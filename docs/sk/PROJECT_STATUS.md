@@ -1,3 +1,11 @@
+## Fáza 5 · pracovná vetva z main f240295d · 19. 12. 2026
+
+[Kontrola bývania a priestoru](PHASE_5_HOUSING.md) nad 40 pripnutými
+vstupmi. Historické počty, tri katastrálne územia, oddelené registre C/E,
+135 podmienených výpočtov. Stav dát PARTIAL. Čaká na potvrdenie ročnej
+výstavby za obec, metodických zmien a podmienok šírenia vrstiev.
+Fáza 4 ostáva v samostatnom PR. Fáza 6 nezačala.
+
 # Projektový checkpoint · fáza 0
 
 Dátum auditu a uzavretia 17. 12. 2026. **FÁZA 0 UZAVRETÁ S VÝNIMKOU (ACCEPTED_WITH_EXCEPTIONS).** Vlastník schválil pokračovanie do 1A bez historických českých dát: slovenský projekt potrebuje prenositeľné jadro, nie produkčné české vstupy. Pôvodný technický stav auditu bol PARTIAL; neuskutočnené kontroly zostávajú explicitne zaznamenané, neoznačujú sa ako PASS.
