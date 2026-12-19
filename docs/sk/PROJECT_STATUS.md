@@ -104,3 +104,17 @@ piny a strany offline. Dva reálne behy sú bajtovo zhodné. Python 3.12.14,
 **FÁZA 3 UZAVRETÁ (ACCEPTED_WITH_EVIDENCE_LIMITATIONS).** Vlastník schválil zlúčenie PR #6 vrátane opravy 1868891. Technický checkpoint podľa Codexu: Ruff PASS, 16/16 cielených a 350/350 úplných testov, syntetický deterministický replay; nezávislé spustenie sa nevykonalo. Metóda 1.0.1 oddeľuje aktuálne slovné závery od manual_finding. Pôvodný reálny audit 17 záznamov a troch opatrení, dva identické reálne behy a ich hashe patria metóde 1.0.0; po oprave sa neopakovali. Dôkazový stav ostáva PARTIAL: ide o výberovú vzorku, nie úplný audit; schvaľovacie uznesenie, väzba PDF na schválenú prílohu, dodatky, ročné vyhodnotenia, nezávislá odborná recenzia a práva publikácie zostávajú otvorené.
 
 **FÁZA 4 SCHVÁLENÁ.** Postupuj podľa [CODEX_PHASE_4.md](../CODEX_PHASE_4.md) z aktuálneho main. Pilot Handlová: účtovná identita, reálny rozpočtový import, bilancia a dlh, podielové dane s historicky účinnou metodikou, podmienené finančné scenáre. Priorita: najprv jeden overený uzavretý rok, potom rozšírenie. Nevytvárať právne verdikty ani projekcie z nedoložených údajov. Fáza 5 nie je schválená.
+
+## Fáza 4 · finančný pilot Handlovej · 19. 12. 2026
+
+Vetva `phase-4-sk-finance` od `fc97398`. [Správa a reprodukcia](PHASE_4_FINANCE.md).
+**Metóda v2** · Python 3.12.16, nainštalovaný balík, 379/379 testov
+vrátane 29 finančných, Ruff bez nálezov. ME03 vyžaduje dve kontroly.
+**Dátovo PARTIAL** pre účty 2021–2025. Z 242 peňažných buniek a 70 kontrol
+vyplýva jeden rozdiel −14 619 € v schválenom medzisúčte na s. 9 účtu 2025.
+Z ôsmich percent sa líšia dve (95,6 % oproti 95,0 % a 100,9 % oproti 100,8 %).
+Výpočet overený na 16 vstupoch. Úplný replay vyžaduje pôvodné kontakty
+mesta a záznam RÚZ alebo preskúmanie ich nových vydaní.
+Overiť u mesta, doplniť nezávislé výkazy MF, výnimky dlhu a podklady
+k mesačnému rozdeleniu DPFO. Citlivosti 2040 sú podmienené.
+Čaká na posúdenie vlastníkom. Fáza 5 nezačala.

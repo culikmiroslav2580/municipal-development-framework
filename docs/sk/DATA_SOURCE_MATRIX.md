@@ -65,3 +65,19 @@ V auditovanom inventári je PDF z 13.4.2023, vstupná správa, vyhodnotenie
 predchádzajúceho programu a súhrny uznesení za 2022–2024. Odkaz na konkrétne
 uznesenie, dodatky a ročné vyhodnotenia aktuálneho PRM ostávajú otvorené.
 [Inventár verzií a SHA-256](handlova-strategy-audit.json) · [Audit a rozsah](PHASE_3_STRATEGY_AUDIT.md)
+
+### Overenie fázy 4 · 19. 12. 2026
+
+[Inventár verzií a SHA-256](../../src/municipal_framework/assets/sk-finance-v1.json)
+a [metóda a zistenia](PHASE_4_FINANCE.md) spresňujú pôvodné kandidátske riadky.
+
+| ID | Overený rozsah | Obmedzenie |
+| --- | --- | --- |
+| SK-06 | Mestské záverečné účty 2021–25, s. 1 a 3, PDF a ZIP. Tri fázy rozpočtu, tri odlišné spôsoby vykázania RO. Za rok 2025 aj s. 9, šesť položiek a medzisúčet. [Rozdiely súm a percent](PHASE_4_FINANCE.md). | MF FIN 1-12 HTTP 503. Bez nezávislého overenia. |
+| SK-07 | Účet 2025, s. 15, 17, 19–22. Záväzky, dlh, služba, základňa 2024. Zákon 583/2004 verzia od 15. 12. 2024. | MF dlh aj bilancia HTTP 503. Právne posúdenie unavailable. |
+| SK-08 | Kontakty mesta a RÚZ 30508, IČO 00318094, závierka 6944515. [Licencia API](https://www.registeruz.sk/cruz-public/home/api#license) CC0, SHA-256 stránky c2f3a81e33c23a3bdf2475edfa1ba9371dcd9d0bb11dfbb3e1a34c18179efd80. | Konsolidovaná závierka 2025 nie je porovnateľná s rozpočtom. |
+| SK-09 | Zákon 564/2004 od 1. 1. a 1. 5. 2025, NV 668/2004 od 1. 1. 2025. Dva podklady MF pre rok 2025, s. 9. | Chýbajú úplné celoštátne menovatele a vysporiadania. |
+| SK-20 | Mesto, hodnotiaca správa 2025 s. 60 a čerpanie s. 28, podprogram 7.2. | Splátky nepreukazujú plnenie cieľa ME03. Ďalšie väzby otvorené. |
+
+Pri meste, MF a Slov-Lexe evidujeme verejný prístup bez predpokladu
+oprávnenia znovu publikovať originály. Práva RÚZ sa na tieto zdroje nevzťahujú.

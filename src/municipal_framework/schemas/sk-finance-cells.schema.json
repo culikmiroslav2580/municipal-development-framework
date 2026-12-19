@@ -1,0 +1,31 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:sk-finance:cells:v1",
+  "type":"array",
+  "minItems":1,
+  "items":{
+    "type":"object","additionalProperties":false,
+    "required":["id","key","ico","territory","year","period_end","phase","consolidated","unit","scale","map_version","scope","basis","economic","functional","original","precision","cents","status","source","sha256","edition","selector"],
+    "properties":{
+      "id":{"type":"string"},"key":{"type":"string"},
+      "ico":{"const":"00318094"},"territory":{"const":"SK/municipality/513997"},
+      "year":{"enum":[2021,2022,2023,2024,2025]},"period_end":{"pattern":"^202[1-5]-12-31$","type":"string"},
+      "phase":{"enum":["approved","amended","actual","forecast"]},
+      "consolidated":{"const":false},"unit":{"const":"EUR"},"scale":{"const":1},
+      "map_version":{"const":"handlova-2021-25/v1"},
+      "scope":{"enum":["city","RO","RO_memo","city+RO","program_7.2","MF_including_2024_settlement"]},
+      "basis":{"enum":["cash","stock","accrual"]},
+      "economic":{"type":["string","null"]},"functional":{"type":["string","null"]},
+      "precision":{"enum":["1","0.01"]},"source":{"type":"string"},
+      "sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"edition":{"type":"string"},
+      "original":{"type":["string","null"]},"cents":{"type":["integer","null"]},
+      "status":{"enum":["observed","missing"]},
+      "selector":{"type":"object","required":["page","printed","line","column"],
+        "additionalProperties":{"type":"integer","minimum":1}}
+    },
+    "oneOf":[
+      {"properties":{"status":{"const":"observed"},"cents":{"type":"integer"},"original":{"type":"string"}}},
+      {"properties":{"status":{"const":"missing"},"cents":{"type":"null"},"original":{"type":"null"}}}
+    ]
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "2021.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2022-05-26 #1261",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "1,3",
+    "sha256": "aea58e82ea61aa0c5df66057ce53acd67eba83cbc135a05ed37c12201129ab04",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/201763/84308_zaverecny-ucet-mesta-handlova-za-rok-2021.pdf"
+  },
+  "2022.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2023-05-25 #224",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "1,3",
+    "sha256": "9c07298d125856caa009b86b700c888a2cc2b3b84b8c81a7aa080eccef2ce1e4",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/275479/115342_vysledky-hospodarenia-mesta-handlova-skol-a-skolskych-zariadeni_zaverecny-ucet-2022.pdf"
+  },
+  "2023.zip": {
+    "accessed": "2026-12-19",
+    "edition": "2024-05-30 #506",
+    "member": "Záverečný účet obce za rok 2023.pdf",
+    "member_sha256": "6a5f9019fbe197cfc12d11b272505918c547d46ae685a7b0ec3f2c27a4383b99",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "1,3",
+    "sha256": "203d051a93316ad1076b8d6a1bb8f8e2f6f60cc5437d5931bfb936dae76d49f0",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/417079/152802_zaverecny-ucet-mesta-handlova-za-rok-2023-1.zip"
+  },
+  "2024.zip": {
+    "accessed": "2026-12-19",
+    "edition": "2025-05-29 #788/A",
+    "member": "Záverečný účet mesta Handlová za rok 2024.pdf",
+    "member_sha256": "f0424a99bc6fdedbac68a7346b73acf5bc6b1fe28ec4f0fa2b3f889a31329486",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "1,3",
+    "sha256": "4e05ec927400246fa0e86e656b33aee25f013c345bcf763a110e05a58e670a86",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/465950/178983_zaverecny-ucet-mesta-handlova-za-rok-2024.zip"
+  },
+  "2025.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2026-05-28 #1051",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "1,3–6,8–9,15,17,19–22",
+    "sha256": "f04db897d115bab66e37eecc363b4bed3c365f1cc0e36d22e706c76c56e95943",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/523730/201222_zaverecny_ucet_mesta_za_rok_2025.pdf"
+  },
+  "PHASE_2_PROJECTION.md": {
+    "accessed": "2026-12-19",
+    "edition": "fc97398c4b023e0e3e8f24bd68a4a4b544c8a3387f10713f9c8cb4d628756319",
+    "publisher": "municipal-development-framework",
+    "rights": "LICENSE",
+    "selector": "2026,2040,fingerprint,projection.json",
+    "sha256": "340b8e7aeb8ec34531ff6e575f9a1d2e5bb363de6a71bad597cafe8c21486643",
+    "url": "https://github.com/culikmiroslav2580/municipal-development-framework/blob/fc97398c4b023e0e3e8f24bd68a4a4b544c8a3387f10713f9c8cb4d628756319/docs/sk/PHASE_2_PROJECTION.md"
+  },
+  "PHASE_3_STRATEGY_AUDIT.md": {
+    "accessed": "2026-12-19",
+    "edition": "fc97398c4b023e0e3e8f24bd68a4a4b544c8a3387f10713f9c8cb4d628756319",
+    "publisher": "municipal-development-framework",
+    "rights": "LICENSE",
+    "selector": "ME01–03, FIN01, MON01",
+    "sha256": "9669194c477dd56819b97a6f3b667a1d9e413349e81f910d180ee6199eb897f0",
+    "url": "https://github.com/culikmiroslav2580/municipal-development-framework/blob/fc97398c4b023e0e3e8f24bd68a4a4b544c8a3387f10713f9c8cb4d628756319/docs/sk/PHASE_3_STRATEGY_AUDIT.md"
+  },
+  "actual.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2025-12-31",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "28 §7.2",
+    "sha256": "db35ea92f3d6e210d3dd742c2f410557cfdcc04bd8c4ca70ea76b10b37dd4c6c",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/523730/201224_cerpanie_31_12_2025.pdf"
+  },
+  "contacts": {
+    "accessed": "2026-12-19",
+    "edition": "snapshot 2026-12-19",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "li IČO",
+    "sha256": "cd9ac5c3bf02b8fbeca42e410f5fcf634e09f58e2c81115b16b2f030082cbde7",
+    "url": "https://www.handlova.sk/9651/kontakty-a-strankove-hodiny"
+  },
+  "debtLaw": {
+    "accessed": "2026-12-19",
+    "edition": "2024-12-15/2025-12-31",
+    "publisher": "Slov-Lex",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "§17(6)–(8)",
+    "sha256": "14566c057443d6b8c4f3d1a57dd6afec2b9e2c19235b2dbc58ea0cfe044d0723",
+    "url": "https://static.slov-lex.sk/static/SK/ZZ/2004/583/20241215.html"
+  },
+  "entity.json": {
+    "accessed": "2026-12-19",
+    "edition": "2026-07-03",
+    "publisher": "RÚZ",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "$.id,ico,sidlo,pravnaForma,nazovUJ,idUctovnychZavierok",
+    "sha256": "0d9469c783e70214025ff65a15d2fcf5fce521b9ec3d270d0f6c0c9e6efade14",
+    "url": "https://www.registeruz.sk/cruz-public/api/uctovna-jednotka?id=30508"
+  },
+  "forecast.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2025-06",
+    "publisher": "MF SR",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "9 Handlová 513997",
+    "sha256": "c54f8ce64b7cb60acf08c8935230409c031dde302c6037d53366dbbedd842c46",
+    "url": "https://www.mfsr.sk/files/archiv/97/vychodiskove-statisticke-udaje-a-podiel-obci-na-vynose-DPFO-pre-rok-2025-jun.pdf"
+  },
+  "initial.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2025 base",
+    "publisher": "MF SR",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "9 Handlová 513997",
+    "sha256": "f505ba7be90ffbf091330d62c9b658be8c9cf12c79acf790a1d90823ea3798dc",
+    "url": "https://www.mfsr.sk/files/archiv/34/Vychodiskove_statisticke_udaje_a_podiel_obci_na_vynose_DPFO_pre_rok_2025.pdf"
+  },
+  "law564": {
+    "accessed": "2026-12-19",
+    "edition": "2025-01-01/2025-04-30",
+    "publisher": "Slov-Lex",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "§2,§4,§7c a nasl.",
+    "sha256": "a313501fea759bd06b9bfc0b3bff7a7c684da2fe8bd5dfee0790d6a03e4f1181",
+    "url": "https://static.slov-lex.sk/static/SK/ZZ/2004/564/20250101.html"
+  },
+  "law668": {
+    "accessed": "2026-12-19",
+    "edition": "2025-01-01/2025-12-31",
+    "publisher": "Slov-Lex",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "§2, prílohy 1–4",
+    "sha256": "a2d48bc2d98fac17230889bd4a8a403d28f2fe9ceaa5c51cad7ce9235881b83a",
+    "url": "https://static.slov-lex.sk/static/SK/ZZ/2004/668/20250101.html"
+  },
+  "lawMay": {
+    "accessed": "2026-12-19",
+    "edition": "2025-05-01/2025-12-31",
+    "publisher": "Slov-Lex",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "§2,§4,§7c a nasl.",
+    "sha256": "0f381b9700827662265d53242993627bbb4b25965287bfe0729f4aa527bf88f0",
+    "url": "https://static.slov-lex.sk/static/SK/ZZ/2004/564/20250501.html"
+  },
+  "performance.pdf": {
+    "accessed": "2026-12-19",
+    "edition": "2025-12-31",
+    "publisher": "Mesto Handlová",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "60 §7.2",
+    "sha256": "d8af79ab96fd240a5acbbda805be35e56e4d8984c381fb88dcf952297a9a0da2",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/523730/201223_hodnotiaca_sprava_pr_mesta_handlova_k_31122025.pdf"
+  },
+  "statement": {
+    "accessed": "2026-12-19",
+    "edition": "2026-11-03",
+    "publisher": "RÚZ",
+    "rights": "Verejný prístup, licenciu na ďalšie šírenie originálu nepredpokladáme.",
+    "selector": "$.id,idUJ,konsolidovana,obdobieOd,obdobieDo,datumZostaveniaK",
+    "sha256": "0ab1c9db20c9fc48898ca679d4cdf5ee9140d478ef77a0332cbd2fdde18911fa",
+    "url": "https://www.registeruz.sk/cruz-public/api/uctovna-zavierka?id=6944515"
+  }
+}
