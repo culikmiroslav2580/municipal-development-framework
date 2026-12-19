@@ -45,10 +45,12 @@ def test_evidence_no_fabricated_missing_values():
     assert d["geology"]["spatial_layers_available"] == 0
 
 
-def test_release_candidate_and_boundary():
+def test_release_record_and_boundary():
     release = json.loads((PORTAL / "release.json").read_text())
     boundary = json.loads((PORTAL / "data/boundary.json").read_text())
-    assert release["deployment_approval"] == "pending_owner"
+    assert release["deployment_approval"] == "deployment_requested_by_user_2026-12-19"
+    assert release["deployment"] == "production"
+    assert release["production_url"] == "https://handlova-2040.vercel.app/"
     assert release["data_status"] == "PARTIAL"
     assert boundary["code"] == "513997"
     assert boundary["licence"] == "CC BY 4.0"

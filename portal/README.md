@@ -35,10 +35,13 @@ zoom mapy, no-JS offline, lokálne odkazy a sieťové požiadavky. Voliteľne
 `PORTAL_SCREENSHOTS` označuje existujúci adresár pre snímky. Vizuálna
 kontrola a kontrola tlačového výstupu v prehliadači sú súčasťou akceptácie.
 
-## Vercel (až po schválení)
+## Vercel
 
 Importovať repozitár, vybrať Root Directory **portal** a Framework Preset
 **Other**. `vercel.json` používa statický výstup `public`, bez build kroku.
 Žiadne tajomstvá ani databáza. Pred produkčným nasadením vlastník schváli
 rozsah práv a dôkazov a prejde browser test a vizuálnu kontrolu preview.
-V tomto kroku sa Vercel deployment nevykonával.
+Prvé produkčné nasadenie je dostupné na https://handlova-2040.vercel.app/.
+Desktopová kontrola a interaktívne prvky boli overené na živej verzii.
+Pre responzívne, offline a tlačové kontroly je pripravený samostatný
+workflow v GitHub Actions. Nezávislé odborné overenie zostáva vo fáze 9.

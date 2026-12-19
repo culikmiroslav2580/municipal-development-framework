@@ -21,12 +21,19 @@ const compact=s=>s.replace(/\s/g,"");
         assert.equal(await page.locator("h1").count(),1);
         assert.equal(await page.locator("nav a[aria-current=page]").count(),1);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" overflow "+width);
+        assert.ok(await page.evaluate(()=>[...document.querySelectorAll("nav a")].every(a=>a.getBoundingClientRect().right<=innerWidth)),name+" navigation overflow "+width);
+        for(const wrapper of await page.locator(".table-scroll,.chart-scroll").all()){
+          if(await wrapper.isVisible() && await wrapper.evaluate(el=>el.scrollWidth>el.clientWidth)){
+            await wrapper.focus();await page.keyboard.press("ArrowRight");
+            await page.waitForFunction(el=>el.scrollLeft>0,await wrapper.elementHandle());
+          }
+        }
         for(const href of await page.locator("a[href]").evaluateAll(as=>as.map(a=>a.getAttribute("href")))){
           if(!href.startsWith("http")&&!href.startsWith("#")){
             assert.ok(fs.existsSync(path.resolve(__dirname,"public",href.split("#")[0])),href);
           }
         }
-        if(process.env.PORTAL_SCREENSHOTS && ["index","uzemie","demografia"].includes(name)){
+        if(process.env.PORTAL_SCREENSHOTS && ["index","uzemie","demografia","financie","byvanie","praca","strategia","metodika"].includes(name)){
           await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,name+"-"+width+".png"),fullPage:false});
         }
       }
@@ -77,6 +84,16 @@ const compact=s=>s.replace(/\s/g,"");
     await page.goto(base+"uzemie.html");
     assert.equal(await page.locator("#boundary-path").isVisible(),true);
     await nojs.close();
+    const print=await browser.newContext({javaScriptEnabled:false,offline:true,viewport:{width:1440,height:844}});
+    const printable=await print.newPage();
+    await printable.goto(base+"financie.html");
+    await printable.emulateMedia({media:"print"});
+    assert.equal(await printable.locator(".nav").isVisible(),false);
+    assert.ok(await printable.locator("table").first().isVisible());
+    const pdf=await printable.pdf({format:"A4",printBackground:false});
+    assert.ok(pdf.length>1000);
+    if(process.env.PORTAL_SCREENSHOTS)fs.writeFileSync(path.join(process.env.PORTAL_SCREENSHOTS,"financie-print.pdf"),pdf);
+    await print.close();
     const touch=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844},offline:true});
     const mobile=await touch.newPage();
     await mobile.goto(base+"uzemie.html");

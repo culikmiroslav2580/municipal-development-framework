@@ -161,3 +161,10 @@ Statický portál Handlová 2040 pripravený ako PUBLICATION_CANDIDATE.
 Dátovo PARTIAL (kapacita, geológia, ďalšie zdrojové medzery).
 Vercel konfigurácia pripravená, bez nasadenia. Browser akceptácia
 a nezávislá recenzia a schválenie vydania ostávajú otvorené.
+
+## Fáza 8 · produkčné nasadenie · 19. 12. 2026
+
+PR #13 zlúčené. [Handlová 2040](https://handlova-2040.vercel.app/) je
+produkčne nasadená. Desktopové zobrazenie všetkých ôsmich stránok a
+interaktívne ovládanie overené. Test na menších šírkach, offline,
+dotyku a tlači je súčasťou browser akceptácie v CI.

@@ -25,3 +25,21 @@ obsadenosťou bytov, hranicou obce, trhom práce, výberom PRM a metodikou.
 Vercel je pripravený pomocou `portal/vercel.json`, koreň projektu
 `portal`. Po produkčnom schválení zaznamenať verziu, výsledok akceptácie
 a identifikátor schvaľovateľa. Zdroje/práva sú v `portal/release.json`.
+
+## Produkčné nasadenie a kontrola · 19. 12. 2026
+
+PR #13 zlúčené do main (`7a19037c`).
+[Handlová 2040](https://handlova-2040.vercel.app/) je nasadená vo Vercel,
+produkčný deployment READY. V živom desktopovom prehliadači bolo
+vizuálne overených všetkých osem stránok. Prešli zmena scenára a roka,
+obsadenosť bytov, zmena rozpočtového roka, výber mesiaca, priblíženie a
+reset mapy, vypnutie vrstvy, vyhľadávanie obce a posun klávesnicou.
+V konzole neboli zistené chyby samotného portálu.
+
+Úpravy po kontrole: slovensky formátovaná plocha, zbaliteľné rozloženie
+navigácie na menších obrazovkách, posúvateľné grafy a nápoveda k tabuľkám,
+aktualizovaná evidencia nasadenia. Oddelený staging na kontrolu
+responzívnosti je chránený prihlasovaním; do produkcie sa neposúva.
+Overenie šírok 390/768/1440, dotyku, offline a tlače je v samostatnej
+GitHub Actions kontrole. Dátový stav PARTIAL a nezávislá recenzia
+fázy 9 sa nasadením nemenia.

@@ -1,0 +1,44 @@
+name: Handlová portal browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'portal/**'
+      - '.github/workflows/portal-browser.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'portal/**'
+      - '.github/workflows/portal-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Reproduce generated website
+        run: |
+          python3 portal/build.py
+          git diff --exit-code -- portal/public
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portal-browser" --no-audit --no-fund --save-exact playwright@1.58.2
+          "$RUNNER_TEMP/portal-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test interactions and responsive layouts offline
+        run: |
+          node portal/check-interactions.cjs
+          mkdir -p "$RUNNER_TEMP/portal-screens"
+          NODE_PATH="$RUNNER_TEMP/portal-browser/node_modules" PORTAL_SCREENSHOTS="$RUNNER_TEMP/portal-screens" node portal/check-browser.cjs
+      - name: Save responsive screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: handlova-browser-screenshots
+          path: ${{ runner.temp }}/portal-screens/
+          retention-days: 7
