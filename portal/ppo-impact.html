@@ -1,0 +1,57 @@
+<section class="card" id="ppo-impact" aria-labelledby="ppo-impact-title">
+<h2 id="ppo-impact-title">Kalkulačka finančných dopadov · reforma opatrovania (PPO)</h2>
+<p>Porovnajte ročnú potrebu vlastného financovania obecnej terénnej opatrovateľskej služby v roku 2026 a v scenári 2027. Použite súhrnné rozpočtové údaje a skupiny prijímateľov s rovnakými parametrami. Nezadávajte osobné údaje.</p>
+<aside class="note warning">Model je určený pre obec ako poskytovateľa terénnej opatrovateľskej služby. Nevypočítava nárok jednotlivca, neformálnu odmenu ani financovanie pobytových zariadení či externých poskytovateľov. PPO na formálnu starostlivosť môže kryť účtovanú úhradu; nezapočítajte tú istú sumu druhýkrát ako úhradu občana alebo grant. Vlastnú úhradu odhadnite po zohľadnení ochrany príjmu, skutočnej úhrady a zmluvy. Výsledok nie je právne ani rozpočtové rozhodnutie.</aside>
+<div data-ppo-controls hidden>
+<h3>Ročný rozpočet služby</h3>
+<p class="hint">Porovnávajte rovnaký rozsah služby. Všetky sumy v EUR; uveďte 0 iba tam, kde je to doložené alebo ide o výslovný scenárový predpoklad.</p>
+<div class="grid">
+<div><h3>2026 – východiskový rok</h3><div class="controls">
+<label>Celkové náklady služby<input data-ppo-field="cost26" type="text" inputmode="decimal" placeholder="EUR"></label>
+<label>Úhrady prijímateľov<input data-ppo-field="fees26" type="text" inputmode="decimal" placeholder="EUR"></label>
+<label>Financovanie NP POS<input data-ppo-field="np26" type="text" inputmode="decimal" placeholder="EUR"></label>
+<label>Ostatné externé príjmy (bez vlastných zdrojov obce)<input data-ppo-field="other26" type="text" inputmode="decimal" placeholder="EUR"></label>
+</div></div>
+<div><h3>2027 – scenár</h3><div class="controls">
+<label>Celkové očakávané náklady služby<input data-ppo-field="cost27" type="text" inputmode="decimal" placeholder="EUR"></label>
+<label>Ostatné externé príjmy (bez PPO, úhrad a vlastných zdrojov obce)<input data-ppo-field="other27" type="text" inputmode="decimal" placeholder="EUR"></label>
+</div><p class="hint">Financovanie NP POS neskopírujte automaticky do 2027. Uveďte iba doložené alebo výslovne scenárové ostatné príjmy.</p></div>
+</div>
+<h3>Prijímatelia v roku 2027</h3>
+<p class="hint">Každá skupina má rovnaké mesačné úhrady, režim a počet mesiacov. Osoby nepočítajte duplicitne. Pri zmene režimu rozdeľte mesiace medzi skupiny. V kombinovanom režime automatika počíta bežný mesačný limit bez prenosu zostatkov; pre nepravidelné čerpanie, preddavky a kumuláciu použite ručný scenár doložených úhrad. Ak obec službu v roku 2027 neposkytuje, odstráňte všetky skupiny.</p>
+<div data-ppo-rows></div>
+<button type="button" class="button secondary" data-ppo-add>+ Pridať skupinu prijímateľov</button>
+<p class="hint">Najviac 50 skupín. Osobomesiace: <strong data-ppo-person-months>—</strong>.</p>
+<div class="grid three" aria-live="polite">
+<div class="metric"><span class="label">Potreba krytia 2026</span><strong class="value" data-ppo-total="gap26">—</strong><span class="detail">Náklady mínus externé príjmy</span></div>
+<div class="metric"><span class="label">Potreba krytia 2027</span><strong class="value" data-ppo-total="gap27">—</strong><span class="detail">Náklady mínus externé príjmy</span></div>
+<div class="metric emphasis"><span class="label">Zmena potreby (2027 − 2026)</span><strong class="value" data-ppo-total="delta">—</strong><span class="detail">+ vyššia potreba, − nižšia</span></div>
+<div class="metric"><span class="label">PPO u obce 2027</span><strong class="value" data-ppo-total="ppo">—</strong><span class="detail">Modelované úhrady z PPO</span></div>
+<div class="metric"><span class="label">Vlastné úhrady 2027</span><strong class="value" data-ppo-total="own">—</strong><span class="detail">Bez PPO</span></div>
+<div class="metric"><span class="label">Nekrytá účtovaná úhrada 2027</span><strong class="value" data-ppo-total="unpaid">—</strong><span class="detail">Nie automaticky vymáhateľný dlh</span></div>
+<div class="metric"><span class="label">Externé príjmy 2026</span><strong class="value" data-ppo-total="revenue26">—</strong></div>
+<div class="metric"><span class="label">Externé príjmy 2027</span><strong class="value" data-ppo-total="revenue27">—</strong></div>
+</div>
+<p role="status" data-ppo-status></p>
+</div>
+<noscript><p class="hint">Výpočet potrebuje JavaScript. Metodika a mesačné limity sú dostupné aj bez neho.</p></noscript>
+<template>
+<fieldset class="ppo-group"><legend>Skupina prijímateľov</legend>
+<div class="controls">
+<label>Režim PPO a stupeň odkázanosti (2027)<select data-ppo-field="mode"><option value="">Vyberte</option><option value="I">I – formálna</option><option value="II">II – formálna</option><option value="III">III – formálna</option><option value="IV">IV – iba formálna</option><option value="V">V – iba formálna</option><option value="mixedIV">IV – kombinovaná</option><option value="mixedV">V – kombinovaná</option><option value="manual">Ručný scenár úhrady z PPO (aj 0)</option></select></label>
+<label>Počet osôb<input data-ppo-field="people" type="number" min="1" max="10000" step="1"></label>
+<label>Mesiacov na osobu v roku 2027<input data-ppo-field="months" type="number" min="1" max="12" step="1"></label>
+<label>Účtovaná úhrada služby (€/os./mes.)<input data-ppo-field="bill" type="text" inputmode="decimal"></label>
+<label><span data-ppo-allocation-label>Nedostupná časť limitu PPO (€/os./mes.)</span><input data-ppo-field="allocation" type="text" inputmode="decimal"></label>
+<label>Očakávaný doplatok prijímateľa bez PPO (€/os./mes.)<input data-ppo-field="own" type="text" inputmode="decimal"></label>
+</div>
+<p class="hint">Nedostupná časť limitu zahŕňa napríklad čerpanie u iných poskytovateľov alebo zámerne konzervatívny scenár nižšieho čerpania. Ručný režim vyžaduje samostatne overený odhad úhrady z PPO u obce.</p>
+<p data-ppo-row-result class="hint"></p><button type="button" class="button secondary" data-ppo-remove>Odstrániť skupinu</button>
+</fieldset>
+</template>
+<h3>Metodika a zdroje</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Mesačné limity PPO na formálnu starostlivosť"><table><caption>Maximálne mesačné sumy formálnej starostlivosti na osobu, EUR (časová verzia 1. 1. 2027)</caption><thead><tr><th>Stupeň</th><th>Iba formálna</th><th>Pri kombinácii (bez preneseného zostatku)</th></tr></thead><tbody><tr><td>I</td><td>236,50</td><td>—</td></tr><tr><td>II</td><td>473,00</td><td>—</td></tr><tr><td>III</td><td>617,00</td><td>—</td></tr><tr><td>IV</td><td>858,50</td><td>90,00</td></tr><tr><td>V</td><td>1 038,50</td><td>270,00</td></tr></tbody></table></div>
+<p class="hint">PPO na skupinu = min(účtovaná mesačná úhrada, dostupný limit) × počet osôb × mesiace; v ručnom režime vstup × osobomesiace. Doplatok + PPO nesmú prekročiť účtovanú úhradu. Ročné krytie = náklady mínus externé príjmy; záporné krytie označuje prebytok modelu, nie automatickú úsporu. Model nepočíta časovanie platieb, kumuláciu, ochranu príjmu, zmeny nároku ani likviditu.</p>
+<p class="source">Kontrola 19. 12. 2026: <a href="https://static.slov-lex.sk/static/SK/ZZ/2025/406/20270101.print.html">Zákon č. 406/2025 Z. z., verzia od 1. 1. 2027</a> · <a href="https://employment.gov.sk/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/vyska-prispevku.html">MPSVR – mesačné sumy a režimy</a> · <a href="https://www.employment.gov.sk/files/sk/rodina-socialna-pomoc/socialne-sluzby/koncepcia-reformy-financovania-socialnych-sluzieb/faq_ppo_poskytovatelia_14122026.pdf">MPSVR – FAQ poskytovateľov, 14. 12. 2026</a> · <a href="https://employment.gov.sk/files/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/casto-kladene-otazky/faq_ppo_17122026.pdf">FAQ PPO, 17. 12. 2026</a>. Sumy sa môžu upraviť; odborná recenzia neprebehla. Radar nemení sadzby automaticky.</p>
+</section>
+<script src="assets/ppo-impact.js" defer></script>

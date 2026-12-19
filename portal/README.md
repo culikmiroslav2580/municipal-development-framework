@@ -115,3 +115,26 @@ node portal/check-browser.cjs
 Všetky testovacie sumy sú syntetické alebo reprodukujú dva ilustračné príklady
 v návrhu SOZA (16 000 a 54 000 EUR). Automatický výpočet nepreberá aktualizácie
 sadzieb z radaru; po zmene tarify je potrebná odborná aktualizácia a testy.
+
+## Kalkulačka PPO – reforma opatrovania (kandidát)
+
+Rozpočtový scenár pre obec ako poskytovateľa terénnej opatrovateľskej
+služby; nie výpočet individuálneho nároku, pobytovej služby či dotácie
+externému poskytovateľovi. Zákonné mesačné stropy formálnej starostlivosti
+(časová verzia 1. 1. 2027) a bežný kombinovaný režim bez kumulácie sú
+pripnuté k zákonu 406/2025 a zverejneným sumám MPSVR. Podklady boli
+skontrolované 19. 12. 2026; odborná recenzia neprebehla.
+Zákon: https://static.slov-lex.sk/static/SK/ZZ/2025/406/20270101.print.html
+MPSVR: https://employment.gov.sk/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/vyska-prispevku.html
+
+2026: ročné náklady mínus úhrady, NP POS a ďalšie externé príjmy.
+2027: ročné náklady mínus modelované PPO, doplatky bez PPO a ostatné
+externé príjmy. PPO je časť úhrady, nie ďalší príjem nad účtovanú sumu.
+Vstupy dodáva samospráva; bez fiktívnych miestnych údajov. Záporné krytie
+je modelový prebytok. Pri kombinácii a nepravidelnom čerpaní je možné
+zadať ručný scenár doložených úhrad, nie automatický výpočet kumulácie
+alebo preddavku. Nevyhodnocuje ochranu príjmu, likviditu či oprávnenosť.
+Žiadne osobné údaje ani serverové ukladanie. Radar nemodifikuje sadzby.
+
+Testy: `node portal/check-ppo-impact.cjs`, následne existujúci build,
+testy radaru, SOZA a Playwright (390/768/1440 px, no-JS).
