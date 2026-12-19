@@ -22,6 +22,9 @@ const compact=s=>s.replace(/\s/g,"");
         assert.equal(await page.locator("nav a[aria-current=page]").count(),1);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" overflow "+width);
         assert.ok(await page.evaluate(()=>[...document.querySelectorAll("nav a")].every(a=>a.getBoundingClientRect().right<=innerWidth)),name+" navigation overflow "+width);
+        if(process.env.PORTAL_SCREENSHOTS && ["index","uzemie","demografia","financie","byvanie","praca","strategia","metodika"].includes(name)){
+          await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,name+"-"+width+".png"),fullPage:false});
+        }
         for(const wrapper of await page.locator(".table-scroll,.chart-scroll").all()){
           if(await wrapper.isVisible() && await wrapper.evaluate(el=>el.scrollWidth>el.clientWidth)){
             await wrapper.focus();await page.keyboard.press("ArrowRight");
@@ -33,9 +36,7 @@ const compact=s=>s.replace(/\s/g,"");
             assert.ok(fs.existsSync(path.resolve(__dirname,"public",href.split("#")[0])),href);
           }
         }
-        if(process.env.PORTAL_SCREENSHOTS && ["index","uzemie","demografia","financie","byvanie","praca","strategia","metodika"].includes(name)){
-          await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,name+"-"+width+".png"),fullPage:false});
-        }
+
       }
       await page.goto(base+"demografia.html");
       await page.selectOption("#scenario","3");

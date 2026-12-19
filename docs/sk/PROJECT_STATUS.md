@@ -166,5 +166,6 @@ a nezávislá recenzia a schválenie vydania ostávajú otvorené.
 
 PR #13 zlúčené. [Handlová 2040](https://handlova-2040.vercel.app/) je
 produkčne nasadená. Desktopové zobrazenie všetkých ôsmich stránok a
-interaktívne ovládanie overené. Test na menších šírkach, offline,
-dotyku a tlači je súčasťou browser akceptácie v CI.
+interaktívne ovládanie overené. Browser akceptácia v CI PASS: 24
+vykreslení na mobile/tablete/desktope (390/768/1440), dotyk, offline
+bez JS a tlač. Regresné testy: 443 PASS. Fáza 9 zostáva otvorená.

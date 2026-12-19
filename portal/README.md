@@ -43,5 +43,8 @@ Importovať repozitár, vybrať Root Directory **portal** a Framework Preset
 rozsah práv a dôkazov a prejde browser test a vizuálnu kontrolu preview.
 Prvé produkčné nasadenie je dostupné na https://handlova-2040.vercel.app/.
 Desktopová kontrola a interaktívne prvky boli overené na živej verzii.
-Pre responzívne, offline a tlačové kontroly je pripravený samostatný
-workflow v GitHub Actions. Nezávislé odborné overenie zostáva vo fáze 9.
+[Browser akceptácia](https://github.com/culikmiroslav2580/municipal-development-framework/actions/runs/50533987199)
+prešla v GitHub Actions (24 vykreslení, 390/768/1440 px, dotyk,
+offline bez JS, tlač A4). Mobil a tablet používajú tú istú URL; širšie
+grafy a tabuľky je možné posúvať vodorovne. Nezávislé odborné overenie
+zostáva vo fáze 9.

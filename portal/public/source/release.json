@@ -49,6 +49,7 @@
   "initial_deployed_commit": "7a19037c6e8435ade31a146c6d2c0be6cdd0ca9953655ec4644ce1e7f2350ebe",
   "verification": {
     "desktop_live_initial_release": "PASS – eight pages and scenario, year, occupancy, finance, labour and map controls",
-    "responsive_offline_print": "pending complete browser acceptance"
+    "responsive_offline_print": "PASS – CI: 24 page renders at 390 / 768 / 1440 px, scenario controls, keyboard and touch map, eight offline no-JS pages and A4 print; screenshots reviewed, responsive tables refined",
+    "browser_acceptance_run": "https://github.com/culikmiroslav2580/municipal-development-framework/actions/runs/50533987199"
   }
 }

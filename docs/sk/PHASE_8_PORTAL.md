@@ -40,6 +40,8 @@ V konzole neboli zistené chyby samotného portálu.
 navigácie na menších obrazovkách, posúvateľné grafy a nápoveda k tabuľkám,
 aktualizovaná evidencia nasadenia. Oddelený staging na kontrolu
 responzívnosti je chránený prihlasovaním; do produkcie sa neposúva.
-Overenie šírok 390/768/1440, dotyku, offline a tlače je v samostatnej
-GitHub Actions kontrole. Dátový stav PARTIAL a nezávislá recenzia
+[Browser akceptácia v CI](https://github.com/culikmiroslav2580/municipal-development-framework/actions/runs/50533987199) prešla: 24 vykreslení pri šírkach 390/768/1440 px,
+interakcie, dotyková mapa, osem stránok bez JS offline, odkazy a tlač A4.
+Snímky boli vizuálne skontrolované; na mobiloch sa širšie tabuľky posúvajú.
+Regresné testy: 443 PASS, Ruff a JS PASS. Dátový stav PARTIAL a nezávislá recenzia
 fázy 9 sa nasadením nemenia.

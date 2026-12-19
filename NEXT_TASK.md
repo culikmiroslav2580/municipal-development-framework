@@ -42,5 +42,6 @@ Fáza 9 vyžaduje nezávislého recenzenta; otvorené dátové medzery trvajú.
 ### Nasadenie
 
 PR #13 zlúčené, produkcia [handlova-2040.vercel.app](https://handlova-2040.vercel.app/).
-Desktop a interakcie overené. Na menších šírkach, bez JS, offline,
-dotykom a tlačou dokončiť browser akceptáciu v CI; potom fáza 9.
+Desktop a interakcie overené. Browser akceptácia v CI PASS: 24
+vykreslení na šírkach 390/768/1440 px, dotyk, offline bez JS a tlač.
+Ďalší krok: nezávislá recenzia fázy 9; dátový stav PARTIAL.

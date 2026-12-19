@@ -113,7 +113,8 @@ main{padding:0}.card{break-inside:avoid;border:1px solid #bbb}.topbar{background
   .nav a{padding:8px 7px}
   .chart-scroll .chart{min-width:540px;max-height:none}
   .card,.metric{overflow-wrap:anywhere}
-  td.num,th.num{overflow-wrap:normal}
+  table:has(th:nth-child(3)){min-width:500px}
+  th,td{overflow-wrap:normal}
 }
 @media print{
   .chart-scroll{overflow:visible}
