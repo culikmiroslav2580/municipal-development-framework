@@ -56,3 +56,12 @@ Tri mestské HTML sa zmenili pri zachovaní kontrolovaných údajov.
 Dva mestské PDF a rozsah Lexikónu IV ostali zhodné. Scenáre používajú
 mestské správy za 2023 a 2025, Fakty ako kontrolu a samostatný cenzový
 profil SK-05. SK-03 a SK-04 ostávajú otvorené.
+
+### SK-20 · vydania overené pri audite fázy 3
+
+[Program](https://www.handlova.sk/14480/prm-mesta-handlova-2022-2030) obsahuje
+SWOT, akčný plán a prieskum. Mestská správa dokladá schválenie programu.
+V auditovanom inventári je PDF z 13.4.2023, vstupná správa, vyhodnotenie
+predchádzajúceho programu a súhrny uznesení za 2022–2024. Odkaz na konkrétne
+uznesenie, dodatky a ročné vyhodnotenia aktuálneho PRM ostávajú otvorené.
+[Inventár verzií a SHA-256](handlova-strategy-audit.json) · [Audit a rozsah](PHASE_3_STRATEGY_AUDIT.md)

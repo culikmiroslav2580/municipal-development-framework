@@ -1,0 +1,715 @@
+{
+  "contract": "sk-strategy-audit-input/1.0.0",
+  "audit_date": "2026-12-18",
+  "territory": {
+    "country": "SK",
+    "type": "municipality",
+    "code": "513997"
+  },
+  "sources": {
+    "prm": {
+      "file": "program.pdf",
+      "url": "https://www.handlova.sk/data/page/handlova.sk/14480/program-rozvoja-mesta-handlova-2022-2030.pdf",
+      "sha256": "3d3fc32e300e06bdea5004cf48820a9e13b644d6a586da79a5c7bfbded82ac4b",
+      "version": "PDF zverejnené 13.4.2023",
+      "date": "2023-04-13",
+      "mime": "application/pdf",
+      "publisher": "Mesto Handlová",
+      "scope": "Program a tri prílohy",
+      "rights": "local_review_only"
+    },
+    "index": {
+      "file": "index.html",
+      "url": "https://www.handlova.sk/14480/prm-mesta-handlova-2022-2030",
+      "sha256": "0568c659b5318d2a29aa48279dd4d3363011c5d2260d4430ea4a5c03cf2c7287",
+      "version": "Snapshot 18.12.2026",
+      "date": "2023-04-13",
+      "mime": "text/html",
+      "publisher": "Mesto Handlová",
+      "scope": "Oficiálny inventár, tri odkazy",
+      "rights": "local_review_only"
+    },
+    "entry": {
+      "file": "vstupna-sprava-prm-handlova-2022-2030.pdf",
+      "url": "https://www.handlova.sk/data/page/handlova.sk/14480/vstupna-sprava-prm-handlova-2022-2030.pdf",
+      "sha256": "94422615a392db8e891c3c39581e4b9c4cd17f9c00e825b38540fad3f614a005",
+      "version": "2022-06-09",
+      "date": "2022-06-09",
+      "mime": "application/pdf",
+      "publisher": "Mesto Handlová",
+      "scope": "Vstupná správa a plán harmonogramu",
+      "rights": "local_review_only"
+    },
+    "previous": {
+      "file": "vyhodnotenie-prm-handlova-2016-2022.pdf",
+      "url": "https://www.handlova.sk/data/page/handlova.sk/14480/vyhodnotenie-prm-handlova-2016-2022.pdf",
+      "sha256": "c572866e9ca7677d502c40638f582f4d271b232a8f5b35b26292682e5328d6a1",
+      "version": "2023-04-13",
+      "date": "2023-04-13",
+      "mime": "application/pdf",
+      "publisher": "Mesto Handlová",
+      "scope": "Vyhodnotenie predchádzajúceho programu",
+      "rights": "local_review_only"
+    },
+    "msz2022": {
+      "file": "msz-2022.pdf",
+      "url": "https://www.handlova.sk/data/page/handlova.sk/18522/sprava-o-plneni-uzneseni-msz-za-rok-2022.pdf",
+      "sha256": "d9954f87dd49cd4ec0be55b1859c7ce83ac10f68e199320893dac1ace9c45f42",
+      "version": "2022",
+      "date": null,
+      "mime": "application/pdf",
+      "publisher": "Mesto Handlová",
+      "scope": "Súhrn plnenia uznesení, nie register uznesení",
+      "rights": "local_review_only"
+    },
+    "msz2023": {
+      "file": "msz-2023.pdf",
+      "url": "https://www.handlova.sk/data/page/handlova.sk/18522/sprava-o-plneni-uzneseni-msz-za-rok-2023.pdf",
+      "sha256": "f21939ce7de404ffbff25b6eb9aef3fca63312d00f83a2eb37f818bf19950bf2",
+      "version": "2023",
+      "date": null,
+      "mime": "application/pdf",
+      "publisher": "Mesto Handlová",
+      "scope": "Súhrn plnenia uznesení, nie register uznesení",
+      "rights": "local_review_only"
+    },
+    "msz2024": {
+      "file": "msz-2024.pdf",
+      "url": "https://www.handlova.sk/data/page/handlova.sk/18522/sprava-o-plneni-uzneseni-msz-za-rok-2024.pdf",
+      "sha256": "0130bf27220ea41e9217680dd249e52fd34ae09b06825c15f0f31c499b6dbd19",
+      "version": "2024",
+      "date": null,
+      "mime": "application/pdf",
+      "publisher": "Mesto Handlová",
+      "scope": "Súhrn plnenia uznesení, nie register uznesení",
+      "rights": "local_review_only"
+    },
+    "obs": {
+      "file": "observations.json",
+      "url": "https://github.com/culikmiroslav2580/municipal-development-framework/blob/b3d4b14/docs/sk/PHASE_2_PROJECTION.md",
+      "sha256": "fbac59f631af1819e7db90a0ce6b9c44128e361bc38265f7b89ff042061e751f",
+      "version": "observation/2.0.0",
+      "date": null,
+      "mime": "application/json",
+      "publisher": "Municipal Development Framework",
+      "scope": "Reálny pripnutý výrez 1C",
+      "rights": "local_review_only"
+    },
+    "projection": {
+      "file": "projection.json",
+      "url": "https://github.com/culikmiroslav2580/municipal-development-framework/blob/b3d4b14/docs/sk/PHASE_2_PROJECTION.md",
+      "sha256": "0a9d97046a18b379b5d9c06a688e3bb849021aaa1bd205bf648c77189ef81e24",
+      "version": "demography-projection/1.0.0",
+      "date": null,
+      "mime": "application/json",
+      "publisher": "Municipal Development Framework",
+      "scope": "Podmienené agregátne scenáre",
+      "rights": "local_review_only"
+    },
+    "approved": {
+      "file": "approved.html",
+      "url": "https://www.handlova.sk/novinka/33957/poslanci-schvalili-program-rozvoja-mesta-handlova-na-obdobie-rokov-2022-2030",
+      "sha256": "0eb9da95c1880c63afc0ca1f297c84e38c0e084046066ffe81e021479d422223",
+      "version": "Snapshot 18.12.2026",
+      "date": "2022-07-26",
+      "mime": "text/html",
+      "publisher": "Mesto Handlová",
+      "scope": "Správa mesta o schválení, záverečný odsek pred víziou mesta",
+      "rights": "local_review_only"
+    },
+    "notice": {
+      "file": "notice.html",
+      "url": "https://www.handlova.sk/novinka/32357/oznamenie-o-strategickom-dokumente-program-rozvoja-mesta-handlova-2022-2030",
+      "sha256": "f33bf38c2bb907a84d5db8a4eca037077eba789a5290c6356a2ac8fdd16c247b",
+      "version": "Snapshot 18.12.2026",
+      "date": null,
+      "mime": "text/html",
+      "publisher": "Mesto Handlová",
+      "scope": "Oznámenie pred schválením, samostatný dokument",
+      "rights": "local_review_only"
+    }
+  },
+  "edition_status": "approval_reported_by_city",
+  "scope": "Účelová vzorka naprieč demografiou, SWOT, cieľmi a akčným plánom.",
+  "claims": [
+    {
+      "id": "DEM01",
+      "category": "demography",
+      "kind": "fact",
+      "reference": "2021-12-31",
+      "definition": "Hustota z populácie a rozlohy v tej istej tabuľke",
+      "unit": "osôb/km²",
+      "claim": "Uvedená hustota je 188,22 obyvateľa/km².",
+      "citation": {
+        "source": "prm",
+        "page": 6,
+        "printed": 5,
+        "selector": "Základné informácie, rozloha, počet obyvateľov a hustota",
+        "anchors": [
+          "188,22",
+          "16007",
+          "8 555"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "density",
+      "severity": "medium",
+      "finding": "Prepočet z údajov tabuľky dá 187,11. Verdikt sa týka vnútornej aritmetiky tabuľky.",
+      "recommendation": "Doplniť referenčný dátum oboch vstupov a prepočítať hustotu.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "DEM02",
+      "category": "demography",
+      "kind": "fact",
+      "reference": "2021-01-01",
+      "definition": "SODB 2021, trvalý pobyt",
+      "unit": "person",
+      "claim": "Celok tabuľky národností je 16 199 obyvateľov.",
+      "citation": {
+        "source": "prm",
+        "page": 14,
+        "printed": 13,
+        "selector": "Tabuľka 1, riadok spolu",
+        "anchors": [
+          "spolu 16 199"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "compare",
+      "severity": "low",
+      "finding": "Súčet za obec zodpovedá celku Lexikónu IV v pripnutom výstupe 1C.",
+      "recommendation": "Pri prevzatí tabuľky uvádzať dátum sčítania a menovateľ.",
+      "details": null,
+      "compare": {
+        "cell": "lexicontotal",
+        "date": "2021-01-01",
+        "definition": "sodb",
+        "value": 16199
+      }
+    },
+    {
+      "id": "DEM03",
+      "category": "demography",
+      "kind": "fact",
+      "reference": "2021-12-31",
+      "definition": "Ročný stav podľa ŠÚ SR uvádzaný v PRM",
+      "unit": "person",
+      "claim": "K 31.12.2021 dokument uvádza 16 007 obyvateľov.",
+      "citation": {
+        "source": "prm",
+        "page": 10,
+        "printed": 9,
+        "selector": "Obyvatelia, prvý odsek",
+        "anchors": [
+          "16 007 obyvateľov"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "compare",
+      "severity": "medium",
+      "finding": "Mestská evidencia má iný zdroj, definíciu a referenčný deň. Dobový výrez ŠÚ SR pre 31.12.2021 chýba.",
+      "recommendation": "Doplniť kód tabuľky, referenčný okamih a revíziu ŠÚ SR.",
+      "details": null,
+      "compare": {
+        "cell": "web2022total",
+        "date": "2021-12-31",
+        "definition": "state_annual",
+        "value": 16007
+      }
+    },
+    {
+      "id": "DEM04",
+      "category": "demography",
+      "kind": "fact",
+      "reference": "2021",
+      "definition": "Vekové podiely 0–14, 15–64 a 65+ v grafe 5",
+      "unit": "%",
+      "claim": "Graf za rok 2021 uvádza podiely 13,48 / 67,08 / 19,44 %.",
+      "citation": {
+        "source": "prm",
+        "page": 12,
+        "printed": 11,
+        "selector": "Graf 5 a odsek pred grafom",
+        "anchors": [
+          "13,48 %",
+          "67,08 %",
+          "19,44 %"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "unverified",
+      "severity": "medium",
+      "finding": "SODB 1.1.2021 dáva 13,20 / 67,69 / 19,11 %. Graf neuvádza presný okamih a menovateľ porovnateľný so SODB.",
+      "recommendation": "Uviesť menovateľ, referenčný deň a vekové hranice pri grafe.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "SW01",
+      "category": "swot",
+      "kind": "judgment",
+      "reference": "2022–2030",
+      "definition": "Opatrenia Plánu obnovy a odolnosti v sociálnej SWOT",
+      "unit": null,
+      "claim": "Plán obnovy a odolnosti je v sociálnej SWOT uvedený ako príležitosť aj hrozba.",
+      "citation": {
+        "source": "prm",
+        "page": 81,
+        "printed": 80,
+        "selector": "Sociálna oblasť, oba stĺpce, prvá odrážka",
+        "anchors": [
+          "Príležitosti Hrozby",
+          "plán obnovy a odolnosti"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "judgment",
+      "severity": "medium",
+      "finding": "Dvojité zaradenie je viditeľné. Oba účinky môžu nastať podľa podmienok, ktoré riadok neuvádza.",
+      "recommendation": "Zapísať konkrétny prínos, riziko a podmienky každého účinku.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "CL01",
+      "category": "goal",
+      "kind": "goal",
+      "reference": "2022–2030",
+      "definition": "Strategický cieľ č. 1, zmena spokojnosti obyvateľov",
+      "unit": null,
+      "claim": "Prvým cieľom je zvýšiť spokojnosť obyvateľov.",
+      "citation": {
+        "source": "prm",
+        "page": 55,
+        "printed": 54,
+        "selector": "Zoznam strategických cieľov, bod 1",
+        "anchors": [
+          "Zvýšiť spokojnosť obyvateľov"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "judgment",
+      "severity": "high",
+      "finding": "Cieľ je uvedený a rozpracovaný do priorít. V uvedenom prehľade chýba východisková a cieľová spokojnosť a metóda merania.",
+      "recommendation": "Doplniť opakovateľný prieskum s rovnakou otázkou, menovateľom a termínmi.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "ME01",
+      "category": "measure",
+      "kind": "plan",
+      "reference": "2022–2030",
+      "definition": "Opatrenie 1.1.1, zriadenie nových zariadení sociálnych služieb",
+      "unit": "zariadenia",
+      "claim": "Pre nové zariadenia sociálnych služieb stanovuje program cieľ tri.",
+      "citation": {
+        "source": "prm",
+        "page": 67,
+        "printed": 66,
+        "selector": "Priorita 1.1, 1.1.1, Počet nových zariadení, 0 → 3",
+        "anchors": [],
+        "method": "visual"
+      },
+      "evidence": [
+        {
+          "source": "prm",
+          "page": 56,
+          "printed": 55,
+          "selector": "Opatrenie 1.1.1",
+          "anchors": [
+            "Opatrenie č. 1.1.1"
+          ],
+          "method": "text"
+        },
+        {
+          "source": "prm",
+          "page": 80,
+          "printed": 79,
+          "selector": "Sociálna SWOT, slabé stránky",
+          "anchors": [
+            "chýbajú nízkoprahové SS"
+          ],
+          "method": "text"
+        },
+        {
+          "source": "prm",
+          "page": 102,
+          "printed": 101,
+          "selector": "Priorita 1.1, 1.1.1, prvý riadok, termín, zdroj, gestor",
+          "anchors": [],
+          "method": "visual"
+        }
+      ],
+      "method": "documented",
+      "severity": "high",
+      "finding": "Indikátor má východisko a cieľ. Počet zariadení sám nevyjadruje dostupnosť služby alebo pokrytú kapacitu.",
+      "recommendation": "Naviazať počet zariadení na kapacitu, využitie, čakaciu dobu a zdroj vykazovania.",
+      "details": {
+        "measure": "1.1.1",
+        "goal": "CL01",
+        "problem": "Chýbajúce typy služieb podľa SWOT",
+        "baseline": 0,
+        "target": 3,
+        "indicator_type": "activity_output (PRM: výsledok)",
+        "deadline": "2022–2030",
+        "owner": "Sociálne oddelenie mesta",
+        "reporting": null,
+        "funding": "Vlastné a externé zdroje",
+        "finance_status": "potential_source",
+        "amount_eur": null
+      },
+      "compare": null
+    },
+    {
+      "id": "FIN01",
+      "category": "finance",
+      "kind": "plan",
+      "reference": "2022–2030",
+      "definition": "Rámcové finančné zabezpečenie programu",
+      "unit": null,
+      "claim": "Finančný plán uvádza potenciálne zdroje a predpokladá spresnenie jednotlivých súm.",
+      "citation": {
+        "source": "prm",
+        "page": 77,
+        "printed": 76,
+        "selector": "Finančný plán programu, prvý odsek a zoznam",
+        "anchors": [
+          "Potenciálne zdroje",
+          "rámcových podkladových údajov"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "documented",
+      "severity": "high",
+      "finding": "V uvedenej časti je rámec. Pridelenie, schválený rozpočet, čerpanie ani platbu z neho nemožno overiť.",
+      "recommendation": "Pri prioritných projektoch uvádzať rozpočtový doklad, vlastné krytie a stav externého zdroja.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "MON01",
+      "category": "schedule",
+      "kind": "plan",
+      "reference": "2022–2030",
+      "definition": "Ročné vyhodnotenie akčného plánu a jeho zverejnenie",
+      "unit": null,
+      "claim": "Dokument plánuje ročné vyhodnotenie a zverejnenie akčného plánu.",
+      "citation": {
+        "source": "prm",
+        "page": 77,
+        "printed": 76,
+        "selector": "Akčný plán mesta, posledný odsek",
+        "anchors": [
+          "Akčný plán bude vyhodnocovaný po ukončení kalendárneho roka"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "documented",
+      "severity": "high",
+      "finding": "Povinnosť uvedená v pláne je dohľadateľná. Na stránke programu je hodnotenie predchádzajúceho obdobia. Aktuálne hodnotenia neboli doložené.",
+      "recommendation": "Zriadiť verziovaný register ročných vyhodnotení a dodatkov s odkazmi na rozhodnutia.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "DEM05",
+      "category": "demography",
+      "kind": "hypothesis",
+      "reference": "2012–2021",
+      "definition": "Motívy odchodu obyvateľov",
+      "unit": null,
+      "claim": "Odchod za vzdelaním a prácou je uvedený ako možné vysvetlenie poklesu.",
+      "citation": {
+        "source": "prm",
+        "page": 11,
+        "printed": 10,
+        "selector": "Odsek po grafe 3",
+        "anchors": [
+          "odchodu ľudí za vzdelaním a za prácou"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "judgment",
+      "severity": "medium",
+      "finding": "Agregované počty prisťahovaných a vysťahovaných nešpecifikujú motív. Hypotéza ostáva otvorená.",
+      "recommendation": "Doplniť lokálny výskum motívov odchodu so zverejneným výberom respondentov.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "SW02",
+      "category": "swot",
+      "kind": "judgment",
+      "reference": "2022–2030",
+      "definition": "Dostupnosť koncepcie rozvoja bývania",
+      "unit": null,
+      "claim": "Sociálna SWOT uvádza absenciu koncepcie rozvoja bývania.",
+      "citation": {
+        "source": "prm",
+        "page": 80,
+        "printed": 79,
+        "selector": "Sociálna oblasť, slabé stránky",
+        "anchors": [
+          "absencia koncepcie rozvoja bývania"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "unverified",
+      "severity": "medium",
+      "finding": "Zápis SWOT je doložený. Úplný datovaný register politík bývania nebol overený.",
+      "recommendation": "Pripojiť odkaz na schválenú koncepciu alebo uviesť dátum kontroly dostupnosti.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "CL02",
+      "category": "goal",
+      "kind": "goal",
+      "reference": "2022–2030",
+      "definition": "Strategický cieľ č. 2, ekonomické aktivity",
+      "unit": null,
+      "claim": "Druhým cieľom je rozvoj ekonomických aktivít v meste.",
+      "citation": {
+        "source": "prm",
+        "page": 61,
+        "printed": 60,
+        "selector": "Úvod cieľa 2",
+        "anchors": [
+          "Rozvoj ekonomických aktivít v meste"
+        ],
+        "method": "text"
+      },
+      "evidence": [
+        {
+          "source": "prm",
+          "page": 71,
+          "printed": 70,
+          "selector": "2.1.1, Revitalizovaný banský areál, východisko a cieľ",
+          "anchors": [],
+          "method": "visual"
+        }
+      ],
+      "method": "judgment",
+      "severity": "medium",
+      "finding": "Cieľ reaguje na ukončovanie banskej činnosti. Vybraný ukazovateľ areálu dokladá výstup projektu, zamestnanosť treba sledovať osobitne.",
+      "recommendation": "Pridať definíciu a sledovanie pracovných miest a obsadenosti areálu.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "CL03",
+      "category": "goal",
+      "kind": "goal",
+      "reference": "2022–2030",
+      "definition": "Strategický cieľ č. 3, modernizácia a atraktivita",
+      "unit": null,
+      "claim": "Tretím cieľom je modernizácia a zatraktívnenie mesta.",
+      "citation": {
+        "source": "prm",
+        "page": 63,
+        "printed": 62,
+        "selector": "Úvod cieľa 3",
+        "anchors": [
+          "Modernizácia a zatraktívnenie mesta"
+        ],
+        "method": "text"
+      },
+      "evidence": [
+        {
+          "source": "prm",
+          "page": 72,
+          "printed": 71,
+          "selector": "3.1.1, Dĺžka zrekonštruovaných ciest",
+          "anchors": [],
+          "method": "visual"
+        }
+      ],
+      "method": "judgment",
+      "severity": "medium",
+      "finding": "Cieľ spája kvalitu komunikácií s príťažlivosťou územia. Počet kilometrov sleduje rozsah práce. Dostupnosť a bezpečnosť vyžadujú vlastné ukazovatele.",
+      "recommendation": "Doplniť výsledkové ukazovatele pre chodcov a stav siete.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "ME02",
+      "category": "measure",
+      "kind": "plan",
+      "reference": "2022–2030",
+      "definition": "Opatrenie 2.1.1, revitalizácia areálu na priemyselný park",
+      "unit": "areál",
+      "claim": "Cieľom je jeden revitalizovaný banský areál.",
+      "citation": {
+        "source": "prm",
+        "page": 71,
+        "printed": 70,
+        "selector": "2.1.1, Revitalizovaný banský areál, 0 → 1",
+        "anchors": [],
+        "method": "visual"
+      },
+      "evidence": [
+        {
+          "source": "prm",
+          "page": 105,
+          "printed": 104,
+          "selector": "2.1.1, Revitalizácia banského areálu, termín, zdroje, gestor",
+          "anchors": [
+            "Revitalizácia banského areálu na priemyselný park"
+          ],
+          "method": "text"
+        }
+      ],
+      "method": "documented",
+      "severity": "medium",
+      "finding": "Akčný plán uvádza obdobie, gestora a typy zdrojov. Plnenie a presné krytie v tomto výreze ostávajú neznáme.",
+      "recommendation": "Doplniť míľniky, kritérium prevzatia diela a schválené spolufinancovanie.",
+      "details": {
+        "measure": "2.1.1",
+        "goal": "CL02",
+        "problem": "Transformácia po ukončovaní banskej činnosti",
+        "baseline": 0,
+        "target": 1,
+        "indicator_type": "activity_output (PRM: výsledok)",
+        "deadline": "2022–2030",
+        "owner": "Vedenie mesta, mestské projekty a oddelenie výstavby, územného plánu, dopravy a ochrany životného prostredia",
+        "reporting": null,
+        "funding": "Vlastné a externé zdroje",
+        "finance_status": "potential_source",
+        "amount_eur": null
+      },
+      "compare": null
+    },
+    {
+      "id": "ME03",
+      "category": "measure",
+      "kind": "plan",
+      "reference": "2022–2030",
+      "definition": "Opatrenie 3.1.1, dĺžka rekonštruovaných miestnych ciest",
+      "unit": "km",
+      "claim": "Dokument plánuje desať kilometrov rekonštruovaných ciest.",
+      "citation": {
+        "source": "prm",
+        "page": 72,
+        "printed": 71,
+        "selector": "3.1.1, Rekonštrukcia miestnych komunikácií, dĺžka ciest, 0 → 10",
+        "anchors": [],
+        "method": "visual"
+      },
+      "evidence": [
+        {
+          "source": "prm",
+          "page": 107,
+          "printed": 106,
+          "selector": "3.1.1, Rekonštrukcia miestnych komunikácií, termín, zdroje, gestor",
+          "anchors": [
+            "Rekonštrukcia miestnych komunikácií"
+          ],
+          "method": "text"
+        }
+      ],
+      "method": "documented",
+      "severity": "medium",
+      "finding": "Spoločný termín je široký a plán uvádza vlastné zdroje. Ukazovateľ sa dá vykazovať, ak mesto vedie výkaz úsekov.",
+      "recommendation": "Doplniť zoznam úsekov, ročné míľniky a spôsob vylúčenia duplicitnej dĺžky.",
+      "details": {
+        "measure": "3.1.1",
+        "goal": "CL03",
+        "problem": "Kvalita miestnych komunikácií",
+        "baseline": 0,
+        "target": 10,
+        "indicator_type": "activity_output (PRM: výsledok)",
+        "deadline": "2022–2030",
+        "owner": "Vedenie mesta a oddelenie výstavby, územného plánu, dopravy a ochrany životného prostredia",
+        "reporting": null,
+        "funding": "Vlastné zdroje",
+        "finance_status": "potential_source",
+        "amount_eur": null
+      },
+      "compare": null
+    },
+    {
+      "id": "ME04",
+      "category": "measure",
+      "kind": "plan",
+      "reference": "2022–2030",
+      "definition": "Opatrenie 2.2.1, cyklotrasa Handlová – Prievidza",
+      "unit": "počet (podľa PRM)",
+      "claim": "Cieľová hodnota dĺžky cyklotrasy je 20 so zapísanou jednotkou počet.",
+      "citation": {
+        "source": "prm",
+        "page": 72,
+        "printed": 71,
+        "selector": "2.2.1, Dĺžka vybudovanej cyklotrasy HÁ – PD, 0 → 20",
+        "anchors": [],
+        "method": "visual"
+      },
+      "evidence": [],
+      "method": "documented",
+      "severity": "high",
+      "finding": "Názov veličiny a jednotka nesedia. Cieľ nemožno bez potvrdenia metriky interpretovať ako 20 km.",
+      "recommendation": "Opraviť jednotku a overiť cieľ, trasu a spôsob merania.",
+      "details": null,
+      "compare": null
+    },
+    {
+      "id": "TIME01",
+      "category": "schedule",
+      "kind": "plan",
+      "reference": "2022-12-31",
+      "definition": "Kalendár podujatí používaný pri aktualizácii programu",
+      "unit": null,
+      "claim": "Analytická časť uvádza kalendár podujatí na rok 2022.",
+      "citation": {
+        "source": "prm",
+        "page": 41,
+        "printed": 40,
+        "selector": "Schválený kalendár podujatí na rok 2022",
+        "anchors": [
+          "Schválený kalendár podujatí na rok 2022"
+        ],
+        "method": "text"
+      },
+      "evidence": [],
+      "method": "expired_context",
+      "severity": "low",
+      "finding": "Kalendár je historickým podkladom a k 18.12.2026 už opisuje skončený plánovací rok.",
+      "recommendation": "Pri aktualizácii pripojiť nový kalendár a starý ponechať s jasným datovaním.",
+      "details": null,
+      "compare": null
+    }
+  ],
+  "territory_citation": {
+    "source": "prm",
+    "page": 6,
+    "printed": 5,
+    "selector": "Základné informácie, kód obce",
+    "anchors": [
+      "KÓD OBCE: 513997",
+      "513997"
+    ],
+    "method": "text"
+  },
+  "approval": {
+    "source": "approved",
+    "selector": "Článok z 26.7.2022, posledný odsek pred víziou mesta",
+    "anchors": [
+      "Program rozvoja mesta Handlová 2022 – 2030 schválili.",
+      "Strategický dokument je zverejnený na webovom sídle mesta"
+    ],
+    "resolution": null,
+    "decision_date": null
+  }
+}
