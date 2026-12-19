@@ -138,6 +138,22 @@ DETAIL = {
     "early_adjustment": (22, 20, 1),
     "reported_service": (22, 21, 1),
 }
+RO_DETAIL = {f"ro_item_{i}": 33 + i for i in range(1, 7)}
+# Prior-year base and signed adjustments as reported in the following year's account.
+DEBT_BASE = {
+    "previous_current": 6,
+    "less_subsidies": 10,
+    "less_eu": 11,
+    "less_foreign": 12,
+    "less_replant": 14,
+    "less_development": 15,
+    "less_waste": 16,
+    "less_tuition": 17,
+    "less_food": 18,
+    "less_rent": 19,
+    "less_gifts": 20,
+    "service_base": 21,
+}
 STOCKS = {"reserve", "bank_loans_and_aid", "liabilities", "reported_debt"}
 CODES = {
     "principal": "820",
@@ -154,7 +170,8 @@ def classification(year, key):
     if key.startswith("ro_"):
         scope = "RO" if year == 2025 else "RO_memo"
     elif (
-        year == 2025 and key in {"current_in", "current_out", "capital_in", "capital_out"}
+        year == 2025
+        and key in {"current_in", "current_out", "capital_in", "capital_out", "fo_in", "fo_out"}
     ) or key in {
         "tax",
         "dpfo",
@@ -162,8 +179,6 @@ def classification(year, key):
         "waste_fee",
         "current_grants",
         "capital_grants",
-        "fo_in",
-        "fo_out",
         "deposit_in",
         "deposit_out",
         *STOCKS,
@@ -254,6 +269,10 @@ def extract(sources, data):
         for key, line in rows.items():
             for col, phase in enumerate(PHASES, 1):
                 add(key, 3, line, col, phase, year, name)
+    for key, line in {**RO_DETAIL, "ro_subtotal": 40}.items():
+        add(key, 9, line, 1, "approved")
+    for key, line in DEBT_BASE.items():
+        add(key, 21, line, 1, year=2024)
     for key, selector in DETAIL.items():
         add(key, *selector)
     for col, phase in enumerate(PHASES, 1):

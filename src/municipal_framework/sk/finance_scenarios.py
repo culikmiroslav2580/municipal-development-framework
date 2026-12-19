@@ -82,7 +82,7 @@ def rounded(amount):
 
 
 def scenarios(values, config, population, checks):
-    if any(c["residual_cents"] for c in checks if c["target"].startswith("2025.")):
+    if any(c["residual_cents"] for c in checks if c["target"].startswith("2025.actual.")):
         return dict(status="unavailable", reason="baseline_difference", rows=[])
     fields = ["current_income", "dpfo", "current_grants", "current_expense", "capital_expense"]
     refs = {k: "2025.actual." + k for k in fields}

@@ -2,7 +2,16 @@
 
 from decimal import ROUND_HALF_UP, Decimal
 
-from .finance_input import DETAIL, ICO, PHASES, ROWS, TERRITORY, classification
+from .finance_input import (
+    DEBT_BASE,
+    DETAIL,
+    ICO,
+    PHASES,
+    RO_DETAIL,
+    ROWS,
+    TERRITORY,
+    classification,
+)
 
 
 def index(cells):
@@ -13,6 +22,8 @@ def index(cells):
         (2025, "actual", k) for k in (*DETAIL, "road_interest", "road_principal", "road_crosscheck")
     )
     expected.update((2025, p, "road") for p in PHASES)
+    expected.update((2025, "approved", k) for k in (*RO_DETAIL, "ro_subtotal"))
+    expected.update((2024, "actual", k) for k in DEBT_BASE)
     expected.add((2025, "forecast", "mf_base"))
     expected.add((2025, "forecast", "mf_dpfo"))
     values = {}
@@ -73,6 +84,19 @@ def reconcile(values):
             checks.append(
                 compare(values, prefix + "balance", {prefix + "income": 1, prefix + "expense": -1})
             )
+    prefix = "2025.approved."
+    items = {prefix + k: 1 for k in RO_DETAIL}
+    for target in ("ro_in", "ro_subtotal"):
+        checks.append(compare(values, prefix + target, items))
+    prefix = "2024.actual."
+    checks.append(compare(values, prefix + "previous_current", {prefix + "current_in": 1}))
+    checks.append(
+        compare(
+            values,
+            prefix + "service_base",
+            {prefix + k: 1 for k in DEBT_BASE if k != "service_base"},
+        )
+    )
     equations = {
         "current_income": "current_in ro_in",
         "current_expense": "current_out ro_out",
