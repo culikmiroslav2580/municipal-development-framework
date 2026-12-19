@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "program",
+      "label": "Program Slovensko – výzvy",
+      "url": "https://eurofondy.gov.sk/vyzvy/vyzvy-programu-slovensko/",
+      "hosts": [
+        "eurofondy.gov.sk",
+        "portal.itms21.sk"
+      ],
+      "kind": "calls",
+      "path_pattern": "/vyhlasena-vyzva(?:/|\\?|$)"
+    },
+    {
+      "id": "schedule",
+      "label": "Program Slovensko – harmonogram",
+      "url": "https://eurofondy.gov.sk/vyzvy/harmonogram-planovanych-vyziev/",
+      "hosts": [
+        "eurofondy.gov.sk"
+      ],
+      "kind": "schedule"
+    },
+    {
+      "id": "enviro",
+      "label": "Environmentálny fond – dotácie",
+      "url": "https://envirofond.sk/dotacie/",
+      "hosts": [
+        "envirofond.sk"
+      ],
+      "kind": "calls"
+    },
+    {
+      "id": "enviro-current",
+      "label": "Environmentálny fond – aktuálne výzvy",
+      "url": "https://envirofond.sk/aktualne-vyzva-a-specifikacie/",
+      "hosts": [
+        "envirofond.sk"
+      ],
+      "kind": "calls"
+    },
+    {
+      "id": "euro-news",
+      "label": "Eurofondy – aktuality",
+      "url": "https://eurofondy.gov.sk/aktuality/",
+      "hosts": [
+        "eurofondy.gov.sk"
+      ],
+      "kind": "calls"
+    },
+    {
+      "id": "fpu",
+      "label": "Fond na podporu umenia – oznámenia",
+      "url": "https://www.fpu.sk/sk/oznamenia/",
+      "hosts": [
+        "www.fpu.sk",
+        "fpu.sk"
+      ],
+      "kind": "calls"
+    },
+    {
+      "id": "sport",
+      "label": "Fond na podporu športu – športová infraštruktúra",
+      "url": "https://www.fnps.sk/moznosti-podpory/sportova-infrastruktura",
+      "hosts": [
+        "www.fnps.sk",
+        "fnps.sk"
+      ],
+      "kind": "calls"
+    }
+  ],
+  "topics": {
+    "Energetika": [
+      "energet",
+      "tepl",
+      "slnec",
+      "fotovolt",
+      "oze"
+    ],
+    "Životné prostredie": [
+      "odpad",
+      "vodovod",
+      "kanaliz",
+      "klimat",
+      "environment",
+      "havar",
+      "zelene"
+    ],
+    "Doprava": [
+      "doprav",
+      "cestn",
+      "miestne cest",
+      "cyklo",
+      "elektrobus"
+    ],
+    "Šport a voľný čas": [
+      "sport",
+      "plavar",
+      "kupalis"
+    ],
+    "Sociálne služby": [
+      "social",
+      "opatrov",
+      "komunit"
+    ],
+    "Školstvo": [
+      "skol",
+      "vzdelav"
+    ],
+    "Kultúra": [
+      "kultur",
+      "pamiat",
+      "umen",
+      "folklor",
+      "literatur",
+      "festival"
+    ],
+    "Hospodárstvo": [
+      "priemys",
+      "podnik",
+      "transform"
+    ],
+    "Digitalizácia": [
+      "digital",
+      "kybernet",
+      "informatiz"
+    ],
+    "Bývanie": [
+      "byvan",
+      "najomn",
+      "bytov"
+    ]
+  }
+}

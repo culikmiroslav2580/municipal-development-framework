@@ -170,3 +170,16 @@ Zdroje boli skontrolované 19.12.2026; zápisnice/uznesenia a zmluvy zatiaľ nie
 úplne overené. Výber nie je úplný register mesta. Aktualizácia záznamov je ručná
 po overení dôkazov; existujúci automatický radar nemení projektové stavy.
 Filter a detaily fungujú offline; bez JS sú všetky záznamy dostupné.
+
+### Dotačný radar
+
+V stratégii (kotva `#dotacny-radar`) sú oddelené dátované preskúmané prípady a
+automatické signály financovania. Register zdrojov a témy sú v
+`data/grant-sources.json`, ručne preskúmané dôkazy v `data/grant-reviewed.json`.
+Denný workflow `grant-monitor.yml` z hlavnej vetvy zbiera nové odkazy
+(`python3 portal/collect_grants.py`), zachováva prvý a posledný záchyt a predchádzajúce
+výsledky pri výpadku, potom regeneruje publikáciu. Zbierajú sa verejné HTML odkazy,
+nie kompletné databázy výziev či obsah PDF. Chybný alebo prázdny zdroj je označený
+ako neúspešný, nie ako zdroj bez výziev. Prvý zber prebehne až po nasadení workflow.
+Termíny, stav, oprávnenosť, alokácie a spolufinancovanie vyžadujú doloženú kontrolu;
+tematická zhoda s investíciou nie je potvrdená oprávnenosť ani financovanie.

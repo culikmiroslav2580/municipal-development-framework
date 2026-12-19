@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-20",
+  "entries": [
+    {
+      "id": "solar-fst",
+      "title": "Slnečná energia v transformujúcich sa regiónoch",
+      "code": "PSK-MIRRI-027-2026-DV-FST",
+      "source": "program",
+      "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=3841",
+      "evidence_url": "https://eurofondy.gov.sk/pozvanka-na-on-line-informacny-seminar-podpora-zariadeni-na-vyrobu-elektriny-zo-slnecnej-energie-v-transformujucich-sa-regionoch/",
+      "status": "announced",
+      "topics": [
+        "Energetika",
+        "Hospodárstvo"
+      ],
+      "deadline": null,
+      "allocation_eur": null,
+      "cofinance_pct": null,
+      "relevance": "Územný signál: zdroj zahŕňa okres Prievidza. Oprávnenosť mesta alebo mestskej organizácie, termín a typ projektu zatiaľ nepotvrdené.",
+      "next": "Otvoriť výzvu v ITMS21+, overiť žiadateľov, podporované technológie, vlastníctvo a kapacitu."
+    },
+    {
+      "id": "schedule-2027",
+      "title": "Harmonogram výziev Programu Slovensko 2027",
+      "code": null,
+      "source": "schedule",
+      "url": "https://eurofondy.gov.sk/vyzvy/harmonogram-planovanych-vyziev/",
+      "status": "planned",
+      "topics": [],
+      "deadline": null,
+      "allocation_eur": null,
+      "cofinance_pct": null,
+      "relevance": "Zverejnený harmonogram, verzia 3.0 z 23. 10. 2026. Nie je to samostatná výzva.",
+      "next": "Porovnať plánované výzvy s projektovou prípravou; podmienky overiť po vyhlásení."
+    },
+    {
+      "id": "enviro-special",
+      "title": "Mimoriadna environmentálna podpora",
+      "code": null,
+      "source": "enviro",
+      "url": "https://envirofond.sk/mimoriadna/",
+      "evidence_url": "https://envirofond.sk/dotacie/",
+      "status": "open",
+      "topics": [
+        "Životné prostredie"
+      ],
+      "deadline": null,
+      "allocation_eur": null,
+      "cofinance_pct": null,
+      "relevance": "Zdroj uvádza otvorenú podporu. Ide o osobitný režim, nie všeobecnú investičnú výzvu; oprávnenosť Handlovej sa neposúdila.",
+      "next": "Overiť účel, mimoriadne okolnosti a aktuálnu dostupnosť priamo vo fonde."
+    },
+    {
+      "id": "enviro-emergency",
+      "title": "Podpora pri haváriách",
+      "code": null,
+      "source": "enviro",
+      "url": "https://envirofond.sk/havarie/",
+      "evidence_url": "https://envirofond.sk/dotacie/",
+      "status": "open",
+      "topics": [
+        "Životné prostredie"
+      ],
+      "deadline": null,
+      "allocation_eur": null,
+      "cofinance_pct": null,
+      "relevance": "Zdroj označuje režim za otvorený; nejde o dotáciu na bežné plánované investície.",
+      "next": "Overiť zákonné a vecné podmienky konkrétnej havárie pred prípravou žiadosti."
+    },
+    {
+      "id": "fpu-5-2027",
+      "title": "FPU – výzva 5/2027: umenie a podpora detí a mládeže",
+      "code": "5/2027",
+      "source": "fpu",
+      "url": "https://www.fpu.sk/sk/oznamenia/fond-na-podporu-umenia-vyhlasil-piatu-vyzvu-na-rok-2027-a-ukoncil-tretiu-vyzvu/",
+      "status": "open",
+      "topics": [
+        "Kultúra"
+      ],
+      "deadline": "2027-01-11",
+      "allocation_eur": 1750000,
+      "cofinance_pct": null,
+      "relevance": "Podávanie od 7. 12. 2026 do 11. 1. 2027, do 15:00. Alokácia 1,75 mil. € je predbežná pre celú výzvu, nie suma pre mesto. Oprávnenosť miestnych subjektov závisí od podprogramu.",
+      "next": "Overiť podprogram, žiadateľa a jeho podmienky; osloviť mestské kultúrne organizácie."
+    },
+    {
+      "id": "sport-2027",
+      "title": "Pripravovaná podpora športovej infraštruktúry 2027",
+      "code": null,
+      "source": "sport",
+      "url": "https://www.fnps.sk/aktuality/priprava-vyzvy-na-rok-2027-podpora-pre-tiposbet-arena-kosice-i-osrblie",
+      "status": "planned",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "deadline": null,
+      "allocation_eur": null,
+      "cofinance_pct": null,
+      "relevance": "Fond oznámil prípravu výzvy na prvý štvrťrok 2027; podmienky ani termín uzávierky zatiaľ nepotvrdené.",
+      "next": "Pripraviť projektové zámery; preveriť oprávnenosť a zákaz dvojitého financovania po vyhlásení."
+    }
+  ]
+}
