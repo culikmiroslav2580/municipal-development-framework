@@ -1,4 +1,4 @@
-const assert=require("node:assert/strict");const {BASE,DEFAULT,POP,parse,simulate}=require("./assets/budget-impact.js");
+const assert=require("node:assert/strict");const {BASE,DEFAULT,POP,parse,simulate,loanSchedule,legalScreen}=require("./assets/budget-impact.js");
 let a=simulate(DEFAULT);assert.equal(a.last.year,2040);assert.equal(a.last.balance,65936560);assert.equal(a.last.people,13285);assert.equal(a.annual.length,15);assert.equal(a.last.debt,54270089);
 assert.equal(simulate({...DEFAULT,year:2027}).annual.length,2);
 assert.equal(simulate({...DEFAULT,investment:1000000}).last.cash,-34063440);
@@ -15,3 +15,6 @@ assert.ok(simulate({...DEFAULT,dpfoShare:100,population:3}).last.revenue<simulat
 for(const p of [{costGrowth:null},{dpfoGrowth:31},{energyShare:60,wageShare:60},{investment:-1},{year:2028},{population:0}])assert.ok(simulate({...DEFAULT,...p}).error);
 assert.equal(parse("1,25"),1.25);assert.equal(parse(""),null);assert.equal(parse("1e3"),null);assert.equal(parse("NaN"),null);
 console.log("PASS: budget historical identity, growth, demography, non-overlapping cost shares, investments, capped principal, annual funding gaps and invalid inputs.");
+
+const schedule=loanSchedule(100000,2027,5,2);assert.deepEqual(schedule,[{year:2027,draw:10000000,principal:5000000,interest:500000,remaining:5000000},{year:2028,draw:0,principal:5000000,interest:250000,remaining:0}]);
+const financed=simulate({...DEFAULT,year:2030,investment:100000,loanAmount:100000,loanYear:2027,loanRate:5,loanTerm:2});assert.equal(financed.annual[1].loanDraw,10000000);assert.equal(financed.annual[1].loanInterest,500000);assert.equal(financed.annual[1].cash,60436560);assert.equal(financed.annual[2].loanPrincipal,5000000);assert.equal(financed.annual[2].newDebt,0);assert.ok(simulate({...DEFAULT,loanAmount:1}).error);assert.equal(legalScreen({prior:1000000,deductions:0,debt:500000,service:195000},schedule[0]).within,true);assert.equal(legalScreen({prior:1000000,deductions:0,debt:500001,service:195000},schedule[0]).within,false);assert.equal(legalScreen({prior:1000000,deductions:0,debt:500000,service:195001},schedule[0]).within,false);assert.equal(legalScreen({prior:null,deductions:0,debt:0,service:0},schedule[0]),null);assert.equal(legalScreen({prior:1000,deductions:1000,debt:0,service:0},schedule[0]),null);console.log("PASS: new loan schedule, financing flows, 60/25 boundaries and missing legal bases.");
