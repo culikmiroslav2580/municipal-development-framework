@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "slovlex",
+      "name": "Slov-Lex",
+      "url": "https://www.slov-lex.sk/",
+      "type": "legislation"
+    },
+    {
+      "id": "nrsr",
+      "name": "Národná rada SR",
+      "url": "https://www.nrsr.sk/",
+      "type": "parliament"
+    },
+    {
+      "id": "eurlex",
+      "name": "EUR-Lex",
+      "url": "https://eur-lex.europa.eu/",
+      "type": "eu"
+    },
+    {
+      "id": "soza",
+      "name": "SOZA",
+      "url": "https://www.soza.sk/",
+      "type": "tariffs"
+    },
+    {
+      "id": "mpsvr",
+      "name": "Ministerstvo práce, sociálnych vecí a rodiny SR",
+      "url": "https://www.employment.gov.sk/",
+      "type": "guidance"
+    }
+  ],
+  "topics": [
+    {
+      "name": "Financie",
+      "keywords": [
+        "rozpočet",
+        "rozpočt",
+        "daň",
+        "dane",
+        "poplatok",
+        "dlh"
+      ]
+    },
+    {
+      "name": "Sociálne služby",
+      "keywords": [
+        "sociáln",
+        "opatrov",
+        "odkázanosť",
+        "starostlivosť"
+      ]
+    },
+    {
+      "name": "Školstvo",
+      "keywords": [
+        "škol",
+        "vzdeláv",
+        "pedagog"
+      ]
+    },
+    {
+      "name": "Územie a výstavba",
+      "keywords": [
+        "stavebn",
+        "územn",
+        "výstavb"
+      ]
+    },
+    {
+      "name": "Životné prostredie",
+      "keywords": [
+        "odpad",
+        "životné prostredie",
+        "vod",
+        "ovzduš"
+      ]
+    },
+    {
+      "name": "Verejné obstarávanie",
+      "keywords": [
+        "obstarávan"
+      ]
+    },
+    {
+      "name": "Zamestnanci",
+      "keywords": [
+        "zamestnan",
+        "mzda",
+        "odmeň",
+        "pracovn"
+      ]
+    },
+    {
+      "name": "Kultúra",
+      "keywords": [
+        "autorsk",
+        "kultúr",
+        "soza"
+      ]
+    },
+    {
+      "name": "Majetok",
+      "keywords": [
+        "majetok",
+        "majetk",
+        "nájom"
+      ]
+    },
+    {
+      "name": "Digitalizácia",
+      "keywords": [
+        "elektroniz",
+        "kybernet",
+        "informatiz"
+      ]
+    },
+    {
+      "name": "Samospráva",
+      "keywords": [
+        "obec",
+        "obcí",
+        "samospráv",
+        "mesto",
+        "mestá"
+      ]
+    }
+  ],
+  "review_cases": [
+    {
+      "id": "soza",
+      "title": "Autorské odmeny za mestské podujatia",
+      "source": "soza",
+      "status": "vyžaduje overenie",
+      "impact": "Porovnať platné sadzby, typy podujatí a návštevnosť s rozpočtom mesta.",
+      "deadline": null
+    },
+    {
+      "id": "social",
+      "title": "Financovanie sociálnych služieb",
+      "source": "mpsvr",
+      "status": "vyžaduje overenie",
+      "impact": "Overiť účinné znenia predpisov, kapacity zariadení, prijímateľov a zdroje financovania.",
+      "deadline": null
+    }
+  ]
+}
