@@ -92,8 +92,11 @@ def main():
                    fingerprint=prior.get("fingerprint"), last_success=prior.get("last_success"))
         try:
             fingerprint, found = collect(source, registry['topics'])
+            new_items = []
             for item in found:
                 key = (source['id'], item['url'])
+                if key not in leads:
+                    new_items.append(item)
                 first = leads.get(key, {}).get('first_seen', now)
                 leads[key] = dict(item, source=source['id'], first_seen=first, last_seen=now)
             changed = row["fingerprint"] != fingerprint
@@ -101,8 +104,18 @@ def main():
             row.update(fingerprint=fingerprint, last_success=now, status=state)
             if changed:
                 history.append(dict(id=source["id"], at=now, status=state, fingerprint=fingerprint))
+            # First successful collection is an inventory, not a notification.
+            if state != "baseline" and new_items:
+                history.append(dict(id=source["id"], at=now, status="new_leads",
+                                    count=len(new_items),
+                                    categories=sorted({category for item in new_items
+                                                       for category in item["categories"]})))
+            if prior.get("status") == "error":
+                history.append(dict(id=source["id"], at=now, status="recovered"))
         except (OSError, ValueError, UnicodeError) as exc:
             row.update(status="error", error=str(exc)[:300])
+            if prior.get("status") != "error":
+                history.append(dict(id=source["id"], at=now, status="error"))
         rows.append(row)
     result = dict(schema_version=1, checked_at=now, sources=rows, history=history, leads=list(leads.values()))
     temporary = OUTPUT.with_suffix(".tmp")

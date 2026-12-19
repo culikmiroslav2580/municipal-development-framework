@@ -68,3 +68,19 @@ node portal/check-interactions.cjs
 Zber: `python portal/collect_legislation.py` (vyžaduje sieť). Denný workflow
 na main aktualizuje snapshot; nový kandidát nepovažovať za schválené
 produkčné nasadenie bez výsledkov CI a kontroly.
+
+
+### Automatické upozornenia
+
+Radar generuje RSS 2.0 na `/legislative-alerts.xml` a rovnaké udalosti
+zobrazuje priamo v legislatívnom radare. Čítačka RSS môže používateľovi
+doručovať upozornenia podľa vlastného nastavenia; portál neposiela e-mail,
+SMS ani push priamo a neukladá osobné údaje odberateľov.
+Denný workflow existujúceho zberu regeneruje aj kanál. Sleduje zmenu
+odtlačku, nové odkazy (po prvom zbere), prechod do výpadku a obnovenie.
+Nezmenený výsledok, opakovaný výpadok ani prvotný inventár nevyvolá
+nové upozornenie. Existujúci archív odkazov sa spätne nerozosiela.
+Identifikátor udalosti je stabilný podľa zdroja, času a typu; kanál
+a panel obsahujú najviac 40 najnovších udalostí, úplná história
+zostáva v snapshote. Čas záchytu nie je dátum účinnosti zákona.
+Pri presadení portálu na inú doménu upravte RADAR_URL v build.py.

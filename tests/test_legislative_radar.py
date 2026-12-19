@@ -3,6 +3,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 
@@ -43,12 +44,68 @@ class RadarTests(unittest.TestCase):
                 self.assertEqual(failed["sources"][0]["status"], "error")
                 self.assertEqual(failed["sources"][0]["fingerprint"], "a")
                 self.assertEqual(failed["leads"], baseline["leads"])
-                self.assertEqual(failed["history"], baseline["history"])
+                self.assertEqual(failed["history"][:-1], baseline["history"])
+                self.assertEqual(failed["history"][-1]["status"], "error")
+                with patch.object(collector, "collect", side_effect=OSError("still unavailable")):
+                    self.assertEqual(collector.main(), 1)
+                self.assertEqual(json.loads(output.read_text())["history"], failed["history"])
                 with patch.object(collector, "collect", return_value=("b", [lead])):
                     self.assertEqual(collector.main(), 0)
                 recovered = json.loads(output.read_text())
                 self.assertEqual(recovered["sources"][0]["status"], "changed")
                 self.assertEqual(recovered["leads"][0]["first_seen"], baseline["leads"][0]["first_seen"])
+                self.assertEqual([event["status"] for event in recovered["history"]],
+                                 ["baseline", "error", "changed", "recovered"])
+                new_lead = dict(lead, url="https://example.org/b")
+                with patch.object(collector, "collect", return_value=("b", [lead, new_lead])):
+                    self.assertEqual(collector.main(), 0)
+                    updated = json.loads(output.read_text())
+                    self.assertEqual(updated["history"][-1]["status"], "new_leads")
+                    self.assertEqual(updated["history"][-1]["count"], 1)
+                    self.assertEqual(updated["history"][-1]["categories"], ["Financie"])
+                    self.assertEqual(collector.main(), 0)
+                self.assertEqual(json.loads(output.read_text())["history"], updated["history"])
+
+    def test_alert_feed_and_panel(self):
+        registry = {"sources": [{"id": "test", "name": "Zdroj & test", "url": "https://example.org/"}]}
+        history = [
+            {"id": "test", "at": "2026-12-19T05:15:00+00:00", "status": "baseline"},
+            {"id": "test", "at": "2026-12-20T05:15:00+00:00", "status": "changed"},
+            {"id": "test", "at": "2026-12-20T05:15:00+00:00", "status": "new_leads",
+             "count": 2, "categories": ["Financie", "Kultúra"]},
+            {"id": "test", "at": "2026-12-21T05:15:00+00:00", "status": "error"},
+            {"id": "test", "at": "2026-12-22T05:15:00+00:00", "status": "recovered"},
+        ]
+        snapshot = {"history": history + [history[1]], "checked_at": history[-1]["at"]}
+        alerts = builder.radar_alerts(registry, snapshot)
+        self.assertEqual(len(alerts), 4)
+        self.assertEqual(alerts[0]["kind"], "recovered")
+        self.assertEqual(builder.radar_alerts(registry, {"history": [history[0]]}), [])
+        feed = builder.alert_feed(registry, snapshot)
+        self.assertEqual(feed, builder.alert_feed(registry, snapshot))
+        items = ET.fromstring(feed).findall("./channel/item")
+        self.assertEqual(len(items), 4)
+        self.assertEqual(len({item.findtext("guid") for item in items}), 4)
+        panel = builder.alert_panel(registry, snapshot)
+        for alert, item in zip(alerts, items):
+            self.assertEqual(item.findtext("title"), alert["title"])
+            self.assertEqual(item.findtext("link"), builder.RADAR_URL + "#" + alert["id"])
+            self.assertIn(f'id="{alert["id"]}"', panel)
+            self.assertIn("+0000", item.findtext("pubDate"))
+        self.assertIn("Zdroj &amp; test", panel)
+        self.assertIn("Počet: 2", panel)
+        self.assertIn("nie overené právne povinnosti", builder.alert_feed(registry, {}).decode())
+        self.assertIn("Zatiaľ nie sú", builder.alert_panel(registry, {}))
+        self.assertIn('href="legislative-alerts.xml"', builder.page("legislativa"))
+
+    def test_alert_window_and_stable_ids(self):
+        registry = {"sources": [{"id": "test", "name": "Test", "url": "https://example.org/"}]}
+        events = [{"id": "test", "at": f"2026-12-19T05:{minute:02}:00+00:00", "status": "changed"}
+                  for minute in range(50)]
+        previous = builder.radar_alerts(registry, {"history": events[:49]})
+        current = builder.radar_alerts(registry, {"history": events})
+        self.assertEqual(len(current), builder.ALERT_LIMIT)
+        self.assertEqual(current[1:], previous[:-1])
 
     def test_registry_and_case_semantics(self):
         registry = json.loads((PORTAL / "data/legislative-sources.json").read_text())
