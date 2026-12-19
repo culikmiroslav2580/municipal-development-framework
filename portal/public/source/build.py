@@ -11,7 +11,7 @@ BASE = Path(__file__).resolve().parent
 D = json.loads((BASE / "data/evidence.json").read_text())
 B = json.loads((BASE / "data/boundary.json").read_text())
 REPO = "https://github.com/culikmiroslav2580/municipal-development-framework"
-NAV = [("index", "Prehľad"), ("demografia", "Demografia"), ("financie", "Financie"), ("byvanie", "Bývanie"), ("uzemie", "Územie a geológia"), ("praca", "Trh práce"), ("strategia", "Stratégia"), ("metodika", "Metodika a zdroje")]
+NAV = [("index", "Prehľad"), ("demografia", "Demografia"), ("financie", "Financie"), ("byvanie", "Bývanie"), ("uzemie", "Územie a geológia"), ("praca", "Trh práce"), ("strategia", "Stratégia"), ("legislativa", "Legislatívny radar"), ("metodika", "Metodika a zdroje")]
 COLORS = ["#237765", "#176d81", "#a45e20"]
 SCENARIOS = ["Nižší úbytok", "Referenčný", "Vyšší úbytok"]
 MONTHS = ["Január", "Február", "Marec", "Apríl", "Máj", "Jún", "Júl", "August", "September", "Október", "November", "December"]
@@ -182,7 +182,25 @@ def methodology():
     return content
 
 
-PAGES = dict(index=overview, demografia=demography, financie=finance, byvanie=housing, uzemie=territory, praca=labour, strategia=strategy, metodika=methodology)
+def legislative_radar():
+    registry = json.loads((BASE / "data/legislative-sources.json").read_text(encoding="utf-8"))
+    snapshot_path = BASE / "data/legislative-snapshot.json"
+    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8")) if snapshot_path.exists() else {}
+    names = {source["id"]: source["name"] for source in registry["sources"]}
+    results = {row["id"]: row for row in snapshot.get("sources", [])}
+    labels = {"baseline": "Prvý odtlačok", "changed": "Zmena obsahu", "unchanged": "Bez zmeny", "error": "Nedostupný", "pending": "Neoverený"}
+    content = heading("Legislatívny radar", "Monitorovanie verejných zdrojov pre samosprávu Handlová.")
+    content += note("Automatická kontrola odtlačkov stránok nie je právna analýza. Zmena stránky nemusí znamenať zmenu zákona; nezmenený odtlačok nezaručuje úplnosť legislatívy.")
+    content += card("<p>Posledný pokus o zber (UTC): " + esc(snapshot.get("checked_at", "Zatiaľ bez výsledkov")) + "</p>" + table("Dostupnosť zdrojov", ["Zdroj", "Stav", "Posledný úspech (UTC)", "Chyba"], [(source["name"], labels.get(results.get(source["id"], {}).get("status", "pending"), "Neznámy"), results.get(source["id"], {}).get("last_success") or "—", results.get(source["id"], {}).get("error") or "—") for source in registry["sources"]]), "Stav automatického zberu")
+    content += card("<ul>" + "".join(f'<li><a href="{esc(source["url"])}">{esc(source["name"])}</a></li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
+    content += card("<p>Tematické oblasti pripravené na klasifikáciu jednotlivých záznamov:</p><ul>" + "".join(f'<li>{esc(topic["name"])}</li>' for topic in registry["topics"]) + "</ul>", "Pokrytie radaru")
+    content += card("".join(f'<details><summary>{esc(case["title"])}</summary><p>Stav: {esc(case["status"])}</p><p>{esc(case["impact"])}</p><p>Termín: {esc(case["deadline"] or "Neoverený")}</p><p>Zdroj: {esc(names[case["source"]])}</p></details>' for case in registry["review_cases"]), "Prípady na odborné posúdenie")
+    history = list(reversed(snapshot.get("history", [])))
+    content += card(table("História kontroly", ["Zdroj", "Čas (UTC)", "Udalosť"], [(names.get(row["id"], row["id"]), row["at"], labels.get(row["status"], row["status"])) for row in history]) if history else "<p>Zatiaľ bez histórie.</p>", "História zmien zdrojov")
+    return content
+
+
+PAGES = dict(index=overview, demografia=demography, financie=finance, byvanie=housing, uzemie=territory, praca=labour, strategia=strategy, legislativa=legislative_radar, metodika=methodology)
 
 
 def page(key):
@@ -201,7 +219,7 @@ def build(out):
     for key in PAGES:
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "assets/site.js", "assets/site.css", "release.json"]:
+    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)

@@ -1,27 +1,27 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-19T21:08:15.434656+00:00",
+  "checked_at": "2026-12-19T21:23:32.954214+00:00",
   "sources": [
     {
       "id": "slovlex",
       "url": "https://www.slov-lex.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": "00d2d45be81fad1ffa80a97904e9c320786d6e7396fb109dff82240e6e3a0ecd",
-      "last_success": "2026-12-19T21:08:15.434656+00:00",
-      "status": "baseline"
+      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "status": "unchanged"
     },
     {
       "id": "nrsr",
       "url": "https://www.nrsr.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": "b633ba3db4050a84b317602eccd48376480ccd53d162c5294a9192215d9ee6ae",
-      "last_success": "2026-12-19T21:08:15.434656+00:00",
-      "status": "baseline"
+      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "status": "unchanged"
     },
     {
       "id": "eurlex",
       "url": "https://eur-lex.europa.eu/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": null,
       "last_success": null,
       "status": "error",
@@ -30,23 +30,23 @@
     {
       "id": "soza",
       "url": "https://www.soza.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": "372abfcf339f3f8f1bb63124a1aa38b181207dfb3e72a26650d08c4e373a1742",
-      "last_success": "2026-12-19T21:08:15.434656+00:00",
-      "status": "baseline"
+      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "status": "unchanged"
     },
     {
       "id": "mpsvr",
       "url": "https://www.employment.gov.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": "23e5949dda7a6a0f75c6f5b30c8a7f0b9bd21fcc082124791a64323a9f918229",
-      "last_success": "2026-12-19T21:08:15.434656+00:00",
-      "status": "baseline"
+      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "status": "unchanged"
     },
     {
       "id": "statistics",
       "url": "https://slovak.statistics.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": null,
       "last_success": null,
       "status": "error",
@@ -55,42 +55,42 @@
     {
       "id": "finance",
       "url": "https://www.mfsr.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": "56e7ef7a2068df67cbbdd2f726c57c7a4781c3933846356396dd4830757e5711",
-      "last_success": "2026-12-19T21:08:15.434656+00:00",
-      "status": "baseline"
+      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "status": "unchanged"
     },
     {
       "id": "upsvr",
       "url": "https://www.upsvr.gov.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": "c42f267c2bdc8b2e56081e382aa0932816597c8891f31f3984d85fb60d68d24a",
-      "last_success": "2026-12-19T21:08:15.434656+00:00",
-      "status": "baseline"
+      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "status": "unchanged"
     },
     {
       "id": "crz",
       "url": "https://www.crz.gov.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": "92a36f1dcab8fc6ef3c5981b012f44dc5654a6c3186bf2fd527820bba6349369",
-      "last_success": "2026-12-19T21:08:15.434656+00:00",
-      "status": "baseline"
+      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "status": "unchanged"
     },
     {
       "id": "zmos",
       "url": "https://www.zmos.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": "d1df5fa9acfa1ac12596036336311e811a53740c8baebbc0ef5455d7bade72de",
-      "last_success": "2026-12-19T21:08:15.434656+00:00",
-      "status": "baseline"
+      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "status": "unchanged"
     },
     {
       "id": "handlova",
       "url": "https://www.handlova.sk/",
-      "checked_at": "2026-12-19T21:08:15.434656+00:00",
+      "checked_at": "2026-12-19T21:23:32.954214+00:00",
       "fingerprint": "b67ab112199fbad43f59a07642cf91d6dfacb4426d3e0635e070f2c4f60ae1a1",
-      "last_success": "2026-12-19T21:08:15.434656+00:00",
-      "status": "baseline"
+      "last_success": "2026-12-19T21:23:32.954214+00:00",
+      "status": "unchanged"
     }
   ],
   "history": [
