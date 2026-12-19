@@ -5,7 +5,7 @@ const path=require("node:path");
 const fs=require("node:fs");
 const {pathToFileURL}=require("node:url");
 const base=pathToFileURL(path.resolve(__dirname,"public")+"/").href;
-const pages=["index","demografia","financie","byvanie","uzemie","praca","strategia","legislativa","metodika"];
+const pages=["index","analytika","demografia","financie","byvanie","uzemie","praca","strategia","legislativa","kalkulacky","metodika"];
 const compact=s=>s.replace(/\s/g,"");
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined,args:["--no-sandbox"]});
@@ -20,9 +20,11 @@ const compact=s=>s.replace(/\s/g,"");
         await page.goto(base+name+".html");
         assert.equal(await page.locator("h1").count(),1);
         assert.equal(await page.locator("nav a[aria-current=page]").count(),1);
+        assert.equal(await page.locator(".nav [data-primary]").count(),5);
+        assert.equal(await page.locator(".nav .nav-active").count(),1);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" overflow "+width);
         assert.ok(await page.evaluate(()=>[...document.querySelectorAll("nav a")].every(a=>a.getBoundingClientRect().right<=innerWidth)),name+" navigation overflow "+width);
-        if(process.env.PORTAL_SCREENSHOTS && ["index","uzemie","demografia","financie","byvanie","praca","strategia","legislativa","metodika"].includes(name)){
+        if(process.env.PORTAL_SCREENSHOTS){
           await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,name+"-"+width+".png"),fullPage:false});
         }
         for(const wrapper of await page.locator(".table-scroll,.chart-scroll").all()){
@@ -38,11 +40,24 @@ const compact=s=>s.replace(/\s/g,"");
         }
 
       }
-      await page.goto(base+"legislativa.html");
+      // Navigate through the grouped shell and confirm the legacy routes remain reachable.
+      await page.goto(base+"index.html");
+      assert.equal(await page.locator(".dashboard-kpis .metric").count(),4);
+      assert.equal(await page.locator("#overview-chart").count(),1);
+      assert.equal(await page.locator("#finance-chart").count(),1);
+      assert.equal(await page.locator(".sidebar").evaluate(el=>getComputedStyle(el).position),width===1440?"sticky":"static");
+      await page.locator('.nav a[href="analytika.html"]').click();
+      assert.equal(await page.locator(".module-grid .topic-card").count(),5);
+      await page.locator('.section-nav a[href="demografia.html"]').click();
+      assert.equal(await page.locator('.section-nav a[aria-current="page"]').getAttribute("href"),"demografia.html");
+      await page.locator('.nav a[href="strategia.html"]').click();
+      await page.locator('.section-nav a[href="metodika.html"]').click();
+      assert.equal(await page.locator("#zdroje").count(),1);
+      await page.locator('.nav a[href="legislativa.html"]').click();
       assert.equal(await page.locator("#radar-rss").getAttribute("href"),"legislative-alerts.xml");
       assert.equal(await page.locator('link[type="application/rss+xml"]').getAttribute("href"),"legislative-alerts.xml");
       assert.ok(fs.readFileSync(path.resolve(__dirname,"public/legislative-alerts.xml"),"utf8").includes('<rss version="2.0">'));
-      await page.locator("details summary").first().click();
+      await page.locator("#radar-archive details summary").click();
       const entries=page.locator("[data-radar-lead]");
       const total=await entries.count();
       await page.locator("#radar-query").fill("unlikely-no-result-123456");
@@ -54,8 +69,13 @@ const compact=s=>s.replace(/\s/g,"");
       await page.selectOption("#radar-source","soza");
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),await page.locator('[data-topic*="Kultúra"][data-source="soza"]').count());
       // SOZA calculator: blank state, tariff scenario, multiple groups and missing inputs.
-      await page.goto(base+"legislativa.html");
+      await page.locator("#soza-impact a").click();
+      assert.ok(page.url().endsWith("kalkulacky.html#soza-impact"));
       const calc=page.locator("#soza-impact");
+      assert.equal(await calc.locator(".calc-reference").getAttribute("open"),null);
+      await calc.locator(".calc-reference summary").click();
+      assert.notEqual(await calc.locator(".calc-reference").getAttribute("open"),null);
+      await calc.locator(".calc-reference summary").click();
       assert.equal(await calc.locator('[data-total="delta"]').innerText(),"—");
       await calc.locator('[data-field="type"]').selectOption("city");
       await calc.locator('[data-field="population"]').fill("15595");
@@ -79,6 +99,7 @@ const compact=s=>s.replace(/\s/g,"");
       assert.equal(compact(await calc.locator('[data-total="2027"]').innerText()),"1605,00€");
       await second.locator("[data-soza-remove]").click();
       assert.equal(compact(await calc.locator('[data-total="2027"]').innerText()),"1560,00€");
+      if(process.env.PORTAL_SCREENSHOTS) await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"kalkulacky-filled-"+width+".png"),fullPage:true});
       await first.locator('[data-field="sound"]').fill("");
       assert.equal(await calc.locator('[data-total="delta"]').innerText(),"—");
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"SOZA calculator overflow "+width);
@@ -123,10 +144,10 @@ const compact=s=>s.replace(/\s/g,"");
     for(const name of pages){
       await page.goto(base+name+".html");
       assert.equal(await page.locator("h1").count(),1);
-      if(!["metodika","index"].includes(name))assert.ok(await page.locator("table").count()>0);
+      if(!["metodika","index","analytika"].includes(name))assert.ok(await page.locator("table").count()>0);
       assert.equal(await page.locator("[data-enhance]:visible").count(),0);
     }
-    await page.goto(base+"legislativa.html");
+    await page.goto(base+"kalkulacky.html");
     assert.equal(await page.locator("#soza-impact [data-soza-controls]").isVisible(),false);
     assert.ok(await page.locator("#soza-impact table").isVisible());
     await page.goto(base+"uzemie.html");
@@ -153,6 +174,6 @@ const compact=s=>s.replace(/\s/g,"");
     await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     assert.notEqual(await mobile.locator("#boundary-map").getAttribute("viewBox"),"0 0 600 600");
     await touch.close();
-    console.log("PASS: 27 responsive page renders, interactions at 3 widths, mouse/keyboard/touch map, 9 offline no-JS pages, local links and no network/page errors.");
+    console.log("PASS: 33 responsive page renders, five-section navigation, dashboard and calculator interactions at 3 widths, mouse/keyboard/touch map, 11 offline no-JS pages, local links and no network/page errors.");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

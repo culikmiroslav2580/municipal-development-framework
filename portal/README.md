@@ -115,3 +115,21 @@ node portal/check-browser.cjs
 Všetky testovacie sumy sú syntetické alebo reprodukujú dva ilustračné príklady
 v návrhu SOZA (16 000 a 54 000 EUR). Automatický výpočet nepreberá aktualizácie
 sadzieb z radaru; po zmene tarify je potrebná odborná aktualizácia a testy.
+
+## UI redesign – päť pracovných oblastí
+
+Spoločná navigácia a aplikačný rámec sú definované v `portal/build.py` (UI,
+PAGE_LABELS, SECTIONS, ui_navigation, ui_link). Na desktope je ľavý panel,
+na tablete a mobile kompaktné menu; analytika a stratégia majú vnorené
+odkazy na pôvodné statické stránky. Nové stránky `analytika.html` a
+`kalkulacky.html` používajú rovnaký generátor. Pôvodných deväť URL, RSS,
+identifikátory grafov, zdrojov a upozornení zostali zachované. Starý odkaz
+`legislativa.html#soza-impact` vedie na blok s odkazom na samostatnú kalkulačku.
+Bez JavaScriptu zostávajú navigácia, odkazy, tabuľky, metodika a RSS dostupné.
+Nejde o multi-tenant implementáciu: konfigurácia identity a navigácie je
+pripravená na opätovné použitie, konkrétne analytické údaje a texty sú pilotné.
+Tarifný engine, zber, RSS generovanie, analytické údaje a modely sa nemenia.
+
+CI overuje deterministický build, celú Python sadu a browser interakcie
+pri 390/768/1440 px; snímky všetkých jedenástich stránok a vyplnenej
+kalkulačky sú v artefakte handlova-browser-screenshots.
