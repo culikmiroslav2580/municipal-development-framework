@@ -6,6 +6,7 @@ import json
 import math
 import shutil
 from pathlib import Path
+from urllib.parse import urlsplit
 
 BASE = Path(__file__).resolve().parent
 D = json.loads((BASE / "data/evidence.json").read_text())
@@ -182,21 +183,45 @@ def methodology():
     return content
 
 
+def radar_link(url, label):
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        return esc(label)
+    return f'<a href="{esc(url)}">{esc(label)}</a>'
+
+
 def legislative_radar():
     registry = json.loads((BASE / "data/legislative-sources.json").read_text(encoding="utf-8"))
     snapshot_path = BASE / "data/legislative-snapshot.json"
     snapshot = json.loads(snapshot_path.read_text(encoding="utf-8")) if snapshot_path.exists() else {}
     names = {source["id"]: source["name"] for source in registry["sources"]}
     results = {row["id"]: row for row in snapshot.get("sources", [])}
-    labels = {"baseline": "Prvý odtlačok", "changed": "Zmena obsahu", "unchanged": "Bez zmeny", "error": "Nedostupný", "pending": "Neoverený"}
-    content = heading("Legislatívny radar", "Monitorovanie verejných zdrojov pre samosprávu Handlová.")
-    content += note("Automatická kontrola odtlačkov stránok nie je právna analýza. Zmena stránky nemusí znamenať zmenu zákona; nezmenený odtlačok nezaručuje úplnosť legislatívy.")
+    labels = {"baseline": "Prvý odtlačok", "changed": "Zmena obsahu", "unchanged": "Bez zmeny", "error": "Nedostupný", "pending": "Čaká na prvú kontrolu"}
+    leads = sorted(snapshot.get("leads", []), key=lambda row: (row["last_seen"], row["url"]), reverse=True)
+    statuses = [results.get(source["id"], {}).get("status", "pending") for source in registry["sources"]]
+    success = sum(status in ("baseline", "changed", "unchanged") for status in statuses)
+    errors = statuses.count("error")
+    content = heading("Legislatívny radar", "Prehľad verejných zdrojov a možných dopadov na samosprávu.")
+    content += note("Automatické nálezy sú iba odkazy na preverenie, nie potvrdené zmeny práva. Odtlačok stránky nezaručuje úplnosť. Právne povinnosti a miestne finančné dopady vyžadujú samostatnú odbornú kontrolu.")
+    content += '<div class="grid three">' + metric("Zachytené odkazy", num(len(leads)), "Historické záznamy, nie počet zákonov", True) + metric("Úspešný zber", f"{success}/{len(statuses)}", f"Nedostupné: {errors}; čakajú: {statuses.count('pending')}") + metric("Prípady na posúdenie", str(len(registry["review_cases"])), "Bez nezávislej odbornej recenzie") + '</div>'
+    for case in registry["review_cases"]:
+        details = f'<p>{badge(esc(case["status"]), "conditional")} {esc(case["kind"])}</p><p>{esc(case["summary"])}</p>'
+        details += f'<p><strong>{esc(case["date_label"])}:</strong> {esc(case["date"])} · Kontrola zdroja: {esc(case["checked_on"])}</p>'
+        details += f'<p><strong>Možný dopad:</strong> {esc(case["impact"])}</p><p><strong>Navrhovaný gestor:</strong> {esc(case["owner"])}</p>'
+        details += '<h3>Odporúčané kroky (nie potvrdené povinnosti)</h3><ul>' + "".join(f'<li>{esc(action)}</li>' for action in case["actions"]) + '</ul>'
+        details += '<h3>Potrebné lokálne údaje</h3><ul>' + "".join(f'<li>{esc(item)}</li>' for item in case["required_inputs"]) + '</ul>'
+        details += '<p><strong>Ročný finančný dopad:</strong> Nevyčíslený – chýbajú overené vstupy.</p><p><strong>Termín konkrétnej povinnosti:</strong> Neoverený.</p>'
+        details += f'<p>{esc(case["review_status"])}</p><p class="source">Primárne zdroje: ' + " · ".join(radar_link(ref["url"], ref["label"]) for ref in case["references"]) + '</p>'
+        content += card(details, esc(case["title"]))
     content += card("<p>Posledný pokus o zber (UTC): " + esc(snapshot.get("checked_at", "Zatiaľ bez výsledkov")) + "</p>" + table("Dostupnosť zdrojov", ["Zdroj", "Stav", "Posledný úspech (UTC)", "Chyba"], [(source["name"], labels.get(results.get(source["id"], {}).get("status", "pending"), "Neznámy"), results.get(source["id"], {}).get("last_success") or "—", results.get(source["id"], {}).get("error") or "—") for source in registry["sources"]]), "Stav automatického zberu")
-    content += card("<ul>" + "".join(f'<li><a href="{esc(source["url"])}">{esc(source["name"])}</a></li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
-    content += card("<p>Tematické oblasti pripravené na klasifikáciu jednotlivých záznamov:</p><ul>" + "".join(f'<li>{esc(topic["name"])}</li>' for topic in registry["topics"]) + "</ul>", "Pokrytie radaru")
-    content += card("".join(f'<details><summary>{esc(case["title"])}</summary><p>Stav: {esc(case["status"])}</p><p>{esc(case["impact"])}</p><p>Termín: {esc(case["deadline"] or "Neoverený")}</p><p>Zdroj: {esc(names[case["source"]])}</p></details>' for case in registry["review_cases"]), "Prípady na odborné posúdenie")
-    leads = sorted(snapshot.get("leads", []), key=lambda row: row["last_seen"], reverse=True)
-    content += card("<p>Automaticky klasifikované odkazy: " + str(len(leads)) + ". Nejde o potvrdené právne povinnosti.</p>" + "".join(f'<details><summary>{esc(topic["name"])} ({sum(topic["name"] in row["categories"] for row in leads)})</summary><ul>' + "".join(f'<li><a href="{esc(row["url"])}">{esc(row["title"])}</a> · {esc(names.get(row["source"], row["source"]))} · {esc(row["status"])} · prvý záznam {esc(row["first_seen"])}</li>' for row in leads if topic["name"] in row["categories"]) + "</ul></details>" for topic in registry["topics"]), "Zachytené záznamy podľa oblasti")
+    content += card("<ul>" + "".join(f'<li>{radar_link(source["url"], source["name"])}</li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
+    topics = [topic["name"] for topic in registry["topics"]]
+    controls = '<div class="controls" data-enhance hidden><label>Hľadať<input id="radar-query" type="search" placeholder="Názov alebo zdroj"></label><label>Oblasť<select id="radar-topic"><option value="">Všetky</option>' + "".join(f'<option>{esc(topic)}</option>' for topic in topics) + '</select></label><label>Zdroj<select id="radar-source"><option value="">Všetky</option>' + "".join(f'<option value="{esc(key)}">{esc(name)}</option>' for key, name in names.items()) + '</select></label></div>'
+    entries = []
+    for row in leads:
+        categories = row["categories"]
+        entries.append(f'<li data-radar-lead data-topic="{esc("|".join(categories))}" data-source="{esc(row["source"])}"><strong>{radar_link(row["url"], row["title"])}</strong><p>{esc(names.get(row["source"], row["source"]))} · {esc(", ".join(categories))} · Neoverený odkaz<br>Prvý záchyt: {esc(row["first_seen"])} · Posledný záchyt: {esc(row["last_seen"])}</p></li>')
+    content += card('<p>Archív automaticky zachytených odkazov. Starší záznam nemusí byť stále dostupný ani relevantný. Kategórie sú heuristické; výsledky vyžadujú kontrolu.</p><details><summary>Prehľad odkazov (' + str(len(leads)) + ')</summary>' + controls + f'<p id="radar-count" role="status">{len(leads)} záznamov</p><ul class="radar-leads">' + "".join(entries) + '</ul></details>', "Zachytené záznamy")
     history = list(reversed(snapshot.get("history", [])))
     content += card(table("História kontroly", ["Zdroj", "Čas (UTC)", "Udalosť"], [(names.get(row["id"], row["id"]), row["at"], labels.get(row["status"], row["status"])) for row in history]) if history else "<p>Zatiaľ bez histórie.</p>", "História zmien zdrojov")
     return content

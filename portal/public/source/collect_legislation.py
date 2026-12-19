@@ -42,6 +42,13 @@ class Page(HTMLParser):
                 self.anchor[1].append(data)
 
 
+def classify(title, topics):
+    # Match the beginning of a word, not arbitrary substrings (e.g. návod).
+    return [topic["name"] for topic in topics
+            if any(re.search(r"(?<!\w)" + re.escape(word.casefold()), title.casefold())
+                   for word in topic["keywords"])]
+
+
 def collect(source, topics):
     request = Request(source["url"], headers={"User-Agent": "MDF-Handlova/1.0 (public source monitoring)"})
     with urlopen(request, timeout=25) as response:
@@ -62,8 +69,7 @@ def collect(source, topics):
             url = urljoin(response.geturl(), href)
             if urlsplit(url).scheme != "https" or urlsplit(url).username:
                 continue
-            categories = [topic["name"] for topic in topics
-                          if any(word.casefold() in title.casefold() for word in topic["keywords"])]
+            categories = classify(title, topics)
             if categories:
                 leads[url] = dict(title=title[:350], url=url, categories=categories,
                                   status="neoverený odkaz", deadline=None)
@@ -80,6 +86,8 @@ def main():
     leads = {(item["source"], item["url"]): item for item in old.get("leads", [])}
     for source in registry["sources"]:
         prior = previous.get(source["id"], {})
+        if prior.get("url") != source["url"]:
+            prior = {}
         row = dict(id=source["id"], url=source["url"], checked_at=now,
                    fingerprint=prior.get("fingerprint"), last_success=prior.get("last_success"))
         try:
@@ -97,7 +105,9 @@ def main():
             row.update(status="error", error=str(exc)[:300])
         rows.append(row)
     result = dict(schema_version=1, checked_at=now, sources=rows, history=history, leads=list(leads.values()))
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary = OUTPUT.with_suffix(".tmp")
+    temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(OUTPUT)
     print(json.dumps({row["id"]: row["status"] for row in rows}))
     return 0 if any(row["status"] != "error" for row in rows) else 1
 

@@ -77,6 +77,27 @@
       "url": "https://www.handlova.sk/",
       "type": "municipal",
       "automation_status": "not_verified"
+    },
+    {
+      "id": "soza-events",
+      "name": "SOZA – sadzobníky podujatí",
+      "url": "https://www.soza.sk/pouzivatelia-hudby/sadzobniky-a-tlaciva-organizujem-podujatie",
+      "type": "tariffs",
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "slovlex-406",
+      "name": "Slov-Lex – zákon 406/2025 Z. z. (verzia 2027)",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2025/406/20270101.print.html",
+      "type": "legislation",
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "mpsvr-ppo",
+      "name": "MPSVR – príspevok na pomoc pri odkázanosti",
+      "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/",
+      "type": "guidance",
+      "automation_status": "not_verified"
     }
   ],
   "topics": [
@@ -121,7 +142,10 @@
       "keywords": [
         "odpad",
         "životné prostredie",
-        "vod",
+        "vodn",
+        "voda",
+        "vody",
+        "vodár",
         "ovzduš"
       ]
     },
@@ -178,19 +202,71 @@
   "review_cases": [
     {
       "id": "soza",
-      "title": "Autorské odmeny za mestské podujatia",
-      "source": "soza",
-      "status": "vyžaduje overenie",
-      "impact": "Porovnať platné sadzby, typy podujatí a návštevnosť s rozpočtom mesta.",
-      "deadline": null
+      "title": "SOZA 2027 – autorské odmeny za podujatia",
+      "source": "soza-events",
+      "status": "Zverejnený návrh sadzobníka",
+      "kind": "Návrh tarify, nie novela zákona",
+      "date": "2027-01-01",
+      "date_label": "Navrhovaný začiatok účinnosti",
+      "checked_on": "2026-12-19",
+      "summary": "SOZA na stránke pre organizátorov uvádza sadzobník 2026 aj návrh sadzobníka 2027. Návrh nie je v tejto analýze potvrdený ako konečná sadzba.",
+      "impact": "Možná zmena výdavkov kultúrneho oddelenia a organizátorov mestských podujatí.",
+      "owner": "Kultúra / financie",
+      "actions": [
+        "Overiť finálnu verziu sadzobníka a kategórie podujatí.",
+        "Zostaviť inventár podujatí a parametre potrebné na výpočet podľa konkrétnej tarify.",
+        "Porovnať licenčné náklady a rozpočtové rezervy."
+      ],
+      "required_inputs": [
+        "Typy a počty podujatí",
+        "Tarifné parametre a zmluvy",
+        "Skutočné autorské odmeny za 2026"
+      ],
+      "annual_impact_eur": null,
+      "review_status": "Predbežná kontrola verejného zdroja; odborná recenzia neuskutočnená",
+      "deadline": null,
+      "references": [
+        {
+          "label": "SOZA – sadzobník 2026 a návrh 2027, sekcia Sadzobník",
+          "url": "https://www.soza.sk/pouzivatelia-hudby/sadzobniky-a-tlaciva-organizujem-podujatie"
+        }
+      ]
     },
     {
       "id": "social",
-      "title": "Financovanie sociálnych služieb",
-      "source": "mpsvr",
-      "status": "vyžaduje overenie",
-      "impact": "Overiť účinné znenia predpisov, kapacity zariadení, prijímateľov a zdroje financovania.",
-      "deadline": null
+      "title": "Reforma opatrovania – príspevok na pomoc pri odkázanosti",
+      "source": "slovlex-406",
+      "status": "Vyhlásený zákon, časová verzia 2027",
+      "kind": "Zákon č. 406/2025 Z. z.",
+      "date": "2027-01-01",
+      "date_label": "Dátum citovanej časovej verzie, nie univerzálny termín povinností",
+      "checked_on": "2026-12-19",
+      "summary": "Zákon upravuje nový príspevok na úhradu neformálnej alebo formálnej starostlivosti. Pri existujúcich poberateľoch treba zohľadniť prechodné ustanovenia a usmernenia ministerstva.",
+      "impact": "Možné zmeny v financovaní a organizácii sociálnych služieb; bez lokálnych údajov nie je možné vyčísliť dopad.",
+      "owner": "Sociálne oddelenie / poskytovatelia služieb / financie",
+      "actions": [
+        "Overiť záväzné znenie, prechodné ustanovenia a povinnosti konkrétneho poskytovateľa.",
+        "Zmapovať kapacity a agregované počty prijímateľov a opatrovateliek.",
+        "Porovnať zdroje financovania pred a po reforme a pripraviť komunikáciu pre občanov."
+      ],
+      "required_inputs": [
+        "Agregované počty prijímateľov podľa typu služby",
+        "Kapacity a náklady služieb",
+        "Zdroje financovania a zmluvy"
+      ],
+      "annual_impact_eur": null,
+      "review_status": "Predbežná kontrola verejných zdrojov; odborná recenzia neuskutočnená",
+      "deadline": null,
+      "references": [
+        {
+          "label": "Slov-Lex – 406/2025 Z. z., časová verzia od 1. 1. 2027 (informatívne znenie s odkazom na záväzné PDF)",
+          "url": "https://static.slov-lex.sk/static/SK/ZZ/2025/406/20270101.print.html"
+        },
+        {
+          "label": "Ministerstvo práce – informácie a usmernenia PPO",
+          "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/"
+        }
+      ]
     }
   ]
 }

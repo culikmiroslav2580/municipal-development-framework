@@ -121,3 +121,8 @@ main{padding:0}.card{break-inside:avoid;border:1px solid #bbb}.topbar{background
   .chart-scroll .chart{min-width:0;max-height:300px}
   .scroll-hint{display:none}
 }
+
+.radar-leads{list-style:none;padding:0}
+.radar-leads li{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.radar-leads p{font-size:.875rem;margin:4px 0;color:var(--muted)}
+#radar-query{width:100%;min-width:0}

@@ -5,7 +5,7 @@ const path=require("node:path");
 const fs=require("node:fs");
 const {pathToFileURL}=require("node:url");
 const base=pathToFileURL(path.resolve(__dirname,"public")+"/").href;
-const pages=["index","demografia","financie","byvanie","uzemie","praca","strategia","metodika"];
+const pages=["index","demografia","financie","byvanie","uzemie","praca","strategia","legislativa","metodika"];
 const compact=s=>s.replace(/\s/g,"");
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined,args:["--no-sandbox"]});
@@ -22,7 +22,7 @@ const compact=s=>s.replace(/\s/g,"");
         assert.equal(await page.locator("nav a[aria-current=page]").count(),1);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" overflow "+width);
         assert.ok(await page.evaluate(()=>[...document.querySelectorAll("nav a")].every(a=>a.getBoundingClientRect().right<=innerWidth)),name+" navigation overflow "+width);
-        if(process.env.PORTAL_SCREENSHOTS && ["index","uzemie","demografia","financie","byvanie","praca","strategia","metodika"].includes(name)){
+        if(process.env.PORTAL_SCREENSHOTS && ["index","uzemie","demografia","financie","byvanie","praca","strategia","legislativa","metodika"].includes(name)){
           await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,name+"-"+width+".png"),fullPage:false});
         }
         for(const wrapper of await page.locator(".table-scroll,.chart-scroll").all()){
@@ -38,6 +38,18 @@ const compact=s=>s.replace(/\s/g,"");
         }
 
       }
+      await page.goto(base+"legislativa.html");
+      await page.locator("details summary").first().click();
+      const entries=page.locator("[data-radar-lead]");
+      const total=await entries.count();
+      await page.locator("#radar-query").fill("unlikely-no-result-123456");
+      assert.equal(await page.locator("[data-radar-lead]:visible").count(),0);
+      await page.locator("#radar-query").fill("");
+      assert.equal(await page.locator("[data-radar-lead]:visible").count(),total);
+      await page.selectOption("#radar-topic","Kultúra");
+      assert.equal(await page.locator("[data-radar-lead]:visible").count(),await page.locator('[data-topic*="Kultúra"]').count());
+      await page.selectOption("#radar-source","soza");
+      assert.equal(await page.locator("[data-radar-lead]:visible").count(),await page.locator('[data-topic*="Kultúra"][data-source="soza"]').count());
       await page.goto(base+"demografia.html");
       await page.selectOption("#scenario","3");
       assert.equal(compact(await page.locator("#projection-result").innerText()),"12837");
@@ -106,6 +118,6 @@ const compact=s=>s.replace(/\s/g,"");
     await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     assert.notEqual(await mobile.locator("#boundary-map").getAttribute("viewBox"),"0 0 600 600");
     await touch.close();
-    console.log("PASS: 24 responsive page renders, interactions at 3 widths, mouse/keyboard/touch map, 8 offline no-JS pages, local links and no network/page errors.");
+    console.log("PASS: 27 responsive page renders, interactions at 3 widths, mouse/keyboard/touch map, 9 offline no-JS pages, local links and no network/page errors.");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

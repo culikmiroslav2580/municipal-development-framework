@@ -48,3 +48,23 @@ prešla v GitHub Actions (24 vykreslení, 390/768/1440 px, dotyk,
 offline bez JS, tlač A4). Mobil a tablet používajú tú istú URL; širšie
 grafy a tabuľky je možné posúvať vodorovne. Nezávislé odborné overenie
 zostáva vo fáze 9.
+
+## Legislatívny radar (rozšírenie, kandidát)
+
+Radar eviduje odtlačky stránok a odkazy, nie úplný register právnych
+predpisov. Archív zachováva aj staršie odkazy a nepreklasifikuje ich spätne.
+Stav zdroja a posledný úspešný zber sú oddelené. Tri konkrétne zdroje pre
+SOZA a reformu PPO čakajú na prvý automatický zber; ich verejné stránky
+boli predbežne skontrolované 19. 12. 2026. Dátum návrhu alebo časovej
+verzie nie je termín povinnosti. Dopady na rozpočet sa bez doložených
+miestnych vstupov nevyčíslujú. Odborná recenzia nebola vykonaná.
+
+Lokálna reprodukcia z pripnutého snapshotu (bez siete):
+```sh
+python portal/build.py
+python -m unittest discover -s tests -p test_legislative_radar.py
+node portal/check-interactions.cjs
+```
+Zber: `python portal/collect_legislation.py` (vyžaduje sieť). Denný workflow
+na main aktualizuje snapshot; nový kandidát nepovažovať za schválené
+produkčné nasadenie bez výsledkov CI a kontroly.
