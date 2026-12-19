@@ -1,8 +1,8 @@
 # Handlová · rozpočet, dlh a podielové dane
 
 19. 12. 2026 · základ `fc97398` po PR #6 vrátane `1868891` · vetva
-`phase-4-sk-finance`. **Dátový stav PARTIAL.** Vzorka obsahuje 228 buniek
-z rokov 2021–2025. Zo 66 aritmetických kontrol má jedna nenulové rezíduum.
+`phase-4-sk-finance`. **Dátový stav PARTIAL.** Vzorka obsahuje 242 peňažných buniek
+z rokov 2021–2025. Zo 70 aritmetických kontrol má jedna nenulové rezíduum.
 Nezávislé potvrdenie celej bilancie a zákonných ukazovateľov chýba.
 
 **Priorita pre mesto** je potvrdiť schválený medzisúčet bežných príjmov
@@ -11,6 +11,37 @@ dáva šesť položiek 81 641 + 79 576 + 101 735 + 28 440 + 31 380 + 201 070
 spolu **523 842 €**, rovnako ako s. 3. Vytlačených je 509 223 €.
 Rezíduum `2025.approved.ro_subtotal` je **−14 619 €**. Oba údaje ostávajú
 v dátach. Rozdiel sa týka plánu. Skutočnosť na oboch stranách je 650 409,80 €.
+
+### Kontrola príjmov RO za rok 2025 · metóda v2
+
+Každá fáza má dve kontroly. Súčet šiestich riadkov zo s. 9 porovnávame
+s medzisúčtom na s. 9 aj so súhrnom na s. 3. V upravenom rozpočte sú
+všetky tri sumy 684 579,00 €, v skutočnosti 650 409,80 €. Schválený
+medzisúčet preto nemení plnenie počítané z upraveného rozpočtu.
+
+Samostatne porovnávame osem publikovaných percent v štvrtom stĺpci
+(s. 3 r. 30, s. 9 r. 34–40). Plnenie je 100 × skutočnosť / upravený
+rozpočet toho istého riadka. Zaokrúhľujeme priamo na jedno desatinné
+miesto (ROUND_HALF_UP). Šesť hodnôt súhlasí, dve sa odlišujú.
+
+| Položka | V dokumente | Prepočet | Rozdiel v percentuálnych bodoch |
+| --- | ---: | ---: | ---: |
+| Súhrn RO, s. 3 | 95,6 % | 95,0 % | +0,6 |
+| ZŠ Mierové námestie, s. 9 | 100,9 % | 100,8 % | +0,1 |
+
+Celkové plnenie 95,008728 % po zaokrúhlení súhlasí so s. 9 (95,0 %).
+Pri škole vychádza zo 127 395,97 € a 126 323,00 € plnenie 100,849386 %.
+Medzikrok 100,85 % by vysvetľoval výsledok 100,9 %, postup mesta však
+nemáme potvrdený. Rozdiely predkladáme mestu na vysvetlenie bez úpravy
+zdrojových hodnôt. Samy osebe nedokazujú stratu peňazí.
+
+Pole `ro_execution` v audit.json obsahuje selektory, pôvodný údaj,
+odkazy na sumy a verdikt. Chýbajúce percento alebo nekladný menovateľ
+znamenajú UNAVAILABLE. Počty sú oddelené od rezíduí v centoch.
+Pri ME03 vyžaduje `verification` práve jednu kontrolu súčtu istiny
+a úrokov a jednu kontrolu voči prílohe čerpania. Zhodná dvojica dáva
+PASS, zistený rozdiel v kompletnej dvojici FAIL a chýbajúca alebo duplicitná
+kontrola UNAVAILABLE. Ani PASS nepotvrdzuje dosiahnutie cieľa 10 km.
 
 ## Rozsah a dôkazy
 
@@ -197,7 +228,7 @@ python -m pytest -q tests/test_sk_finance.py
 python -m pytest -q
 ```
 
-Kontrakt `sk-finance/v1`, metóda `sk-budget-bridge/v1`, mapa
+Kontrakt `sk-finance/v1`, metóda `sk-budget-bridge/v2`, mapa
 `handlova-2021-25/v1`. Schémy `sk-finance.schema.json` a
 `sk-finance-cells.schema.json` sú v balíku. Každá referencia rok.fáza.kľúč
 vedie do cells.csv alebo audit.json. PDF selektor je fyzická a tlačená strana,
@@ -217,6 +248,28 @@ inventár, mapu, pokrytie, ukazovatele, DPFO, stratégiu a scenáre.
 Manifest obsahuje SHA-256 ostatných 13 súborov. Fingerprint zahŕňa
 konfiguráciu, metódu, mapu, finančné bunky, zdroje, právne vydania
 a upstream odkazy.
+
+### Overenie metódy v2
+
+Python 3.12.16, nainštalovaný balík. Ruff a CLI help prešli, finančné
+testy 29/29 za 1,99 s, úplný pytest 379/379 za 128,62 s (kód 0).
+Priebežný beh ostatných modulov v editovateľnej inštalácii mal 15 zlyhaní
+z 350 vrátane hľadania licencií v metadátach balíka. Po bežnej inštalácii
+bez PYTHONPATH prešla celá sada bez zmien týchto modulov.
+
+Pri obnove vstupov sa 16 z 18 SHA-256 zhodovalo. Aktuálne odpovede
+pre `contacts` a `entity.json` sa líšili, do cache preto neboli prijaté.
+CLI skončilo kódom 7 pri chýbajúcom `contacts`. Pôvodné piny sa nemenili.
+Na overených vstupoch sme dvakrát samostatne spustili výpočtovú časť
+`finance_cli.audit` a `outputs` vrátane kontroly SHA-256 členov ZIP.
+Všetkých 14 súborov bolo bajtovo zhodných. Úplné overenie identity a replay
+cez CLI zostávajú otvorené. Obnovte pôvodné dve vydania alebo pred novým
+pripnutím preskúmajte zmeny oboch zdrojov.
+
+### Historické výsledky metódy v1
+
+Nasledujúce hashe výstupov, počty testov a dva replay patria pôvodnej
+verzii pred doplnením kontrol RO a ME03. Nepoužívajte ich na overenie v2.
 
 | Objekt | SHA-256 |
 | --- | --- |

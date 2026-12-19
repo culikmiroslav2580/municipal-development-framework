@@ -34,6 +34,8 @@ def sample(monkeypatch, config):
         if name[:4].isdigit():
             pages[0][:2] = ["Záverečný účet mesta Handlová", "za rok " + name[:4]]
         if name == "2025.pdf":
+            pages[2][29] += " 95,6"
+            pages[8][39] += " 95,0"
             pages[21][11] = "Kategória 820 0,00"
         if name == "actual.pdf":
             pages[27][33] = "komunikácií 100 000 100 000 0,00"
@@ -150,7 +152,7 @@ def test_amounts():
 
 def test_reconcile(sample, config):
     v = finance.index(sample["cells"])
-    assert len(sample["residuals"]) == 66 and not sample["coverage"]["differences"]
+    assert len(sample["residuals"]) == 70 and not sample["coverage"]["differences"]
     v["2025.actual.fo_out"] = 500
     v["2025.actual.deposit_out"] = 75
     v["2025.actual.net_fo"] = -425
@@ -207,7 +209,7 @@ def test_manifest(sample):
     assert files == finance_cli.outputs(sample)
     manifest = json.loads(files.pop("manifest.json"))
     assert manifest["sha256"] == {k: sha(v) for k, v in files.items()}
-    assert len(files["cells.csv"].splitlines()) == 229
+    assert len(files["cells.csv"].splitlines()) == 243
 
 
 def test_plan_difference_preserved_without_changing_actuals(sample, config):
@@ -233,4 +235,73 @@ def test_ro_scope_through_layout_changes(sample):
     # 2025 uses the separately reported total and checks it against its parts.
     assert balances == [10, 0, 0, 0, 0]
     differences = {c["target"] for c in finance.reconcile(values) if c["residual_cents"]}
-    assert differences == {"2021.actual.income", "2025.actual.income", "2025.actual.current_income"}
+    assert differences == {
+        "2021.actual.income",
+        "2025.actual.income",
+        "2025.actual.current_income",
+        "2025.actual.ro_in",
+    }
+
+
+@pytest.mark.parametrize("phase", source.PHASES)
+def test_ro_detail_reconciles_every_phase(sample, phase):
+    values = finance.index(sample["cells"])
+    prefix = f"2025.{phase}."
+    values[prefix + "ro_item_1"] += 1
+    assert {
+        c["target"]: c["residual_cents"] for c in finance.reconcile(values) if c["residual_cents"]
+    } == {prefix + "ro_in": -1, prefix + "ro_subtotal": -1}
+
+
+def test_published_ro_discrepancies(sample):
+    values = finance.index(sample["cells"])
+    for key, amount in enumerate([81641, 79576, 101735, 28440, 31380, 201070], 1):
+        values[f"2025.approved.ro_item_{key}"] = 100 * amount
+    values["2025.approved.ro_in"] = 52384200
+    values["2025.approved.ro_subtotal"] = 50922300
+    checks = {c["target"]: c["residual_cents"] for c in finance.reconcile(values)}
+    assert checks["2025.approved.ro_subtotal"] == -1461900
+    assert checks["2025.approved.ro_in"] == 0
+    for key in ("ro_in", "ro_subtotal"):
+        values["2025.actual." + key] = 65040980
+        values["2025.amended." + key] = 68457900
+    values["2025.actual.ro_item_1"] = 12739597
+    values["2025.amended.ro_item_1"] = 12632300
+    rates = {
+        k: dict(original=v)
+        for k, v in [("ro_in", "95,6"), ("ro_subtotal", "95,0"), ("ro_item_1", "100,9")]
+    }
+    assert [(r["expected"], r["verdict"]) for r in finance.ro_execution(values, rates)] == [
+        ("95.0", "FAIL"),
+        ("95.0", "PASS"),
+        ("100.8", "FAIL"),
+    ]
+
+
+def test_rate_extraction_and_missing_denominator(sample):
+    assert len(sample["ro_execution"]) == 8
+    assert sample["coverage"]["rate_unavailable"] == 8
+    assert sample["ro_execution"][0]["original"] == "95,6"
+    assert sample["ro_execution"][-1]["original"] == "95,0"
+    assert "95,6 | — | UNAVAILABLE" in finance_cli.report(sample).decode()
+    assert sample["ro_execution"][0]["selector"]["page"] == 3
+    assert sample["ro_execution"][-1]["selector"]["line"] == 40
+    v = {"2025.actual.ro_in": 1, "2025.amended.ro_in": 0}
+    rates = {"ro_in": {"original": "0,0"}}
+    assert finance.ro_execution(v, rates)[0]["verdict"] == "UNAVAILABLE"
+    v["2025.amended.ro_in"] = 2000
+    rates["ro_in"]["original"] = "0,1"
+    assert finance.ro_execution(v, rates)[0]["verdict"] == "PASS"
+    rates["ro_in"]["original"] = None
+    assert finance.ro_execution(v, rates)[0]["verdict"] == "UNAVAILABLE"
+
+
+def test_me03_requires_both_checks_once(sample):
+    checks = [c for c in sample["residuals"] if c["target"].startswith("2025.actual.road")]
+    a, b = checks
+    for rows in ([], [a], [b], [a, a], [a, b, b], [a, dict(b, verdict="unknown")]):
+        result = finance.strategy(rows)["ME03"]
+        assert result["verification"] == "UNAVAILABLE"
+        assert "pokrýva" not in result["finding"]
+    assert finance.strategy(checks)["ME03"]["verification"] == "PASS"
+    assert finance.strategy([a, dict(b, verdict="difference")])["ME03"]["verification"] == "FAIL"

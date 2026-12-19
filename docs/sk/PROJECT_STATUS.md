@@ -108,10 +108,13 @@ piny a strany offline. Dva reálne behy sú bajtovo zhodné. Python 3.12.14,
 ## Fáza 4 · finančný pilot Handlovej · 19. 12. 2026
 
 Vetva `phase-4-sk-finance` od `fc97398`. [Správa a reprodukcia](PHASE_4_FINANCE.md).
-**Technicky PASS** v Python 3.12.14, 373 testov vrátane 350 pôvodných,
-Ruff bez nálezov, dva zhodné offline behy `audit-finance-sk`.
-**Dátovo PARTIAL** pre účty 2021–2025. Z 228 buniek a 66 kontrol vyplýva
-jeden rozdiel −14 619 € v schválenom medzisúčte na s. 9 účtu 2025.
+**Metóda v2** · Python 3.12.16, nainštalovaný balík, 379/379 testov
+vrátane 29 finančných, Ruff bez nálezov. ME03 vyžaduje dve kontroly.
+**Dátovo PARTIAL** pre účty 2021–2025. Z 242 peňažných buniek a 70 kontrol
+vyplýva jeden rozdiel −14 619 € v schválenom medzisúčte na s. 9 účtu 2025.
+Z ôsmich percent sa líšia dve (95,6 % oproti 95,0 % a 100,9 % oproti 100,8 %).
+Výpočet overený na 16 vstupoch. Úplný replay vyžaduje pôvodné kontakty
+mesta a záznam RÚZ alebo preskúmanie ich nových vydaní.
 Overiť u mesta, doplniť nezávislé výkazy MF, výnimky dlhu a podklady
 k mesačnému rozdeleniu DPFO. Citlivosti 2040 sú podmienené.
 Čaká na posúdenie vlastníkom. Fáza 5 nezačala.

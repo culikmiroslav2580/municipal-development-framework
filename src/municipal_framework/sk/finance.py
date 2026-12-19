@@ -22,7 +22,7 @@ def index(cells):
         (2025, "actual", k) for k in (*DETAIL, "road_interest", "road_principal", "road_crosscheck")
     )
     expected.update((2025, p, "road") for p in PHASES)
-    expected.update((2025, "approved", k) for k in (*RO_DETAIL, "ro_subtotal"))
+    expected.update((2025, phase, k) for phase in PHASES for k in (*RO_DETAIL, "ro_subtotal"))
     expected.update((2024, "actual", k) for k in DEBT_BASE)
     expected.add((2025, "forecast", "mf_base"))
     expected.add((2025, "forecast", "mf_dpfo"))
@@ -86,10 +86,11 @@ def reconcile(values):
             checks.append(
                 compare(values, prefix + "balance", {prefix + "income": 1, prefix + "expense": -1})
             )
-    prefix = "2025.approved."
-    items = {prefix + k: 1 for k in RO_DETAIL}
-    for target in ("ro_in", "ro_subtotal"):
-        checks.append(compare(values, prefix + target, items))
+    for phase in PHASES:
+        prefix = f"2025.{phase}."
+        items = {prefix + k: 1 for k in RO_DETAIL}
+        for target in ("ro_in", "ro_subtotal"):
+            checks.append(compare(values, prefix + target, items))
     prefix = "2024.actual."
     checks.append(compare(values, prefix + "previous_current", {prefix + "current_in": 1}))
     checks.append(
@@ -127,6 +128,32 @@ def reconcile(values):
         )
     )
     return checks
+
+
+def ro_execution(values, rates):
+    results = []
+    for key, rate in rates.items():
+        numerator = f"2025.actual.{key}"
+        denominator = f"2025.amended.{key}"
+        n, d = values[numerator], values[denominator]
+        expected = None
+        verdict = "UNAVAILABLE"
+        if d > 0:
+            expected = (Decimal(n) * 100 / d).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+            if rate["original"] is not None:
+                published = Decimal(rate["original"].replace(",", "."))
+                verdict = "PASS" if published == expected else "FAIL"
+        results.append(
+            dict(
+                **rate,
+                key=key,
+                numerator=numerator,
+                denominator=denominator,
+                expected=str(expected) if expected is not None else None,
+                verdict=verdict,
+            )
+        )
+    return results
 
 
 def percentage(n, d):
@@ -183,10 +210,16 @@ def strategy(checks):
         key: dict(status="open", source="PHASE_3_STRATEGY_AUDIT.md", selector=key)
         for key in ("ME01", "ME02", "ME03", "FIN01", "MON01")
     }
-    match = all(
-        c["verdict"] == "equal" for c in checks if c["target"].startswith("2025.actual.road")
-    )
+    required = {"2025.actual.road", "2025.actual.road_crosscheck"}
+    road = [c for c in checks if c["target"] in required]
+    verdict = "UNAVAILABLE"
+    if len(road) == 2 and {c["target"] for c in road} == required:
+        if any(c["verdict"] == "difference" for c in road):
+            verdict = "FAIL"
+        elif all(c["verdict"] == "equal" for c in road):
+            verdict = "PASS"
     links["ME03"].update(
+        verification=verdict,
         context=[f"2025.{phase}.road" for phase in PHASES]
         + [
             "2025.actual.road_interest",
@@ -194,10 +227,10 @@ def strategy(checks):
             "2025.actual.road_crosscheck",
         ],
         evidence="performance.pdf p.60 lines 9–15,20–29; actual.pdf p.28 line 34",
-        finding=(
-            "Podprogram 7.2 pokrýva istinu a úroky. Prepojenie s cieľom 10 km ostáva otvorené."
-            if match
-            else "Sumy podprogramu 7.2 sa nezhodujú. Väzba ostáva otvorená."
-        ),
+        finding={
+            "PASS": "Podprogram 7.2 pokrýva istinu a úroky. Väzba na cieľ 10 km ostáva otvorená.",
+            "FAIL": "Sumy podprogramu 7.2 sa nezhodujú. Väzba ostáva otvorená.",
+            "UNAVAILABLE": "Overenie súm podprogramu 7.2 nie je dostupné. Väzba ostáva otvorená.",
+        }[verdict],
     )
     return links

@@ -11,7 +11,7 @@ from .projection_cli import publish
 from .sources import Unavailable, sha
 from .territory import digest
 
-METHOD = "sk-budget-bridge/v1"
+METHOD = "sk-budget-bridge/v2"
 
 
 def register(commands):
@@ -44,6 +44,21 @@ def report(result):
     lines.extend(
         [
             "",
+            "## Plnenie príjmov RO 2025 (%)",
+            "",
+            "| Položka | Strana | Uvedené | Prepočet | Kontrola |",
+            "| --- | ---: | ---: | ---: | --- |",
+        ]
+    )
+    for rate in result["ro_execution"]:
+        expected = (rate["expected"] or "—").replace(".", ",")
+        lines.append(
+            f"| {rate['key']} | {rate['selector']['page']} | {rate['original'] or '—'} "
+            f"| {expected} | {rate['verdict']} |"
+        )
+    lines.extend(
+        [
+            "",
             result["strategy"]["ME03"]["finding"],
             "",
             "Zákonný nárok DPFO a posúdenie dlhových pravidiel sú nedostupné.",
@@ -57,10 +72,11 @@ def report(result):
 
 
 def audit(config, sources, data):
-    cells = finance_input.extract(sources, data)
+    cells, rates = finance_input.extract(sources, data)
     check_schema("sk-finance-cells.schema.json", cells)
     values = finance.index(cells)
     checks = finance.reconcile(values)
+    execution = finance.ro_execution(values, rates)
     upstream = finance_scenarios.upstream(data["PHASE_2_PROJECTION.md"].decode())
     mapping = {row["id"]: finance_input.classification(row["year"], row["key"]) for row in cells}
     identity = dict(
@@ -70,6 +86,7 @@ def audit(config, sources, data):
         sources=sources,
         classification=mapping,
         upstream=upstream,
+        ro_execution=execution,
         cells_sha256=digest(cells),
     )
     coverage = dict(
@@ -78,6 +95,9 @@ def audit(config, sources, data):
         cells=len(cells),
         checks=len(checks),
         differences=sum(c["verdict"] == "difference" for c in checks),
+        rate_checks=len(execution),
+        rate_differences=sum(r["verdict"] == "FAIL" for r in execution),
+        rate_unavailable=sum(r["verdict"] == "UNAVAILABLE" for r in execution),
         independent_check="unavailable",
         consolidated_ruz="not_comparable",
         mf_fin="unavailable",

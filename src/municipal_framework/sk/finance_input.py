@@ -271,8 +271,19 @@ def extract(sources, data):
         for key, line in rows.items():
             for col, phase in enumerate(PHASES, 1):
                 add(key, 3, line, col, phase, year, name)
-    for key, line in {**RO_DETAIL, "ro_subtotal": 40}.items():
-        add(key, 9, line, 1, "approved")
+    rates = {}
+    for key, line in {"ro_in": ROWS[2025]["ro_in"], **RO_DETAIL, "ro_subtotal": 40}.items():
+        number = 3 if key == "ro_in" else 9
+        if number == 9:
+            for col, phase in enumerate(PHASES, 1):
+                add(key, number, line, col, phase)
+        row = page("2025.pdf", number)[line - 1]
+        match = re.search(r"\s(-?\d+,\d)\s*%?$", row)
+        rates[key] = dict(
+            original=match[1] if match else None,
+            source="2025.pdf",
+            selector=dict(page=number, printed=number, line=line, column=4),
+        )
     for key, line in DEBT_BASE.items():
         add(key, 21, line, 1, year=2024)
     for key, selector in DETAIL.items():
@@ -284,4 +295,4 @@ def extract(sources, data):
     add("road_crosscheck", 28, 34, 3, name="actual.pdf")
     add("mf_base", 9, 29, 7, "forecast", name="initial.pdf")
     add("mf_dpfo", 9, 37, 7, "forecast", name="forecast.pdf")
-    return cells
+    return cells, rates
