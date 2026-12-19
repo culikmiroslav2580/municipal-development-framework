@@ -1,25 +1,17 @@
-# NEXT_TASK — aktuálne schválené zadanie
+# NEXT_TASK — aktuálny stav
 
-**Aktualizované:** 19.12.2026  
-**Stav:** READY — fáza 4 schválená vlastníkom  
-**Repozitár:** culikmiroslav2580/municipal-development-framework  
-**Pracovná vetva:** `phase-4-sk-finance`  
-**Východisko:** aktuálny `main` po zlúčení PR #6 (fc97398).  
-**Baseline:** 350 testov podľa Codexu.
+Aktualizované 19. 12. 2026. Fázy 4 a 5 zlúčené (PR #7 a #8).
+Fáza 6 bola zadaná a jej technická implementácia je pripravená na zlúčenie.
+[Správa](docs/sk/PHASE_6_CAPACITY.md) eviduje dátový stav PARTIAL.
 
-## Aktuálna úloha: fáza 4 — Ekonomika a financie Handlovej
+## Otvorené podklady
 
-Implementuj [docs/CODEX_PHASE_4.md](docs/CODEX_PHASE_4.md). Úplné zadanie je autoritatívne pre rozsah, metodiku, akceptačné kritériá a výstupy.
+Pred ďalším kapacitným výpočtom potvrdiť úplné účinné znenie územného
+plánu Handlovej vrátane ZaD 4, overiť vektorové FPB, pokrytie obmedzení,
+stav sietí a budov a kompatibilnú použiteľnú ponuku bývania. Nezamieňať
+historický návrh 142 bytov za disponibilnú kapacitu.
+Zachovať dôkazové piny, neupravovať zdrojové čísla bez doloženého vydania.
 
-Postupuj po checkpointoch 4A → 4B → 4C → 4D. Najprv dokonči reálny import jedného uzavretého roka; až potom rozširuj rozsah.
-
-## Pravidlá pokračovania
-
-1. Over aktuálny stav Git, načítaj príslušné AGENTS.md a [projektový checkpoint](docs/sk/PROJECT_STATUS.md). Získaj najnovší main a skontroluj toto zadanie.
-2. Ak už pracovná vetva alebo otvorený PR existuje, pokračuj v nich. Zachovaj lokálne zmeny, commity a checkpointy; nepoužívaj force push ani deštruktívny reset. Novú vetvu založ len ak ešte neexistuje.
-3. Neopakuj hotovú prácu. Použi pripnuté a overené vstupy, zaznamenaj chýbajúce zdroje, pri limite ulož postup a presný nasledujúci krok.
-4. Vykonaj požadované testy, uveď skutočné výsledky, aktualizuj dokumentáciu a vytvor alebo aktualizuj jediný PR proti main.
-5. Po dokončení oznám výsledky, obmedzenia, commit SHA a odkaz na PR. Nezlučuj PR, neupravuj NEXT_TASK.md na ďalšiu fázu a nezačínaj fázu 5 bez schválenia vlastníkom.
-6. Ak už aktuálna úloha čaká na kontrolu alebo bola zlúčená a ďalšie zadanie ešte nie je schválené, zastav sa a oznám stav. Nevymýšľaj ďalšie úlohy.
-
-Tento súbor aktualizuje správca projektu pri schválení ďalšieho zadania. Historický plán: [ROADMAP](docs/sk/ROADMAP.md).
+Technický checkpoint: 404 testov, Ruff PASS, dva zhodné reálne offline
+výpočty (PARTIAL). Fáza 7 zatiaľ nemá schválené zadanie. Pozri
+[plán](docs/sk/ROADMAP.md) a [stav projektu](docs/sk/PROJECT_STATUS.md).

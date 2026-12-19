@@ -797,6 +797,11 @@ def main(argv=None):
     housing.add_argument("--out", type=Path, required=True)
     housing.add_argument("--flow", type=Path)
     housing.add_argument("--flow-sha256")
+    capacity_sk = commands.add_parser("audit-capacity-sk", help="Handlová planning capacity audit")
+    capacity_sk.add_argument("--inputs", type=Path, required=True)
+    capacity_sk.add_argument("--out", type=Path, required=True)
+    capacity_sk.add_argument("--supplement",type=Path)
+    capacity_sk.add_argument("--supplement-sha256")
     args = parser.parse_args(argv)
     if args.command == "audit-finance-sk":
         return finance_cli.run(args)
@@ -810,6 +815,10 @@ def main(argv=None):
         return population_cli.run(args)
     if args.command == "resolve-territory":
         return territory_cli.run(args)
+    if args.command == "audit-capacity-sk":
+        from municipal_framework.sk import capacity
+
+        return capacity.cli(args)
     if args.command == "audit-housing-sk":
         from municipal_framework.sk import housing_analysis
 

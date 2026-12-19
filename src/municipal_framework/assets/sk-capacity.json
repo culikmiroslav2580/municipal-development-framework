@@ -1,0 +1,50 @@
+{
+  "a3.pdf": {
+    "accessed": "2026-12-19",
+    "rights": "Local evidence only; redistribution unverified",
+    "sha256": "ba403c0a431dc6aae86071a21203f8a9fab073e174b06344fc5044d6f64d1eaa",
+    "url": "https://data.moderneobce.sk/data/uploads/handlova.sk/UPD/textova_cast/UPN_M_HANDLOVA_ZaD_c_3_-_Smerna_cast_Diel_A_-_cistopis.pdf"
+  },
+  "b3.pdf": {
+    "accessed": "2026-12-19",
+    "rights": "Local evidence only; redistribution unverified",
+    "sha256": "f404aeb12753c7e225c56897d83ee37dc187d22d96e504a250a6c303989e38c2",
+    "url": "https://data.moderneobce.sk/data/uploads/handlova.sk/UPD/textova_cast/UPN_M_HANDLOVA_ZaD_c_3_-_Zavazna_cast_Diel_B_-_cistopis.pdf"
+  },
+  "city.html": {
+    "accessed": "2026-12-19",
+    "rights": "Local evidence only; redistribution unverified",
+    "sha256": "2d57079a77111498068502c46a455589565e7fdba68feeedf441d5a184567ebc",
+    "url": "https://www.handlova.sk/9236/uzemny-plan"
+  },
+  "housing.json": {
+    "accessed": "2026-12-19",
+    "rights": "Derived phase 5 indicators; no geometries",
+    "sha256": "ff2e16f4693e6ccf2d5c2fc6a0f3accf6067e405b56248b20be2887a825ccc54",
+    "url": "phase-5 audit-housing-sk, ff2e16f4693e6ccf2d5c2fc6a0f3accf6067e405b56248b20be2887a825ccc54"
+  },
+  "map.pdf": {
+    "accessed": "2026-12-19",
+    "rights": "Local evidence only; redistribution unverified",
+    "sha256": "617de76efe44b56c08f34a725ff1851cac9f31704265e20032cbe0cca02c5bc3",
+    "url": "https://data.moderneobce.sk/data/uploads/handlova.sk/UPD/02_funkcny.pdf"
+  },
+  "sea4.html": {
+    "accessed": "2026-12-19",
+    "rights": "Local evidence only; redistribution unverified",
+    "sha256": "fd2142f8273b66ec318cbb6a90897788aa704413be506475b54ac50784554480",
+    "url": "https://www.enviroportal.sk/eia/detail/uzemny-plan-mesta-handlova-zmeny-doplnky-c-4"
+  },
+  "tab3.pdf": {
+    "accessed": "2026-12-19",
+    "rights": "Local evidence only; redistribution unverified",
+    "sha256": "a675fdc3282292cb82992332294a54f89c404f716e1e928090abe771c298db61",
+    "url": "https://data.moderneobce.sk/data/uploads/handlova.sk/UPD/tabulkove_prilohy/PN_M_Handl._ZaD_%C4%8D.3_-_Tab.%C4%8D.1_-_FPR_b%C3%BDvanie..pdf"
+  },
+  "vzn.pdf": {
+    "accessed": "2026-12-19",
+    "rights": "Local evidence only; redistribution unverified",
+    "sha256": "059a32ecb627023d053f5db14b253cfe71ab116ff8e8d4560b92971f405c87c1",
+    "url": "https://www.handlova.sk/data/advertisement/handlova.sk/84504/102297_vzn-1_2013-uzemny-plan-mesta-handlova-zmeny-a-doplnky.pdf"
+  }
+}
