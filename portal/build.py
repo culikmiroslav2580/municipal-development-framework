@@ -374,8 +374,44 @@ def dashboard():
     return heading("Prehľad mesta", "Rozhodovacie ukazovatele, rozvojové scenáre a stav monitorovania v jednom pracovnom priestore.") + metrics + '<div class="dashboard-main">' + graph + radar + '</div>' + budget + '<h2>Pracovné oblasti</h2><div class="grid three module-grid">' + ui_link("analytika.html", "Analytika", "Demografia, rozpočet, bývanie, územie a trh práce.") + ui_link("kalkulacky.html", "Kalkulačky", "Finančné dopady podľa zadaných parametrov.") + ui_link("strategia.html", "Stratégia", "Program rozvoja, scenáre, metodika a zdroje.") + '</div>' + note("Dátový stav niektorých modulov je čiastočný. Aktuálna disponibilná stavebná kapacita a geologické priestorové metriky zostávajú neurčené.", True)
 
 
+# Evidence-led transition monitor: never infer a mandate, current status or financial amount.
+PROJECT_SIGNALS = {"priority": "Verejne pomenovaná téma vedenia", "contract_reported": "Oznámená zmluva", "reported": "Dátumovaná správa o projekte", "agenda": "Bod rokovania – výsledok neoverený"}
+PROJECT_ORIGINS = {"inherited": "Projekt známy pred nástupom vedenia", "unverified": "Pôvod a stav na preverenie"}
+
+
+def investment_monitor():
+    d = json.loads((BASE / "data/investment-monitor.json").read_text(encoding="utf-8"))
+    rows = d["projects"]
+    sources = d["sources"]
+    priorities = sum(row["signal"] == "priority" for row in rows)
+    content = '<section id="monitor-projektov" class="card"><h2>Monitor stratégie a investícií</h2>'
+    content += '<p class="hint">Východisko pre obdobie ' + esc(d["mandate"]["period"]) + ' · kontrola podkladov ' + esc(d["checked_on"]) + '</p>'
+    content += note("Zmena vedenia 23. 11. 2026. Nový ucelený program sa v skontrolovaných podkladoch nenašiel. PRM 2022–2030 bol schválený 30. 6. 2022; jeho aktuálne dodatky a vyhodnotenia treba overiť. Verejné vyjadrenie nie je schválený záväzok.", True)
+    content += '<div class="grid three">' + metric("Evidované prípady", str(len(rows)), "Výber z verejných podkladov", True) + metric("Témy nového vedenia", str(priorities), "Vyjadrenia, nie schválené nové projekty") + metric("Finančné pokrytie", "Neúplné", "Bez overeného celkového rozpočtu a čerpania") + '</div>'
+    content += '<p class="source">Východiská: ' + " · ".join(radar_link(sources[key]["url"], sources[key]["label"]) for key in ("prm", "handover", "budget", "agenda")) + '</p>'
+    content += '<p>' + esc(d["budget_context"]["status"]) + '</p><h3>Register projektov a signálov</h3><p>Stavy vyjadrujú druh posledného doloženého signálu, nie aktuálnu mieru realizácie. Evidencia nie je úplný zoznam investícií.</p>'
+    content += '<div data-enhance hidden class="controls"><label>Hľadať<input id="project-query" type="search" placeholder="Názov alebo oblasť"></label><label>Typ signálu<select id="project-signal"><option value="">Všetky</option>' + "".join(f'<option value="{key}">{esc(label)}</option>' for key, label in PROJECT_SIGNALS.items()) + '</select></label><label>Oblasť<select id="project-area"><option value="">Všetky</option>' + "".join(f'<option>{esc(area)}</option>' for area in sorted({row["area"] for row in rows})) + '</select></label></div>'
+    content += f'<p id="project-count" role="status">{len(rows)} záznamov</p><div class="project-list">'
+    for row in rows:
+        last = max(sources[event["source"]]["date"] for event in row["events"])
+        content += f'<details class="project-record" data-project data-signal="{esc(row["signal"])}" data-area="{esc(row["area"])}" id="project-{esc(row["id"])}"><summary>{esc(row["title"])} <span class="badge conditional">{esc(PROJECT_SIGNALS[row["signal"]])}</span><span class="hint project-date">{esc(row["area"])} · posledný doložený signál {esc(last)}</span></summary>'
+        content += f'<p>{esc(row["summary"])}</p><p><strong>Pôvod:</strong> {esc(PROJECT_ORIGINS[row["origin"]])} · <strong>Realizátor:</strong> {esc(row["owner"] or "Neoverený")}</p>'
+        content += table("Finančný a realizačný stav", ["Ukazovateľ", "Doložená hodnota"], [("Celkový rozpočet projektu", "Neoverený" if row["budget_eur"] is None else euro(round(row["budget_eur"] * 100))), ("Skutočné čerpanie", "Neoverené" if row["spent_eur"] is None else euro(round(row["spent_eur"] * 100))), ("Plnenie", "Neoverené" if row["progress_pct"] is None else str(row["progress_pct"]) + " %"), ("Potvrdený termín", row["confirmed_due_date"] or "Neoverený")])
+        if row["finance_note"]:
+            content += '<p><strong>Oznámené financovanie:</strong> ' + esc(row["finance_note"]) + '</p>'
+        if row["milestone"]:
+            content += '<p><strong>Avizovaný míľnik:</strong> ' + esc(row["milestone"]) + '</p>'
+        content += '<h3>História dôkazov</h3><ul>'
+        for event in sorted(row["events"], key=lambda e: sources[e["source"]]["date"]):
+            s = sources[event["source"]]
+            content += f'<li>{esc(s["date"])} · {esc(event["detail"])} · {radar_link(s["url"], s["label"])}</li>'
+        content += '</ul><p><strong>Odporúčaný ďalší krok overenia:</strong> ' + esc(row["next"]) + '</p></details>'
+    content += '</div><p class="hint">Neoverené hodnoty nie sú nula. Neagregujeme rozpočty externých investorov s mestskými. Nové záznamy sa dopĺňajú až po kontrole dokumentov.</p><p class="source"><a href="source/data/investment-monitor.json">Register a dátované dôkazy (JSON)</a></p></section><script src="assets/investment-monitor.js" defer></script>'
+    return content
+
+
 def strategy_hub():
-    return strategy() + card('<div class="grid three module-grid">' + ui_link("demografia.html", "Populačné scenáre", "Podmienené projekcie do roku 2040.") + ui_link("financie.html", "Finančné citlivosti", "Modelové dopady na bežné saldo.") + ui_link("byvanie.html", "Scenáre bývania", "Ilustrácia obsadenosti bytov.") + '</div>', "Rozvojové scenáre") + card('<p>Pre rozhodovanie najprv skontrolujte dostupnosť dôkazov a obmedzenia jednotlivých scenárov. Audit programu nie je potvrdením realizácie opatrení.</p><div class="grid">' + ui_link("metodika.html", "Metodika a zdroje", "Definície, pripnuté podklady a licencie.") + ui_link("legislativa.html", "Odporúčané kroky k legislatíve", "Prípady na odborné posúdenie a potrebné lokálne vstupy.") + '</div>', "Podklady na rozhodovanie")
+    return strategy().replace('</p><section class="card">', '</p>' + investment_monitor() + '<section class="card">', 1) + card('<div class="grid three module-grid">' + ui_link("demografia.html", "Populačné scenáre", "Podmienené projekcie do roku 2040.") + ui_link("financie.html", "Finančné citlivosti", "Modelové dopady na bežné saldo.") + ui_link("byvanie.html", "Scenáre bývania", "Ilustrácia obsadenosti bytov.") + '</div>', "Rozvojové scenáre") + card('<p>Pre rozhodovanie najprv skontrolujte dostupnosť dôkazov a obmedzenia jednotlivých scenárov. Audit programu nie je potvrdením realizácie opatrení.</p><div class="grid">' + ui_link("metodika.html", "Metodika a zdroje", "Definície, pripnuté podklady a licencie.") + ui_link("legislativa.html", "Odporúčané kroky k legislatíve", "Prípady na odborné posúdenie a potrebné lokálne vstupy.") + '</div>', "Podklady na rozhodovanie")
 
 
 PAGES = dict(index=dashboard, analytika=analytics_hub, demografia=demography, financie=finance, byvanie=housing, uzemie=territory, praca=labour, legislativa=legislative_radar, kalkulacky=calculator_hub, strategia=strategy_hub, metodika=methodology)
@@ -402,7 +438,7 @@ def build(out):
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "release.json"]:
+    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "collect_legislation.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)

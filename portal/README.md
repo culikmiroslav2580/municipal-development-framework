@@ -157,3 +157,16 @@ alebo preddavku. Nevyhodnocuje ochranu príjmu, likviditu či oprávnenosť.
 
 Testy: `node portal/check-ppo-impact.cjs`, následne existujúci build,
 testy radaru, SOZA a Playwright (390/768/1440 px, no-JS).
+
+## Monitor stratégie a investičných projektov – prechod 2026
+
+Sekcia Stratégia obsahuje dátovo riadený register `data/investment-monitor.json`.
+Výber zahŕňa projekty známe pred nástupom vedenia a signály z nového obdobia.
+PRM 2022–2030 je východiskový dokument, nie automaticky nový program vedenia.
+Druhy dôkazov sú oddelené od skutočného stavu plnenia. Verejná priorita ani
+bod programu MsZ nie je schválený záväzok. Neznámy rozpočet, čerpanie, termín
+a plnenie ostávajú null. Zverejnený návrh rozpočtu nie je schválený rozpočet.
+Zdroje boli skontrolované 19.12.2026; zápisnice/uznesenia a zmluvy zatiaľ nie sú
+úplne overené. Výber nie je úplný register mesta. Aktualizácia záznamov je ručná
+po overení dôkazov; existujúci automatický radar nemení projektové stavy.
+Filter a detaily fungujú offline; bez JS sú všetky záznamy dostupné.
