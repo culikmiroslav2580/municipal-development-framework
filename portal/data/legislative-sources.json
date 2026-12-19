@@ -5,31 +5,78 @@
       "id": "slovlex",
       "name": "Slov-Lex",
       "url": "https://www.slov-lex.sk/",
-      "type": "legislation"
+      "type": "legislation",
+      "automation_status": "not_verified"
     },
     {
       "id": "nrsr",
       "name": "Národná rada SR",
       "url": "https://www.nrsr.sk/",
-      "type": "parliament"
+      "type": "parliament",
+      "automation_status": "not_verified"
     },
     {
       "id": "eurlex",
       "name": "EUR-Lex",
       "url": "https://eur-lex.europa.eu/",
-      "type": "eu"
+      "type": "eu",
+      "automation_status": "not_verified"
     },
     {
       "id": "soza",
       "name": "SOZA",
       "url": "https://www.soza.sk/",
-      "type": "tariffs"
+      "type": "tariffs",
+      "automation_status": "not_verified"
     },
     {
       "id": "mpsvr",
       "name": "Ministerstvo práce, sociálnych vecí a rodiny SR",
       "url": "https://www.employment.gov.sk/",
-      "type": "guidance"
+      "type": "guidance",
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "statistics",
+      "name": "Štatistický úrad SR",
+      "url": "https://slovak.statistics.sk/",
+      "type": "statistics",
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "finance",
+      "name": "Ministerstvo financií SR",
+      "url": "https://www.mfsr.sk/",
+      "type": "finance",
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "upsvr",
+      "name": "ÚPSVaR",
+      "url": "https://www.upsvr.gov.sk/",
+      "type": "labour",
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "crz",
+      "name": "Centrálny register zmlúv",
+      "url": "https://www.crz.gov.sk/",
+      "type": "contracts",
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "zmos",
+      "name": "ZMOS",
+      "url": "https://www.zmos.sk/",
+      "type": "guidance",
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "handlova",
+      "name": "Mesto Handlová",
+      "url": "https://www.handlova.sk/",
+      "type": "municipal",
+      "automation_status": "not_verified"
     }
   ],
   "topics": [
