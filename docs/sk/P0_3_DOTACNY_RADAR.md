@@ -1,0 +1,15 @@
+# Dotačný radar Handlovej · overenie 20. 12. 2026
+
+V snímkach 86fd28a a 08e268f zber Programu Slovensko skončil chybou bez posledného úspechu. Starý parser čakal odkazy na detail výzvy v HTML rozcestníka. Prehľad zároveň zobrazoval 128 surových odkazov zo siedmich zdrojov, vrátane 82 odkazov športového zdroja, spolu so šiestimi kontrolovanými záznamami.
+
+[Oficiálny Swagger](https://api.itms21.sk/) odkazuje na [verejnú špecifikáciu](https://api.itms21.sk/public/v1/openapi.json). Adaptér používa GET /vyzva, program 401000, ajUkoncene=true, expression=KOD, ascending=true a offset/limit. Skutočná snímka má 450 unikátnych ID na 23 stranách po najviac 20 záznamov. Posledná strana má 10. Celkový počet, postup offsetu, program a jedinečnosť ID sa kontrolujú pred nahradením stavu. Zmena rozsahu počas stránkovania alebo chybná strana zachová poslednú úplnú snímku. API negarantuje transakčný pohľad naprieč stránkami.
+
+Dátumy z milisekúnd prevádzame do Europe/Bratislava. Do otvoreného stavu vstupujú explicitné príznaky vyhlásenia, uzavretia, zrušenia, pozastavenia a vylúčenia. Uplynutý termín sa posudzuje podľa dňa. Typ OTVORENA sám osebe nepotvrdzuje prebiehajúce podávanie. Pripravované prípady čerpáme z preskúmaných oznámení a harmonogramu. Register nepokrýva každý plánovaný zámer ITMS.
+
+Denná úloha o 05:45 UTC archivuje odpovede strán aj pri čiastočnom výpadku (artefakt na 30 dní). Prvá snímka obsahuje pôvodné stránky API a šesť HTML vstupov v [auditnom archíve](../../audit/grants/2026-12-20.tar.gz). Normalizované snímky a história zmien zostávajú v Gite. HTML signály nikdy automaticky nedostávajú termín ani potvrdenú oprávnenosť. Pri chybe API sa pracovné prípady označia ako neoverené. Kontrola celého zdroja nenahrádza opätovnú kontrolu konkrétnej prílohy.
+
+Pracovný prehľad spája totožné kódy, identifikátory a kanonické odkazy na detail. Odkaz na spoločný rozcestník použitý ako dôkaz sa za identitu nepovažuje. Popri preskúmaných prípadoch sa doň dostanú dopytové a integrované otvorené výzvy s doloženou kategóriou obce, územným signálom a tematickou zhodou. Kraj môže zahŕňať iba niektoré okresy a právnu formu môžu obmedziť prílohy. Poradie využíva stav, čerstvosť, typ žiadateľa, územie, overené podmienky, blízkosť termínu a tému. Rozpis EÚ a štátneho rozpočtu z polí sumaEu a sumaSr opisuje celú výzvu. Podiel samotného prijímateľa sa z nich neodvodzuje.
+
+Detailná kontrola zahŕňa nové prípady ITMS 2958, 3304, 3550 a 3842. Zdroje, verzie, odtlačky detailov a dôvody sú v registri grant-reviewed.json. Sadzba spolufinancovania pri 3550 závisí od režimu pomoci. Pri 3304 existuje vecná súvislosť medzi podporou dopravy a mestským monitorom elektrobusov. Pridelenie dotácie na uvedené vozidlá nebolo doložené.
+
+Kalendár HTML a ICS čítajú rovnaké preskúmané uzávierky. Pre ITMS vyžadujú zhodu termínu a verzie detailu s aktuálnym zberom. Pre FPU zachovávame pôvodný UID aj čas 15:00 v Bratislave. Neznámy čas vytvára celodenný termín. Dátum výzvy sám nepotvrdzuje oprávnenosť mesta. Testy sa spúšťajú cez python -m unittest discover -s tests -p 'test_grant*.py' a kompletný workflow portálu.

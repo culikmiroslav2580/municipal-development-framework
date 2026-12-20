@@ -8,6 +8,8 @@ on:
     paths:
       - '.github/workflows/grant-monitor.yml'
       - 'portal/collect_grants.py'
+      - 'portal/grant_itms.py'
+      - 'portal/data/grant-reviewed.json'
       - 'portal/data/grant-sources.json'
 permissions:
   contents: write
@@ -27,7 +29,14 @@ jobs:
       - name: Collect public grant links
         id: collect
         continue-on-error: true
-        run: python3 portal/collect_grants.py
+        run: python3 portal/collect_grants.py --archive "$RUNNER_TEMP/grant-raw"
+      - name: Archive raw responses including partial collections
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: grant-raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/grant-raw
+          retention-days: 30
       - name: Regenerate portal
         run: python3 portal/build.py
       - name: Save snapshot and portal

@@ -1,0 +1,95 @@
+"""Offline checks for pagination, evidence, display and shared calendar."""
+import gzip
+import json
+import sys
+import tarfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "portal"))
+
+import collect_grants as collector
+import grant_itms as itms
+import grant_radar as radar
+
+
+class GrantIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.registry, self.reviews, _ = radar.inputs()
+        with tarfile.open(ROOT / "audit/grants/2026-12-20.tar.gz") as archive:
+            rows = []
+            for entry in archive.getmembers():
+                if "/vyzva-" in entry.name:
+                    page = json.loads(gzip.decompress(archive.extractfile(entry).read()))
+                    rows.extend(itms.extract(r, "2026-12-20") for r in page["results"])
+        self.snap = dict(checked_on="2026-12-20", calls=rows, leads=[], sources=[
+            dict(id=s["id"], status="baseline", last_success="2026-12-20")
+            for s in self.registry["sources"]])
+
+
+    def test_paginated_source_contract_and_archived_bytes(self):
+        with tarfile.open(ROOT / "audit/grants/2026-12-20.tar.gz") as archive:
+            def reader(url):
+                params = parse_qs(urlsplit(url).query)
+                self.assertEqual(params["program"], ["401000"])
+                offset = int(params["offset"][0])
+                raw = archive.extractfile(f"./vyzva-{offset:05}.json.gz").read()
+                return gzip.decompress(raw)
+            rows = list(itms.pages(reader=reader))
+        self.assertEqual(len(rows), 450)
+        self.assertEqual(len({r["id"] for r in rows}), 450)
+        record = itms.extract(next(r for r in rows if r["id"] == 3842), "2026-12-20")
+        self.assertEqual(record["deadline"], "2026-12-31")
+        self.assertEqual(record["eu_eur"], 3727400)
+        self.assertEqual(record["status"], "open")
+
+    def test_partial_run_keeps_prior_complete_calls(self):
+        def broken(**kwargs):
+            raise ValueError("Missing second page")
+        result = collector.update(dict(self.registry, sources=[self.registry["sources"][0]]),
+                                  self.snap, "2026-12-21", api_pages=broken)
+        self.assertEqual(result["calls"], self.snap["calls"])
+        self.assertEqual(result["sources"][0]["last_success"], self.snap["sources"][0]["last_success"])
+        rows = radar.register(self.registry, self.reviews, result)
+        row = next(r for r in rows if r["id"] == "itms-3842")
+        self.assertEqual(row["status"], "lead")
+        self.assertFalse(row["calendar"])
+
+    def test_invalid_page_total_offset_and_duplicates(self):
+        r = {"id": 1, "program": {"kod": "401000"}, "kod": "A", "nazovSk": "Title"}
+        for page in [dict(offset=1, size=1, results=[r]), dict(offset=0, size=2, results=[]),
+                     dict(offset=0, size=2, results=[r, r])]:
+            with self.assertRaises(ValueError):
+                list(itms.pages(reader=lambda _: json.dumps(page).encode()))
+
+    def test_dedup_status_eligibility_and_deadline(self):
+        rows = radar.register(self.registry, self.reviews, self.snap)
+        self.assertEqual(sum(r.get("code") == "PSK-MIRRI-027-2026-DV-FST" for r in rows), 1)
+        self.assertFalse(next(r for r in rows if r["id"] == "solar-fst")["municipal"])
+        ids = {r["id"] for r in rows}
+        self.assertTrue({"enviro-special", "enviro-emergency"} <= ids)
+        self.assertTrue(all(r["reviewed"] or (r["local"] and r["municipal"]) for r in rows))
+        original = dict(self.reviews["entries"][-1], source="another", url="https://example.org/c")
+        other = dict(original, source="mirror", url="https://example.org/d")
+        self.assertTrue(radar.identities(original) & radar.identities(other))
+        later = dict(self.snap, checked_on="2027-01-12")
+        later_rows = radar.register(self.registry, self.reviews, later)
+        self.assertEqual(next(r for r in later_rows if r["id"] == "fpu-5-2027")["status"], "closed")
+
+    def test_calendar_single_record_and_revision_gate(self):
+        mock = patch.object(radar, "inputs", return_value=(self.registry, self.reviews, self.snap))
+        mock.start()
+        self.addCleanup(mock.stop)
+        events = radar.deadlines()
+        self.assertEqual(len(events), len({r["id"] for r in events}))
+        text = radar.calendar_ics((ROOT/"portal/municipal-calendar.ics").read_text()).decode()
+        self.assertEqual(text.count("UID:fpu-5-2027-20270111@"), 1)
+        self.assertIn("DTSTART:20270111T140000Z", text)
+        self.assertIn("UID:itms-3842@", text)
+        selected = next(r for r in self.snap["calls"] if r["api_id"] == 3842)
+        selected["updated"] += 1
+        with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, self.snap)):
+            self.assertNotIn("itms-3842", {r["id"] for r in radar.deadlines()})

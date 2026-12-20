@@ -1,6 +1,7 @@
 (() => {
   const root = document.querySelector("#dotacny-radar");
   if (!root) return;
+  root.querySelector("[data-grant-stale]").hidden = Date.now() - Date.parse(root.dataset.checked + "T00:00:00Z") < 3 * 86400000;
   const query = root.querySelector("#grant-query");
   const status = root.querySelector("#grant-status");
   const topic = root.querySelector("#grant-topic");
