@@ -12352,6 +12352,11 @@
       "on": "2026-12-20",
       "status": "baseline",
       "fingerprint": "63a69bc21c173a371168c1c7c0bb9bbcf8d6f325434b5da060aaf4d0aea80c71"
+    },
+    {
+      "source": "program",
+      "on": "2026-12-20",
+      "status": "error"
     }
   ],
   "checked_on": "2026-12-20",
@@ -12361,7 +12366,8 @@
       "last_success": "2026-12-20",
       "fingerprint": "63a69bc21c173a371168c1c7c0bb9bbcf8d6f325434b5da060aaf4d0aea80c71",
       "count": 450,
-      "status": "baseline"
+      "status": "error",
+      "error": "URLError: <urlopen error timed out>"
     },
     {
       "id": "schedule",
