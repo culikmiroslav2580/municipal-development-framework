@@ -7,7 +7,7 @@
 | P0.1 – DPFO a rozpočtový simulátor | PR #26; oddelené príjmy, výdavky a scenárové predpoklady; nezávislá odborná recenzia stále potrebná. |
 | P0.2 – šum v legislatívnom radare | PR #25; prioritizované signály, oddelený archív a RSS. |
 | P0.3 – zber výziev | PR #27; overený ITMS21+, kalendár, oddelenie preskúmaných prípadov a automatického výberu. |
-| Trh práce | Nový týždenný zberač kandidátskych aktualizácií, zdroj ÚPSVaR; prvý úplný dostupný výrez január–november 2026. |
+| Trh práce | Týždenný zberač automatických validovaných aktualizácií, zdroj ÚPSVaR; prvý úplný dostupný výrez január–november 2026. |
 | Demografická neistota | Samostatná citlivosť na najhorší doložený ročný úbytok, nie štatistický interval; kohortný model stále chýba. |
 | Nezávislá recenzia | Otvorené; automatické testy a kontrola zdrojov ju nenahrádzajú. |
 | Prevádzkovateľ, kontakt, doména, zmluva, ochrana údajov a SLA | Otvorené; pilot jasne uvádza obmedzenia. Nevymýšľať právnickú osobu ani záväzky. |
@@ -31,7 +31,7 @@ dátum kontroly, URL a SHA-256 každého originálu. Ak chýba predtým publikov
 mesiac, zmení sa štruktúra alebo zlyhá stiahnutie, zachová celý posledný overený
 snapshot a označí chybu. Každý týždeň sa kontroluje aktuálny ročník; na prelome
 rokov aj nedokončený predošlý. Bez zmeny hashu sa existujúce validované hodnoty
-znovu použijú. Originály sa nezverejňujú. Workflow má iba právo čítať repozitár a ukladá kandidátsky snapshot a zostavený web ako 30-dňový artefakt. Publikácia po kontrole vyžaduje samostatný PR a schválenie; produkcia sa sama nemení. Použiť `python3 portal/collect_labour.py`
+znovu použijú. Originály sa nezverejňujú. Vlastník 20.12.2026 schválil automatickú publikáciu overených údajov o trhu práce. Zber má iba právo čítať repozitár a ukladá 30-dňový audítorský artefakt. Samostatná publikačná úloha po úspešnej validácii preberie iba dátový JSON z toho istého behu, kontroluje zachovanie histórie, znovu zostaví portál, spustí testy interakcií a povoľuje zmenu iba snapshotu, jeho verejnej kópie a dvoch odvodených stránok. Pri chybe sa produkcia nemení. Pri súbežnej zmene main sa push bez force odmietne. Použiť `python3 portal/collect_labour.py`
 (po inštalácii openpyxl 3.1.5) a `python3 portal/build.py`.
 Offline replay s explicitne uloženými originálmi: `--local-index`,
 `--local-year`, `--local-workbooks`.

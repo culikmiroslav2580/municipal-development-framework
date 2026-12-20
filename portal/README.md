@@ -212,7 +212,6 @@ Simulátor modeluje jeden nový investičný úver: rovnomerná istina, fixný r
 Nové mesačné výrezy ÚPSVaR sú oddelené od deterministického archívu 2025
 v `data/labour-snapshot.json`. Prvý zber január–november 2026 bol overený
 existujúcim validátorom 52 obcí; týždenný workflow `labour-monitor.yml`
-kontroluje ďalšie ročníky a pripraví kandidátsky artefakt na kontrolu a samostatný PR bez automatického zápisu do main. Pri chybe ponechá predošlý overený snapshot a
-zobrazí stav zberu. Portál zobrazuje referenčné obdobie, dátum kontroly
+kontroluje ďalšie ročníky a archivuje kandidátsky artefakt. Po schválení vlastníkom 20.12.2026 sa úspešne validovaný zber automaticky publikuje len do štyroch povolených súborov; pri chybe sa produkčný snapshot nemení a zlyhanie je zaznamenané vo workflow. Portál zobrazuje referenčné obdobie, dátum kontroly
 a odkazy na zdroje, nie tvrdenie o aktuálnom stave v reálnom čase.
 Podrobnosti a zostávajúce externé podmienky: [PILOT_READINESS](../docs/sk/PILOT_READINESS.md).
