@@ -120,7 +120,11 @@ def derive(pins):
                             debt_reported_cents=54270089,
                             dpfo_initial_cents=625100000, dpfo_june_cents=612616700,
                             dpfo_actual_cents=624295233),
-        housing_assumptions=[2, 2.5, 3], historical_units=142,
+        housing_assumptions=[2, 2.5, 3], historical_units=integer(locations[-1][5]),
+        historical_localities=[
+            dict(block=r[0], name=r[1], residential_ha=r[2], units=integer(r[5]), people=integer(r[6]))
+            for r in locations[:-1]
+        ],
         draft=dict(blocks=16, units_in_network_table=196, residents=588,
                    missing_block="9-1-66", sheets=19),
         capacity_available=None, geology_counts=None, verified_geology_coverage=None,

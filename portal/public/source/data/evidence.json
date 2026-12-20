@@ -167,6 +167,22 @@
     "spatial_layers_requested": 4
   },
   "geology_counts": null,
+  "historical_localities": [
+    {
+      "block": "3-2-1",
+      "name": "Malá Hôrka",
+      "people": 54,
+      "residential_ha": "0,30",
+      "units": 14
+    },
+    {
+      "block": "5-2-5",
+      "name": "Pstruháre",
+      "people": 514,
+      "residential_ha": "14,68",
+      "units": 128
+    }
+  ],
   "historical_units": 142,
   "history": [
     [
