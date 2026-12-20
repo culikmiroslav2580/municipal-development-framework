@@ -1,0 +1,350 @@
+{
+  "checked_on": "2026-12-20",
+  "error": null,
+  "last_success": "2026-12-20",
+  "observations": [
+    {
+      "month": "2026-01",
+      "sha256": "0bc76eb8d76ebca038aeecc5a01245cb4983e202226b2a4aa1fd4f4c4b9bd9b5",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2601.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3780,
+          "opv": 84380,
+          "pdu_pct": 4.48,
+          "registered": 4145,
+          "unavailable": 365
+        },
+        "handlova": {
+          "available_pv": 643,
+          "opv": 10334,
+          "pdu_pct": 6.22,
+          "pu_reported_pct": 7.11,
+          "registered": 736,
+          "unavailable": 93
+        },
+        "handlova_women": {
+          "available_pv": 317,
+          "opv": 4943,
+          "pdu_pct": 6.41,
+          "pu_reported_pct": 7.36,
+          "registered": 364,
+          "unavailable": 47
+        },
+        "pdu_gap_pp": 1.74
+      }
+    },
+    {
+      "month": "2026-02",
+      "sha256": "149ecac4646f190678f411bfade05617c4eacf21ddb81ed7077e0b6fa89e2523",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2602.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3678,
+          "opv": 84250,
+          "pdu_pct": 4.37,
+          "registered": 4018,
+          "unavailable": 340
+        },
+        "handlova": {
+          "available_pv": 628,
+          "opv": 10308,
+          "pdu_pct": 6.09,
+          "pu_reported_pct": 6.86,
+          "registered": 708,
+          "unavailable": 80
+        },
+        "handlova_women": {
+          "available_pv": 306,
+          "opv": 4922,
+          "pdu_pct": 6.22,
+          "pu_reported_pct": 7.03,
+          "registered": 346,
+          "unavailable": 40
+        },
+        "pdu_gap_pp": 1.72
+      }
+    },
+    {
+      "month": "2026-03",
+      "sha256": "a879c9a3832264d028be17b38c2e8c60915b7d90818115b915cfe1059a57e256",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2603.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3487,
+          "opv": 84133,
+          "pdu_pct": 4.14,
+          "registered": 3831,
+          "unavailable": 343
+        },
+        "handlova": {
+          "available_pv": 601,
+          "opv": 10267,
+          "pdu_pct": 5.85,
+          "pu_reported_pct": 6.67,
+          "registered": 686,
+          "unavailable": 84
+        },
+        "handlova_women": {
+          "available_pv": 289,
+          "opv": 4909,
+          "pdu_pct": 5.89,
+          "pu_reported_pct": 6.82,
+          "registered": 335,
+          "unavailable": 46
+        },
+        "pdu_gap_pp": 1.71
+      }
+    },
+    {
+      "month": "2026-04",
+      "sha256": "2c621819cb19129edfd0eced6d911f6a1f79cfe94dbfc89a10f59fd03a2a7385",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2604.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3404,
+          "opv": 84042,
+          "pdu_pct": 4.05,
+          "registered": 3733,
+          "unavailable": 329
+        },
+        "handlova": {
+          "available_pv": 568,
+          "opv": 10263,
+          "pdu_pct": 5.53,
+          "pu_reported_pct": 6.3,
+          "registered": 648,
+          "unavailable": 80
+        },
+        "handlova_women": {
+          "available_pv": 271,
+          "opv": 4912,
+          "pdu_pct": 5.52,
+          "pu_reported_pct": 6.35,
+          "registered": 312,
+          "unavailable": 41
+        },
+        "pdu_gap_pp": 1.48
+      }
+    },
+    {
+      "month": "2026-05",
+      "sha256": "37e36eedbbd06d405da3004a389b470377f2af85ba9a67f28223a4bcf988af5d",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2605.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3306,
+          "opv": 83933,
+          "pdu_pct": 3.94,
+          "registered": 3651,
+          "unavailable": 344
+        },
+        "handlova": {
+          "available_pv": 567,
+          "opv": 10255,
+          "pdu_pct": 5.53,
+          "pu_reported_pct": 6.26,
+          "registered": 643,
+          "unavailable": 75
+        },
+        "handlova_women": {
+          "available_pv": 271,
+          "opv": 4910,
+          "pdu_pct": 5.52,
+          "pu_reported_pct": 6.29,
+          "registered": 309,
+          "unavailable": 38
+        },
+        "pdu_gap_pp": 1.59
+      }
+    },
+    {
+      "month": "2026-06",
+      "sha256": "416692a7cbea07a58876f80e825f17935795a58425206520b7cdeed316f4e833",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2606.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3264,
+          "opv": 83827,
+          "pdu_pct": 3.89,
+          "registered": 3588,
+          "unavailable": 324
+        },
+        "handlova": {
+          "available_pv": 531,
+          "opv": 10234,
+          "pdu_pct": 5.19,
+          "pu_reported_pct": 5.88,
+          "registered": 603,
+          "unavailable": 72
+        },
+        "handlova_women": {
+          "available_pv": 260,
+          "opv": 4902,
+          "pdu_pct": 5.3,
+          "pu_reported_pct": 6.02,
+          "registered": 295,
+          "unavailable": 35
+        },
+        "pdu_gap_pp": 1.3
+      }
+    },
+    {
+      "month": "2026-07",
+      "sha256": "c350fabdf75dbe41590417ac12ff356ebcb9c6440eee96fa4f95c01f57f3f98e",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2607.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3367,
+          "opv": 83748,
+          "pdu_pct": 4.02,
+          "registered": 3713,
+          "unavailable": 346
+        },
+        "handlova": {
+          "available_pv": 534,
+          "opv": 10225,
+          "pdu_pct": 5.22,
+          "pu_reported_pct": 5.98,
+          "registered": 612,
+          "unavailable": 78
+        },
+        "handlova_women": {
+          "available_pv": 262,
+          "opv": 4891,
+          "pdu_pct": 5.36,
+          "pu_reported_pct": 6.11,
+          "registered": 299,
+          "unavailable": 37
+        },
+        "pdu_gap_pp": 1.2
+      }
+    },
+    {
+      "month": "2026-08",
+      "sha256": "87bf358089928571c9ce942edbc0c9beb011314756e777d16c7e237260c41419",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2608.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3395,
+          "opv": 83639,
+          "pdu_pct": 4.06,
+          "registered": 3697,
+          "unavailable": 302
+        },
+        "handlova": {
+          "available_pv": 557,
+          "opv": 10210,
+          "pdu_pct": 5.46,
+          "pu_reported_pct": 6.11,
+          "registered": 625,
+          "unavailable": 68
+        },
+        "handlova_women": {
+          "available_pv": 283,
+          "opv": 4889,
+          "pdu_pct": 5.79,
+          "pu_reported_pct": 6.38,
+          "registered": 312,
+          "unavailable": 29
+        },
+        "pdu_gap_pp": 1.4
+      }
+    },
+    {
+      "month": "2026-09",
+      "sha256": "96ee9136e51de45954f825e32365a0ad05c287edd2607be7b3572e134ca249c3",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2609.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3468,
+          "opv": 83572,
+          "pdu_pct": 4.15,
+          "registered": 3795,
+          "unavailable": 327
+        },
+        "handlova": {
+          "available_pv": 590,
+          "opv": 10208,
+          "pdu_pct": 5.78,
+          "pu_reported_pct": 6.44,
+          "registered": 658,
+          "unavailable": 68
+        },
+        "handlova_women": {
+          "available_pv": 294,
+          "opv": 4890,
+          "pdu_pct": 6.01,
+          "pu_reported_pct": 6.56,
+          "registered": 321,
+          "unavailable": 27
+        },
+        "pdu_gap_pp": 1.63
+      }
+    },
+    {
+      "month": "2026-10",
+      "sha256": "ddb841ef872ad1492a4be6677d921297f62cff3754e62bfa719c9d0024b94d42",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2610.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3439,
+          "opv": 83474,
+          "pdu_pct": 4.12,
+          "registered": 3781,
+          "unavailable": 342
+        },
+        "handlova": {
+          "available_pv": 579,
+          "opv": 10210,
+          "pdu_pct": 5.67,
+          "pu_reported_pct": 6.33,
+          "registered": 647,
+          "unavailable": 68
+        },
+        "handlova_women": {
+          "available_pv": 293,
+          "opv": 4887,
+          "pdu_pct": 6,
+          "pu_reported_pct": 6.61,
+          "registered": 323,
+          "unavailable": 30
+        },
+        "pdu_gap_pp": 1.55
+      }
+    },
+    {
+      "month": "2026-11",
+      "sha256": "4859d266b7e94f0043a8c2e0f417199e69cbdf664355929af740a843872d74ca",
+      "url": "https://www.upsvr.gov.sk/buxus/docs/statistic/mesta_a_oibce_-_mesacne/2026/UoZobce_MS_2611.xlsx",
+      "values": {
+        "district_municipality_aggregate": {
+          "available_pv": 3446,
+          "opv": 83359,
+          "pdu_pct": 4.13,
+          "registered": 3781,
+          "unavailable": 334
+        },
+        "handlova": {
+          "available_pv": 597,
+          "opv": 10191,
+          "pdu_pct": 5.86,
+          "pu_reported_pct": 6.54,
+          "registered": 667,
+          "unavailable": 69
+        },
+        "handlova_women": {
+          "available_pv": 309,
+          "opv": 4882,
+          "pdu_pct": 6.33,
+          "pu_reported_pct": 6.96,
+          "registered": 340,
+          "unavailable": 31
+        },
+        "pdu_gap_pp": 1.73
+      }
+    }
+  ],
+  "schema_version": 1,
+  "status": "success"
+}
