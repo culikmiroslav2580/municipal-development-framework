@@ -206,3 +206,13 @@ tematická zhoda s investíciou nie je potvrdená oprávnenosť ani financovanie
 ## Kalendár a nový investičný úver
 Kalendár v legislatívnom radare (#kalendar), dostupný aj z prehľadu mesta, má 12 dátovaných položiek s rozlíšením podmienených lehôt, účinnosti, financovania a dvoch kandidátskych dotačných uzávierok. Filtre a odpočet dní Europe/Bratislava; ICS export s 7-dňovou pripomienkou je manuálny import, bez synchronizácie. Termíny sa overujú ručne, radar ďalej monitoruje zdroje. Bez JS je zoznam a export dostupný. Nie je to úplná evidencia plnenia.
 Simulátor modeluje jeden nový investičný úver: rovnomerná istina, fixný ročný úrok, čerpanie na začiatku roka, splátka na konci. Úrok je bežný výdavok, istina a čerpanie finančné operácie. Obmedzenie na nepokrytý kapitálový výdavok, splátkový kalendár aj po 2040. Predbežný § 17 ods. 6 test vyžaduje ručné doložené agregáty pre rok 2026/2027; 60 % a 25 % sa porovnávajú bez zaokrúhľovania percent. Výnimky, ručenia, dodávateľské úvery a krátenie základne sú zodpovednosťou overovateľa. Hranice 50/58/60 a ods. 13/14 vysvetlené; bez právneho stanoviska či prognózy budúcich pravidiel. Pôvodný nulový úver zachováva výsledky.
+
+## Aktualizácia trhu práce a pripravenosť po audite
+
+Nové mesačné výrezy ÚPSVaR sú oddelené od deterministického archívu 2025
+v `data/labour-snapshot.json`. Prvý zber január–november 2026 bol overený
+existujúcim validátorom 52 obcí; týždenný workflow `labour-monitor.yml`
+kontroluje ďalšie ročníky a pripraví kandidátsky artefakt na kontrolu a samostatný PR bez automatického zápisu do main. Pri chybe ponechá predošlý overený snapshot a
+zobrazí stav zberu. Portál zobrazuje referenčné obdobie, dátum kontroly
+a odkazy na zdroje, nie tvrdenie o aktuálnom stave v reálnom čase.
+Podrobnosti a zostávajúce externé podmienky: [PILOT_READINESS](../docs/sk/PILOT_READINESS.md).

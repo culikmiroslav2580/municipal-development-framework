@@ -4,7 +4,18 @@
 
 **Municipal analysis should be accessible to everyone.**
 
-Municipal Development Framework is an open-source, agent-first analytical framework for Czech municipalities.
+This repository is a Slovak pilot fork of [honza-kasik/municipal-development-framework](https://github.com/honza-kasik/municipal-development-framework), an open-source, agent-first analytical framework originally developed for Czech municipalities. The Czech CLI and its documentation below remain supported upstream workflows; they must not be interpreted as autonomous Slovak workflows.
+
+## Slovak pilot: Handlová 2040
+
+- [Public pilot](https://handlova-2040.vercel.app/) – legislative and grant monitoring, conditional budget/impact calculators, historical municipal analytics and calendar.
+- [Portal build and testing](portal/README.md) · [Pilot readiness and outstanding verification](docs/sk/PILOT_READINESS.md).
+- Rebuild locally from pinned extracts: `python3 portal/build.py`; open `portal/public/index.html`.
+- Handlová is the first configured city; municipality-wide automation, contracts, professional validation and a second-city onboarding are not asserted. This is an independent research and decision-support pilot, not an official municipal system.
+
+The fork preserves upstream attribution and the AGPL-3.0-only software license. Original methodology is CC BY-SA 4.0 where so marked; third-party sources retain their own rights. No exclusive proprietary license or commercial readiness is implied.
+
+## Original Czech framework
 
 It enables citizens, elected representatives, journalists, researchers and municipal authorities to conduct their own evidence-based analyses using public data, transparent methodology and reproducible calculations.
 

@@ -1,0 +1,39 @@
+name: Municipal labour data refresh candidate
+on:
+  schedule:
+    - cron: '20 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Match repository object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install workbook parser
+        run: python3 -m pip install openpyxl==3.1.5
+      - name: Validate monthly extracts
+        id: collect
+        continue-on-error: true
+        run: python3 portal/collect_labour.py
+      - name: Run offline collector regression
+        run: python3 -m unittest discover -s tests -p test_portal_labour.py
+      - name: Regenerate candidate portal
+        run: python3 portal/build.py
+      - name: Save review candidate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: labour-review-candidate
+          path: |
+            portal/data/labour-snapshot.json
+            portal/public
+          retention-days: 30
+      - name: Report unsuccessful collection
+        if: steps.collect.outcome == 'failure'
+        run: exit 1

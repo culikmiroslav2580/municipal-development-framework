@@ -38,7 +38,7 @@
     "finance": "reported nominal results, arithmetic discrepancies; independent legal debt assessment withheld; conditional fiscal sensitivity included",
     "housing": "reported historic counts with definition break; conditional occupancy illustration; construction flows unavailable",
     "capacity": "documentary historic and draft counts only; current capacity withheld",
-    "labour": "observed 2025 monthly registered labour; district aggregation includes city",
+    "labour": "historical 2025 monthly registered labour; newer validated monthly extracts in source/data/labour-snapshot.json, with dates and source hashes; district aggregation includes city",
     "mining": "documented phenomena only; spatial query failed HTTP 503; count and overlap withheld",
     "strategy": "sampled targets only; implementation unverified"
   },
@@ -51,5 +51,6 @@
     "desktop_live_initial_release": "PASS – eight pages and scenario, year, occupancy, finance, labour and map controls",
     "responsive_offline_print": "PASS – CI: 24 page renders at 390 / 768 / 1440 px, scenario controls, keyboard and touch map, eight offline no-JS pages and A4 print; screenshots reviewed, responsive tables refined",
     "browser_acceptance_run": "https://github.com/culikmiroslav2580/municipal-development-framework/actions/runs/50533987199"
-  }
+  },
+  "pilot_readiness": "research_only_pending_independent_review_operator_and_second_city"
 }

@@ -59,7 +59,7 @@ def table(title, cols, rows, numeric=()):
 
 def source(*keys):
     links = " · ".join(f'<a href="{esc(D["evidence"][k]["url"])}">{esc(D["evidence"][k]["title"])}</a>' for k in keys)
-    return f'<p class="source">Zdroje: {links} · <a href="metodika.html#zdroje">evidencia a piny</a></p>'
+    return f'<p class="source">Zdroje: {links} · <a href="metodika.html#zdroje">register zdrojov</a></p>'
 
 
 def badge(label, kind="context"):
@@ -132,14 +132,18 @@ def overview():
     topics = [("financie", "Rozpočet a financie", "5 rokov účtov, kontrolné rozdiely a bežné saldo."),
               ("byvanie", "Bývanie", "Historický fond a citlivosti obsadenosti."),
               ("uzemie", "Územie a geológia", "Mapa hranice mesta, plánovacie a geologické podklady."),
-              ("praca", "Trh práce", "Mesačný vývoj za rok 2025."),
+              ("praca", "Trh práce", "Mesačný vývoj a historické údaje."),
               ("strategia", "Program rozvoja", "Výberový audit cieľov PRM 2022–2030."),
               ("metodika", "Naša metodika", "Postupy fáz 0–8, dôkazy, zdroje a obmedzenia.")]
     return '<div class="lead"><div>' + heading("Handlová 2040", "Analytický portál rozvoja mesta. Demografia, verejné financie, bývanie, územné plánovanie a pracovný trh v jednom prehľade.") + '</div><div class="hero-metrics">' + metric("Obyvatelia · 1. 1. 2026", num(h[-1][1]), "Pozorovaný stav", True) + metric("Obyvatelia · 1. 1. 2040", num(p[-1][2]), "Referenčný scenár") + '</div></div>' + card('<div class="section-label"><h2>Vývoj počtu obyvateľov</h2>'+badge("Podmienené scenáre", "conditional")+'</div>'+ graph + '<details><summary>Presné hodnoty grafu</summary>'+table("Pozorované stavy",["Rok","Obyvatelia"],[[r[0],num(r[1])] for r in h],(1,))+projection_table()+'</details>' + '<p class="hint">Plné čiary označujú evidenciu, prerušované čiary model. Zlom nastáva 1. 1. 2026.</p><a class="button" href="demografia.html">Preskúmať scenáre →</a>'+source("demography","balance")) + '<h2>Oblasti rozvoja</h2><div class="grid three">'+ "".join(f'<a class="topic-card" href="{k}.html"><h3>{t}<span aria-hidden="true">→</span></h3><p>{d}</p></a>' for k,t,d in topics) + '</div>' + note("Dátový stav niektorých modulov je čiastočný. Aktuálna disponibilná stavebná kapacita a geologické priestorové metriky zostávajú neurčené.", True)
 
 
 def demography():
-    return heading("Demografia", "Mestská evidencia k 1. januáru a podmienené lineárne scenáre do roku 2040.") + card(projection_controls()+scenario_chart()+note("Ročné úbytky −152, −165 a −197 osôb. Scenáre nie sú intervalom spoľahlivosti. Vekové projekcie nie sú k dispozícii.")+projection_table()+source("demography"), "Scenáre 2026–2040") + card(table("Pozorované stavy", ["Rok", "Obyvatelia"], [[r[0],num(r[1])] for r in D["history"]],(1,))+table("Doložené ročné bilancie", ["Rok","Narodení","Zomretí","Prisťahovaní","Odsťahovaní","Zmena"], [[*r,r[1]-r[2]+r[3]-r[4]] for r in D["balance"]],(1,2,3,4,5))+source("balance"),"Pozorované stavy a pohyb")
+    history = D["history"]
+    worst = min(b[1] - a[1] for a, b in zip(history, history[1:]))
+    stressed = history[-1][1] + (2040-history[-1][0])*worst
+    stress = card(metric("Stresový variant · 2040", num(stressed), f"Opakovanie najväčšieho pozorovaného ročného úbytku ({num(worst)} osôb)") + note("Samostatná citlivosť, nie pravdepodobnostný interval ani prognóza. Neprenáša sa automaticky do rozpočtového simulátora. Bez vekových kohort nemožno spoľahlivo odhadnúť štruktúru obyvateľstva.") + source("demography"), "Citlivosť na silnejší úbytok")
+    return heading("Demografia", "Mestská evidencia k 1. januáru a podmienené lineárne scenáre do roku 2040.") + card(projection_controls()+scenario_chart()+note("Ročné úbytky −152, −165 a −197 osôb. Scenáre nie sú intervalom spoľahlivosti. Vekové projekcie nie sú k dispozícii.")+projection_table()+source("demography"), "Scenáre 2026–2040") + stress + card(table("Pozorované stavy", ["Rok", "Obyvatelia"], [[r[0],num(r[1])] for r in D["history"]],(1,))+table("Doložené ročné bilancie", ["Rok","Narodení","Zomretí","Prisťahovaní","Odsťahovaní","Zmena"], [[*r,r[1]-r[2]+r[3]-r[4]] for r in D["balance"]],(1,2,3,4,5))+source("balance"),"Pozorované stavy a pohyb")
 
 
 def finance_chart(f):
@@ -171,12 +175,36 @@ def territory():
     return heading("Územie a geológia","Administratívna hranica Handlovej a stav dostupnosti plánovacích a geologických dát.")+card('<div class="map-layout"><div class="map-stage">'+layer+controls+'<div class="map-label">Handlová · administratívna hranica · orientačné zobrazenie</div></div>'+info+'</div>')+card(table("Územný plán – oddelené podklady",["Podklad","Počet bytov","Rozsah"],[["Historický horizont 2020",142,"Plánovaný súčet"],["Návrh ZaD 4, bilancia sietí",196,"15 zo 16 blokov, 588 obyvateľov"],["Aktuálna disponibilná kapacita","Neurčená","Neúplné a časovo nezhodné podklady"]],(1,))+note("Blok 9-1-66 chýba v oboch bilanciách sietí. Návrh nie je potvrdený ako účinný plán. Hodnoty 142 a 196 sa nesčítavajú.",True)+source("capacity"),"Územný plán a kapacita")+card(table("Geologický dokument a priestorové pokrytie",["Jav","Dokumentovaný stav"],[["Ložiská uhlia","26, 27"],["Evidované sanované záťaže","PD (004), PD (005)"],["Staré banské diela, zosuvy, radón","Uvedené v stanovisku"],["Import odborných vrstiev","0 zo 4 · HTTP 503"],["Počty objektov a územné prekryvy","Neurčené"]])+note("Chýbajúce vrstvy neznamenajú neprítomnosť javov. Z dokumentu ani z mapy nemožno odvodiť individuálne geologické riziko.",True)+source("mining"),"Geologické podmienky")
 
 
+def labour_snapshot():
+    path = BASE / "data/labour-snapshot.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def current_labour():
+    snap = labour_snapshot()
+    picks = snap.get("observations", [])
+    if not picks:
+        return note("Novšie údaje nie sú overené. Nižšie je historický prehľad za rok 2025.", True)
+    last = picks[-1]
+    values = last["values"]
+    city = values["handlova"]
+    district = values["district_municipality_aggregate"]
+    status = "Posledná úspešná kontrola " + esc(snap.get("last_success") or "neznáma")
+    if snap.get("status") != "success":
+        status += " · Posledný zber " + esc(snap.get("checked_on")) + " neúspešný; zachované staršie overené údaje."
+    detail = note(f"Referenčné obdobie: {esc(last['month'])}. {status}. Údaj nie je aktuálny stav v reálnom čase.", snap.get("status") != "success")
+    metrics = '<div class="grid">' + metric("Evidovaní uchádzači", num(city["registered"]), "Počet osôb", True) + metric("PDU Handlová", pct(round(city["pdu_pct"] * 100)), "Disponibilní UoZ v produktívnom veku") + metric("PDU súhrn obcí okresu", pct(round(district["pdu_pct"] * 100)), "52 obcí vrátane Handlovej") + '</div>'
+    rows = [[r["month"], num(r["values"]["handlova"]["registered"]), pct(round(r["values"]["handlova"]["pdu_pct"]*100)), pct(round(r["values"]["district_municipality_aggregate"]["pdu_pct"]*100))] for r in picks]
+    sources = '<p class="source">' + radar_link(last["url"], "Originálny XLSX posledného obdobia") + ' · <a href="source/data/labour-snapshot.json">Všetky obdobia, odkazy a SHA-256</a></p>'
+    return card(detail + metrics + table("Novšie mesačné údaje ÚPSVaR", ["Mesiac","UoZ","PDU Handlová","PDU okres"], rows, (1,2,3)) + sources, "Najnovšie overené údaje")
+
+
 def labour():
     rows=D["labour"]
     options="".join(f'<option value="{i}"{" selected" if i==12 else ""}>{m}</option>' for i,m in enumerate(MONTHS,1))
     metrics='<div class="grid" aria-live="polite">'+metric("Evidovaní uchádzači",num(rows[-1][1]),"Počet osôb",True,"labour-count")+metric("PDU Handlová",pct(rows[-1][2]),"Disponibilní UoZ v produktívnom veku",ident="labour-city")+metric("PDU súhrn obcí okresu",pct(rows[-1][3]),"52 obcí vrátane Handlovej",ident="labour-district")+metric("Rozdiel","1,89 p. b.","Handlová mínus súhrn obcí",ident="labour-gap")+'</div>'
     graph=chart("PDU v Handlovej a súhrne okresu po mesiacoch", [m[:3] for m in MONTHS],[(s,[r[i]/100 for r in rows],COLORS[i-2],False,None) for i,s in [(2,"Handlová"),(3,"Súhrn obcí okresu")]],0,8,[0,2,4,6,8],lambda n:f"{n} %",ident="labour-chart",marker=True)
-    return heading("Trh práce","Mesačné údaje ÚPSVaR za rok 2025, 12 mesiacov a 52 obcí okresu Prievidza.")+card(f'<div class="controls js-only" data-enhance hidden><label>Mesiac 2025<select id="labour-month">{options}</select></label></div>'+metrics+graph+table("Mesačný prehľad 2025",["Mesiac","UoZ","PDU Handlová","PDU okres"],[[MONTHS[r[0]-1],num(r[1]),pct(r[2]),pct(r[3])] for r in rows],(1,2,3))+note("PDU je podiel registrovaných disponibilných uchádzačov v produktívnom veku na obyvateľoch v produktívnom veku. Nejde o výberovú mieru nezamestnanosti VZPS. Súhrn okresu je vážený obyvateľstvom, nie priemer percent.")+source("labour"),"Registrovaný trh práce")
+    return heading("Trh práce","Mesačné údaje ÚPSVaR – Handlová a 52 obcí okresu Prievidza.")+current_labour()+card(f'<div class="controls js-only" data-enhance hidden><label>Mesiac 2025<select id="labour-month">{options}</select></label></div>'+metrics+graph+table("Mesačný prehľad 2025",["Mesiac","UoZ","PDU Handlová","PDU okres"],[[MONTHS[r[0]-1],num(r[1]),pct(r[2]),pct(r[3])] for r in rows],(1,2,3))+note("PDU je podiel registrovaných disponibilných uchádzačov v produktívnom veku na obyvateľoch v produktívnom veku. Nejde o výberovú mieru nezamestnanosti VZPS. Súhrn okresu je vážený obyvateľstvom, nie priemer percent.")+source("labour"),"Historický prehľad · 2025")
 
 
 def strategy():
@@ -200,6 +228,7 @@ def methodology():
     for v in D["evidence"].values():
         content += f'<h3>{esc(v["title"])}</h3><p>Obdobie {esc(v["period"])} · <a href="{esc(v["url"])}">Primárny zdroj</a> · <a href="{REPO}/blob/main/docs/sk/{esc(v["report"])}">Správa a selektory</a><br><code>{esc(v["report_sha256"])}</code></p>'
     content += f'<h3>Administratívna hranica obce</h3><p>{esc(B["attribution"])} · <a href="{esc(B["source"])}">ZBGIS WFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Zjednodušenie a zobrazovacia transformácia. Pin normalizovanej geometrie: <code>{B["normalized_sha256"]}</code>.</p>'
+    content += '<h2 id="prevadzka">Prevádzka a odborné overenie</h2><p>Handlová 2040 je nezávislý analytický pilot, nie oficiálny systém mesta ani služba s garantovanou dostupnosťou. Zatiaľ nie je určený zmluvný prevádzkovateľ, kontaktné miesto pre podporu ani SLA. Technické chyby možno hlásiť cez <a href="'+REPO+'/issues">verejný register GitHub</a>; nezadávajte tam osobné alebo dôverné údaje.</p><p>Kalkulačky pracujú lokálne v prehliadači; portál nemá účty ani serverové ukladanie ich vstupov. Nevkladajte osobné údaje. Hosting môže spracúvať technické údaje návštevy; toto nie je úplné vyhlásenie prevádzkovateľa o ochrane údajov.</p><p>Výpočty sú automaticky testované. Nezávislá odborná recenzia demografie, financií, SOZA a PPO stále čaká. <a href="'+REPO+'/blob/main/docs/sk/PILOT_READINESS.md">Register pripravenosti, kontrolný postup a verzie kalkulačiek</a>.</p>'
     content += '<h2>Reprodukcia a licencie</h2><p><a href="source/data/evidence.json">Dátový výrez JSON</a> · <a href="source/data/boundary.json">Mapová geometria JSON</a> · <a href="source/build.py">Generátor</a> · <a href="source/assets/site.js">JavaScript</a> · <a href="source/assets/site.css">CSS</a> · <a href="release.json">Manifest publikácie</a> · <a href="'+REPO+'">Úplný zdrojový repozitár</a>.</p><p>Pôvodný softvér <a href="LICENSES/AGPL-3.0-only.txt">AGPL-3.0-only</a>, pôvodná metodika <a href="LICENSES/CC-BY-SA-4.0.txt">CC BY-SA 4.0</a>. Práva tretích strán sa nepreberajú. Zverejňujeme vlastné agregované faktické výrezy a odvodenú licencovanú hranicu, bez kópií dokumentov tretích strán.</p></article>'
     return content
 
@@ -375,10 +404,20 @@ def calculator_hub():
 
 def dashboard():
     h, p, f, l = D["history"], D["projection"], D["finance"], D["labour"]
+    labour_state = labour_snapshot()
+    observations = labour_state.get("observations", [])
+    labour_label, labour_value, labour_detail = "PDU · december 2025", pct(l[-1][2]), "Historický údaj"
+    if observations:
+        last = observations[-1]
+        labour_label = "PDU · " + esc(last["month"])
+        labour_value = pct(round(last["values"]["handlova"]["pdu_pct"] * 100))
+        labour_detail = "Kontrola " + esc(labour_state.get("last_success"))
+        if labour_state.get("status") != "success":
+            labour_detail += " · zber neúspešný"
     reg, snap = radar_data()
     states = {row["id"]: row.get("status") for row in snap.get("sources", [])}
     ok = sum(states.get(row["id"]) in ("baseline", "changed", "unchanged") for row in reg["sources"])
-    metrics = '<div class="dashboard-kpis">' + metric("Obyvatelia · 1. 1. 2026", num(h[-1][1]), "Mestská evidencia", True) + metric("Obyvatelia · 1. 1. 2040", num(p[-1][2]), "Referenčný scenár") + metric("Bežné saldo · 2025", euro(f[-1][4]), "Bežné príjmy mínus výdavky") + metric("PDU · december 2025", pct(l[-1][2]), "Registrovaný trh práce") + '</div>'
+    metrics = '<div class="dashboard-kpis">' + metric("Obyvatelia · 1. 1. 2026", num(h[-1][1]), "Mestská evidencia", True) + metric("Obyvatelia · 1. 1. 2040", num(p[-1][2]), "Referenčný scenár") + metric("Bežné saldo · 2025", euro(f[-1][4]), "Bežné príjmy mínus výdavky") + metric(labour_label, labour_value, labour_detail) + '</div>'
     alerts = radar_alerts(reg, snap)[:3]
     reviewed_links = '<ul class="dashboard-alerts">' + ''.join(f'<li><a href="legislativa.html#radar-case-{esc(c["id"])}">{esc(c["title"])}</a><span>Kontrola zdroja {esc(c["checked_on"])} · na odborné posúdenie</span></li>' for c in reg["review_cases"]) + '</ul>'
     alert_list = '<ul class="dashboard-alerts">' + ''.join(f'<li><a href="legislativa.html#{esc(a["id"])}">{esc(a["title"])}</a><span>{esc(a["at"][:10])} · signál monitorovania</span></li>' for a in alerts) + '</ul>' if alerts else '<p>Zatiaľ nie sú nové prioritizované signály.</p>'
@@ -390,8 +429,8 @@ def dashboard():
 
 
 # Evidence-led transition monitor: never infer a mandate, current status or financial amount.
-PROJECT_SIGNALS = {"priority": "Verejne pomenovaná téma vedenia", "contract_reported": "Oznámená zmluva", "reported": "Dátumovaná správa o projekte", "agenda": "Bod rokovania – výsledok neoverený"}
-PROJECT_ORIGINS = {"inherited": "Projekt známy pred nástupom vedenia", "unverified": "Pôvod a stav na preverenie"}
+PROJECT_SIGNALS = {"priority": "Verejne oznámená priorita", "contract_reported": "Oznámená zmluva", "reported": "Dátumovaná správa o projekte", "agenda": "Bod rokovania – výsledok neoverený"}
+PROJECT_ORIGINS = {"inherited": "Skôr dokumentovaný projekt", "unverified": "Pôvod a stav na preverenie"}
 
 
 def investment_monitor():
@@ -401,8 +440,8 @@ def investment_monitor():
     priorities = sum(row["signal"] == "priority" for row in rows)
     content = '<section id="monitor-projektov" class="card"><h2>Monitor stratégie a investícií</h2>'
     content += '<p class="hint">Východisko pre obdobie ' + esc(d["mandate"]["period"]) + ' · kontrola podkladov ' + esc(d["checked_on"]) + '</p>'
-    content += note("Zmena vedenia 23. 11. 2026. Nový ucelený program sa v skontrolovaných podkladoch nenašiel. PRM 2022–2030 bol schválený 30. 6. 2022; jeho aktuálne dodatky a vyhodnotenia treba overiť. Verejné vyjadrenie nie je schválený záväzok.", True)
-    content += '<div class="grid three">' + metric("Evidované prípady", str(len(rows)), "Výber z verejných podkladov", True) + metric("Témy nového vedenia", str(priorities), "Vyjadrenia, nie schválené nové projekty") + metric("Finančné pokrytie", "Neúplné", "Bez overeného celkového rozpočtu a čerpania") + '</div>'
+    content += note("Register slúži na prípravu rozhodnutí a koordináciu projektov, nie hodnotenie politických predstaviteľov. Východiskom je PRM 2022–2030 schválený 30. 6. 2022; aktuálne dodatky a vyhodnotenia treba overiť. Verejné oznámenie nie je schválený záväzok.", True)
+    content += '<div class="grid three">' + metric("Evidované prípady", str(len(rows)), "Výber z verejných podkladov", True) + metric("Oznámené priority", str(priorities), "Vyjadrenia, nie schválené nové projekty") + metric("Finančné pokrytie", "Neúplné", "Bez overeného celkového rozpočtu a čerpania") + '</div>'
     content += '<p class="source">Východiská: ' + " · ".join(radar_link(sources[key]["url"], sources[key]["label"]) for key in ("prm", "handover", "budget", "agenda")) + '</p>'
     content += '<p>' + esc(d["budget_context"]["status"]) + '</p><h3>Register projektov a signálov</h3><p>Stavy vyjadrujú druh posledného doloženého signálu, nie aktuálnu mieru realizácie. Evidencia nie je úplný zoznam investícií.</p>'
     content += '<div data-enhance hidden class="controls"><label>Hľadať<input id="project-query" type="search" placeholder="Názov alebo oblasť"></label><label>Typ signálu<select id="project-signal"><option value="">Všetky</option>' + "".join(f'<option value="{key}">{esc(label)}</option>' for key, label in PROJECT_SIGNALS.items()) + '</select></label><label>Oblasť<select id="project-area"><option value="">Všetky</option>' + "".join(f'<option>{esc(area)}</option>' for area in sorted({row["area"] for row in rows})) + '</select></label></div>'
@@ -458,7 +497,7 @@ def build(out):
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     (out / "municipal-calendar.ics").write_bytes(grants.calendar_ics((BASE / "municipal-calendar.ics").read_text()))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "grant_radar.py", "grant_itms.py", "assets/grant-radar.js", "collect_legislation.py", "legislative_relevance.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:
+    for path in ["build.py", "data/labour-snapshot.json", "collect_labour.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "grant_radar.py", "grant_itms.py", "assets/grant-radar.js", "collect_legislation.py", "legislative_relevance.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)
