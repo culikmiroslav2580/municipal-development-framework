@@ -10,7 +10,9 @@
         "portal.itms21.sk"
       ],
       "kind": "calls",
-      "path_pattern": "/vyhlasena-vyzva(?:/|\\?|$)"
+      "path_pattern": "/vyhlasena-vyzva(?:/|\\?|$)",
+      "adapter": "itms",
+      "api": "https://api.itms21.sk/public/v1/vyzva"
     },
     {
       "id": "schedule",

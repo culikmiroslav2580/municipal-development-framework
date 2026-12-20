@@ -8,7 +8,7 @@
       "code": "PSK-MIRRI-027-2026-DV-FST",
       "source": "program",
       "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=3841",
-      "evidence_url": "https://eurofondy.gov.sk/pozvanka-na-on-line-informacny-seminar-podpora-zariadeni-na-vyrobu-elektriny-zo-slnecnej-energie-v-transformujucich-sa-regionoch/",
+      "evidence_url": "https://api.itms21.sk/public/v1/vyzva/id/3841",
       "status": "announced",
       "topics": [
         "Energetika",
@@ -17,7 +17,7 @@
       "deadline": null,
       "allocation_eur": null,
       "cofinance_pct": null,
-      "relevance": "Územný signál: zdroj zahŕňa okres Prievidza. Oprávnenosť mesta alebo mestskej organizácie, termín a typ projektu zatiaľ nepotvrdené.",
+      "relevance": "Okres Prievidza je zahrnutý. Zoznam právnych foriem v detaile ITMS neuvádza obec. Pre inú právnickú osobu treba overiť všetky podmienky.",
       "next": "Otvoriť výzvu v ITMS21+, overiť žiadateľov, podporované technológie, vlastníctvo a kapacitu."
     },
     {
@@ -82,7 +82,10 @@
       "allocation_eur": 1750000,
       "cofinance_pct": null,
       "relevance": "Podávanie od 7. 12. 2026 do 11. 1. 2027, do 15:00. Alokácia 1,75 mil. € je predbežná pre celú výzvu, nie suma pre mesto. Oprávnenosť miestnych subjektov závisí od podprogramu.",
-      "next": "Overiť podprogram, žiadateľa a jeho podmienky; osloviť mestské kultúrne organizácie."
+      "next": "Overiť podprogram, žiadateľa a jeho podmienky; osloviť mestské kultúrne organizácie.",
+      "deadline_time": "15:00",
+      "conditions": false,
+      "calendar_uid": "fpu-5-2027-20270111"
     },
     {
       "id": "sport-2027",
@@ -99,6 +102,89 @@
       "cofinance_pct": null,
       "relevance": "Fond oznámil prípravu výzvy na prvý štvrťrok 2027; podmienky ani termín uzávierky zatiaľ nepotvrdené.",
       "next": "Pripraviť projektové zámery; preveriť oprávnenosť a zákaz dvojitého financovania po vyhlásení."
+    },
+    {
+      "id": "itms-3842",
+      "title": "Podpora coworkingových centier a podnikateľských inkubátorov",
+      "code": "PSK-MIRRI-024-2026-DV-FST",
+      "source": "program",
+      "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=3842",
+      "evidence_url": "https://api.itms21.sk/public/v1/vyzva/id/3842",
+      "status": "open",
+      "topics": [
+        "Hospodárstvo"
+      ],
+      "deadline": "2026-12-31",
+      "allocation_eur": null,
+      "cofinance_pct": null,
+      "relevance": "Podmienka č. 1 zahŕňa obce a nimi zriadené organizácie. Medzi okresmi je Prievidza. Treba doložiť účel inkubátora a splnenie ostatných podmienok.",
+      "next": "Skontrolovať aktuálnu verziu podmienok a príloh pred prípravou žiadosti.",
+      "conditions": true,
+      "review_version": 1796227956280,
+      "detail_sha256": "ff151d3dfef6f9fe6753b688394c1211f6682df3c44e167c45cf2dd028a8a438"
+    },
+    {
+      "id": "itms-3550",
+      "title": "Výzva na investície do regionálnej a miestnej infraštruktúry pre pohybové aktivity a cykloturistiku",
+      "code": "PSK-MIRRI-015-2024-ITI-EFRR",
+      "source": "program",
+      "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=3550",
+      "evidence_url": "https://api.itms21.sk/public/v1/vyzva/id/3550",
+      "status": "open",
+      "topics": [
+        "Šport a voľný čas"
+      ],
+      "deadline": null,
+      "allocation_eur": null,
+      "cofinance_pct": null,
+      "relevance": "Trenčiansky kraj a kategória obce sú v podklade. Pri IÚI treba overiť účinné schválenie konkrétneho projektového zámeru.",
+      "next": "Skontrolovať aktuálnu verziu podmienok a príloh pred prípravou žiadosti.",
+      "conditions": true,
+      "review_version": 1797237847678,
+      "detail_sha256": "dbb5fe2a2eda5c64361283907d565ad6f6302d9cc8f9c4841b29828602d75cf7",
+      "cofinance_terms": "8 % celkových oprávnených výdavkov pre subjekt mimo schémy pomoci v menej rozvinutom regióne. Pre štátnu pomoc platia osobitné intenzity podľa finančnej analýzy alebo zvoleného režimu."
+    },
+    {
+      "id": "itms-3304",
+      "title": "Podpora rozvoja udržateľnej mobility mimo BSK",
+      "code": "PSK-MD-002-2024-ITI-EFRR",
+      "source": "program",
+      "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=3304",
+      "evidence_url": "https://api.itms21.sk/public/v1/vyzva/id/3304",
+      "status": "open",
+      "topics": [
+        "Doprava"
+      ],
+      "deadline": null,
+      "allocation_eur": null,
+      "cofinance_pct": null,
+      "relevance": "Medzi regiónmi je Trenčiansky kraj. Režim IÚI vyžaduje kontrolu konkrétneho zámeru, žiadateľa a oprávnených výdavkov.",
+      "next": "Skontrolovať aktuálnu verziu podmienok a príloh pred prípravou žiadosti.",
+      "conditions": true,
+      "review_version": 1797417941400,
+      "detail_sha256": "4fdfa31a9823733f39f26be094ee2f7b946bb33486104571371ab16afaa6f481",
+      "project_id": "bus",
+      "project_reason": "Opatrenie Rozvoj verejnej dopravy zahŕňa dopravné prostriedky. Monitor mesta eviduje tri elektrobusy. Zdroj financovania konkrétnych vozidiel ostáva nepotvrdený."
+    },
+    {
+      "id": "itms-2958",
+      "title": "Výzva na podporu rozvoja prvkov zelenej a modrej infraštruktúry v obciach a mestách",
+      "code": "PSK-MIRRI-008-2024-ITI-EFRR",
+      "source": "program",
+      "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=2958",
+      "evidence_url": "https://api.itms21.sk/public/v1/vyzva/id/2958",
+      "status": "open",
+      "topics": [
+        "Životné prostredie"
+      ],
+      "deadline": null,
+      "allocation_eur": null,
+      "cofinance_pct": null,
+      "relevance": "Výzva pre zelenú a modrú infraštruktúru uvádza aj kategóriu obcí. Posúdiť podmienky IÚI a oprávnené aktivity zámeru.",
+      "next": "Skontrolovať aktuálnu verziu podmienok a príloh pred prípravou žiadosti.",
+      "conditions": true,
+      "review_version": 1797237486101,
+      "detail_sha256": "2af8230f4867c17d29f70a98ba22af0de5cd52267934882262b3f8e8facb28ce"
     }
   ]
 }

@@ -1,5 +1,6 @@
 """Daily public-link discovery; never infers eligibility, deadlines or open status."""
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -7,6 +8,10 @@ import unicodedata
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from grant_itms import pages, extract
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
@@ -100,22 +105,42 @@ def fetch(source):
         return raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace")
 
 
-def update(registry, old, date, loader=fetch):
+def update(registry, old, date, loader=fetch, api_pages=pages, archive=None):
     states = {row["id"]: row for row in old.get("sources", [])}
     leads = {(row["source"], row["url"]): dict(row) for row in old.get("leads", [])}
     results = []
+    calls = old.get("calls", [])
+    history = list(old.get("history", []))
     for src in registry["sources"]:
         previous = states.get(src["id"], {})
         state = {"id": src["id"], "last_success": previous.get("last_success"),
                  "fingerprint": previous.get("fingerprint"), "count": previous.get("count", 0)}
         try:
-            found = discover(loader(src), src, registry["topics"])
+            if src.get("adapter") == "itms":
+                found = sorted((extract(row, date) for row in api_pages(archive=archive)),
+                               key=lambda row: row["api_id"])
+                if not found:
+                    raise ValueError("Empty ITMS catalogue")
+            else:
+                raw = loader(src)
+                if archive:
+                    Path(archive).mkdir(parents=True, exist_ok=True)
+                    (Path(archive) / (src["id"] + ".html.gz")).write_bytes(
+                        gzip.compress(raw.encode(), mtime=0))
+                found = discover(raw, src, registry["topics"])
             if not found:
                 raise ValueError("No matching links; source layout or availability needs review")
             fingerprint = hashlib.sha256(json.dumps(found, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
             state.update(status=("baseline" if not state["fingerprint"] else
                                  "unchanged" if state["fingerprint"] == fingerprint else "changed"),
                          last_success=date, fingerprint=fingerprint, count=len(found))
+            if src.get("adapter") == "itms":
+                calls = found
+                if previous.get("status") == "error" or state["status"] != "unchanged":
+                    history.append(dict(source=src["id"], on=date, status=state["status"],
+                                        fingerprint=fingerprint))
+                results.append(state)
+                continue
             for row in leads.values():
                 if row["source"] == src["id"]:
                     row["present"] = False
@@ -125,10 +150,12 @@ def update(registry, old, date, loader=fetch):
                 leads[key] = dict(row, source=src["id"], first_seen=prior.get("first_seen", date),
                                   last_seen=date, present=True,
                                   changed_on=date if prior and (prior["title"] != row["title"] or prior["topics"] != row["topics"]) else prior.get("changed_on"))
-        except (OSError, ValueError, UnicodeError) as exc:
-            state.update(status="error", error=type(exc).__name__)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+            state.update(status="error", error=f"{type(exc).__name__}: {exc}"[:240])
+        if state["status"] != "unchanged" or previous.get("status") == "error":
+            history.append(dict(source=src["id"], on=date, status=state["status"]))
         results.append(state)
-    return {"schema_version": 1, "checked_on": date, "sources": results,
+    return {"schema_version": 2, "calls": calls, "history": history, "checked_on": date, "sources": results,
             "leads": sorted(leads.values(), key=lambda row: (row["source"], row["url"]))}
 
 
@@ -136,10 +163,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, default=BASE / "data/grant-sources.json")
     parser.add_argument("--snapshot", type=Path, default=BASE / "data/grant-snapshot.json")
+    parser.add_argument("--archive", type=Path)
     args = parser.parse_args()
     registry = json.loads(args.registry.read_text(encoding="utf-8"))
     old = json.loads(args.snapshot.read_text(encoding="utf-8")) if args.snapshot.exists() else {}
-    result = update(registry, old, datetime.now(timezone.utc).date().isoformat())
+    result = update(registry, old, datetime.now(timezone.utc).date().isoformat(), archive=args.archive)
     tmp = args.snapshot.with_suffix(".tmp")
     tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(args.snapshot)
