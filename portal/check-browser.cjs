@@ -190,17 +190,23 @@ const compact=s=>s.replace(/\s/g,"");
       const budget=page.locator("#budget-impact");
       await budget.waitFor({state:"visible"});
       assert.equal(await page.locator("[data-calc-panel]:visible").count(),1);
-      assert.equal(compact(await budget.locator('[data-budget-total="balance"]').innerText()),"659365,60€");
+      assert.equal(compact(await budget.locator('[data-budget-total="balance"]').innerText()),"-382853,04€");
+      for(const scenario of ["optimistic","pessimistic","stress","reference"]){
+        await budget.locator("[data-budget-preset]").selectOption(scenario);
+        assert.equal(await budget.locator("[data-budget-years] tr").count(),15);
+        assert.equal(await budget.locator("[data-budget-years] tr").nth(1).locator("td").nth(2).innerText().then(compact),"7121526,00€");
+      }
       await budget.locator('[data-budget-field="year"]').selectOption("2027");
       assert.equal(await budget.locator("[data-budget-years] tr").count(),2);
       await budget.locator('[data-budget-field="costGrowth"]').fill("3");
-      assert.notEqual(compact(await budget.locator('[data-budget-total="balance"]').innerText()),"659365,60€");
+      assert.notEqual(compact(await budget.locator('[data-budget-total="balance"]').innerText()),"-382853,04€");
       await budget.locator('[data-budget-field="costGrowth"]').fill("");
       assert.equal(await budget.locator('[data-budget-total="balance"]').innerText(),"—");
       await budget.locator("[data-budget-reset]").click();
-      assert.equal(compact(await budget.locator('[data-budget-total="balance"]').innerText()),"659365,60€");
+      assert.equal(compact(await budget.locator('[data-budget-total="balance"]').innerText()),"-382853,04€");
       await budget.locator("summary").filter({hasText:"Voliteľné:"}).click();
       await budget.locator('[data-budget-field="investment"]').fill("100000");
+      await budget.locator('[data-budget-field="grant"]').fill("0");
       await budget.locator("#loan-options summary").click();
       await budget.locator('[data-budget-field="loanAmount"]').fill("100000");
       await budget.locator('[data-budget-field="loanRate"]').fill("5");
