@@ -440,7 +440,7 @@ def investment_monitor():
     priorities = sum(row["signal"] == "priority" for row in rows)
     content = '<section id="monitor-projektov" class="card"><h2>Monitor stratégie a investícií</h2>'
     content += '<p class="hint">Východisko pre obdobie ' + esc(d["mandate"]["period"]) + ' · kontrola podkladov ' + esc(d["checked_on"]) + '</p>'
-    content += note("Register slúži na prípravu rozhodnutí a koordináciu projektov, nie hodnotenie politických predstaviteľov. Východiskom je PRM 2022–2030 schválený 30. 6. 2022; aktuálne dodatky a vyhodnotenia treba overiť. Verejné oznámenie nie je schválený záväzok.", True)
+    content += note("Register slúži na prípravu rozhodnutí a koordináciu projektov, nie hodnotenie politických predstaviteľov. Nový ucelený program sa v skontrolovaných podkladoch nenašiel. Východiskom je PRM 2022–2030 schválený 30. 6. 2022; aktuálne dodatky a vyhodnotenia treba overiť. Verejné oznámenie nie je schválený záväzok.", True)
     content += '<div class="grid three">' + metric("Evidované prípady", str(len(rows)), "Výber z verejných podkladov", True) + metric("Oznámené priority", str(priorities), "Vyjadrenia, nie schválené nové projekty") + metric("Finančné pokrytie", "Neúplné", "Bez overeného celkového rozpočtu a čerpania") + '</div>'
     content += '<p class="source">Východiská: ' + " · ".join(radar_link(sources[key]["url"], sources[key]["label"]) for key in ("prm", "handover", "budget", "agenda")) + '</p>'
     content += '<p>' + esc(d["budget_context"]["status"]) + '</p><h3>Register projektov a signálov</h3><p>Stavy vyjadrujú druh posledného doloženého signálu, nie aktuálnu mieru realizácie. Evidencia nie je úplný zoznam investícií.</p>'

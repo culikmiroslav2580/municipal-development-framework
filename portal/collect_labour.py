@@ -12,8 +12,18 @@ from urllib.request import Request, urlopen
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
-sys.path.insert(0, str(ROOT / "src"))
-from municipal_framework.sk.labour import workbook_month  # noqa: E402
+try:
+    from municipal_framework.sk.labour import workbook_month
+except ModuleNotFoundError as exc:
+    if exc.name != "municipal_framework":
+        raise
+    # Standalone local replay without an installed distribution. Do not
+    # shadow installed package metadata during CI or an installed CLI run.
+    sys.path.insert(0, str(ROOT / "src"))
+    try:
+        from municipal_framework.sk.labour import workbook_month
+    finally:
+        sys.path.remove(str(ROOT / "src"))
 
 INDEX = "https://www.upsvr.gov.sk/statistiky/mesacne-statistiky-miest-a-obci.html?page_id=1009850"
 HOST = "www.upsvr.gov.sk"

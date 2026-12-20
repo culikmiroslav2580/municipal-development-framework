@@ -2,6 +2,7 @@
 import hashlib
 import json
 import sys
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -35,6 +36,10 @@ def parse(raw, month, names):
 class TestCollector(unittest.TestCase):
     def run_fixture(self, data, prev=None, parser=parse):
         return c.refresh(prev or {}, "2026-12-20", ["Handlová"], data.__getitem__, parser)
+
+    def test_collector_import_preserves_module_search_path(self):
+        code = "import sys; sys.path.insert(0, 'portal'); before=list(sys.path); import collect_labour; assert before == sys.path"
+        subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True)
 
     def test_records_order_and_pins(self):
         r = self.run_fixture(fixture(3))
