@@ -52,12 +52,16 @@ zostáva vo fáze 9.
 ## Legislatívny radar (rozšírenie, kandidát)
 
 Radar eviduje odtlačky stránok a odkazy, nie úplný register právnych
-predpisov. Archív zachováva aj staršie odkazy a nepreklasifikuje ich spätne.
-Stav zdroja a posledný úspešný zber sú oddelené. Tri konkrétne zdroje pre
-SOZA a reformu PPO čakajú na prvý automatický zber; ich verejné stránky
-boli predbežne skontrolované 19. 12. 2026. Dátum návrhu alebo časovej
-verzie nie je termín povinnosti. Dopady na rozpočet sa bez doložených
-miestnych vstupov nevyčíslujú. Odborná recenzia nebola vykonaná.
+predpisov. Od P0.2 je pracovný prehľad oddelený od surového JSON archívu:
+deterministické pravidlá v `legislative_relevance.py` vyžadujú konkrétny
+signál zmeny/usmernenia a tematickú väzbu na samosprávu. Výslovná väzba
+dostane vyššiu prioritu. Kontextové zdroje, rutinné menu, staré prevádzkové
+ročníky a odkazy mimo povolených domén nepatria do pracovného prehľadu.
+Kanonické URL deduplikujeme iba na zobrazenie; surové pozorovania ostávajú
+v snapshote. Kritériá môžu vynechať relevantný nález, nejde o posúdenie práva.
+Ručne preskúmané prípady majú zdroj, dátum kontroly a odporúčané kroky.
+Dátum návrhu alebo časovej verzie nie je termín povinnosti. Dopady na rozpočet
+sa bez doložených miestnych vstupov nevyčíslujú. Odborná recenzia nebola vykonaná.
 
 Lokálna reprodukcia z pripnutého snapshotu (bez siete):
 ```sh
@@ -76,13 +80,14 @@ Radar generuje RSS 2.0 na `/legislative-alerts.xml` a rovnaké udalosti
 zobrazuje priamo v legislatívnom radare. Čítačka RSS môže používateľovi
 doručovať upozornenia podľa vlastného nastavenia; portál neposiela e-mail,
 SMS ani push priamo a neukladá osobné údaje odberateľov.
-Denný workflow existujúceho zberu regeneruje aj kanál. Sleduje zmenu
-odtlačku, nové odkazy (po prvom zbere), prechod do výpadku a obnovenie.
-Nezmenený výsledok, opakovaný výpadok ani prvotný inventár nevyvolá
-nové upozornenie. Existujúci archív odkazov sa spätne nerozosiela.
-Identifikátor udalosti je stabilný podľa zdroja, času a typu; kanál
-a panel obsahujú najviac 40 najnovších udalostí, úplná história
-zostáva v snapshote. Čas záchytu nie je dátum účinnosti zákona.
+Denný workflow regeneruje aj kanál. RSS od P0.2 posiela iba nové
+prioritizované kandidátske odkazy po prvom zbere a zmeny textu špecializovaného
+zdroja po porovnateľnom odtlačku. Výpadky, obnovenia, všeobecné zmeny obsahu
+a surové nové odkazy ostávajú v technickej histórii, nie v RSS.
+Existujúci archív sa spätne nerozosiela. Identifikátor udalosti je stabilný;
+kanál a panel obsahujú najviac 40 signálov. Čas záchytu nie je dátum účinnosti.
+Nové zdroje Slov-Lex – legislatívne procesy a metodiky MF SR vyžadujú prvý
+živý zber; JavaScript shell sa označí ako neúspech, nie úplný zber.
 Pri presadení portálu na inú doménu upravte RADAR_URL v build.py.
 
 ## Kalkulačka SOZA: finančné dopady (kandidát na review)

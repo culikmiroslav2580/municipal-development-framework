@@ -6,97 +6,194 @@
       "name": "Slov-Lex",
       "url": "https://www.slov-lex.sk/",
       "type": "legislation",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "legislative",
+      "hosts": [
+        "www.slov-lex.sk",
+        "static.slov-lex.sk"
+      ]
     },
     {
       "id": "nrsr",
       "name": "Národná rada SR",
       "url": "https://www.nrsr.sk/",
       "type": "parliament",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "legislative",
+      "hosts": [
+        "www.nrsr.sk"
+      ]
     },
     {
       "id": "eurlex",
       "name": "EUR-Lex",
       "url": "https://eur-lex.europa.eu/",
       "type": "eu",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "legislative",
+      "hosts": [
+        "eur-lex.europa.eu"
+      ]
     },
     {
       "id": "soza",
       "name": "SOZA",
       "url": "https://www.soza.sk/",
       "type": "tariffs",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "discovery",
+      "hosts": [
+        "www.soza.sk"
+      ]
     },
     {
       "id": "mpsvr",
       "name": "Ministerstvo práce, sociálnych vecí a rodiny SR",
       "url": "https://www.employment.gov.sk/",
       "type": "guidance",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "discovery",
+      "hosts": [
+        "www.employment.gov.sk"
+      ]
     },
     {
       "id": "statistics",
       "name": "Štatistický úrad SR",
       "url": "https://slovak.statistics.sk/",
       "type": "statistics",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "context",
+      "hosts": [
+        "slovak.statistics.sk"
+      ]
     },
     {
       "id": "finance",
       "name": "Ministerstvo financií SR",
       "url": "https://www.mfsr.sk/",
       "type": "finance",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "discovery",
+      "hosts": [
+        "www.mfsr.sk",
+        "mfsr.sk"
+      ]
     },
     {
       "id": "upsvr",
       "name": "ÚPSVaR",
       "url": "https://www.upsvr.gov.sk/",
       "type": "labour",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "context",
+      "hosts": [
+        "www.upsvr.gov.sk"
+      ]
     },
     {
       "id": "crz",
       "name": "Centrálny register zmlúv",
       "url": "https://www.crz.gov.sk/",
       "type": "contracts",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "context",
+      "hosts": [
+        "www.crz.gov.sk"
+      ]
     },
     {
       "id": "zmos",
       "name": "ZMOS",
       "url": "https://www.zmos.sk/",
       "type": "guidance",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "discovery",
+      "hosts": [
+        "www.zmos.sk"
+      ]
     },
     {
       "id": "handlova",
       "name": "Mesto Handlová",
       "url": "https://www.handlova.sk/",
       "type": "municipal",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "discovery",
+      "hosts": [
+        "www.handlova.sk"
+      ]
     },
     {
       "id": "soza-events",
       "name": "SOZA – sadzobníky podujatí",
       "url": "https://www.soza.sk/pouzivatelia-hudby/sadzobniky-a-tlaciva-organizujem-podujatie",
       "type": "tariffs",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "targeted",
+      "hosts": [
+        "www.soza.sk"
+      ]
     },
     {
       "id": "slovlex-406",
       "name": "Slov-Lex – zákon 406/2025 Z. z. (verzia 2027)",
       "url": "https://static.slov-lex.sk/static/SK/ZZ/2025/406/20270101.print.html",
       "type": "legislation",
-      "automation_status": "not_verified"
+      "automation_status": "not_verified",
+      "scope": "targeted",
+      "hosts": [
+        "static.slov-lex.sk",
+        "www.slov-lex.sk"
+      ]
     },
     {
       "id": "mpsvr-ppo",
       "name": "MPSVR – príspevok na pomoc pri odkázanosti",
       "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/",
       "type": "guidance",
+      "automation_status": "not_verified",
+      "scope": "targeted",
+      "hosts": [
+        "www.employment.gov.sk",
+        "www.slov-lex.sk",
+        "static.slov-lex.sk"
+      ]
+    },
+    {
+      "id": "slovlex-process",
+      "name": "Slov-Lex – legislatívne procesy",
+      "url": "https://www.slov-lex.sk/legislativne-procesy",
+      "type": "legislation",
+      "scope": "legislative",
+      "hosts": [
+        "www.slov-lex.sk",
+        "static.slov-lex.sk"
+      ],
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "finance-municipal",
+      "name": "MF SR – metodické usmernenia pre obce",
+      "url": "https://www.mfsr.sk/sk/financie/statne-vykaznictvo/uctovnictvo-statnej-spravy-uzemnej-samospravy/metodicke-usmernenia-k-postupom-uctovania-uzemnu-samospravu/",
+      "type": "finance",
+      "scope": "targeted",
+      "hosts": [
+        "www.mfsr.sk",
+        "mfsr.sk"
+      ],
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "finance-iuz",
+      "name": "MF SR – metodika individuálnej účtovnej závierky obcí",
+      "url": "https://www.mfsr.sk/sk/financie/statne-vykaznictvo/uctovnictvo-statnej-spravy-uzemnej-samospravy/metodicke-usmernenia-k-iuz/kuz-ropo-obci-vuc-statnych-fondov/",
+      "type": "finance",
+      "scope": "targeted",
+      "hosts": [
+        "www.mfsr.sk",
+        "mfsr.sk"
+      ],
       "automation_status": "not_verified"
     }
   ],
@@ -230,7 +327,9 @@
           "label": "SOZA – sadzobník 2026 a návrh 2027, sekcia Sadzobník",
           "url": "https://www.soza.sk/pouzivatelia-hudby/sadzobniky-a-tlaciva-organizujem-podujatie"
         }
-      ]
+      ],
+      "priority": "high",
+      "priority_reason": "Blízky dátum citovanej verzie alebo návrhu; možný rozpočtový dopad."
     },
     {
       "id": "social",
@@ -266,7 +365,42 @@
           "label": "Ministerstvo práce – informácie a usmernenia PPO",
           "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/"
         }
-      ]
+      ],
+      "priority": "high",
+      "priority_reason": "Blízky dátum citovanej verzie alebo návrhu; možný rozpočtový dopad."
+    },
+    {
+      "id": "finance-iuz",
+      "title": "Účtovná závierka obcí – metodika MF/006405/2026-361",
+      "source": "finance-iuz",
+      "status": "Vydané metodické usmernenie",
+      "kind": "Metodický zdroj MF SR, nie nový zákon",
+      "date": "2025-12-14",
+      "date_label": "Dátum vydania podľa MF SR",
+      "checked_on": "2026-12-20",
+      "summary": "MF SR uvádza metodiku uzatvorenia účtovníctva a zostavenia individuálnej účtovnej závierky pre obce a ďalšie uvedené subjekty, použiteľnú za rok 2025 a následne. Rozsah konkrétnych povinností vyžaduje kontrolu aktuálneho dokumentu.",
+      "impact": "Podklad na prípravu ročnej účtovnej závierky; finančný dopad nevyčíslený.",
+      "owner": "Ekonomické oddelenie / účtovníctvo",
+      "actions": [
+        "Overiť najnovší dokument na stránke MF SR.",
+        "Porovnať používané postupy účtovania a výkazníctva s metodikou."
+      ],
+      "required_inputs": [
+        "Používané postupy účtovania",
+        "Rozsah výkazov a organizácií mesta"
+      ],
+      "annual_impact_eur": null,
+      "review_status": "Overený názov a rozsah podľa verejnej stránky MF SR; obsah metodiky a odborná recenzia neoverené.",
+      "deadline": null,
+      "references": [
+        {
+          "label": "MF SR – metodické usmernenia IÚZ/KÚZ pre obce",
+          "url": "https://www.mfsr.sk/sk/financie/statne-vykaznictvo/uctovnictvo-statnej-spravy-uzemnej-samospravy/metodicke-usmernenia-k-iuz/kuz-ropo-obci-vuc-statnych-fondov/"
+        }
+      ],
+      "priority": "review",
+      "priority_reason": "Relevantný metodický podklad pre ekonomické oddelenie, nie potvrdená nová povinnosť."
     }
-  ]
+  ],
+  "policy_checked_on": "2026-12-20"
 }
