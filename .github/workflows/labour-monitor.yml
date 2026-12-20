@@ -1,20 +1,30 @@
-name: Municipal labour data refresh candidate
+name: Municipal labour data refresh
 on:
   schedule:
     - cron: '20 6 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: legislative-monitor
+  cancel-in-progress: false
 jobs:
   collect:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      revision: ${{ steps.revision.outputs.sha }}
     steps:
       - name: Match repository object format
         run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: main
           persist-credentials: false
+      - name: Record input revision
+        id: revision
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Install workbook parser
         run: python3 -m pip install openpyxl==3.1.5
       - name: Validate monthly extracts
@@ -25,7 +35,7 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_portal_labour.py
       - name: Regenerate candidate portal
         run: python3 portal/build.py
-      - name: Save review candidate
+      - name: Archive candidate including failure status
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -37,3 +47,74 @@ jobs:
       - name: Report unsuccessful collection
         if: steps.collect.outcome == 'failure'
         run: exit 1
+      - name: Transfer validated data only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: validated-labour-snapshot
+          path: portal/data/labour-snapshot.json
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: collect
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Match repository object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.collect.outputs.revision }}
+      - name: Download validated data from the same run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: validated-labour-snapshot
+          path: ${{ runner.temp }}/validated-labour
+      - name: Check snapshot status and preserve historical coverage
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          old = json.loads(Path("portal/data/labour-snapshot.json").read_text())
+          candidate = Path(os.environ["RUNNER_TEMP"]) / "validated-labour/labour-snapshot.json"
+          raw = candidate.read_bytes()
+          new = json.loads(raw)
+          assert new["schema_version"] == 1 and new["status"] == "success" and new["error"] is None
+          assert new["checked_on"] == new["last_success"] >= old["last_success"]
+          months = [r["month"] for r in new["observations"]]
+          assert months == sorted(set(months))
+          assert set(r["month"] for r in old["observations"]).issubset(months)
+          Path("portal/data/labour-snapshot.json").write_bytes(raw)
+          PY
+      - name: Rebuild trusted portal and test interactions
+        run: |
+          python3 portal/build.py
+          node portal/check-interactions.cjs
+          node portal/check-soza-impact.cjs
+          node portal/check-ppo-impact.cjs
+          node portal/check-budget-impact.cjs
+      - name: Publish only approved labour data and derived pages
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          expected = {
+              "portal/data/labour-snapshot.json",
+              "portal/public/source/data/labour-snapshot.json",
+              "portal/public/index.html",
+              "portal/public/praca.html",
+          }
+          changed = set(subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines())
+          untracked = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"], text=True)
+          assert changed <= expected, changed - expected
+          assert not untracked, untracked
+          PY
+          git add portal/data/labour-snapshot.json portal/public/source/data/labour-snapshot.json portal/public/index.html portal/public/praca.html
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update validated municipal labour data"
+          # No force push: any concurrent main change rejects this publication.
+          git push origin HEAD:refs/heads/main
