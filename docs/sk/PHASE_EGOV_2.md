@@ -49,12 +49,12 @@ povoleného exportného rozhrania a privátneho úložiska. Workflow zatiaľ
 nie je aktivovaný v main, reálny GitHub Actions beh neoverený.
 
 ## Testy a ďalší krok
-15/15 cielených offline testov PASS (5 EGOV 1, 10 EGOV 2). py_compile
+17/17 cielených offline testov PASS (5 EGOV 1, 12 EGOV 2). py_compile
 PASS. Plný suite a Ruff nespustené; úplný checkout nie je dostupný.
-Záver: technický porovnávač PASS; živá akvizícia a úplnosť PARTIAL.
+Záver: technický porovnávač PASS, RSS PASS (doplnok nižšie); úplnosť CSV PARTIAL.
 
 Pred návrhom produkčných finančných výpočtov EGOV 3:
-získať nezávislé filtrované exporty a vyriešiť 11 ID, potvrdiť RSS a
+získať nezávislé filtrované exporty a vysvetliť rozdiel 11 dokumentov,
 auditovať práva ďalšej distribúcie. Surové exporty ani SQLite nesmú byť
 verejné podľa otvoreného rozhodnutia o právach v EGOV 1.
 
@@ -64,3 +64,28 @@ s citáciami; finančné hodnoty iba z deterministického SQL s rozlíšením
 typu dokladu a obdobia, chýbajúce zdroje explicitne. Súkromný snapshot nie
 je oprávnenie na publikovanie osobných údajov. Žiadne produkčné nasadenie,
 žiadne LLM API alebo platený backend zatiaľ neboli implementované.
+
+
+## Doplnenie – živé RSS overené 22. 12. 2026
+Pôvodný RSS odkaz je HTML rozcestník, nie XML. Zo samotného rozcestníka
+boli zistené štyri konkrétne odkazy s parametrom type:
+- [Všetky dokumenty](https://zmluvy.egov.sk/egov/rss/place:337/type:vsetky)
+- [Zmluvy](https://zmluvy.egov.sk/egov/rss/place:337/type:zmluvy)
+- [Faktúry](https://zmluvy.egov.sk/egov/rss/place:337/type:faktury)
+- [Objednávky](https://zmluvy.egov.sk/egov/rss/place:337/type:objednavky)
+
+Všetky štyri odpovedali HTTP 200 s application/rss+xml a 50 položkami.
+Overené RSS 2.0, identita kanála, atom:self, detail ID, guid a dátum
+zverejnenia s časovým pásmom. 200 položiek naprieč feedmi predstavuje
+150 unikátnych dokumentov, všetky nájdené v historickej súkromnej databáze.
+Zmluvný kanál zahŕňal 40 zmlúv a 10 dodatkov. Nejde o nový historický
+export a rozdiel 11 oproti počítadlu nie je vyriešený.
+Príkaz `python tools/update_handlova_egov.py rss --feed all` skončil 0;
+denný workflow bude po zlúčení kontrolovať všetky štyri kanály. Rozšírený
+parser odmieta nesprávny kanál, duplicitné/neplatné ID a prázdny feed.
+Publikuje iba agregáty, časové hranice a hash množiny ID, nikdy surový XML.
+RSS je okno posledných záznamov, negarantuje úplnosť, revízie či odstránenia.
+Na tie slúži porovnanie verzií plných CSV exportov. Kontrola identifikátorov
+zaznamená zmenu zloženia feedu, nie zmeny textu pri rovnakom ID.
+GitHub Actions beh po zlúčení stále treba overiť.
+[Audit živého RSS](EGOV_RSS_LIVE_AUDIT_2026-12-22.json).

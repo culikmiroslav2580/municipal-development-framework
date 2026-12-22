@@ -9,6 +9,7 @@ import sqlite3
 import tempfile
 from collections import Counter
 from datetime import date
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -16,7 +17,10 @@ from xml.etree import ElementTree
 
 from import_handlova_egov import SOURCE, import_export
 
-RSS_URL = "https://zmluvy.egov.sk/egov/rss/place:337"
+RSS_LANDING = "https://zmluvy.egov.sk/egov/rss/place:337"
+FEEDS = ("vsetky", "zmluvy", "faktury", "objednavky")
+RSS_URL = RSS_LANDING + "/type:vsetky"
+ATOM = "{http://www.w3.org/2005/Atom}"
 LIMIT = 2_000_000
 DETAIL = re.compile(r"https?://zmluvy\.egov\.sk/egov/detail/id:(\d+)", re.I)
 
@@ -152,50 +156,79 @@ class NoRedirect(HTTPRedirectHandler):
         raise HTTPError(req.full_url, code, "Redirect requires review", headers, fp)
 
 
-def parse_rss(data):
-    """Conservative provisional RSS adapter: extract valid detail links only."""
-    if len(data) > LIMIT:
-        raise ValueError("Unacceptable RSS size")
+def parse_rss(data, feed="vsetky"):
+    """Read verified eGov RSS 2.0 shape, fail closed on wrong source or invalid items."""
+    if feed not in FEEDS or len(data) > LIMIT:
+        raise ValueError("Unacceptable RSS feed or size")
     decoded = data.decode("utf-8-sig")
     if re.search(r"<!\s*(DOCTYPE|ENTITY)", decoded, re.I):
         raise ValueError("Unacceptable RSS declaration")
     root = ElementTree.fromstring(decoded)
-    if root.tag != "rss" or root.find("channel") is None:
-        raise ValueError("Expected RSS channel")
-    items = root.findall("./channel/item")
+    channel = root.find("channel")
+    if root.tag != "rss" or root.get("version") != "2.0" or channel is None:
+        raise ValueError("Expected RSS 2.0 channel")
+    source = RSS_LANDING + "/type:" + feed
+    self_links = [
+        link.get("href") for link in channel.findall(ATOM + "link")
+        if link.get("rel") == "self"
+    ]
+    if channel.findtext("link") != SOURCE or self_links != [source]:
+        raise ValueError("Unexpected RSS channel identity")
+    items = channel.findall("item")
+    if not items:
+        raise ValueError("Empty feed requires verification")
     ids = set()
+    dates = []
     for item in items:
-        url = (item.findtext("link") or "").strip()
-        match = DETAIL.fullmatch(url)
-        if match:
-            ids.add(match[1])
-    return {"items": len(items), "recognized_unique_ids": len(ids),
-            "recognized_ids_sha256": hashlib.sha256(
-                "\n".join(sorted(ids)).encode("ascii")
-            ).hexdigest(),
-            "unrecognized_or_duplicate_items": len(items) - len(ids),
-            "signal_only": True, "live_format_verified": False}
+        link = (item.findtext("link") or "").strip()
+        match = DETAIL.fullmatch(link)
+        if not match or match[1] in ids or item.findtext("guid") != link:
+            raise ValueError("Invalid or duplicate RSS item identity")
+        published = parsedate_to_datetime(item.findtext("pubDate") or "")
+        if published.tzinfo is None:
+            raise ValueError("RSS publication date lacks timezone")
+        ids.add(match[1])
+        dates.append(published)
+    return {
+        "items": len(items),
+        "recognized_unique_ids": len(ids),
+        "recognized_ids_sha256": hashlib.sha256(
+            "\n".join(sorted(ids)).encode("ascii")
+        ).hexdigest(),
+        "first_publication": min(dates).isoformat(),
+        "last_publication": max(dates).isoformat(),
+        "unrecognized_or_duplicate_items": 0,
+        "signal_only": True,
+        "live_format_verified": True,
+    }
 
 
-def probe_rss():
+def probe_rss(feed="vsetky"):
+    if feed not in FEEDS:
+        raise ValueError("Unknown RSS feed")
+    source = RSS_LANDING + "/type:" + feed
     try:
-        request = Request(RSS_URL, headers={
+        request = Request(source, headers={
             "User-Agent": "MunicipalDevelopmentFramework/0.2 (RSS availability check)",
             "Accept": "application/rss+xml, application/xml, text/xml",
         })
         with build_opener(NoRedirect()).open(request, timeout=15) as result:
+            if result.status != 200:
+                return {"source": source, "status": "unverified",
+                        "reason": "unexpected_http_status", "http_status": result.status}
             content_type = result.headers.get_content_type()
             if content_type not in {"application/rss+xml", "application/xml", "text/xml"}:
-                return {"source": RSS_URL, "status": "unverified",
+                return {"source": source, "status": "unverified",
                         "reason": "unexpected_content_type", "http_status": result.status}
             data = result.read(LIMIT + 1)
-        return {"source": RSS_URL, "status": "observed", **parse_rss(data)}
+        return {"source": source, "status": "observed", "http_status": 200,
+                **parse_rss(data, feed)}
     except HTTPError as exc:
-        return {"source": RSS_URL, "status": "unavailable", "http_status": exc.code}
+        return {"source": source, "status": "unavailable", "http_status": exc.code}
     except (URLError, TimeoutError, OSError):
-        return {"source": RSS_URL, "status": "unavailable", "reason": "transport_error"}
+        return {"source": source, "status": "unavailable", "reason": "transport_error"}
     except (ValueError, ElementTree.ParseError):
-        return {"source": RSS_URL, "status": "unverified", "reason": "unexpected_format"}
+        return {"source": source, "status": "unverified", "reason": "unexpected_format"}
 
 
 def main():
@@ -207,10 +240,19 @@ def main():
     update.add_argument("output", type=Path)
     update.add_argument("--reference-count", type=int)
     update.add_argument("--candidate-count", type=int)
-    commands.add_parser("rss")
+    rss = commands.add_parser("rss")
+    rss.add_argument("--feed", choices=(*FEEDS, "all"), default="vsetky")
     args = parser.parse_args()
     if args.command == "rss":
-        result = probe_rss()
+        feeds = FEEDS if args.feed == "all" else (args.feed,)
+        results = {feed: probe_rss(feed) for feed in feeds}
+        result = results[args.feed] if args.feed != "all" else {
+            "feeds": results,
+            "status": "observed" if all(
+                value["status"] == "observed" for value in results.values()
+            ) else "partial",
+            "signal_only": True,
+        }
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0 if result["status"] == "observed" else 2
     result = compare_exports(

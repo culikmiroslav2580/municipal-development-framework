@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          python3 tools/update_handlova_egov.py rss > "$RUNNER_TEMP/egov-signal.json"
+          python3 tools/update_handlova_egov.py rss --feed all > "$RUNNER_TEMP/egov-signal.json"
           status=$?
           set -e
           cat "$RUNNER_TEMP/egov-signal.json"

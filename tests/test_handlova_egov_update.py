@@ -118,21 +118,37 @@ class UpdateTests(unittest.TestCase):
         self.assertFalse(self.bundle.exists())
         self.assertTrue(self.old.exists())
 
+    def feed(self, item_count=1, source="vsetky", item_id="1"):
+        link = f"https://zmluvy.egov.sk/Egov/detail/id:{item_id}"
+        item = (f"<item><link>{link}</link><guid>{link}</guid>"
+                "<pubDate>Tue, 22 Dec 2026 13:57:41 +0100</pubDate></item>")
+        head = ('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">'
+                '<channel><link>https://zmluvy.egov.sk/Egov/contracts/place:337</link>'
+                '<atom:link rel="self" href="https://zmluvy.egov.sk/egov/rss/'
+                f'place:337/type:{source}"/>')
+        return (head + item * item_count + "</channel></rss>").encode()
+
     def test_rss_signal_only(self):
-        result = parse_rss(b"""<rss><channel>
-          <item><link>https://zmluvy.egov.sk/Egov/detail/id:1</link></item>
-          <item><link>https://zmluvy.egov.sk/Egov/detail/id:1</link></item>
-          <item><link>https://example.com/Egov/detail/id:2</link></item>
-          </channel></rss>""")
-        self.assertEqual(result["items"], 3)
+        result = parse_rss(self.feed())
+        self.assertEqual(result["items"], 1)
         self.assertEqual(result["recognized_unique_ids"], 1)
         self.assertTrue(result["signal_only"])
-        self.assertFalse(result["live_format_verified"])
+        self.assertTrue(result["live_format_verified"])
 
     def test_rss_rejects_non_rss_and_entities(self):
         for data in (b"<html/>", b'<!DOCTYPE rss [<!ENTITY x "x">]><rss/>'):
             with self.assertRaises(ValueError):
                 parse_rss(data)
+
+    def test_rss_wrong_channel_duplicate_or_empty(self):
+        for data in (self.feed(source="faktury"), self.feed(item_count=2),
+                     self.feed(item_count=0), self.feed(item_id="bad")):
+            with self.assertRaises(ValueError):
+                parse_rss(data)
+
+    def test_rss_category_and_time(self):
+        result = parse_rss(self.feed(source="faktury"), "faktury")
+        self.assertEqual(result["last_publication"], "2026-12-22T13:57:41+01:00")
 
     def test_rss_403(self):
         error = HTTPError("https://zmluvy.egov.sk", 403, "Forbidden", {}, None)

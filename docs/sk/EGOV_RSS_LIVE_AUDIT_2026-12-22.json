@@ -1,0 +1,72 @@
+{
+  "contract_feed_breakdown": {
+    "amendment": 10,
+    "contract": 40
+  },
+  "cross_feed_records": 200,
+  "cross_feed_unique_ids": 150,
+  "feeds": {
+    "faktury": {
+      "first_publication": "2026-11-24T15:11:39+01:00",
+      "http_status": 200,
+      "items": 50,
+      "last_publication": "2026-11-24T15:11:42+01:00",
+      "live_format_verified": true,
+      "recognized_ids_sha256": "2d5e0cabdc505ef87f853908c5d670e26cb819e2b69bbc768c96abc31312296b",
+      "recognized_unique_ids": 50,
+      "signal_only": true,
+      "source": "https://zmluvy.egov.sk/egov/rss/place:337/type:faktury",
+      "status": "observed",
+      "unrecognized_or_duplicate_items": 0
+    },
+    "objednavky": {
+      "first_publication": "2026-11-06T11:03:22+01:00",
+      "http_status": 200,
+      "items": 50,
+      "last_publication": "2026-12-08T11:10:26+01:00",
+      "live_format_verified": true,
+      "recognized_ids_sha256": "576abaa251c4563f728ff4c1985bcf3a379415f719889e05faba63b4fdd75026",
+      "recognized_unique_ids": 50,
+      "signal_only": true,
+      "source": "https://zmluvy.egov.sk/egov/rss/place:337/type:objednavky",
+      "status": "observed",
+      "unrecognized_or_duplicate_items": 0
+    },
+    "vsetky": {
+      "first_publication": "2026-12-02T12:56:56+01:00",
+      "http_status": 200,
+      "items": 50,
+      "last_publication": "2026-12-22T13:57:41+01:00",
+      "live_format_verified": true,
+      "recognized_ids_sha256": "937c338ad7d02cc2619fe0d68ed4f79d2ee9d4f47ca19e0da7b54f5356e07cbc",
+      "recognized_unique_ids": 50,
+      "signal_only": true,
+      "source": "https://zmluvy.egov.sk/egov/rss/place:337/type:vsetky",
+      "status": "observed",
+      "unrecognized_or_duplicate_items": 0
+    },
+    "zmluvy": {
+      "first_publication": "2026-10-26T10:57:39+01:00",
+      "http_status": 200,
+      "items": 50,
+      "last_publication": "2026-12-22T13:57:41+01:00",
+      "live_format_verified": true,
+      "recognized_ids_sha256": "d00d728c8bc8d451c62dd47c6302aefaf0ac598c736f4e21adeedd22f0a09143",
+      "recognized_unique_ids": 50,
+      "signal_only": true,
+      "source": "https://zmluvy.egov.sk/egov/rss/place:337/type:zmluvy",
+      "status": "observed",
+      "unrecognized_or_duplicate_items": 0
+    }
+  },
+  "full_csv_coverage": "partial",
+  "matched_historical_snapshot": 150,
+  "observed_on": "2026-12-22",
+  "signal_only": true,
+  "source_discovery": "official RSS landing page links",
+  "status": "observed",
+  "targeted_tests_passed": 17,
+  "unmatched_historical_snapshot": 0,
+  "unresolved_portal_minus_export": 11,
+  "workflow_live_run": "not_run"
+}
