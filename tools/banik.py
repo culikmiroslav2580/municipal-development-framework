@@ -8,12 +8,13 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 if __package__:
-    from . import banik_city, banik_notices, banik_transport, banik_places
+    from . import banik_city, banik_notices, banik_transport, banik_places, banik_egov
 else:
     import banik_city
     import banik_notices
     import banik_transport
     import banik_places
+    import banik_egov
 
 CATALOG = Path(__file__).resolve().parents[1] / "config" / "banik_sources.json"
 VERSION = "1.0.0"
@@ -22,7 +23,7 @@ MAX_QUERY = 1000
 # Match Slovak inflection with deliberately scoped stems; routes are not facts.
 RULES = (
     ("finance", ("faktur", "zmluv", "objednavk", "dodavatel", "rozpocet",
-                 "hospodar", "vydavk", "mesto minulo", "mesto minula", "investovalo")),
+                 "hospodar", "vydavk", "mesto minulo", "mesto minula", "investovalo", "mesto zaplatilo", "kolko stali", "zakazk od mesta", "zakazok od mesta", "zakaziek od mesta")),
     ("municipal_analysis", ("uzemny plan", "dotaci", "legislativ", "demografi",
                             "zastupitelstv", "investici")),
     ("state_documents", ("obciansk", "cestovny pas", "vodicsky preukaz", "oddelenie dokladov")),
@@ -170,7 +171,7 @@ def route(query):
     return intent
 
 
-def answer(query, catalog=None, *, day=None, after=None, origin=None, destination=None, live_notices=False, arrive_by=False, place=None, need=None, locality=None):
+def answer(query, catalog=None, *, day=None, after=None, origin=None, destination=None, live_notices=False, arrive_by=False, place=None, need=None, locality=None, private_db=None, document_type=None, metric=None, period_start=None, period_end=None, topic=None):
     catalog = load_catalog() if catalog is None else catalog
     intent = route(query)
     result = {
@@ -207,6 +208,35 @@ def answer(query, catalog=None, *, day=None, after=None, origin=None, destinatio
             "id", "name", "url", "kind", "access", "checked_on"
         )})
     # Explicit, structured date/time inputs: no invented stop/date inference.
+    if intent == "finance" and private_db is not None:
+        inferred = banik_egov.infer(query)
+        kind = document_type or inferred["kind"]
+        start, end = period_start, period_end
+        if start is None and end is None:
+            start, end = inferred["start"], inferred["end"]
+        # Explicit topic is required for otherwise unclassified subject filters;
+        # never silently turn a financial question into an all-document total.
+        selected_topic = topic or inferred["topic"]
+        if not (kind and start and end and selected_topic and metric):
+            result.update(status="clarification_required",
+                          message="Zvoľ typ dokladu, ukazovateľ, obdobie zverejnenia a tému "
+                          "(alebo výslovne všetky doklady). Nejde o potvrdené výdavky mesta.",
+                          required_context=["typ dokladu", "ukazovateľ", "od/do", "téma alebo all"])
+        else:
+            try:
+                details = banik_egov.query_snapshot(private_db, kind=kind, metric=metric,
+                                                    start=start, end=end, topic=selected_topic)
+            except (OSError, ValueError, KeyError, TypeError, OverflowError, banik_egov.sqlite3.Error):
+                result.update(status="private_data_review_required",
+                              message="Súkromný snapshot alebo parametre nemožno bezpečne overiť. "
+                              "Žiadna suma nebola vypočítaná.")
+            else:
+                result.update(status="private_snapshot_aggregate", backend="private_sql",
+                              data_as_of=details["export_date"], details=details, required_context=[],
+                              message="Súkromná analýza publikovaných dokladov podľa dátumu zverejnenia. "
+                              "Sumy sú uvedené na dokladoch, nie potvrdené platby, rozpočtové výdavky "
+                              "ani investície. Režimy DPH sú oddelené; pokrytie môže byť neúplné. "
+                              "Výstup nie je schválený na verejné zverejnenie.")
     if intent == "office_hours" and day and matched(text, ("mestsky urad", "mestskom urad", "msu")) and not matched(
             text, ("matrik", "evidencia", "podateln", "pokladn", "oddelenie", "referat")):
         hours = banik_city.office(day)
@@ -296,11 +326,19 @@ def main():
     parser.add_argument("--place")
     parser.add_argument("--need")
     parser.add_argument("--locality")
+    parser.add_argument("--private-egov", type=Path, help="Trusted local private snapshot; never expose to public UI")
+    parser.add_argument("--document-type", choices=sorted(banik_egov.TYPES))
+    parser.add_argument("--metric", choices=sorted(banik_egov.METRICS))
+    parser.add_argument("--period-start", type=date.fromisoformat)
+    parser.add_argument("--period-end", type=date.fromisoformat)
+    parser.add_argument("--topic", choices=sorted({"all", *banik_egov.TOPICS}))
     args = parser.parse_args()
     print(json.dumps(answer(args.question, day=args.date, after=args.time,
                            origin=args.from_stop, destination=args.to_stop,
                            live_notices=args.live_notices, arrive_by=args.arrive_by,
-                           place=args.place, need=args.need, locality=args.locality), ensure_ascii=False, indent=2))
+                           place=args.place, need=args.need, locality=args.locality,
+                           private_db=args.private_egov, document_type=args.document_type, metric=args.metric,
+                           period_start=args.period_start, period_end=args.period_end, topic=args.topic), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
