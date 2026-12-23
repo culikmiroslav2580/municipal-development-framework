@@ -1,0 +1,45 @@
+name: eGov RSS availability and regression
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/egov-signal.yml'
+      - 'tools/*handlova_egov.py'
+      - 'tests/test_handlova_egov*.py'
+  schedule:
+    - cron: '10 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: egov-signal
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Match repository object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run targeted offline tests
+        run: |
+          python3 tests/test_handlova_egov_import.py -v
+          python3 tests/test_handlova_egov_update.py -v
+      - name: Check RSS availability (signal only)
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set +e
+          python3 tools/update_handlova_egov.py rss --feed all > "$RUNNER_TEMP/egov-signal.json"
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/egov-signal.json"
+          {
+            echo 'eGov RSS availability (not a financial data update)'
+            echo '~~~json'
+            cat "$RUNNER_TEMP/egov-signal.json"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
