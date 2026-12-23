@@ -243,6 +243,162 @@
         "state_documents"
       ],
       "keywords": "doklady klientské centrum Prievidza polícia úrad"
+    },
+    {
+      "id": "city_services",
+      "name": "Chcem vybaviť",
+      "url": "https://www.handlova.sk/5414/chcem-vybavit",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "office"
+      ],
+      "keywords": "vybaviť mestské služby tlačivá"
+    },
+    {
+      "id": "local_tax",
+      "name": "Miestne dane",
+      "url": "https://www.handlova.sk/6415/oddelenie-dani-a-podnikatelskej-cinnosti",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "local_tax"
+      ],
+      "keywords": "miestne dane daň nehnuteľnosť poplatok"
+    },
+    {
+      "id": "dog_tax",
+      "name": "Daň za psa",
+      "url": "https://www.handlova.sk/6894/referat-podnikatelskej-cinnosti-dan-za-psa",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "dog_tax"
+      ],
+      "keywords": "za psa evidovanie psa prihlásiť psa"
+    },
+    {
+      "id": "housing",
+      "name": "Byt v Handlovej",
+      "url": "https://www.handlova.sk/13030/ako-ziskat-byt-v-handlovej",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "housing"
+      ],
+      "keywords": "mestský nájomný byt bývanie"
+    },
+    {
+      "id": "signatures",
+      "name": "Overovanie podpisov a listín",
+      "url": "https://www.handlova.sk/6937/overovanie-podpisov-a-listin",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "signatures"
+      ],
+      "keywords": "podpis overenie listiny osvedčenie"
+    },
+    {
+      "id": "social",
+      "name": "Sociálne oddelenie",
+      "url": "https://www.handlova.sk/6416/oddelenie-socialne",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "social"
+      ],
+      "keywords": "sociálna pomoc sociálne služby opatrovanie"
+    },
+    {
+      "id": "schools",
+      "name": "Školy v Handlovej",
+      "url": "https://www.handlova.sk/5470/skoly-v-handlovej",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "schools"
+      ],
+      "keywords": "zápis škola škôlka"
+    },
+    {
+      "id": "lighting",
+      "name": "Porucha verejného osvetlenia",
+      "url": "https://www.handlova.sk/formular/26772/nahlasovanie-poruch-verejneho-osvetlenia",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "lighting"
+      ],
+      "keywords": "verejné osvetlenie nesvieti lampa"
+    },
+    {
+      "id": "utility",
+      "name": "Nahlasovanie porúch elektriny, vody a plynu",
+      "url": "https://www.handlova.sk/10450/nahlasovanie-poruch-elektrina-voda-plyn",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "notices"
+      ],
+      "keywords": "porucha odstávka elektrina voda plyn"
+    },
+    {
+      "id": "radio",
+      "name": "Mestský rozhlas",
+      "url": "https://www.handlova.sk/5460/oznamy-mestskeho-rozhlasu",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "notices"
+      ],
+      "keywords": "rozhlas oznam hlásenie"
+    },
+    {
+      "id": "city_rss",
+      "name": "RSS mesta Handlová",
+      "url": "https://www.handlova.sk/rss",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "notices"
+      ],
+      "keywords": "oznamy rss aktuálne správy"
+    },
+    {
+      "id": "holiday_office",
+      "name": "Sviatočné hodiny 2026/2027",
+      "url": "https://www.handlova.sk/novinka/146554/otvaracie-hodiny-mestskeho-uradu-pocas-sviatkov",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "office_hours"
+      ],
+      "keywords": "sviatky Silvester Vianoce"
+    },
+    {
+      "id": "waste_2027",
+      "name": "HATER – zmena harmonogramu 2027",
+      "url": "https://www.hatersro.sk/2026/12/18/interval-odvozu-komunalneho-odpadu-sa-v-novom-roku-nemeni-pozor-vsak-na-zmenu-v-terminoch/",
+      "kind": "operator",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "waste"
+      ],
+      "keywords": "odvoz komunálny odpad 2027"
     }
   ]
 }

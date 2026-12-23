@@ -1,0 +1,117 @@
+{
+  "checked_on": "2026-12-23",
+  "valid_from": "2026-07-01",
+  "valid_until": "2026-12-31",
+  "query_from": "2026-12-23",
+  "sources": {"1": {"url": "https://www.handlova.sk/data/page/handlova.sk/18546/mesto-od-1-7-2026.pdf", "sha256": "1516fc109246c4eff8c37db95de25d773f671d15d8f78686857c53ade0f2ac4d"}, "2": {"url": "https://www.handlova.sk/data/page/handlova.sk/18546/n-lehota-od-1-7-2026.pdf", "sha256": "264059b41525c789524bb56d8686cd5cffd6b176542e875dde7536a7c71c8d4c"}, "3": {"url": "https://www.handlova.sk/data/page/handlova.sk/18546/morovno-od-1-7-2026.pdf", "sha256": "43665b5285b290c308d76bbcefa3aa4d1c1cc2ae2cb1a95d26b2ffc6c6d96fcf"}},
+  "routes": [
+    {
+      "line": 1, "direction": "outbound",
+      "stops": ["Handlová, sídl. MC, blok F4", "Handlová, sídl. MC, stred", "Handlová, sídl. MC, Barum", "Handlová, Sever", "Handlová, centrum", "Handlová, Nemocnica", "Handlová, Chemika", "Handlová, Chemika, bytovky", "Handlová, VII. rad", "Handlová, baňa", "Handlová, Nemocnica", "Handlová, centrum", "Handlová, SOU", "Handlová, ul. 1. Mája", "Handlová, herakl. domky", "Handlová, Parková", "Handlová, cintorín", "Handlová, Cintorínska", "Handlová, Kremnická MŠ", "Handlová, Kremnická", "Handlová, Gagarinova ul.", "Handlová, Sadová ul.", "Handlová, Hurbanova ul.", "Handlová, Kremnická", "Handlová, Gewis"],
+      "trips": [
+        {"id": "1", "calendar": "workday", "times": ["05:15", "05:16", "05:18", "05:19", "05:21", "05:22", null, null, null, "05:24", "05:26", "05:28", "05:30", "05:31", "05:32", "05:33", "05:34", null, null, null, null, null, null, null, "05:37"]},
+        {"id": "3", "calendar": "workday", "times": ["06:00", "06:01", "06:03", "06:04", "06:07", "06:09", null, null, null, "06:11", "06:13", "06:14", "06:16", "06:17", "06:18", "06:19", "06:20", "06:21", "06:22", "06:23", null, null, null, null, null]},
+        {"id": "5", "calendar": "workday", "times": ["06:50", "06:52", "06:54", "06:55", "06:57", "06:59", "07:00", "07:01", "07:05", "07:07", "07:09", "07:11", "07:13", "07:14", "07:15", "07:16", "07:17", "07:18", "07:19", "07:20", null, null, null, null, null]},
+        {"id": "7", "calendar": "workday", "times": ["08:00", "08:01", "08:03", "08:04", "08:07", "08:09", "08:10", "08:11", "08:12", "08:13", "08:15", "08:16", "08:18", "08:19", "08:20", "08:21", "08:22", "08:23", "08:24", "08:25", null, null, null, null, null]},
+        {"id": "9", "calendar": "workday", "times": ["09:10", "09:11", "09:13", "09:14", "09:17", "09:19", "09:20", "09:21", "09:22", "09:23", "09:24", "09:25", "09:27", "09:28", "09:29", "09:30", "09:31", "09:32", "09:33", "09:34", null, null, null, null, null]},
+        {"id": "11", "calendar": "workday", "times": ["10:10", "10:11", "10:13", "10:14", "10:17", "10:19", "10:20", "10:21", "10:22", "10:23", "10:25", "10:26", "10:28", "10:29", "10:30", "10:31", "10:32", "10:33", "10:34", "10:35", "10:36", "10:37", "10:38", "10:39", null]},
+        {"id": "111", "calendar": "workday", "times": ["11:00", "11:01", "11:03", "11:04", "11:07", "11:09", "11:10", "11:11", "11:12", "11:15", "11:16", "11:17", "11:19", "11:20", "11:21", "11:22", "11:23", "11:24", "11:25", "11:26", null, null, null, null, null]},
+        {"id": "13", "calendar": "workday", "times": ["11:30", "11:31", "11:33", "11:34", "11:37", "11:39", null, null, null, null, null, null, "11:41", "11:42", "11:43", "11:44", "11:45", "11:46", "11:47", "11:49", null, null, null, null, null]},
+        {"id": "15", "calendar": "workday", "times": ["13:20", "13:21", "13:23", "13:24", "13:27", "13:29", "13:30", "13:31", "13:32", "13:33", "13:34", "13:35", "13:37", "13:38", "13:39", "13:40", "13:41", "13:42", "13:43", "13:44", null, null, null, null, null]},
+        {"id": "17", "calendar": "workday", "times": ["14:00", "14:01", "14:03", "14:04", "14:07", "14:09", null, null, null, null, null, null, "14:11", "14:12", "14:13", "14:14", "14:15", "14:16", "14:17", "14:18", "14:19", "14:20", "14:21", "14:22", null]},
+        {"id": "19", "calendar": "workday", "times": ["15:00", "15:01", "15:03", "15:04", "15:07", "15:09", "15:10", "15:11", "15:12", "15:13", "15:14", "15:15", "15:17", "15:18", "15:19", "15:20", "15:21", "15:22", "15:23", "15:24", null, null, null, null, null]}
+      ]
+    },
+    {
+      "line": 1, "direction": "inbound",
+      "stops": ["Handlová, Gewis", "Handlová, Kremnická", "Handlová, Gagarinova ul.", "Handlová, Sadová ul.", "Handlová, Hurbanova ul.", "Handlová, Kremnická", "Handlová, vežička", "Handlová, cintorín", "Handlová, Parková ul.", "Handlová, herakl. domky", "Handlová, ul. 1. mája", "Handlová, SOU", "Handlová, centrum", "Handlová, Nemocnica", "Handlová, baňa", "Handlová, Nemocnica", "Handlová, centrum", "Handlová, Sever", "Handlová, sídl. MC, Barum", "Handlová, sídl. MC, stred", "Handlová, sídl. MC, blok F4"],
+      "trips": [
+        {"id": "2", "calendar": "workday", "times": ["05:40", null, null, null, null, null, "05:42", null, null, null, null, null, "05:44", "05:46", "05:48", "05:50", "05:51", "05:52", "05:53", "05:54", "05:55"]},
+        {"id": "4", "calendar": "workday", "times": [null, null, null, null, null, "06:30", "06:31", "06:32", "06:33", "06:34", "06:35", "06:36", "06:38", "06:40", "06:42", "06:43", "06:45", "06:46", "06:48", "06:49", "06:50"]},
+        {"id": "6", "calendar": "workday", "times": [null, "07:21", "07:22", "07:23", "07:24", "07:25", "07:26", "07:27", "07:28", "07:29", "07:30", "07:31", "07:33", "07:35", "07:37", "07:39", "07:41", "07:42", "07:43", "07:44", "07:45"]},
+        {"id": "8", "calendar": "workday", "times": [null, null, null, null, null, "08:30", "08:31", "08:32", "08:33", "08:34", "08:35", "08:36", "08:38", "08:40", null, null, null, "08:42", "08:43", "08:44", "08:45"]},
+        {"id": "10", "calendar": "workday", "times": [null, null, null, null, null, "09:35", "09:36", "09:37", "09:38", "09:39", "09:40", "09:41", "09:43", "09:45", null, null, null, "09:47", "09:48", "09:49", "09:50"]},
+        {"id": "12", "calendar": "workday", "times": [null, null, null, null, null, "10:40", "10:41", "10:42", "10:43", "10:44", "10:45", "10:46", "10:48", "10:50", null, null, null, "10:52", "10:53", "10:54", "10:55"]},
+        {"id": "122", "calendar": "workday", "times": [null, null, null, null, null, "11:30", "11:31", "11:32", "11:33", "11:34", "11:35", "11:36", "11:38", "11:40", null, null, null, "11:42", "11:44", "11:45", "11:46"]},
+        {"id": "14", "calendar": "workday", "times": [null, "12:00", "12:01", "12:02", "12:03", "12:04", "12:05", "12:06", "12:07", "12:08", "12:09", "12:10", "12:12", "12:14", null, null, null, "12:16", "12:18", "12:19", "12:20"]},
+        {"id": "16", "calendar": "workday", "times": [null, null, null, null, null, "13:45", "13:46", "13:47", "13:48", "13:49", "13:50", "13:51", "13:53", null, null, null, null, "13:55", "13:57", "13:58", "13:59"]},
+        {"id": "18", "calendar": "workday", "times": [null, null, null, null, null, "14:25", "14:26", "14:27", "14:28", "14:29", "14:30", "14:31", "14:33", "14:35", "14:37", "14:39", "14:41", "14:42", "14:43", "14:44", "14:45"]}
+      ]
+    },
+    {
+      "line": 2, "direction": "outbound",
+      "stops": ["Handlová, sídl. MC, blok F4", "Handlová, sídl. MC, stred", "Handlová, sídl. MC, Barum", "Handlová, sever", "Handlová, centrum", "Handlová, Nemocnica", "Handlová, Chemika", "Handlová, Chemika, bytovky", "Handlová, VII. rad", "Handlová, baňa", "Handlová, Nemocnica", "Handlová, centrum", "Handlová, SOU", "Handlová, ul. 1. Mája", "Handlová, herakl. domky", "Handlová, Parková", "Handlová, cintorín", "Handlová, Cintorínska", "Handlová, Vežička", "Handlová, detský domov", "Handlová, hor. koniec", "Handlová, hor. koniec, kostol", "Handlová, majer", "Handlová, rybník", "Handlová, Nová Lehota, hostinec", "Handlová, Nová Lehota, dedina", "Handlová, Nová Lehota, záhrady"],
+      "trips": [
+        {"id": "1", "calendar": "workday", "times": ["04:50", "04:51", "04:53", "04:54", "04:56", null, null, null, null, null, null, null, null, null, null, null, null, null, "04:58", "04:59", "05:02", "05:03", "05:04", "05:05", "05:08", "05:10", null]},
+        {"id": "3", "calendar": "workday", "times": ["05:50", "05:51", "05:53", "05:54", "05:56", null, null, null, null, null, null, null, null, null, null, null, null, null, "05:58", "05:59", "06:02", "06:03", "06:04", "06:05", "06:08", "06:10", "06:12"]},
+        {"id": "5", "calendar": "workday", "times": ["06:50", "06:51", "06:53", "06:54", "06:56", null, null, null, null, null, null, null, null, null, null, null, null, null, "06:58", "06:59", "07:02", "07:03", "07:04", "07:05", "07:08", "07:10", "07:11"]},
+        {"id": "7", "calendar": "daily20", "times": ["07:40", "07:41", "07:43", "07:44", "07:47", "07:49", null, null, null, null, null, null, null, null, null, null, null, null, "07:51", "07:52", "07:54", "07:55", "07:56", "07:57", "07:59", "08:01", null]},
+        {"id": "9", "calendar": "summer20", "times": ["09:25", "09:26", "09:28", "09:29", "09:32", "09:34", null, null, null, null, null, null, null, null, null, null, null, null, "09:36", "09:37", "09:39", "09:40", "09:41", "09:42", "09:44", "09:46", "09:48"]},
+        {"id": "91", "calendar": "winter20", "times": ["09:25", "09:26", "09:28", "09:29", "09:32", "09:34", null, null, null, null, null, null, null, null, null, null, null, null, "09:36", "09:37", "09:39", "09:40", "09:41", "09:42", "09:44", "09:46", null]},
+        {"id": "92", "calendar": "weekend20", "times": ["09:25", "09:26", "09:28", "09:29", "09:32", "09:34", "09:35", "09:36", "09:37", "09:38", "09:40", "09:41", null, null, null, null, null, null, "09:43", "09:44", "09:46", "09:47", "09:48", "09:49", "09:51", "09:53", "09:55"]},
+        {"id": "11", "calendar": "daily20", "times": ["12:00", "12:01", "12:03", "12:04", "12:07", null, null, null, null, null, null, null, null, null, null, null, null, null, "12:09", "12:10", "12:12", "12:13", "12:14", "12:15", "12:17", "12:19", null]},
+        {"id": "111", "calendar": "weekend20", "times": ["12:00", "12:01", "12:03", "12:04", "12:07", null, null, null, null, null, null, null, "12:08", "12:09", "12:10", "12:11", "12:12", "12:13", "12:14", "12:15", "12:17", "12:18", "12:19", "12:20", "12:22", "12:24", null]},
+        {"id": "13", "calendar": "workday", "times": ["12:45", "12:46", "12:48", "12:49", "12:52", null, null, null, null, null, null, null, null, null, null, null, null, null, "12:54", "12:55", "12:57", "12:58", "12:59", "13:00", "13:02", "13:04", null]},
+        {"id": "15", "calendar": "school_workday", "times": ["14:00", "14:01", "14:03", "14:04", "14:07", null, null, null, null, null, null, null, null, null, null, null, null, null, "14:09", "14:10", "14:12", "14:13", "14:14", "14:15", "14:17", "14:20", null]},
+        {"id": "17", "calendar": "daily20", "times": ["14:40", "14:41", "14:43", "14:44", "14:47", null, null, null, null, null, null, null, null, null, null, null, null, null, "14:49", "14:50", "14:52", "14:53", "14:54", "14:55", "14:57", "15:00", null]},
+        {"id": "19", "calendar": "workday", "times": ["15:30", "15:31", "15:33", "15:34", "15:37", null, null, null, null, null, null, null, null, null, null, null, null, null, "15:39", "15:40", "15:42", "15:43", "15:44", "15:45", "15:47", "15:50", null]},
+        {"id": "21", "calendar": "summer20", "times": ["16:20", "16:21", "16:23", "16:24", "16:27", null, null, null, null, null, null, null, null, null, null, null, null, null, "16:29", "16:30", "16:32", "16:33", "16:34", "16:35", "16:37", "16:39", "16:40"]},
+        {"id": "211", "calendar": "winter20", "times": ["16:20", "16:21", "16:23", "16:24", "16:27", null, null, null, null, null, null, null, null, null, null, null, null, null, "16:29", "16:30", "16:32", "16:33", "16:34", "16:35", "16:37", "16:39", null]},
+        {"id": "23", "calendar": "daily18", "times": ["18:30", "18:31", "18:33", "18:34", "18:37", null, null, null, null, null, null, null, null, null, null, null, null, null, "18:39", "18:40", "18:42", "18:43", "18:44", "18:45", "18:47", "18:49", null]}
+      ]
+    },
+    {
+      "line": 2, "direction": "inbound",
+      "stops": ["Handlová, Nová Lehota, záhradky", "Handlová, Nová Lehota, dedina", "Handlová, Nová Lehota, hostinec", "Handlová, rybník", "Handlová, majer", "Handlová, hor. koniec, kostol", "Handlová, hor. koniec", "Handlová, detský domov", "Handlová, Vežička", "Handlová, centrum", "Handlová, cintorín", "Handlová, Parková ul.", "Handlová, herakl. domky", "Handlová, ul. 1. mája", "Handlová, SOU", "Handlová, Centrum", "Handlová, Nemocnica", "Handlová, Chemika", "Handlová, Chemika, bytovky", "Handlová, VII. rad", "Handlová, baňa", "Handlová, Nemocnica", "Handlová, centrum", "Handlová, sever", "Handlová, sídl. MC, Barum", "Handlová, sídl. MC, stred", "Handlová, sídl. MC, blok F4"],
+      "trips": [
+        {"id": "2", "calendar": "workday", "times": [null, "05:20", "05:23", "05:25", "05:26", "05:27", "05:28", "05:31", "05:32", "05:35", null, null, null, null, null, null, null, null, null, null, null, null, null, "05:36", "05:38", "05:39", "05:40"]},
+        {"id": "4", "calendar": "workday", "times": ["06:28", "06:30", "06:33", "06:35", "06:36", "06:37", "06:38", "06:41", "06:42", "06:45", null, null, null, null, null, null, null, null, null, null, null, null, null, "06:47", "06:48", "06:49", "06:50"]},
+        {"id": "6", "calendar": "workday", "times": ["07:12", "07:13", "07:16", "07:18", "07:19", "07:20", "07:21", "07:23", "07:24", "07:26", null, null, null, null, null, null, null, null, null, null, null, null, null, "07:27", "07:28", "07:29", "07:30"]},
+        {"id": "8", "calendar": "daily20", "times": [null, "08:10", "08:13", "08:15", "08:16", "08:17", "08:18", "08:20", "08:21", "08:22", null, null, null, null, null, null, null, null, null, null, null, null, null, "08:24", "08:26", "08:27", "08:28"]},
+        {"id": "10", "calendar": "summer20", "times": ["09:50", "09:51", "09:54", "09:56", "09:57", "09:58", "09:59", "10:01", "10:02", "10:05", null, null, null, null, null, null, null, null, null, null, null, null, null, "10:06", "10:08", "10:09", "10:10"]},
+        {"id": "101", "calendar": "winter20", "times": [null, "09:51", "09:54", "09:56", "09:57", "09:58", "09:59", "10:01", "10:02", "10:05", null, null, null, null, null, null, null, null, null, null, null, null, null, "10:06", "10:08", "10:09", "10:10"]},
+        {"id": "102", "calendar": "weekend20", "times": ["09:58", "10:00", "10:03", "10:05", "10:06", "10:07", "10:08", "10:10", "10:11", "10:14", null, null, null, null, null, null, null, null, null, null, null, null, null, "10:15", "10:16", "10:17", "10:18"]},
+        {"id": "12", "calendar": "daily20", "times": [null, "12:25", "12:28", "12:30", "12:31", "12:32", "12:33", "12:35", "12:36", "12:38", null, null, null, null, null, null, null, null, null, null, null, null, null, "12:39", "12:41", "12:42", "12:43"]},
+        {"id": "14", "calendar": "workday", "times": [null, "13:10", "13:13", "13:15", "13:16", "13:17", "13:18", "13:20", "13:21", "13:23", null, null, null, null, null, null, null, null, null, null, null, null, null, "13:24", "13:26", "13:27", "13:28"]},
+        {"id": "16", "calendar": "school_workday", "times": [null, "14:20", "14:23", "14:25", "14:26", "14:27", "14:28", "14:30", "14:31", "14:33", null, null, null, null, null, null, null, null, null, null, null, null, null, "14:34", "14:36", "14:37", "14:38"]},
+        {"id": "18", "calendar": "daily20", "times": [null, "15:00", "15:03", "15:05", "15:06", "15:07", "15:08", "15:10", "15:11", "15:13", null, null, null, null, null, null, null, null, null, null, null, null, null, "15:14", "15:16", "15:17", "15:18"]},
+        {"id": "20", "calendar": "workday", "times": [null, "15:50", "15:53", "15:55", "15:56", "15:57", "15:58", "16:00", "16:01", "16:03", null, null, null, null, null, null, null, null, null, null, null, null, null, "16:04", "16:06", "16:07", "16:08"]},
+        {"id": "22", "calendar": "summer20", "times": ["16:43", "16:45", "16:48", "16:50", "16:51", "16:52", "16:53", "16:55", "16:56", "16:58", null, null, null, null, null, null, "17:00", "17:01", "17:02", "17:03", "17:04", "17:05", "17:06", "17:07", "17:08", "17:09", "17:10"]},
+        {"id": "221", "calendar": "winter20", "times": [null, "16:45", "16:48", "16:50", "16:51", "16:52", "16:53", "16:55", "16:56", "16:58", null, null, null, null, null, null, "17:00", "17:01", "17:02", "17:03", "17:04", "17:05", "17:06", "17:07", "17:08", "17:09", "17:10"]},
+        {"id": "222", "calendar": "weekend20", "times": [null, "16:45", "16:48", "16:50", "16:51", "16:52", "16:53", "16:55", "16:56", "16:58", null, null, null, null, null, null, "17:00", "17:01", "17:02", "17:03", "17:04", "17:05", "17:06", "17:07", "17:08", "17:09", "17:10"]},
+        {"id": "24", "calendar": "daily18", "times": [null, "18:55", "18:58", "19:00", "19:01", "19:02", "19:03", "19:05", "19:06", "19:08", null, null, null, null, null, null, null, null, null, null, null, null, null, "19:09", "19:11", "19:12", "19:13"]},
+        {"id": "241", "calendar": "weekend20", "times": [null, "18:55", "18:58", "19:00", "19:01", "19:02", "19:03", "19:05", "19:06", "19:07", null, null, null, null, null, null, null, null, null, null, null, null, null, "19:08", "19:09", "19:10", "19:11"]}
+      ]
+    },
+    {
+      "line": 3, "direction": "outbound",
+      "stops": ["Handlová, centrum", "Handlová, Sever", "Handlová, sídl. MC, blok F4", "Handlová, sídl. MC, stred", "Handlová, sídl. MC, Barum", "Handlová, žel. nadjazd", "Handlová, SAD", "Handlová, dolný koniec", "Ráztočno, Remata", "Ráztočno", "Handlová, Morovno, Jednota", "Handlová, Morovno, hor. koniec"],
+      "trips": [
+        {"id": "2", "calendar": "workday20", "times": [null, null, null, null, null, null, null, null, null, "05:25", "05:29", "05:30"]},
+        {"id": "4", "calendar": "workday20", "times": [null, null, null, null, null, null, null, null, null, "06:45", "06:49", "06:50"]},
+        {"id": "6", "calendar": "workday20", "times": ["09:35", "09:37", null, null, null, "09:39", "09:40", "09:41", "09:42", "09:45", "09:49", "09:50"]},
+        {"id": "1v", "calendar": "weekend20", "times": [null, null, "10:20", "10:21", "10:23", "10:25", "10:26", "10:27", "10:28", "10:30", "10:34", "10:35"]},
+        {"id": "8", "calendar": "workday20", "times": [null, null, null, null, null, null, null, null, null, "12:45", "12:49", "12:50"]},
+        {"id": "10", "calendar": "workday20", "times": [null, null, null, null, null, null, null, null, null, "14:00", "14:04", "14:05"]},
+        {"id": "12", "calendar": "workday20", "times": [null, null, null, null, null, null, null, null, null, "15:30", "15:34", "15:35"]},
+        {"id": "3v", "calendar": "weekend20", "times": [null, null, "15:20", "15:21", "15:23", "15:25", "15:26", "15:27", "15:28", "15:30", "15:34", "15:35"]},
+        {"id": "14", "calendar": "workday20", "times": [null, null, null, null, null, null, null, null, null, "17:15", "17:19", "17:20"]}
+      ]
+    },
+    {
+      "line": 3, "direction": "inbound",
+      "stops": ["Handlová, Morovno, hor. koniec", "Handlová, Morovno, Jednota", "Ráztočno", "Ráztočno, Remata", "Handlová, dolný koniec", "Handlová, SAD", "Handlová, žel. nadjazd", "Handlová, sídl. MC, Barum", "Handlová, sídl. MC, stred", "Handlová, sídl. MC, blok F4", "Handlová, Sever", "Handlová, centrum"],
+      "trips": [
+        {"id": "1", "calendar": "workday20", "times": ["05:05", "05:06", "05:10", null, null, null, null, null, null, null, null, null]},
+        {"id": "3", "calendar": "workday20", "times": ["05:55", "05:56", "06:00", null, null, null, null, null, null, null, null, null]},
+        {"id": "5", "calendar": "workday20", "times": ["07:00", "07:04", "07:05", "07:07", "07:08", "07:09", "07:10", null, null, null, "07:11", "07:14"]},
+        {"id": "2v", "calendar": "weekend20", "times": ["11:45", "11:46", "11:50", "11:52", "11:53", "11:54", "11:55", "11:57", "11:58", "12:00", null, null]},
+        {"id": "7", "calendar": "workday20", "times": ["12:00", "12:01", "12:05", null, null, null, null, null, null, null, null, null]},
+        {"id": "9", "calendar": "workday20", "times": ["13:45", "13:46", "13:50", null, null, null, null, null, null, null, null, null]},
+        {"id": "11", "calendar": "workday20", "times": ["15:05", "15:06", "15:10", null, null, null, null, null, null, null, null, null]},
+        {"id": "4v", "calendar": "weekend20", "times": ["16:05", "16:06", "16:10", "16:12", "16:13", "16:14", "16:15", "16:17", "16:18", "16:20", null, null]},
+        {"id": "13", "calendar": "workday20", "times": ["16:55", "16:56", "17:00", null, null, null, null, null, null, null, null, null]}
+      ]
+    }
+  ]
+}

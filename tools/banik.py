@@ -3,9 +3,15 @@ import argparse
 import json
 import re
 import unicodedata
-from datetime import date
+from datetime import date, time
 from pathlib import Path
 from urllib.parse import urlparse
+
+if __package__:
+    from . import banik_city, banik_notices
+else:
+    import banik_city
+    import banik_notices
 
 CATALOG = Path(__file__).resolve().parents[1] / "config" / "banik_sources.json"
 VERSION = "1.0.0"
@@ -21,6 +27,13 @@ RULES = (
     ("registry", ("matrik", "rodny list", "rodneho list", "sobas", "umrtny list")),
     ("residence", ("trvaly pobyt", "trvaleho pobyt", "prechodny pobyt", "evidencia obyvatel")),
     ("online_services", ("elektronick", "dcom", "online formular")),
+    ("dog_tax", ("dan za psa", "prihlasit psa", "evidencia psov")),
+    ("local_tax", ("miestne dane", "dan z nehnutel", "dane z nehnutel")),
+    ("housing", ("mestsky byt", "najomny byt", "najomne byty")),
+    ("signatures", ("overit podpis", "overenie podpis", "overovanie podpis", "overit listin")),
+    ("social", ("socialne oddelenie", "socialna pomoc", "opatrovatelska sluzba")),
+    ("schools", ("zapis do skol", "zapis do matersk", "skoly v handlovej")),
+    ("lighting", ("verejne osvetlen", "nesvieti lampa")),
     ("waste", ("odpad", "smeti", "zberny dvor", "kontajner")),
     ("mhd", ("mhd", "hater", "mestsky autobus", "mestska doprava",
              "autobus do novej lehoty", "autobus do morovna")),
@@ -35,7 +48,7 @@ RULES = (
                   "bankomat", "zub", "oprav", "cistiern", "notar")),
     ("events", ("podujat", "koncert", "kino", "kultur", "vystav", "festival",
                 "co robit cez vikend")),
-    ("notices", ("odstavk", "poruch", "oznam", "uzavierk")),
+    ("notices", ("odstavk", "poruch", "oznam", "uzavierk", "mestsky rozhlas", "aktuality mesta")),
     ("office", ("mestsky urad", "mestskom urad", "msu", "podateln", "urad",
                 "vybavit", "vybavim")),
 )
@@ -72,6 +85,10 @@ ROUTES = {
     "events": ("live_events", "live_required", "Treba overiť termín a miesto podujatia."),
     "notices": ("live_city", "live_required", "Treba overiť aktuálny oznam mesta."),
 }
+for city_intent in ("dog_tax", "local_tax", "housing", "signatures", "social", "schools", "lighting"):
+    ROUTES[city_intent] = ("city_service", "source_navigation",
+                           "Postup a kontakty nájdeš na stránke príslušnej mestskej služby.")
+
 REQUIRED = {
     "mhd": ["východisková zastávka", "cieľová zastávka", "dátum a čas"],
     "rail": ["odkiaľ", "kam", "dátum a čas"],
@@ -145,7 +162,7 @@ def route(query):
     return intent
 
 
-def answer(query, catalog=None):
+def answer(query, catalog=None, *, day=None, after=None, origin=None, destination=None, live_notices=False):
     catalog = load_catalog() if catalog is None else catalog
     intent = route(query)
     result = {
@@ -181,14 +198,63 @@ def answer(query, catalog=None):
         result["sources"].append({k: s[k] for k in (
             "id", "name", "url", "kind", "access", "checked_on"
         )})
+    # Explicit, structured date/time inputs: no invented stop/date inference.
+    if intent == "office_hours" and day and matched(text, ("mestsky urad", "mestskom urad", "msu")) and not matched(
+            text, ("matrik", "evidencia", "podateln", "pokladn", "oddelenie", "referat")):
+        hours = banik_city.office(day)
+        if hours:
+            result["details"] = hours
+            is_pattern = hours["type"] == "regular_pattern"
+            interval = hours["hours"]
+            wording = ("Bežný zverejnený režim" if is_pattern else "Zverejnený sviatočný rozpis")
+            result.update(status="published_regular_pattern" if is_pattern else "published_schedule",
+                          backend="city_schedule", data_as_of=hours["checked_on"],
+                          message=f"{wording} pre {day.isoformat()}: " +
+                          (f"{interval[0]}–{interval[1]}." if interval else "bez stránkových hodín.") +
+                          " Pred návštevou over aktuálne výnimky.", required_context=[])
+    if intent == "mhd" and all(v is not None for v in (day, after, origin, destination)):
+        details = banik_city.departures(origin, destination, day, after)
+        result["details"] = details
+        if details["status"] in ("published_timetable", "no_direct_match"):
+            result.update(status=details["status"], backend="mhd_timetable",
+                          data_as_of=details["checked_on"], required_context=[],
+                          message="Podľa zverejneného cestovného poriadku, bez overenia výluk a meškaní. "
+                          + ("Nájdené priame spoje." if details["departures"] else
+                             "V tomto rozpise sa nenašiel priamy spoj; over prestup alebo iný spoj."))
+        elif details["status"] == "outside_verified_period":
+            result["message"] = "Dátum je mimo overeného obdobia 23.–31.12.2026; over nový rozpis u HATER."
+        else:
+            result["message"] = "Upresni dve rozdielne zastávky podľa oficiálneho názvu."
+    if intent == "waste" and day and day.year == 2027:
+        notice = banik_city.waste_notice()
+        result.update(status="published_notice", backend="city_notice",
+                      data_as_of=notice["checked_on"], details=notice,
+                      message="HATER oznámil zachovanie 14-dňového intervalu v roku 2027 a výmenu párnych "
+                      "a nepárnych týždňov. Presný dátum pre ulicu zatiaľ nie je overený.")
+    if intent == "notices" and live_notices:
+        try:
+            details = banik_notices.fetch()
+        except (OSError, ValueError, banik_notices.ET.ParseError):
+            result["message"] = "Živý kanál je nedostupný; over oznamy priamo na stránke mesta."
+        else:
+            result.update(status="live_feed_titles", backend="city_rss",
+                          data_as_of=details["checked_at"], details=details, live_data_verified=True,
+                          message="Najnovšie praktické titulky z RSS mesta; nejde o úplný zoznam ani potvrdenie platnosti udalostí.")
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
+    parser.add_argument("--date", type=date.fromisoformat)
+    parser.add_argument("--time", type=time.fromisoformat)
+    parser.add_argument("--from-stop")
+    parser.add_argument("--to-stop")
+    parser.add_argument("--live-notices", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(answer(args.question), ensure_ascii=False, indent=2))
+    print(json.dumps(answer(args.question, day=args.date, after=args.time,
+                           origin=args.from_stop, destination=args.to_stop,
+                           live_notices=args.live_notices), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
