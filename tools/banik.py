@@ -8,11 +8,12 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 if __package__:
-    from . import banik_city, banik_notices, banik_transport
+    from . import banik_city, banik_notices, banik_transport, banik_places
 else:
     import banik_city
     import banik_notices
     import banik_transport
+    import banik_places
 
 CATALOG = Path(__file__).resolve().parents[1] / "config" / "banik_sources.json"
 VERSION = "1.0.0"
@@ -42,7 +43,7 @@ RULES = (
     ("bus", ("autobus", "autobusov", "sad")),
     ("trip", ("spojenie", "ako sa dostan", "prestup", "cestovny poriadok")),
     ("food", ("restaur", "pizz", "jesti", "najest", "obed", "vecera", "kebab", "burger",
-              "kaviaren", "kaviarn", "chut", "jedlo", "menu", "sushi")),
+              "kaviaren", "kaviarn", "kavu", "kava", "ranaj", "dezert", "zakus", "palacink", "chut", "jedlo", "menu", "sushi")),
     ("shops", ("kupit", "kupim", "kupis", "nakup", "obchod", "potravin", "supermarket", "drogeri",
                "elektronik", "stavebnin", "obuv", "kvetin")),
     ("services", ("lekaren", "lekar", "servis", "kadernic", "barber", "posta",
@@ -163,11 +164,13 @@ def route(query):
         return "trip"
     if intent in {"registry", "residence", "office", "online_services"} and matched(text, TIME):
         return "office_hours"
+    if intent == "shops" and matched(text, ("liek", "lekaren", "lekarn")):
+        return "services"
     # Explicit public transit beats generic shopping; municipal finance beats transit.
     return intent
 
 
-def answer(query, catalog=None, *, day=None, after=None, origin=None, destination=None, live_notices=False, arrive_by=False):
+def answer(query, catalog=None, *, day=None, after=None, origin=None, destination=None, live_notices=False, arrive_by=False, place=None, need=None, locality=None):
     catalog = load_catalog() if catalog is None else catalog
     intent = route(query)
     result = {
@@ -245,6 +248,24 @@ def answer(query, catalog=None, *, day=None, after=None, origin=None, destinatio
         else:
             result.update(status="external_planner", backend="transport_navigation",
                           required_context=[], message="Otvor predvyplnený CP; Baník nemá overený dostupný spoj pre celé zadanie.")
+    if intent in {"food", "shops", "services", "business_hours"}:
+        details = banik_places.find(query, intent, day=day, at=after, place=place,
+                                   need=need, locality=locality)
+        if details["places"]:
+            result["details"] = details
+            result.update(status=details["status"], backend="curated_places",
+                          data_as_of=min(p["checked_on"] for p in details["places"]),
+                          message="Záznamy z overených zdrojov, nie úplný zoznam. "
+                          "Otváracie hodiny sú zverejnený rozpis, nie potvrdenie aktuálneho otvorenia; "
+                          "ponuka a zásoby nie sú overené.",
+                          required_context=["konkrétna pobočka"] if details["status"] == "ambiguous_place"
+                          else ([] if day else ["dátum návštevy"]))
+            for p in details["places"]:
+                result["sources"].append({"id": p["id"], "name": p["name"], "url": p["source_url"],
+                                          "kind": p["source_kind"], "access": "public", "checked_on": p["checked_on"]})
+        elif details["status"] == "locality_not_covered" or place or need:
+            result["details"] = details
+            result["message"] = "V tomto výreze nemám overenú zhodu. Neznamená to, že prevádzka neexistuje."
     if intent == "waste" and day and day.year == 2027:
         notice = banik_city.waste_notice()
         result.update(status="published_notice", backend="city_notice",
@@ -272,10 +293,14 @@ def main():
     parser.add_argument("--to-stop")
     parser.add_argument("--live-notices", action="store_true")
     parser.add_argument("--arrive-by", action="store_true")
+    parser.add_argument("--place")
+    parser.add_argument("--need")
+    parser.add_argument("--locality")
     args = parser.parse_args()
     print(json.dumps(answer(args.question, day=args.date, after=args.time,
                            origin=args.from_stop, destination=args.to_stop,
-                           live_notices=args.live_notices, arrive_by=args.arrive_by), ensure_ascii=False, indent=2))
+                           live_notices=args.live_notices, arrive_by=args.arrive_by,
+                           place=args.place, need=args.need, locality=args.locality), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
