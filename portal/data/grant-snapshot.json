@@ -12372,9 +12372,19 @@
       "source": "fpu",
       "on": "2026-12-22",
       "status": "changed"
+    },
+    {
+      "source": "program",
+      "on": "2026-12-23",
+      "status": "error"
+    },
+    {
+      "source": "euro-news",
+      "on": "2026-12-23",
+      "status": "changed"
     }
   ],
-  "checked_on": "2026-12-22",
+  "checked_on": "2026-12-23",
   "sources": [
     {
       "id": "program",
@@ -12386,42 +12396,42 @@
     },
     {
       "id": "schedule",
-      "last_success": "2026-12-22",
+      "last_success": "2026-12-23",
       "fingerprint": "e78125d7b9d33c58376178207f33a07de771e5e39e190c05b188f91a2c976b7a",
       "count": 4,
       "status": "unchanged"
     },
     {
       "id": "enviro",
-      "last_success": "2026-12-22",
+      "last_success": "2026-12-23",
       "fingerprint": "630d42ba2875a8c3a912338d7936f9752447c5622beb5eb1917788ffd7fa1e48",
       "count": 12,
       "status": "unchanged"
     },
     {
       "id": "enviro-current",
-      "last_success": "2026-12-22",
+      "last_success": "2026-12-23",
       "fingerprint": "22f5c50d9a1978215d7dbe777d532265c0687aa564012c0f47c29f130aeb2a38",
       "count": 13,
       "status": "unchanged"
     },
     {
       "id": "euro-news",
-      "last_success": "2026-12-22",
-      "fingerprint": "6cc233870d7e9cb3ed2bc520d239fb9ef4f081fcfa5df4db79306272e568585d",
-      "count": 12,
-      "status": "unchanged"
-    },
-    {
-      "id": "fpu",
-      "last_success": "2026-12-22",
-      "fingerprint": "b40d322ee5372513429f4aeddc3af51e1726da0a2157cb2a5c60da9b1282cda8",
-      "count": 5,
+      "last_success": "2026-12-23",
+      "fingerprint": "c55fc32e38535e67ab1beb5992f2e9d3418f262a3d722aa63834dedd9cfc9d36",
+      "count": 13,
       "status": "changed"
     },
     {
+      "id": "fpu",
+      "last_success": "2026-12-23",
+      "fingerprint": "b40d322ee5372513429f4aeddc3af51e1726da0a2157cb2a5c60da9b1282cda8",
+      "count": 5,
+      "status": "unchanged"
+    },
+    {
       "id": "sport",
-      "last_success": "2026-12-22",
+      "last_success": "2026-12-23",
       "fingerprint": "a7de434a4e3e1419c3647995607e802903e100823719a6858fa16cd5b864e1ec",
       "count": 82,
       "status": "unchanged"
@@ -12436,7 +12446,7 @@
       ],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12448,7 +12458,7 @@
       ],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12460,7 +12470,7 @@
       ],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12473,7 +12483,7 @@
       ],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12483,7 +12493,7 @@
       "topics": [],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12495,7 +12505,7 @@
       ],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12507,7 +12517,7 @@
       ],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12519,7 +12529,7 @@
       ],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12529,7 +12539,7 @@
       "topics": [],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12539,7 +12549,7 @@
       "topics": [],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12549,7 +12559,7 @@
       "topics": [],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12561,7 +12571,7 @@
       ],
       "source": "enviro",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12574,7 +12584,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12584,7 +12594,7 @@
       "topics": [],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12596,7 +12606,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12608,7 +12618,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12620,7 +12630,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12632,7 +12642,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12645,7 +12655,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12657,7 +12667,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12669,7 +12679,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12679,7 +12689,7 @@
       "topics": [],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12691,7 +12701,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12703,7 +12713,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12715,7 +12725,7 @@
       ],
       "source": "enviro-current",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12728,7 +12738,7 @@
       ],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12738,7 +12748,7 @@
       "topics": [],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12751,7 +12761,7 @@
       ],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12763,7 +12773,19 @@
       ],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
+      "present": true,
+      "changed_on": null
+    },
+    {
+      "url": "https://eurofondy.gov.sk/od-bezbarierovej-skoly-az-po-zachranu-historickej-reduty-do-slovenskych-regionov-smeruje-viac-ako-13-milionov-eur/",
+      "title": "Od bezbariérovej školy až po záchranu historickej Reduty. Do slovenských regiónov smeruje viac ako 13 miliónov eur",
+      "topics": [
+        "Školstvo"
+      ],
+      "source": "euro-news",
+      "first_seen": "2026-12-23",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12773,7 +12795,7 @@
       "topics": [],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12785,7 +12807,7 @@
       ],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12797,7 +12819,7 @@
       ],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12809,7 +12831,7 @@
       ],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12821,7 +12843,7 @@
       ],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12834,7 +12856,7 @@
       ],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12846,7 +12868,7 @@
       ],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12856,7 +12878,7 @@
       "topics": [],
       "source": "euro-news",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12880,7 +12902,7 @@
       ],
       "source": "fpu",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12892,7 +12914,7 @@
       ],
       "source": "fpu",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12904,7 +12926,7 @@
       ],
       "source": "fpu",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12914,7 +12936,7 @@
       "topics": [],
       "source": "fpu",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12924,7 +12946,7 @@
       "topics": [],
       "source": "fpu",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12934,7 +12956,7 @@
       "topics": [],
       "source": "schedule",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12944,7 +12966,7 @@
       "topics": [],
       "source": "schedule",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12954,7 +12976,7 @@
       "topics": [],
       "source": "schedule",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12964,7 +12986,7 @@
       "topics": [],
       "source": "schedule",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12974,7 +12996,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12986,7 +13008,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -12998,7 +13020,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13010,7 +13032,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13022,7 +13044,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13035,7 +13057,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13047,7 +13069,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13057,7 +13079,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13069,7 +13091,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13081,7 +13103,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13093,7 +13115,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13105,7 +13127,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13117,7 +13139,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13127,7 +13149,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13139,7 +13161,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13149,7 +13171,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13161,7 +13183,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13173,7 +13195,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13185,7 +13207,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13197,7 +13219,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13207,7 +13229,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13217,7 +13239,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13227,7 +13249,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13239,7 +13261,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13251,7 +13273,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13263,7 +13285,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13275,7 +13297,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13287,7 +13309,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13297,7 +13319,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13307,7 +13329,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13319,7 +13341,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13332,7 +13354,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13344,7 +13366,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13354,7 +13376,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13364,7 +13386,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13374,7 +13396,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13384,7 +13406,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13396,7 +13418,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13408,7 +13430,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13420,7 +13442,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13430,7 +13452,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13442,7 +13464,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13454,7 +13476,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13466,7 +13488,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13478,7 +13500,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13490,7 +13512,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13502,7 +13524,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13514,7 +13536,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13526,7 +13548,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13536,7 +13558,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13548,7 +13570,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13560,7 +13582,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13572,7 +13594,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13584,7 +13606,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13596,7 +13618,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13606,7 +13628,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13618,7 +13640,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13630,7 +13652,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13644,7 +13666,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13656,7 +13678,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13668,7 +13690,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13680,7 +13702,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13692,7 +13714,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13704,7 +13726,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13716,7 +13738,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13728,7 +13750,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13740,7 +13762,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13752,7 +13774,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13762,7 +13784,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13774,7 +13796,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13784,7 +13806,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13796,7 +13818,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13808,7 +13830,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13818,7 +13840,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13830,7 +13852,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13842,7 +13864,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13854,7 +13876,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13866,7 +13888,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13876,7 +13898,7 @@
       "topics": [],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13888,7 +13910,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13900,7 +13922,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     },
@@ -13912,7 +13934,7 @@
       ],
       "source": "sport",
       "first_seen": "2026-12-19",
-      "last_seen": "2026-12-22",
+      "last_seen": "2026-12-23",
       "present": true,
       "changed_on": null
     }
