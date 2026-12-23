@@ -87,6 +87,9 @@
       }
     }
     if (result.model_status === "fallback") text("p","Model neodpovedal; použitý lokálny režim.",entry,"meta");
+    if (result.model_status === "used") text("p","AI pomohla rozpoznať parametre. Fakty pochádzajú z uvedených zdrojov.",entry,"meta");
+    if (result.model_status === "no_new_parameters") text("p","AI spracovala otázku; použité boli lokálne rozpoznané parametre.",entry,"meta");
+    if (result.model_status === "disabled_or_not_applicable") text("p","AI nebola použitá pre túto otázku.",entry,"meta");
     if (a.sources?.length) {
       const details = text("details","",entry); text("summary","Zdroje",details);
       const list = text("ul","",details,"links"), seen = new Set();

@@ -108,6 +108,18 @@ class ChatTests(unittest.TestCase):
         self.assertNotIn("tools", captured[0])
         self.assertEqual(captured[0]["input"], "Vlak Handlová smer Prievidza 14.1.2027 o 8:00")
 
+    def test_luna_low_latency_request(self):
+        captured = []
+        def transport(payload):
+            captured.append(payload)
+            return model_reply(need="kebab")
+        planner = ModelPlanner(key="test", model="gpt-6-luna", transport=transport)
+        self.assertEqual(planner.plan("Mám chuť na kebab"), {"need":"kebab"})
+        self.assertEqual(captured[0]["reasoning"], {"effort":"none"})
+        self.assertEqual(captured[0]["max_output_tokens"], 400)
+        self.assertFalse(captured[0]["store"])
+        self.assertNotIn("tools", captured[0])
+
     def test_model_cannot_invent_date_or_name(self):
         planner = ModelPlanner(key="x",model="test", transport=lambda _: model_reply(
             origin="Praha",day="2027-01-01",after="15:00"))
