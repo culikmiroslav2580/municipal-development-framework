@@ -1,0 +1,23 @@
+name: Banik offline regression
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/banik-tests.yml'
+      - 'tools/banik*.py'
+      - 'config/banik*.json'
+      - 'tests/test_banik*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Match repository object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Offline synthetic tests only
+        run: python3 -m unittest discover -s tests -p 'test_banik*.py' -v
