@@ -31,6 +31,13 @@ class Phase5(unittest.TestCase):
         self.assertEqual(r["answer"]["status"],"published_timetable")
         self.assertEqual(r["interpreted"],{"origin":"Handlová","destination":"Prievidza","day":"2026-12-24","after":"08:00","arrive_by":False})
 
+    def test_combined_date_time_followup(self):
+        r=ask("Kedy ide vlak z Handlovej do Prievidze?")
+        r=ask("Zajtra o 8:00",r["context"])
+        self.assertEqual(r["answer"]["status"],"published_timetable")
+        self.assertEqual(r["interpreted"]["day"],"2026-12-24")
+        self.assertEqual(r["interpreted"]["after"],"08:00")
+
     def test_short_route(self):
         r=ask("Vlak Handlová – Prievidza 14.1.2027 o 8")
         self.assertEqual(r["answer"]["status"],"published_timetable")

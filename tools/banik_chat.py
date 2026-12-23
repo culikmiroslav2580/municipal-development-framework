@@ -16,7 +16,7 @@ else:
 TZ = ZoneInfo("Europe/Bratislava")
 TRANSIT = {"mhd", "rail", "bus", "trip"}
 PLACES = {"food", "shops", "services", "business_hours"}
-FOLLOW = re.compile(r"^(?:a |tak )?(?:dnes|zajtra|pozajtra|(?:o|po|do) \d{1,2}(?::\d{2})?|\d{1,2}\.\d{1,2}\.\d{4})[?!. ]*$")
+FOLLOW = re.compile(r"^(?:a |tak )?(?:(?:dnes|zajtra|pozajtra|\d{1,2}\.\d{1,2}\.\d{4}|\d{4}-\d{2}-\d{2})(?: (?:o|po|do) \d{1,2}(?::\d{2})?)?|(?:o|po|do) \d{1,2}(?::\d{2})?)[?!. ]*$")
 FIELDS = {"day", "after", "origin", "destination", "place", "need", "locality", "arrive_by"}
 CITIES = {
     "handlovej": "Handlová", "handlova": "Handlová", "prievidze": "Prievidza",
