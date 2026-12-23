@@ -1,0 +1,248 @@
+{
+  "contract_version": "1.0.0",
+  "municipality": "Handlová",
+  "municipality_code": "513997",
+  "timezone": "Europe/Bratislava",
+  "areas": [
+    "Handlová",
+    "Nová Lehota",
+    "Morovno"
+  ],
+  "sources": [
+    {
+      "id": "city_contact",
+      "name": "Mestský úrad – kontakty",
+      "url": "https://www.handlova.sk/9651/kontakty",
+      "kind": "official",
+      "access": "link_and_verified_fact",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "office",
+        "office_hours"
+      ],
+      "keywords": "úrad mestský úrad kontakty adresa stránkové hodiny podateľňa",
+      "fact": "Mestský úrad má sídlo na Námestí baníkov 7, Handlová."
+    },
+    {
+      "id": "city_news",
+      "name": "Mesto Handlová – oznamy",
+      "url": "https://www.handlova.sk/",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "office_hours",
+        "events",
+        "notices",
+        "mhd"
+      ],
+      "keywords": "oznamy odstávky sviatky výluky aktuality"
+    },
+    {
+      "id": "dcom",
+      "name": "Elektronické služby mesta (DCOM)",
+      "url": "https://www.handlova.sk/24730/elektronicke-sluzby-mesta-dcom",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "office",
+        "online_services"
+      ],
+      "keywords": "elektronické online formuláre žiadosti vybaviť"
+    },
+    {
+      "id": "matrika",
+      "name": "Matrika Handlová",
+      "url": "https://www.handlova.sk/6934/matrika",
+      "kind": "official",
+      "access": "link_and_verified_fact",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "registry",
+        "office_hours"
+      ],
+      "keywords": "matrika rodný list sobáš úmrtný list manželstvo",
+      "fact": "Matrika mesta zabezpečuje matričnú agendu vrátane vydávania výpisov z matrík."
+    },
+    {
+      "id": "residence",
+      "name": "Evidencia obyvateľstva",
+      "url": "https://www.handlova.sk/6938/evidencia-obyvatelstva",
+      "kind": "official",
+      "access": "link_and_verified_fact",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "residence",
+        "office_hours"
+      ],
+      "keywords": "pobyt trvalý prechodný prihlásenie potvrdenie o pobyte",
+      "fact": "Agendu evidencie pobytu obyvateľov rieši evidencia obyvateľstva mesta."
+    },
+    {
+      "id": "waste",
+      "name": "Odpad a údržba komunikácií",
+      "url": "https://www.handlova.sk/5469/odpady-a-udrzba-komunikacii",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "waste",
+        "notices"
+      ],
+      "keywords": "smeti odpad zvoz vývoz zberný dvor kontajnery"
+    },
+    {
+      "id": "events",
+      "name": "Kalendár udalostí mesta",
+      "url": "https://www.handlova.sk/kalendar",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "events"
+      ],
+      "keywords": "podujatia koncert kultúra dnes víkend kino šport"
+    },
+    {
+      "id": "mhd_city",
+      "name": "MHD – mesto Handlová",
+      "url": "https://www.handlova.sk/18546/mestska-hromadna-doprava",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "mhd"
+      ],
+      "keywords": "mhd cestovný poriadok zastávky morovno nová lehota autobus"
+    },
+    {
+      "id": "mhd_hater",
+      "name": "HATER – MHD Handlová",
+      "url": "https://www.hatersro.sk/sluzby/mhd/",
+      "kind": "operator",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "mhd"
+      ],
+      "keywords": "mhd hater spoj zastávka nová lehota morovno cestovný poriadok"
+    },
+    {
+      "id": "cp",
+      "name": "CP – vlaky a autobusy",
+      "url": "https://cp.sk/vlakbusmhd/spojenie/?changeShield=true",
+      "kind": "journey_planner",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "mhd",
+        "rail",
+        "bus",
+        "trip"
+      ],
+      "keywords": "spoj autobus vlak prestup cestovný poriadok odchod príchod"
+    },
+    {
+      "id": "zssk",
+      "name": "ZSSK – vyhľadanie spojenia",
+      "url": "https://www.zssk.sk/",
+      "kind": "operator",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "rail",
+        "trip"
+      ],
+      "keywords": "vlak železničná stanica zssk výluka meškanie"
+    },
+    {
+      "id": "egov",
+      "name": "eGov – dokumenty mesta",
+      "url": "https://zmluvy.egov.sk/Egov/contracts/place:337",
+      "kind": "official_registry",
+      "access": "private_sql_candidate",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "finance"
+      ],
+      "keywords": "faktúry zmluvy objednávky dodávatelia výdavky hospodárenie"
+    },
+    {
+      "id": "egov_rss",
+      "name": "eGov – posledné dokumenty",
+      "url": "https://zmluvy.egov.sk/egov/rss/place:337/type:vsetky",
+      "kind": "official_registry",
+      "access": "signal_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "finance"
+      ],
+      "keywords": "nové zmluvy najnovšie faktúry objednávky"
+    },
+    {
+      "id": "portal",
+      "name": "Handlová 2040",
+      "url": "https://handlova-2040.vercel.app/",
+      "kind": "project",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "finance",
+        "municipal_analysis"
+      ],
+      "keywords": "rozpočet legislatíva dotácie demografia územný plán investície"
+    },
+    {
+      "id": "places",
+      "name": "Google Places – kandidát na živé vyhľadávanie",
+      "url": "https://developers.google.com/maps/documentation/places/web-service/overview",
+      "kind": "provider_documentation",
+      "access": "adapter_not_configured",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "shops",
+        "food",
+        "services",
+        "business_hours"
+      ],
+      "keywords": "obchod reštaurácia kaviareň potraviny lekáreň otváracie hodiny nákup"
+    },
+    {
+      "id": "state_id",
+      "name": "Slovensko.sk – občiansky preukaz",
+      "url": "https://nove.slovensko.sk/zivotne-situacie/doklady/obciansky-preukaz-0",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "state_documents"
+      ],
+      "keywords": "občiansky preukaz doklady polícia"
+    },
+    {
+      "id": "state_passport",
+      "name": "Ministerstvo vnútra – cestovný pas",
+      "url": "https://www.minv.sk/?podavanie-ziadosti=",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "state_documents"
+      ],
+      "keywords": "cestovný pas žiadosť doklady"
+    },
+    {
+      "id": "state_client",
+      "name": "Klientske centrum Prievidza",
+      "url": "https://www.minv.sk/?okresne-urady-klientske-centra=&urad=16",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "state_documents"
+      ],
+      "keywords": "doklady klientské centrum Prievidza polícia úrad"
+    }
+  ]
+}
