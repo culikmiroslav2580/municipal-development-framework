@@ -94,13 +94,13 @@
       if (!r.ok) throw Error();
       const data = await r.json();
       if (data.available !== true) throw Error();
-      available = true; connection.textContent = "Lokálny pilot · online";
+      available = true; connection.textContent = data.mode === "preview" ? "Testovací web · online" : "Lokálny pilot · online";
       document.getElementById("model-control").hidden = !data.model_available;
       document.getElementById("model-note").hidden = !data.model_available;
       setBusy(false);
     } catch (_) {
       connection.textContent = "Pilot bez pripojeného backendu";
-      error.textContent = "Chat zatiaľ nie je pripojený. Použi lokálny pilot alebo odkazy na zdroje nižšie.";
+      error.textContent = "Chat zatiaľ nie je pripojený. Otvor testovaciu verziu alebo použi odkazy na zdroje nižšie.";
     }
   }
   form.addEventListener("submit", async event => {

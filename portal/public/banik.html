@@ -12,14 +12,19 @@
   <a class="skip" href="#question">Preskočiť na otázku</a>
   <header class="header">
     <a href="index.html" class="home">← Handlová 2040</a>
-    <div class="wordmark"><span class="mark" aria-hidden="true">⛏</span> Baník <span class="ai">AI</span></div>
-    <span id="connection" role="status">Pripájam lokálny pilot…</span>
+    <div class="wordmark"><span class="banik-avatar avatar-small" aria-hidden="true"><span class="miner-face"></span><span class="miner-helmet"></span><span class="miner-lamp"></span></span><span>Baník<span class="brand-dot">.</span></span><span class="ai">AI</span></div>
+    <span id="connection" role="status">Pripájam testovací režim…</span>
   </header>
   <main>
     <section class="intro">
-      <p class="eyebrow">Mestský sprievodca</p>
-      <h1>Ahoj, som Baník.</h1>
-      <p>Čo potrebuješ vybaviť, nájsť alebo zistiť v Handlovej?</p>
+      <div class="hero-copy">
+        <p class="eyebrow">Umelá inteligencia pre Handlovú</p>
+        <h1>Ahoj, som Baník<span class="brand-dot">.</span></h1>
+        <p>Od úradov cez spoje až po dobré jedlo. Čo dnes potrebuješ nájsť?</p>
+      </div>
+      <div class="hero-mascot" aria-hidden="true">
+        <span class="banik-avatar avatar-large"><span class="miner-face"></span><span class="miner-helmet"></span><span class="miner-lamp"></span></span>
+      </div>
       <div class="prompts" aria-label="Príklady otázok">
         <button type="button" class="prompt">Kde je mestský úrad?</button>
         <button type="button" class="prompt">Mám chuť na pizzu</button>
@@ -28,7 +33,7 @@
       </div>
     </section>
     <section class="chat" aria-label="Rozhovor s Baníkom">
-      <div class="chat-head"><h2>Rozhovor</h2><button type="button" id="reset" class="quiet">Nový rozhovor</button></div>
+      <div class="chat-head"><h2>Rozhovor s Baníkom</h2><button type="button" id="reset" class="quiet">Nový rozhovor</button></div>
       <div id="thread" role="log" aria-live="polite" aria-relevant="additions" aria-label="Správy" tabindex="0">
         <div class="message assistant"><span class="sender">Baník</span><p>Opýtaj sa ma. Pri odpovediach ti ukážem zdroj a upozorním, keď údaje nemám overené.</p></div>
       </div>
@@ -54,7 +59,7 @@
         <label id="model-control" class="check" hidden><input type="checkbox" id="use-model"> Povoliť jednorazové spracovanie tejto otázky cez OpenAI</label>
         <p id="model-note" class="hint" hidden>Otázka sa odošle externému poskytovateľovi. Nevkladaj osobné ani citlivé údaje.</p>
         <p id="error" class="hint" role="status"></p>
-        <p class="hint">Pilot · bez uloženia rozhovoru po obnovovaní stránky. Aktuálne výluky, skladové zásoby a súkromné eGov údaje nie sú dostupné.</p>
+        <p class="hint">Testovací režim · bez uloženia rozhovoru po obnovovaní stránky. Aktuálne výluky, skladové zásoby a súkromné eGov údaje nie sú dostupné.</p>
       </form>
     </section>
     <aside class="resources">

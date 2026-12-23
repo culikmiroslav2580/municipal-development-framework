@@ -78,13 +78,13 @@ def test_html_structure_and_local_links():
 
     public = PORTAL / "public"
     pages = list(public.glob("*.html"))
-    assert len(pages) == 11
+    assert {p.stem for p in pages} == {"index", "analytika", "demografia", "financie", "byvanie", "uzemie", "praca", "legislativa", "kalkulacky", "strategia", "metodika", "banik"}
     for page in pages:
         scan = Scan()
         scan.feed(page.read_text())
         assert len(scan.ids) == len(set(scan.ids)), page
         assert scan.tags.count("h1") == 1
-        if page.stem not in ("metodika", "analytika"):
+        if page.stem not in ("metodika", "analytika", "banik"):
             assert "table" in scan.tags
         for link in scan.links:
             parsed = urlsplit(link)
@@ -110,3 +110,4 @@ def test_redesign_navigation_and_legacy_urls():
     assert 'id="zdroje"' in builder.page("metodika")
     assert 'id="overview-chart"' in builder.page("index")
     assert 'id="finance-chart"' in builder.page("index")
+    assert 'href="banik.html"' in builder.page("index")
