@@ -399,6 +399,45 @@
         "waste"
       ],
       "keywords": "odvoz komunálny odpad 2027"
+    },
+    {
+      "id": "zsr_gtfs",
+      "name": "ŽSR – oficiálne otvorené dáta GTFS",
+      "url": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
+      "kind": "official_registry",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "rail",
+        "trip"
+      ],
+      "keywords": "gtfs vlak železnica Handlová stanica prestup"
+    },
+    {
+      "id": "sad_prievidza",
+      "name": "SAD Prievidza – cestovné poriadky",
+      "url": "https://www.sadpd.sk/primestska-doprava-cestovne-poriadky/",
+      "kind": "operator",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "bus",
+        "trip"
+      ],
+      "keywords": "autobus Prievidza Handlová Žiar nad Hronom 307426 307427"
+    },
+    {
+      "id": "zsr_realtime",
+      "name": "ŽSR – poloha vlakov a meškanie",
+      "url": "https://www.zsr.sk/sluzby-verejnosti/obchod-a-vzdelavanie/zeleznicne-telekomunikacie/informatika/poloha-vlakov-osobnej-dopravy",
+      "kind": "official",
+      "access": "link_only",
+      "checked_on": "2026-12-23",
+      "topics": [
+        "rail",
+        "trip"
+      ],
+      "keywords": "meškanie poloha vlaku výluka"
     }
   ]
 }

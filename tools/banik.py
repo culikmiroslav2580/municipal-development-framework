@@ -8,10 +8,11 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 if __package__:
-    from . import banik_city, banik_notices
+    from . import banik_city, banik_notices, banik_transport
 else:
     import banik_city
     import banik_notices
+    import banik_transport
 
 CATALOG = Path(__file__).resolve().parents[1] / "config" / "banik_sources.json"
 VERSION = "1.0.0"
@@ -156,13 +157,17 @@ def route(query):
         return "business_hours" if matched(text, TIME) else "unknown"
     # Office-specific questions take precedence over a generic 'vybaviť'.
     intent = found[0]
+    if intent in {"mhd", "rail", "bus", "trip"} and "mhd" in found and "rail" in found:
+        return "trip"
+    if intent in {"rail", "bus", "trip"} and "rail" in found and "bus" in found:
+        return "trip"
     if intent in {"registry", "residence", "office", "online_services"} and matched(text, TIME):
         return "office_hours"
     # Explicit public transit beats generic shopping; municipal finance beats transit.
     return intent
 
 
-def answer(query, catalog=None, *, day=None, after=None, origin=None, destination=None, live_notices=False):
+def answer(query, catalog=None, *, day=None, after=None, origin=None, destination=None, live_notices=False, arrive_by=False):
     catalog = load_catalog() if catalog is None else catalog
     intent = route(query)
     result = {
@@ -212,7 +217,11 @@ def answer(query, catalog=None, *, day=None, after=None, origin=None, destinatio
                           message=f"{wording} pre {day.isoformat()}: " +
                           (f"{interval[0]}–{interval[1]}." if interval else "bez stránkových hodín.") +
                           " Pred návštevou over aktuálne výnimky.", required_context=[])
-    if intent == "mhd" and all(v is not None for v in (day, after, origin, destination)):
+    if intent == "mhd" and arrive_by and all(v is not None for v in (day, after, origin, destination)):
+        result.update(status="external_planner", backend="transport_navigation",
+                      details={"links": {"planner": banik_transport.cp_link("mhd", origin, destination, day, after, arrive_by=True)}},
+                      message="Vyhľadanie podľa času príchodu MHD zatiaľ over na CP.")
+    if intent == "mhd" and not arrive_by and all(v is not None for v in (day, after, origin, destination)):
         details = banik_city.departures(origin, destination, day, after)
         result["details"] = details
         if details["status"] in ("published_timetable", "no_direct_match"):
@@ -225,6 +234,17 @@ def answer(query, catalog=None, *, day=None, after=None, origin=None, destinatio
             result["message"] = "Dátum je mimo overeného obdobia 23.–31.12.2026; over nový rozpis u HATER."
         else:
             result["message"] = "Upresni dve rozdielne zastávky podľa oficiálneho názvu."
+    if intent in {"rail", "bus", "trip"} and all(v is not None for v in (day, after, origin, destination)):
+        details = banik_transport.plan(intent, origin, destination, day, after, arrive_by=arrive_by)
+        result["details"] = details
+        if details["status"] == "published_timetable":
+            result.update(status="published_timetable", backend="regional_rail_timetable",
+                          data_as_of="2026-12-18", required_context=[],
+                          message="Plánované vlakové spojenia podľa GTFS ŽSR. Meškania, výluky a zmeny grafikonov nie sú overené."
+                          + (" Autobusy a kombinované spoje over na CP." if intent == "trip" else ""))
+        else:
+            result.update(status="external_planner", backend="transport_navigation",
+                          required_context=[], message="Otvor predvyplnený CP; Baník nemá overený dostupný spoj pre celé zadanie.")
     if intent == "waste" and day and day.year == 2027:
         notice = banik_city.waste_notice()
         result.update(status="published_notice", backend="city_notice",
@@ -251,10 +271,11 @@ def main():
     parser.add_argument("--from-stop")
     parser.add_argument("--to-stop")
     parser.add_argument("--live-notices", action="store_true")
+    parser.add_argument("--arrive-by", action="store_true")
     args = parser.parse_args()
     print(json.dumps(answer(args.question, day=args.date, after=args.time,
                            origin=args.from_stop, destination=args.to_stop,
-                           live_notices=args.live_notices), ensure_ascii=False, indent=2))
+                           live_notices=args.live_notices, arrive_by=args.arrive_by), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

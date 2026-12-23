@@ -1,0 +1,36 @@
+{
+  "checked_on": "2026-12-23",
+  "rail": {
+    "id": "zsr_gtfs",
+    "publisher": "Železnice Slovenskej republiky / iTranSys",
+    "catalog": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
+    "download": "https://data.slovensko.sk/download?id=65f12583-ddfc-4363-a82f-371cf62dd4ec",
+    "license": "CC-BY-1.0",
+    "license_url": "https://creativecommons.org/licenses/by/1.0/",
+    "status": "approved_open_data",
+    "sha256": "c6a018aadbe32b8d301c7830e3ac2849dbc4c291d7dba2117981301d6cf8da66",
+    "version": "20261218",
+    "valid_from": "2026-12-13",
+    "valid_until": "2027-12-11",
+    "hubs": ["Handlová", "Prievidza", "Horná Štubňa", "Vrútky"]
+  },
+  "bus": {
+    "id": "sad_prievidza",
+    "publisher": "SAD Prievidza",
+    "official": "https://www.sadpd.sk/primestska-doprava-cestovne-poriadky/",
+    "candidate": "https://api.transitous.org/gtfs/sk_SAD-Prievidza.gtfs.zip",
+    "candidate_sha256": "f513bcb339c1d9438880576ed3c9cc1d5a95fdfb30b43e630d1426d5565bb803",
+    "status": "rights_review_required",
+    "license": null,
+    "relevant_lines": ["307426", "307427"]
+  },
+  "cp": {
+    "documentation": "https://www.inprop.sk/files/products/tt/CP_API.pdf",
+    "access": "user_click_prefilled_form_only"
+  },
+  "realtime": {
+    "status": "provider_not_configured",
+    "rail": "https://www.zsr.sk/sluzby-verejnosti/obchod-a-vzdelavanie/zeleznicne-telekomunikacie/informatika/poloha-vlakov-osobnej-dopravy",
+    "bus": "https://www.sadpd.sk/"
+  }
+}
