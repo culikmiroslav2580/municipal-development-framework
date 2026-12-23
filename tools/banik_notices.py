@@ -1,5 +1,7 @@
 """Read-only, bounded official city RSS; practical public notices only."""
 import re
+import threading
+import time
 import unicodedata
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -61,9 +63,27 @@ def parse(payload):
                   reverse=True)[:10]
 
 
+_cache = None
+_cache_at = 0.0
+_cache_lock = threading.Lock()
+CACHE_SECONDS = 300
+
+
 def fetch():
-    request = Request(URL, headers={"User-Agent": "Handlova2040-Banik/2A"})
-    with build_opener(NoRedirect()).open(request, timeout=8) as response:
+    """Short, process-local cache; never present stale data as a fresh fetch."""
+    global _cache, _cache_at
+    with _cache_lock:
+        now = time.monotonic()
+        if _cache is not None and now - _cache_at < CACHE_SECONDS:
+            return _cache
+        result = _read_feed()
+        _cache, _cache_at = result, time.monotonic()
+        return result
+
+
+def _read_feed():
+    request = Request(URL, headers={"User-Agent": "Handlova2040-Banik/5"})
+    with build_opener(NoRedirect()).open(request, timeout=4) as response:
         payload = response.read(MAX_BYTES + 1)
     return {"source": URL, "checked_at": datetime.now(timezone.utc).isoformat(),
             "items": parse(payload), "scope": "latest_feed_practical_titles_only"}

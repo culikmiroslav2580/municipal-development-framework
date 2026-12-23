@@ -29,6 +29,13 @@ async function start() {
       await page.locator("#question").fill("Kedy ide vlak z Handlovej do Prievidze 14.1.2027 o 8:00?");
       await page.locator("#send").click();
       await page.waitForFunction(()=>document.querySelector("#thread").innerText.includes("09:59"));
+      await page.locator("#question").fill("Kde sa najem?");
+      await page.locator("#send").click();
+      await page.waitForFunction(()=>document.querySelector("#thread").innerText.includes("Doner Kebab Handlová"));
+      await page.getByRole("button",{name:"A čo kebab?",exact:true}).click();
+      assert.equal(await page.locator("#question").inputValue(),"A čo kebab?");
+      await page.locator("#send").click();
+      await page.waitForFunction(()=>document.querySelectorAll("#thread .message.assistant").length>=7);
       assert.ok(await page.locator("#thread a[href^='https://']").count()>0);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow "+width);
       assert.equal(errors.length,0);

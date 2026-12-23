@@ -49,7 +49,8 @@
       renderHours(card, "Otváracie hodiny", p.hours);
       renderHours(card, "Kuchyňa", p.kitchen_hours);
       if (p.note) text("p", p.note, card);
-      safeLink(card, "Mapa", p.map_url); text("span", " · ", card); safeLink(card, "Prevádzkovateľ / register", p.source_url);
+      safeLink(card, "Mapa", p.map_url); text("span", " · ", card); safeLink(card, p.source_kind === "directory" ? "Verejný katalóg" : "Prevádzkovateľ / register", p.source_url);
+      if (p.note_url) { text("span", " · ", card); safeLink(card, "Overiť podrobnosti", p.note_url); }
     }
     for (const j of d.journeys || []) {
       const card = text("div", "", entry, "result-card");
@@ -77,6 +78,14 @@
     const interpreted = Object.entries(result.interpreted || {}).filter(([,v]) => v !== false).map(([k,v]) => ({day:"Dátum",after:"Čas",origin:"Odkiaľ",destination:"Kam",place:"Prevádzka",need:"Potreba",locality:"Lokalita",arrive_by:"Príchod"}[k] || k)+": "+v);
     if (interpreted.length) text("p", interpreted.join(" · "), entry, "meta");
     if (a.data_as_of) text("p","Dátový stav/kontrola: "+a.data_as_of,entry,"meta");
+    if (a.suggestions?.length) {
+      const row = text("div", "", entry, "follow-prompts");
+      for (const prompt of a.suggestions) {
+        const button = text("button", prompt, row, "prompt");
+        button.type = "button";
+        button.addEventListener("click", () => {question.value = prompt; question.focus();});
+      }
+    }
     if (result.model_status === "fallback") text("p","Model neodpovedal; použitý lokálny režim.",entry,"meta");
     if (a.sources?.length) {
       const details = text("details","",entry); text("summary","Zdroje",details);

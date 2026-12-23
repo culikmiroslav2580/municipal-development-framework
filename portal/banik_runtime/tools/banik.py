@@ -43,14 +43,14 @@ RULES = (
     ("bus", ("autobus", "autobusov", "sad")),
     ("trip", ("spojenie", "ako sa dostan", "prestup", "cestovny poriadok")),
     ("food", ("restaur", "pizz", "jesti", "najest", "obed", "vecera", "kebab", "burger",
-              "kaviaren", "kaviarn", "kavu", "kava", "ranaj", "dezert", "zakus", "palacink", "chut", "jedlo", "menu", "sushi")),
+              "kaviaren", "kaviarn", "kavu", "kava", "ranaj", "mam hlad", "som hladn", "najem", "hamburg", "azij", "cinsk", "dezert", "zakus", "palacink", "chut", "jedlo", "menu", "sushi")),
     ("shops", ("kupit", "kupim", "kupis", "nakup", "obchod", "potravin", "supermarket", "drogeri",
-               "elektronik", "stavebnin", "obuv", "kvetin")),
+               "elektronik", "stavebnin", "obuv", "kvetin", "sampon", "kozmetik")),
     ("services", ("lekaren", "lekar", "servis", "kadernic", "barber", "posta",
-                  "bankomat", "zub", "oprav", "cistiern", "notar")),
+                  "bankomat", "balik", "zasielk", "zub", "oprav", "cistiern", "notar")),
     ("events", ("podujat", "koncert", "kino", "kultur", "vystav", "festival",
                 "co robit cez vikend")),
-    ("notices", ("odstavk", "poruch", "oznam", "uzavierk", "mestsky rozhlas", "aktuality mesta")),
+    ("notices", ("odstavk", "poruch", "oznam", "uzavierk", "vyluk", "mestsky rozhlas", "aktuality mesta")),
     ("office", ("mestsky urad", "mestskom urad", "msu", "podateln", "urad",
                 "vybavit", "vybavim")),
 )
@@ -155,7 +155,15 @@ def route(query):
         return "urgent_redirect"
     found = [intent for intent, terms in RULES if matched(text, terms)]
     if not found:
-        return "business_hours" if matched(text, TIME) else "unknown"
+        if matched(text, TIME):
+            return "business_hours"
+        # Named venue without a generic keyword; only exact complete aliases.
+        names = {p["kind"] for p in banik_places.load_catalog()
+                 if any(banik_places.has(banik_places.norm(query), alias)
+                        for alias in p["aliases"])}
+        if len(names) == 1:
+            return names.pop()
+        return "unknown"
     # Office-specific questions take precedence over a generic 'vybaviť'.
     intent = found[0]
     if intent in {"mhd", "rail", "bus", "trip"} and "mhd" in found and "rail" in found:

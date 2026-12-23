@@ -28,3 +28,5 @@ main{width:min(100% - 32px,880px);margin:38px auto 28px}.intro{margin-bottom:28p
 .send{background:#164f3e;box-shadow:0 3px 0 #113b2e}.send:disabled{box-shadow:none}.quiet{color:#245b46}
 @media(max-width:600px){main{margin-top:20px}.intro{padding:21px 16px 18px;gap:10px;border-radius:17px}.hero-mascot{min-width:auto;padding:0;align-self:start}.avatar-large{font-size:82px}.hero-copy h1{font-size:clamp(1.7rem,6.4vw,2.4rem);letter-spacing:-.8px}.hero-copy .eyebrow{font-size:.64rem;letter-spacing:.8px}.hero-copy>p:not(.eyebrow){font-size:.9rem}.intro .prompts{margin-top:10px}.header .wordmark{font-size:1.5rem}.avatar-small{font-size:35px}}
 @media(max-width:350px){.hero-mascot{display:none}.intro{grid-template-columns:1fr}}
+
+.follow-prompts{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem}.follow-prompts .prompt{font-size:.83rem;padding:.45rem .7rem;border:1px solid #91b6a8;color:#18483b;background:#e8f4ee;border-radius:20px;cursor:pointer}.follow-prompts .prompt:hover{background:#d5eee1}

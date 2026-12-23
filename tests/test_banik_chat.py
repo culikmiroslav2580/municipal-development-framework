@@ -46,7 +46,7 @@ class ChatTests(unittest.TestCase):
         r = perform("Dokedy je otvorený Kaufland zajtra?")
         next_ = perform("Kde kúpim chlieb?", context=r["context"])
         self.assertEqual(next_["interpreted"], {})
-        self.assertEqual(len(next_["answer"]["details"]["places"]), 5)
+        self.assertEqual(len(next_["answer"]["details"]["places"]), 6)
 
     def test_now_is_local_not_live(self):
         r = perform("Je teraz otvorený Kaufland?")
@@ -99,14 +99,14 @@ class ChatTests(unittest.TestCase):
             captured.append(p)
             return model_reply(origin="Handlová", destination="Prievidza")
         planner = ModelPlanner(key="test",model="test",transport=transport)
-        r = chat({"question":"Vlak Handlová – Prievidza 14.1.2027 o 8:00", "use_model":True},
+        r = chat({"question":"Vlak Handlová smer Prievidza 14.1.2027 o 8:00", "use_model":True},
                  reference=NOW, planner=planner)
         self.assertEqual(r["answer"]["status"], "published_timetable")
         self.assertTrue(r["answer"]["model_used"])
         self.assertFalse(captured[0]["store"])
         self.assertEqual(captured[0]["max_output_tokens"], 400)
         self.assertNotIn("tools", captured[0])
-        self.assertEqual(captured[0]["input"], "Vlak Handlová – Prievidza 14.1.2027 o 8:00")
+        self.assertEqual(captured[0]["input"], "Vlak Handlová smer Prievidza 14.1.2027 o 8:00")
 
     def test_model_cannot_invent_date_or_name(self):
         planner = ModelPlanner(key="x",model="test", transport=lambda _: model_reply(

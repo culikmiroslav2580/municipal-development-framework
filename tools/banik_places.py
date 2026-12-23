@@ -14,6 +14,12 @@ TAGS = {
     "lunch": ("obed",),
     "dessert": ("dezert", "zakus", "palacink"),
     "pizza": ("pizz",),
+    "kebab": ("kebab",),
+    "burger": ("burger", "hamburger", "burgre"),
+    "restaurant": ("restaur", "najest", "vyhladol", "mam hlad", "som hladn"),
+    "asian": ("azij", "cinsk"),
+    "drugstore": ("drogeri", "sampon", "kozmetik", "praci prasok", "zubna pasta"),
+    "postal": ("posta", "balik", "zasielk", "poslat list"),
     "delivery": ("donask", "rozvoz"),
     "takeaway": ("so sebou",),
     "groceries": ("potravin", "chlieb", "chleba", "peciv", "mliek", "mlieko", "vajc", "maslo", "supermarket"),
@@ -136,9 +142,17 @@ def find(query, intent, *, day=None, at=None, place=None, need=None, locality=No
     else:
         search = norm(need) if need is not None else q
         tags = {tag for tag, terms in TAGS.items() if any(has(search, t, prefix=True) for t in terms)}
-        if not tags:
+        # Generic category requests can list the known category, but unknown goods must not
+        # silently be replaced by all shops. Generic food/restaurant matches keep food variety.
+        generic = tags == {"restaurant"} or (not tags and q in {
+            "restauracie", "obchody", "sluzby", "kde sa najem", "kde sa najest",
+            "mam hlad", "co si dam na jedlo", "kam na jedlo"})
+        if not tags and not generic:
             return {"status": "no_verified_match", "places": [], "complete": False}
-        candidates = [p for p in places if (p["kind"] == intent or intent == "business_hours") and tags <= set(p["tags"])]
+        if "restaurant" in tags and len(tags) > 1:
+            tags.remove("restaurant")
+        candidates = [p for p in places if (p["kind"] == intent or intent == "business_hours")
+                      and (generic or tags <= set(p["tags"]))]
     if not candidates:
         return {"status": "no_verified_match", "places": [], "complete": False}
     records = []
@@ -152,6 +166,8 @@ def find(query, intent, *, day=None, at=None, place=None, need=None, locality=No
             "kitchen_hours": schedule(p, day, at, kitchen=True) if "kitchen_weekly" in p else None,
             "stock_verified": False, "live_open_verified": False,
         })
+    if day is not None and at is not None and not names:
+        records.sort(key=lambda p: {True:0, None:1, False:2}[p["hours"]["scheduled_at"]])
     return {"status": "ambiguous_place" if names and len(records) > 1 else "directory_matches",
             "places": records, "complete": False, "scope": "Handlová", "date": day.isoformat() if day else None,
             "time": at.isoformat() if at else None}
