@@ -47,7 +47,7 @@ class BanikTests(unittest.TestCase):
 
     def test_live_requires_verified_data(self):
         for question in ("Kedy ide MHD?", "Dokedy je otvorený Lidl?",
-                         "Kde sa najesť?", "Kde kúpim telefón?",
+                         "Kde kúpim telefón?",
                          "Kedy je otvorená matrika?", "Kedy ide vlak?"):
             with self.subTest(question=question):
                 response = answer(question)

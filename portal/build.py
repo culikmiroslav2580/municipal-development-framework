@@ -425,7 +425,7 @@ def dashboard():
     original = overview()
     graph = original[original.index('<section class="card">'):original.index('<h2>Oblasti rozvoja</h2>')]
     budget = card(finance_chart(f) + '<a href="financie.html">Podrobnosti rozpočtu →</a>' + source("finance"), "Príjmy a výdavky · 2021–2025")
-    return heading("Prehľad mesta", "Rozhodovacie ukazovatele, rozvojové scenáre a stav monitorovania v jednom pracovnom priestore.") + metrics + '<div class="dashboard-main">' + graph + radar + '</div>' + budget + '<h2>Pracovné oblasti</h2><div class="grid three module-grid">' + ui_link("analytika.html", "Analytika", "Demografia, rozpočet, bývanie, územie a trh práce.") + ui_link("kalkulacky.html", "Kalkulačky", "Finančné dopady podľa zadaných parametrov.") + ui_link("strategia.html", "Stratégia", "Program rozvoja, scenáre, metodika a zdroje.") + '</div>' + note("Dátový stav niektorých modulov je čiastočný. Aktuálna disponibilná stavebná kapacita a geologické priestorové metriky zostávajú neurčené.", True)
+    return heading("Prehľad mesta", "Rozhodovacie ukazovatele, rozvojové scenáre a stav monitorovania v jednom pracovnom priestore.") + '<a class="banik-entry" href="banik.html"><span class="banik-entry-icon" aria-hidden="true">B<span>.</span></span><span><strong>Baník AI</strong><small>Spýtaj sa na spoje, obchody alebo mestské služby.</small></span><span class="banik-entry-arrow" aria-hidden="true">→</span></a>' + metrics + '<div class="dashboard-main">' + graph + radar + '</div>' + budget + '<h2>Pracovné oblasti</h2><div class="grid three module-grid">' + ui_link("analytika.html", "Analytika", "Demografia, rozpočet, bývanie, územie a trh práce.") + ui_link("kalkulacky.html", "Kalkulačky", "Finančné dopady podľa zadaných parametrov.") + ui_link("strategia.html", "Stratégia", "Program rozvoja, scenáre, metodika a zdroje.") + '</div>' + note("Dátový stav niektorých modulov je čiastočný. Aktuálna disponibilná stavebná kapacita a geologické priestorové metriky zostávajú neurčené.", True)
 
 
 # Evidence-led transition monitor: never infer a mandate, current status or financial amount.
@@ -497,6 +497,7 @@ def build(out):
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     (out / "municipal-calendar.ics").write_bytes(grants.calendar_ics((BASE / "municipal-calendar.ics").read_text()))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
+    shutil.copyfile(BASE / "banik.html", out / "banik.html")
     for path in ["build.py", "data/labour-snapshot.json", "collect_labour.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "grant_radar.py", "grant_itms.py", "assets/grant-radar.js", "collect_legislation.py", "legislative_relevance.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)

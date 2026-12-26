@@ -3,5 +3,11 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "cleanUrls": false,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "functions": {
+    "api/banik.py": {
+      "includeFiles": "banik_runtime/**",
+      "maxDuration": 10
+    }
+  }
 }
