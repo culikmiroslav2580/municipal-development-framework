@@ -215,3 +215,16 @@ existujúcim validátorom 52 obcí; týždenný workflow `labour-monitor.yml`
 kontroluje ďalšie ročníky a archivuje kandidátsky artefakt. Po schválení vlastníkom 20.12.2026 sa úspešne validovaný zber automaticky publikuje len do štyroch povolených súborov; pri chybe sa produkčný snapshot nemení a zlyhanie je zaznamenané vo workflow. Portál zobrazuje referenčné obdobie, dátum kontroly
 a odkazy na zdroje, nie tvrdenie o aktuálnom stave v reálnom čase.
 Podrobnosti a zostávajúce externé podmienky: [PILOT_READINESS](../docs/sk/PILOT_READINESS.md).
+
+### Pracovné filtre a export legislatívnych signálov
+
+V pracovnom prehľade možno hľadať viac slov v ľubovoľnom poradí, bez
+diakritiky, a kombinovať ich s oblasťou, prioritou a zdrojom. Tlačidlo
+**Zrušiť filtre** obnoví všetky signály. **Export výsledkov (CSV)** stiahne
+len zobrazené automatické signály do UTF-8 súboru (BOM, bodkočiarka pre
+lokálne tabuľkové procesory) vrátane zdroja, odkazov a dátumov záchytu.
+Texty z externých zdrojov sú ošetrené proti interpretácii ako vzorce.
+Každý riadok ostáva neovereným odkazom, nie potvrdenou povinnosťou.
+Nejde o export ručne posúdených prípadov, termínov účinnosti ani právnych
+záverov. Export je lokálny, bez internetu, odosielania či ukladania údajov
+na server. Bez JavaScriptu zostávajú pôvodný zoznam a jeho zdroje dostupné.

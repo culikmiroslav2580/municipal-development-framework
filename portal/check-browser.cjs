@@ -109,16 +109,34 @@ const compact=s=>s.replace(/\s/g,"");
       const total=await entries.count();
       await page.locator("#radar-query").fill("unlikely-no-result-123456");
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),0);
-      await page.locator("#radar-query").fill("");
+      assert.ok(await page.locator("#radar-empty").isVisible());
+      assert.ok(await page.locator("#radar-export").isDisabled());
+      await page.locator("#radar-reset").click();
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),total);
+      assert.equal(await page.locator("#radar-empty").isVisible(),false);
+      assert.ok(await page.locator("#radar-reset").isDisabled());
       assert.equal(await page.locator('#radar-cases .review-detail').count(),3);
       await page.selectOption("#radar-priority","high");
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),await page.locator('[data-radar-lead][data-priority="high"]').count());
-      await page.selectOption("#radar-priority","");
+      const highCount=await page.locator("[data-radar-lead]:visible").count();
+      if(highCount){
+        const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#radar-export").click()]);
+        assert.equal(download.suggestedFilename(),"handlova-2040-legislativne-signaly.csv");
+        const csv=fs.readFileSync(await download.path(),"utf8");
+        assert.ok(csv.startsWith('\uFEFF"Názov";"Zdroj"'));
+        assert.equal((csv.match(/;"Neoverený odkaz"\r\n/g)||[]).length,highCount);
+        assert.equal((csv.match(/;"Prednostne preveriť";/g)||[]).length,highCount);
+      }
+      await page.locator("#radar-reset").click();
+      assert.equal(await page.locator("[data-radar-lead]:visible").count(),total);
       await page.selectOption("#radar-topic","Kultúra");
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),await page.locator('[data-topic*="Kultúra"]').count());
       await page.selectOption("#radar-source","soza");
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),await page.locator('[data-topic*="Kultúra"][data-source="soza"]').count());
+      await page.locator("#radar-reset").click();
+      assert.equal(await page.locator("[data-radar-lead]:visible").count(),total);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"radar overflow "+width);
+      if(process.env.PORTAL_SCREENSHOTS)await page.locator("#radar-archive .card").screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"radar-pracovny-prehlad-"+width+".png")});
       // SOZA calculator: blank state, tariff scenario, multiple groups and missing inputs.
       await page.locator("#soza-impact a").click();
       assert.ok(page.url().endsWith("kalkulacky.html#soza-impact"));
