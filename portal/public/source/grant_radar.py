@@ -131,16 +131,21 @@ def render():
            'výzvy ITMS s indíciou pre obec, región a miestnu tému. Právna forma ani kraj '
            'samostatne nepotvrdzujú oprávnenosť konkrétneho projektu.</p>',
            f'<p>Kontrola zberu {snap["checked_on"]} · {len(snap.get("calls", []))} záznamov ITMS '
-           f'· {sum(r["reviewed"] for r in rows)} preskúmaných prípadov vrátane harmonogramu.</p>' + programme_status,
+           f'· {sum(r["reviewed"] for r in rows)} preskúmaných prípadov vrátane harmonogramu.</p>'
+           + programme_status,
            '<p data-grant-stale hidden class="note warning">Denná snímka je staršia ako dva dni. '
            'Pred použitím skontrolujte stav na oficiálnom odkaze.</p>',
            '<div class="controls" data-grant-controls hidden><label>Hľadať<input id="grant-query" '
-           'type="search" placeholder="Názov alebo oblasť"></label><label>Stav<select id="grant-status"><option value="">Všetky'
+           'type="search" placeholder="Názov alebo oblasť"></label>'
+           '<label>Stav<select id="grant-status"><option value="">Všetky'
            '</option>'+options(STATUSES.items())+'</select></label><label>Oblasť<select '
            'id="grant-topic"><option value="">Všetky</option>'
-           +options((k,k) for k in registry["topics"])+'</select></label><button class="button secondary" type="button" id="grant-reset">Zrušiť filtre</button></div>',
+           +options((k,k) for k in registry["topics"])+'</select></label>'
+           '<button class="button secondary" type="button" id="grant-reset">'
+           'Zrušiť filtre</button></div>',
            f'<p id="grant-count" role="status">{len(rows)} záznamov</p>',
-           '<p id="grant-empty" class="note" hidden>Žiadna výzva nezodpovedá vybraným filtrom. Skúste iný názov alebo zrušte filtre.</p>']
+           '<p id="grant-empty" class="note" hidden>Žiadna výzva nezodpovedá vybraným filtrom. '
+           'Skúste iný názov alebo zrušte filtre.</p>']
     for r in rows:
         a = r["api"]
         fields = []
