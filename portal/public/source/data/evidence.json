@@ -202,6 +202,13 @@
       "title": "Rozhodnutie OÚ Prievidza, s. 2 a 4",
       "url": "https://www.handlova.sk/data/news_files/handlova.sk/113655/rozhodnutie-ou-pd-strategicky-dokument.pdf"
     },
+    "mining_recovery": {
+      "period": "29. 12. 2026",
+      "report": "PHASE_7_MINING_RECOVERY.md",
+      "report_sha256": "7541ef785edceb09350fed16223af3c2a0276abf44fa6de3334de6affe3d04a3",
+      "title": "ŠGÚDŠ – geologický register, priestorový výrez",
+      "url": "https://ags.geology.sk/arcgis/rest/services/Geofond?f=pjson"
+    },
     "strategy": {
       "period": "2022–2030",
       "report": "PHASE_3_STRATEGY_AUDIT.md",
@@ -289,7 +296,38 @@
       "26",
       "27"
     ],
-    "spatial_layers_available": 0,
+    "registry_checked_on": "2026-12-29",
+    "registry_screen": [
+      {
+        "envelope_records": 4,
+        "id": "mining_points",
+        "intersecting_records": 3,
+        "name": "Body starých banských diel",
+        "overlap_m2_cents": null
+      },
+      {
+        "envelope_records": 0,
+        "id": "mining_lines",
+        "intersecting_records": 0,
+        "name": "Línie starých banských diel",
+        "overlap_m2_cents": null
+      },
+      {
+        "envelope_records": 103,
+        "id": "slope_10000",
+        "intersecting_records": 84,
+        "name": "Svahové deformácie 1:10 000",
+        "overlap_m2_cents": 1296223375
+      },
+      {
+        "envelope_records": 353,
+        "id": "slope_general",
+        "intersecting_records": 182,
+        "name": "Svahové deformácie 1:50 000",
+        "overlap_m2_cents": 4180746731
+      }
+    ],
+    "spatial_layers_available": 4,
     "spatial_layers_requested": 4
   },
   "geology_counts": null,

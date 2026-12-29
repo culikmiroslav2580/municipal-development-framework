@@ -197,3 +197,73 @@ def test_capture_batches_and_stability(monkeypatch, municipality):
     capture["batches"].pop()
     with pytest.raises(ValueError, match="Missing response"):
         mining.screen(layer, municipality, capture)
+
+
+def test_current_slope_service_uses_deformation_polygons(municipality):
+    bounds = municipality.bounds
+    assert "/zosuvy_vect/MapServer/2/query?" in mining.query_urls("slope_10000", bounds)
+    assert "/zosuvy_vect/MapServer/3/query?" in mining.query_urls("slope_general", bounds)
+
+
+def test_null_inventory_requires_two_zero_counts(monkeypatch, municipality):
+    layer = "mining_lines"
+    bounds = municipality.bounds
+    inv_url = mining.query_urls(layer, bounds)
+    count_url = mining.query_urls(layer, bounds, count=True)
+    observed = []
+
+    def fetch(url):
+        observed.append(url)
+        if url == inv_url:
+            return packet(url, {"objectIdFieldName": "OBJECTID", "objectIds": None})
+        assert url == count_url
+        return packet(url, {"count": 0})
+
+    monkeypatch.setattr(mining, "fetch", fetch)
+    capture = mining.capture_layer(layer, bounds)
+    assert observed == [inv_url, count_url, inv_url, count_url]
+    assert mining.screen(layer, municipality, capture)["intersecting_records"] == 0
+    capture.pop("after_count")
+    with pytest.raises(ValueError, match="without zero-count evidence"):
+        mining.screen(layer, municipality, capture)
+
+
+@pytest.mark.parametrize("bad_count", [None, 1, False, "0"])
+def test_null_inventory_rejects_invalid_count(municipality, bad_count):
+    layer = "mining_lines"
+    bounds = municipality.bounds
+    inv_url = mining.query_urls(layer, bounds)
+    count_url = mining.query_urls(layer, bounds, count=True)
+    inv = packet(inv_url, {"objectIdFieldName": "OBJECTID", "objectIds": None})
+    count = packet(count_url, {"count": bad_count})
+    with pytest.raises(ValueError, match="not corroborated"):
+        mining.ids_from(inv, inv_url, count_record=count, count_url=count_url)
+
+
+def test_null_inventory_does_not_accept_missing_or_wrong_url(municipality):
+    layer = "mining_lines"
+    bounds = municipality.bounds
+    inv_url = mining.query_urls(layer, bounds)
+    count_url = mining.query_urls(layer, bounds, count=True)
+    count = packet(count_url, {"count": 0})
+    invalid = packet(inv_url, {"objectIdFieldName": "OBJECTID"})
+    with pytest.raises(ValueError, match="Missing"):
+        mining.ids_from(invalid, inv_url, count_record=count, count_url=count_url)
+    explicit = packet(inv_url, {"objectIdFieldName": "OBJECTID", "objectIds": None})
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        mining.ids_from(explicit, inv_url, count_record=count, count_url=inv_url)
+
+
+def test_spatial_review_has_no_documentary_claim(monkeypatch, municipality, tmp_path):
+    (tmp_path / "city.gml").write_bytes(b"fixture")
+    monkeypatch.setattr(mining, "boundary", lambda _: (
+        municipality, {"content_sha256": "fixture"},
+    ))
+    result = mining.review_spatial(tmp_path)
+    assert result["method"] == "mining-sk/1.1.0"
+    assert result["status"] == "partial"
+    assert result["spatial_query_status"] == "partial"
+    assert "documentary" not in result
+    assert result["site_suitability"] is None
+    assert result["verified_hazard_coverage"] is None
+    assert result["development_capacity"] is None

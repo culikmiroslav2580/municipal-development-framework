@@ -33,6 +33,9 @@ SOURCES = {
                "https://www.handlova.sk/data/news_files/handlova.sk/113655/"
                "rozhodnutie-ou-pd-strategicky-dokument.pdf",
                "Rozhodnutie OÚ Prievidza, s. 2 a 4", "2025; stanovisko 2024"),
+    "mining_recovery": ("PHASE_7_MINING_RECOVERY.md",
+               "https://ags.geology.sk/arcgis/rest/services/Geofond?f=pjson",
+               "ŠGÚDŠ – geologický register, priestorový výrez", "29. 12. 2026"),
     "strategy": ("PHASE_3_STRATEGY_AUDIT.md",
                  "https://www.handlova.sk/14480/prm-mesta-handlova-2022-2030",
                  "Program rozvoja, výberový audit", "2022–2030"),
@@ -139,6 +142,22 @@ def derive(pins):
             or sum(r["residents_in_water_table"] for r in listed) != 588
             or integer(draft_rows[-1][2]) != 588):
         raise ValueError("Check draft network totals and gaps")
+    geo_rows = table(texts["mining_recovery"], "| Vrstva ID | Evidencia")
+    expected_layers = ["mining_points", "mining_lines", "slope_10000", "slope_general"]
+    if [r[0] for r in geo_rows] != expected_layers:
+        raise ValueError("Check geological layer selectors")
+    geo_layers = [
+        dict(id=r[0], name=r[1], envelope_records=integer(r[2]),
+             intersecting_records=integer(r[3]),
+             overlap_m2_cents=None if r[4] == "—" else money(r[4]))
+        for r in geo_rows
+    ]
+    if any(not 0 <= r["intersecting_records"] <= r["envelope_records"] for r in geo_layers):
+        raise ValueError("Invalid geological register counts")
+    if any(r["overlap_m2_cents"] is not None for r in geo_layers[:2]) or any(
+        not 0 <= r["overlap_m2_cents"] <= 8_556_369_640 for r in geo_layers[2:]
+    ):
+        raise ValueError("Invalid geological area")
     # Explicit, narrow facts from the hash-pinned reports. Changed text requires review.
     anchors = {
         "finance": ("95,6 %", "95,0 %", "14 619 €", "523 842", "509 223",
@@ -179,7 +198,8 @@ def derive(pins):
             ["3.1.1", "Rekonštrukcia miestnych ciest", 10, "km", "72, 107"],
         ]),
         geology=dict(deposits=["26", "27"], burdens=["PD (004)", "PD (005)"],
-                     spatial_layers_available=0, spatial_layers_requested=4),
+                     spatial_layers_available=len(geo_layers), spatial_layers_requested=4,
+                     registry_checked_on="2026-12-29", registry_screen=geo_layers),
     )
 
 

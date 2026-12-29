@@ -20,8 +20,10 @@ BASE = "https://ags.geology.sk/arcgis/rest/services/Geofond"
 LAYERS = {
     "mining_points": ("sbd_vect", 0, "Point"),
     "mining_lines": ("sbd_vect", 1, "LineString"),
-    "slope_10000": ("zosuvy_vect_2021", 0, "Polygon"),
-    "slope_general": ("zosuvy_vect_2021", 1, "Polygon"),
+    # The 2021 service was retired (HTTP 410). The official live service
+    # identifies layer 2 as SD M:10 000 (IG), layer 3 as SD M 1:50 000 (Geofond).
+    "slope_10000": ("zosuvy_vect", 2, "Polygon"),
+    "slope_general": ("zosuvy_vect", 3, "Polygon"),
 }
 DECISION_URL = (
     "https://www.handlova.sk/data/news_files/handlova.sk/113655/"
@@ -100,7 +102,7 @@ def boundary(raw):
     return geom, pin
 
 
-def query_urls(layer, bounds, ids=None):
+def query_urls(layer, bounds, ids=None, *, count=False):
     service, number, _ = LAYERS[layer]
     root = f"{BASE}/{service}/MapServer/{number}/query?"
     envelope = dict(
@@ -111,8 +113,11 @@ def query_urls(layer, bounds, ids=None):
         spatialRel="esriSpatialRelIntersects",
         f="json",
     )
+    if count and ids is not None:
+        raise ValueError("Count query cannot specify object IDs")
     if ids is None:
-        return root + urlencode({**envelope, "returnIdsOnly": "true"})
+        return root + urlencode({**envelope,
+                                 ("returnCountOnly" if count else "returnIdsOnly"): "true"})
     return root + urlencode(
         dict(
             objectIds=",".join(map(str, ids)),
@@ -145,11 +150,24 @@ def payload(record, expected_url):
     return data
 
 
-def ids_from(record, url):
+def ids_from(record, url, *, count_record=None, count_url=None):
     data = payload(record, url)
     field = data.get("objectIdFieldName")
     ids = data.get("objectIds")
-    if not isinstance(field, str) or field.lower() != "objectid" or not isinstance(ids, list):
+    if not isinstance(field, str) or field.lower() != "objectid" or "objectIds" not in data:
+        raise ValueError("Missing or unexpected ID inventory")
+    # ArcGIS may return an explicit null instead of [] when no IDs exist.
+    # Require an independent same-envelope count response; null alone is unknown.
+    if ids is None:
+        if count_record is None or count_url is None:
+            raise ValueError("Null ID inventory without zero-count evidence")
+        count = payload(count_record, count_url).get("count")
+        if type(count) is not int or count != 0:
+            raise ValueError("Null ID inventory not corroborated by zero count")
+        ids = []
+    elif count_record is not None:
+        raise ValueError("Unexpected count evidence for non-null ID inventory")
+    if not isinstance(ids, list):
         raise ValueError("Missing or unexpected ID inventory")
     if any(type(i) is not int or i < 0 for i in ids) or len(set(ids)) != len(ids):
         raise ValueError("Invalid or duplicate IDs")
@@ -158,15 +176,30 @@ def ids_from(record, url):
 
 def capture_layer(layer, bounds):
     url = query_urls(layer, bounds)
-    before = fetch(url)
-    _, ids = ids_from(before, url)
+    count_url = query_urls(layer, bounds, count=True)
+
+    def capture_inventory():
+        record = fetch(url)
+        inventory = payload(record, url)
+        empty = "objectIds" in inventory and inventory["objectIds"] is None
+        count = fetch(count_url) if empty else None
+        parsed = ids_from(record, url, count_record=count, count_url=count_url)
+        return record, count, parsed
+
+    before, before_count, initial = capture_inventory()
+    _, ids = initial
     batches = [
         fetch(query_urls(layer, bounds, ids[i : i + BATCH])) for i in range(0, len(ids), BATCH)
     ]
-    after = fetch(url)
-    if ids_from(before, url) != ids_from(after, url):
+    after, after_count, final = capture_inventory()
+    if initial != final:
         raise ValueError("ID inventory changed during capture")
-    return dict(before=before, batches=batches, after=after)
+    result = dict(before=before, batches=batches, after=after)
+    if before_count is not None:
+        result["before_count"] = before_count
+    if after_count is not None:
+        result["after_count"] = after_count
+    return result
 
 
 def capture(bounds):
@@ -186,8 +219,11 @@ def geometries(layer, bounds, snapshot):
     from shapely.geometry import shape
 
     url = query_urls(layer, bounds)
-    field, ids = ids_from(snapshot["before"], url)
-    if (field, ids) != ids_from(snapshot["after"], url):
+    count_url = query_urls(layer, bounds, count=True)
+    field, ids = ids_from(snapshot["before"], url, count_record=snapshot.get("before_count"),
+                          count_url=count_url)
+    if (field, ids) != ids_from(snapshot["after"], url, count_record=snapshot.get("after_count"),
+                               count_url=count_url):
         raise ValueError("ID inventory changed")
     groups = [ids[i : i + BATCH] for i in range(0, len(ids), BATCH)]
     if len(groups) != len(snapshot["batches"]):
@@ -261,18 +297,17 @@ def snapshot_data(path, sha256):
     return data
 
 
-def review(directory, snapshot=None, snapshot_sha256=None):
+def review_spatial(directory, snapshot=None, snapshot_sha256=None):
+    """Spatial-only evidence; does not reverify the documentary decision."""
     geom, pin = boundary((directory / "city.gml").read_bytes())
-    doc = documentary((directory / "decision.pdf").read_bytes())
     if (snapshot is None) != (snapshot_sha256 is None):
         raise ValueError("Capture and SHA-256 must be supplied together")
     layers = snapshot_data(snapshot, snapshot_sha256) if snapshot else dict.fromkeys(LAYERS)
     results = {layer: screen(layer, geom, layers[layer]) for layer in LAYERS}
     return dict(
-        method="mining-sk/1.0.0",
+        method="mining-sk/1.1.0",
         municipality="513997",
         status="partial",
-        documentary=doc,
         boundary_sha256=pin["content_sha256"],
         municipality_area_m2=round(geom.area, 2),
         capture_sha256=snapshot_sha256,
@@ -288,10 +323,19 @@ def review(directory, snapshot=None, snapshot_sha256=None):
     )
 
 
+def review(directory, snapshot=None, snapshot_sha256=None):
+    result = review_spatial(directory, snapshot, snapshot_sha256)
+    result["documentary"] = documentary((directory / "decision.pdf").read_bytes())
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", type=Path)
-    parser.add_argument("--capture", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--capture", type=Path)
+    mode.add_argument("--spatial-only", action="store_true",
+                      help="Replay a pinned spatial capture without the documentary decision")
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--snapshot-sha256")
     args = parser.parse_args()
@@ -302,9 +346,12 @@ def main():
             file.write(raw)
         print(digest(raw))
     else:
+        if args.spatial_only and (not args.snapshot or not args.snapshot_sha256):
+            parser.error("--spatial-only requires --snapshot and --snapshot-sha256")
+        runner = review_spatial if args.spatial_only else review
         print(
             json.dumps(
-                review(args.inputs, args.snapshot, args.snapshot_sha256),
+                runner(args.inputs, args.snapshot, args.snapshot_sha256),
                 sort_keys=True,
                 ensure_ascii=False,
                 indent=2,

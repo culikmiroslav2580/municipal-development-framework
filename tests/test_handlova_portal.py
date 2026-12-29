@@ -42,7 +42,7 @@ def test_evidence_no_fabricated_missing_values():
     assert checks["approved_reported_cents"] - checks["approved_sum_cents"] == -1461900
     assert checks["published_pct_tenths"] - checks["calculated_pct_tenths"] == 6
     assert d["draft"]["missing_block"] == "9-1-66"
-    assert d["geology"]["spatial_layers_available"] == 0
+    assert d["geology"]["spatial_layers_available"] == 4
 
 
 def test_release_record_and_boundary():
@@ -166,3 +166,22 @@ def test_plan_locality_review_is_pinned(tmp_path):
         archive.writestr(name, b"wrong bytes")
     with pytest.raises(ValueError, match="Source PDF changed"):
         verify.verify(path, d)
+
+
+def test_geology_registry_overlap_is_not_hazard_or_capacity():
+    d = json.loads((PORTAL / "data/evidence.json").read_text())
+    layers = {row["id"]: row for row in d["geology"]["registry_screen"]}
+    assert d["geology"]["registry_checked_on"] == "2026-12-29"
+    assert [(r["envelope_records"], r["intersecting_records"]) for r in layers.values()] == [
+        (4, 3), (0, 0), (103, 84), (353, 182),
+    ]
+    assert layers["mining_points"]["overlap_m2_cents"] is None
+    assert layers["mining_lines"]["overlap_m2_cents"] is None
+    assert layers["slope_10000"]["overlap_m2_cents"] == 1296223375
+    assert layers["slope_general"]["overlap_m2_cents"] == 4180746731
+    assert d["verified_geology_coverage"] is d["geology_counts"] is None
+    assert d["capacity_available"] is None
+    html = (PORTAL / "public/uzemie.html").read_text()
+    assert "Priestorový výrez geologického registra" in html
+    assert "Plochy dvoch mierok zosuvov sa nesčítavajú" in html
+    assert "Nejde o výmeru nebezpečných ani nezastavateľných pozemkov" in html
