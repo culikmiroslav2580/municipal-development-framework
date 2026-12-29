@@ -5,6 +5,7 @@ import html
 import hashlib
 import json
 import math
+import re
 import shutil
 import sys
 import xml.etree.ElementTree as ET
@@ -246,6 +247,106 @@ def radar_data():
     return registry, json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+def radar_health(registry, snapshot):
+    """Report current monitoring gaps independently of legal findings."""
+    states = {row["id"]: row for row in snapshot.get("sources", [])}
+    return [(source, states.get(source["id"], {})) for source in registry["sources"]
+            if states.get(source["id"], {}).get("status") not in ("baseline", "changed", "unchanged")]
+
+
+def radar_health_alerts(registry, snapshot):
+    alerts = []
+    for source, row in radar_health(registry, snapshot):
+        if row.get("status") != "error":
+            continue
+        # The first error after the last recovery is stable across failed retries.
+        errors = [e["at"] for e in snapshot.get("history", [])
+                  if e["id"] == source["id"] and e["status"] == "error"
+                  and e["at"] > (row.get("last_success") or "")]
+        at = min(errors) if errors else row.get("checked_at")
+        if not at:
+            continue
+        identity = json.dumps([source["id"], at, "source_error"])
+        alerts.append(dict(id="alert-" + hashlib.sha256(identity.encode()).hexdigest()[:24],
+                           at=at, kind="source_error", title=f'Výpadok zdroja: {source["name"]}',
+                           detail="Chýbajúci aktuálny zber; posledný úspech: " +
+                           (row.get("last_success") or "žiadny") +
+                           ". Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny.",
+                           source_url=source["url"]))
+    return alerts
+
+
+def radar_health_banner(registry, snapshot):
+    gaps = radar_health(registry, snapshot)
+    if not gaps:
+        return ""
+    errors = sum(row.get("status") == "error" for _, row in gaps)
+    return ('<aside class="note warning" id="radar-coverage"><strong>Neúplné pokrytie zdrojov</strong> · '
+            + str(errors) + ' neúspešných, ' + str(len(gaps)-errors) +
+            ' čaká na úspešný zber. Neprítomnosť nového signálu nie je dôkaz, že sa legislatíva nezmenila. '
+            '<a href="legislativa.html#radar-monitor">Stav zdrojov a posledný úspech</a>.</aside>')
+
+
+def legislative_milestones(registry):
+    return sorted([(case, milestone) for case in registry["review_cases"]
+                   for milestone in case.get("milestones", [])],
+                  key=lambda pair: (pair[1]["date"], pair[1]["id"]))
+
+
+def legislative_calendar_html(template, registry):
+    entries = []
+    for case, m in legislative_milestones(registry):
+        day = m["date"]
+        entries.append(f'<article class="calendar-event" data-calendar-event data-date="{esc(day)}" '
+                       f'data-kind="Legislatíva" id="event-{esc(m["id"])}"><div class="calendar-date">'
+                       f'<time datetime="{esc(day)}">{datetime.fromisoformat(day):%d. %m. %Y}</time>'
+                       f'<span data-calendar-days></span></div><div><h3>{esc(m["title"])}</h3>'
+                       f'{badge(esc(m["status"]), "conditional")} <span class="hint">Legislatíva</span>'
+                       f'<p>{esc(m["detail"])}</p><p class="source">'
+                       + radar_link(case["references"][0]["url"], "Oficiálny zdroj") +
+                       f' · <a href="#radar-case-{esc(case["id"])}">Prípad v radare</a></p></div></article>')
+    result = grants.calendar_html(template.replace("<!-- legislative-deadlines -->", "".join(entries)))
+    # Chronological order after joining the baseline, grants, and reviewed laws.
+    marker = re.compile(r'<article class="calendar-event"[^>]*data-date="([^"]+)"[^>]*>.*?</article>', re.S)
+    matches = list(marker.finditer(result))
+    if matches:
+        block = result[matches[0].start():matches[-1].end()]
+        if not marker.sub("", block).strip():
+            result = result[:matches[0].start()] + "\n".join(
+                m.group() for m in sorted(matches, key=lambda m: m.group(1))) + result[matches[-1].end():]
+    return result
+
+
+def legislative_calendar_ics(template, registry):
+    def safe(value):
+        return value.replace(chr(92), chr(92)*2).replace(",", chr(92)+",").replace(";", chr(92)+";").replace("\n", chr(92)+"n").replace("\r", "")
+    def fold_line(line):
+        parts, width = [""], 0
+        for char in line:
+            size = len(char.encode())
+            if width + size > 75:
+                # Preserve a space at the break after the continuation marker,
+                # rather than emitting literal trailing whitespace.
+                trailing = len(parts[-1]) - len(parts[-1].rstrip(" "))
+                parts[-1] = parts[-1].rstrip(" ")
+                parts.append(" " + " " * trailing)
+                width = 1 + trailing
+            parts[-1] += char
+            width += size
+        return "\r\n".join(parts)
+    lines = template.splitlines()
+    events = []
+    for case, m in legislative_milestones(registry):
+        events.extend(["BEGIN:VEVENT", "UID:"+m["id"]+"@handlova-2040.vercel.app",
+                       "DTSTAMP:"+case["checked_on"].replace("-", "")+"T000000Z",
+                       "DTSTART;VALUE=DATE:"+m["date"].replace("-", ""),
+                       "SUMMARY:"+safe(m["title"]), "DESCRIPTION:"+safe(m["status"]+" | "+m["detail"]),
+                       "URL:"+case["references"][0]["url"],
+                       "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", "DESCRIPTION:"+safe(m["title"]),
+                       "END:VALARM", "END:VEVENT"])
+    return grants.calendar_ics("\r\n".join(lines[:-1]+[fold_line(line) for line in events]+["END:VCALENDAR", ""]))
+
+
 def radar_alerts(registry, snapshot):
     """Stable alerts from monitoring history; never infer legal status or deadlines."""
     sources = {row["id"]: row for row in registry["sources"]}
@@ -272,7 +373,7 @@ def radar_alerts(registry, snapshot):
             alerts[ident] = dict(id=ident, at=event["at"], kind="new_candidates",
                                  title=item["title"], detail=f'{PRIORITIES[priority]}: {reason}. Automatický signál, právny dopad a termín neoverené.',
                                  source_url=item["url"])
-    return sorted(alerts.values(), key=lambda row: (row["at"], row["id"]), reverse=True)[:ALERT_LIMIT]
+    return sorted(list(alerts.values()) + radar_health_alerts(registry, snapshot), key=lambda row: (row["at"], row["id"]), reverse=True)[:ALERT_LIMIT]
 
 
 def alert_feed(registry, snapshot):
@@ -303,9 +404,9 @@ def alert_panel(registry, snapshot):
     alerts = radar_alerts(registry, snapshot)
     entries = []
     for alert in alerts:
-        entries.append(f'<li id="{alert["id"]}" data-radar-alert><strong>{badge("Signál na preverenie", "conditional")} {esc(alert["title"])}</strong><p>{esc(alert["detail"])}<br><time datetime="{esc(alert["at"])}">{esc(alert["at"])}</time> (UTC) · {radar_link(alert["source_url"], "Otvoriť zdroj")}</p></li>')
+        entries.append(f'<li id="{alert["id"]}" data-radar-alert><strong>{badge("Technický výpadok" if alert["kind"] == "source_error" else "Signál na preverenie", "conditional")} {esc(alert["title"])}</strong><p>{esc(alert["detail"])}<br><time datetime="{esc(alert["at"])}">{esc(alert["at"])}</time> (UTC) · {radar_link(alert["source_url"], "Otvoriť zdroj")}</p></li>')
     body = '<p>Odber bez registrácie: pridajte <a id="radar-rss" href="' + ALERT_FEED + '">RSS kanál upozornení</a> do svojej RSS čítačky. Tá môže doručovať upozornenia podľa vlastného nastavenia. Priame e-maily a SMS portál neposiela.</p>'
-    body += '<p>Kontrola prebieha denne. RSS obsahuje konkrétne nové kandidátske odkazy a zmeny textu špecializovaných zdrojov po prvom zbere. Výpadky a všeobecné zmeny odtlačkov sú v technickej histórii. Najviac 40 posledných signálov. Nejde o potvrdené právne povinnosti.</p>'
+    body += '<p>Kontrola prebieha denne. RSS obsahuje konkrétne nové kandidátske odkazy a zmeny textu špecializovaných zdrojov po prvom zbere. RSS a panel obsahujú aj otvorené výpadky zdrojov; všeobecné zmeny odtlačkov sú v technickej histórii. Najviac 40 posledných signálov. Nejde o potvrdené právne povinnosti.</p>'
     body += ('<ul class="radar-leads">' + "".join(entries) + '</ul>') if entries else '<p>Zatiaľ nie sú nové prioritizované signály. Prvé odtlačky zdrojov nie sú upozornenia.</p>'
     return card(body, "Automatické upozornenia")
 
@@ -322,6 +423,7 @@ def legislative_radar():
     errors = statuses.count("error")
     content = heading("Legislatívny radar", "Prehľad verejných zdrojov a možných dopadov na samosprávu.")
     content += note("Automatické nálezy sú iba odkazy na preverenie, nie potvrdené zmeny práva. Odtlačok stránky nezaručuje úplnosť. Právne povinnosti a miestne finančné dopady vyžadujú samostatnú odbornú kontrolu.")
+    content += radar_health_banner(registry, snapshot)
     content += '<div class="grid three">' + metric("Signály na preverenie", num(len(leads)), f"Z {raw_count} surových odkazov; nie počet zákonov", True) + metric("Úspešný zber", f"{success}/{len(statuses)}", f"Nedostupné: {errors}; čakajú: {statuses.count('pending')}") + metric("Prípady na posúdenie", str(len(registry["review_cases"])), "Bez nezávislej odbornej recenzie") + '</div>'
     content += "<div class=\"jump-nav\" aria-label=\"Obsah radaru\"><a href=\"#radar-cases\">Prioritné prípady</a><a href=\"#radar-alerts\">Upozornenia</a><a href=\"#kalendar\">Kalendár</a><a href=\"#radar-archive\">Pracovný prehľad</a><a href=\"#radar-monitor\">Stav zberu</a><a href=\"#radar-history\">História</a></div>"
     content += '<div id="radar-cases"><h2>Prioritné prípady na odborné posúdenie</h2>'
@@ -331,20 +433,26 @@ def legislative_radar():
         details += f'<p><strong>Možný dopad:</strong> {esc(case["impact"])}</p><p><strong>Navrhovaný gestor:</strong> {esc(case["owner"])}</p>'
         details += '<h3>Odporúčané kroky (nie potvrdené povinnosti)</h3><ul>' + "".join(f'<li>{esc(action)}</li>' for action in case["actions"]) + '</ul>'
         details += '<h3>Potrebné lokálne údaje</h3><ul>' + "".join(f'<li>{esc(item)}</li>' for item in case["required_inputs"]) + '</ul>'
-        details += '<p><strong>Ročný finančný dopad:</strong> Nevyčíslený – chýbajú overené vstupy.</p><p><strong>Termín konkrétnej povinnosti:</strong> Neoverený.</p>'
+        details += '<p><strong>Ročný finančný dopad:</strong> Nevyčíslený – chýbajú overené vstupy.</p>'
+        if case.get("milestones"):
+            details += '<h3>Termíny a míľniky</h3><ul>' + ''.join(
+                f'<li><a href="#event-{esc(m["id"])}">{esc(m["date"])} · {esc(m["title"])}</a> – {esc(m["status"])}</li>'
+                for m in case["milestones"]) + '</ul>'
+        else:
+            details += '<p><strong>Termín konkrétnej povinnosti:</strong> Neoverený.</p>'
         details += f'<p>{esc(case["review_status"])}</p><p class="source">Primárne zdroje: ' + " · ".join(radar_link(ref["url"], ref["label"]) for ref in case["references"]) + '</p>'
         content += card('<details class="review-detail" id="radar-case-' + esc(case["id"]) + '"><summary>' + esc(case["title"]) + '</summary>' + details + '</details>')
     content += '</div><div id="radar-alerts">' + alert_panel(registry, snapshot) + '</div>'
     content += '<div id="radar-archive">'
     topics = [topic["name"] for topic in registry["topics"]]
-    controls = '<div class="controls" data-enhance hidden><label>Hľadať<input id="radar-query" type="search" placeholder="Názov alebo zdroj"></label><label>Oblasť<select id="radar-topic"><option value="">Všetky</option>' + "".join(f'<option>{esc(topic)}</option>' for topic in topics) + '</select></label><label>Priorita<select id="radar-priority"><option value="">Všetky</option><option value="high">Prednostne preveriť</option><option value="review">Na preverenie</option></select></label><label>Zdroj<select id="radar-source"><option value="">Všetky</option>' + "".join(f'<option value="{esc(key)}">{esc(name)}</option>' for key, name in names.items()) + '</select></label></div>'
+    controls = '<div class="controls" data-enhance hidden><label>Hľadať<input id="radar-query" type="search" placeholder="Napr. novela obce" autocomplete="off"></label><label>Oblasť<select id="radar-topic"><option value="">Všetky</option>' + "".join(f'<option>{esc(topic)}</option>' for topic in topics) + '</select></label><label>Priorita<select id="radar-priority"><option value="">Všetky</option><option value="high">Prednostne preveriť</option><option value="review">Na preverenie</option></select></label><label>Zdroj<select id="radar-source"><option value="">Všetky</option>' + "".join(f'<option value="{esc(key)}">{esc(name)}</option>' for key, name in names.items()) + '</select></label></div>'
     entries = []
     for row in leads:
         categories = row["categories"]
-        entries.append(f'<li data-radar-lead data-priority="{esc(row["priority"])}" data-topic="{esc("|".join(categories))}" data-source="{esc(row["source"])}"><strong>{badge(PRIORITIES[row["priority"]], "conditional")} {radar_link(row["url"], row["title"])}</strong><p>{esc(row["reason"])}<br>{esc(names.get(row["source"], row["source"]))} · {esc(", ".join(categories))} · Neoverený odkaz<br>Prvý záchyt: {esc(row["first_seen"])} · Posledný záchyt: {esc(row["last_seen"])}</p></li>')
-    content += card('<p>Pracovný prehľad obsahuje len odkazy s konkrétnym signálom a tematickou väzbou. Výber je konzervatívny a môže vynechať relevantnú zmenu. Prvý záchyt nie je dátum zverejnenia. Úplná história vrátane vyradených odkazov zostáva v <a href="source/data/legislative-snapshot.json">surovom dátovom archíve (JSON)</a>.</p><details open><summary>Prehľad odkazov (' + str(len(leads)) + ')</summary>' + controls + f'<p id="radar-count" role="status">{len(leads)} záznamov</p><ul class="radar-leads">' + "".join(entries) + '</ul></details>', "Pracovný prehľad automatických signálov")
+        entries.append(f'<li data-radar-lead data-priority="{esc(row["priority"])}" data-topic="{esc("|".join(categories))}" data-source="{esc(row["source"])}" data-title="{esc(row["title"])}" data-source-name="{esc(names.get(row["source"], row["source"]))}" data-first-seen="{esc(row["first_seen"])}" data-last-seen="{esc(row["last_seen"])}"><strong>{badge(PRIORITIES[row["priority"]], "conditional")} {radar_link(row["url"], row["title"])}</strong><p>{esc(row["reason"])}<br>{esc(names.get(row["source"], row["source"]))} · {esc(", ".join(categories))} · Neoverený odkaz<br>Prvý záchyt: {esc(row["first_seen"])} · Posledný záchyt: {esc(row["last_seen"])}</p></li>')
+    content += card('<p>Pracovný prehľad obsahuje len odkazy s konkrétnym signálom a tematickou väzbou. Výber je konzervatívny a môže vynechať relevantnú zmenu. Prvý záchyt nie je dátum zverejnenia. Úplná história vrátane vyradených odkazov zostáva v <a href="source/data/legislative-snapshot.json">surovom dátovom archíve (JSON)</a>.</p><details open><summary>Prehľad odkazov (' + str(len(leads)) + ')</summary>' + controls + f'<p id="radar-count" role="status">{len(leads)} záznamov</p><div class="controls radar-actions" data-enhance hidden><button type="button" class="button secondary" id="radar-reset">Zrušiť filtre</button><button type="button" class="button" id="radar-export">Export výsledkov (CSV)</button></div><p id="radar-empty" class="hint" hidden>Žiadny signál nezodpovedá vybraným filtrom.</p><ul class="radar-leads">' + "".join(entries) + '</ul></details>', "Pracovný prehľad automatických signálov")
     content += '</div>'
-    content += grants.calendar_html((BASE / "municipal-calendar.html").read_text(encoding="utf-8")) + "<section class=\"card compact-card\" id=\"soza-impact\"><div class=\"section-label\"><h2>Finančné dopady SOZA</h2><span class=\"badge conditional\">2027 · návrh</span></div><p>Porovnanie odmien je v samostatnej sekcii Kalkulačky.</p><a class=\"button\" href=\"kalkulacky.html#soza-impact\">Otvoriť kalkulačku SOZA →</a></section>" + '<section class="card compact-card" id="ppo-impact"><div class="section-label"><h2>Finančné dopady reformy opatrovania</h2><span class="badge conditional">2027 · scenár</span></div><p>Porovnajte potrebu vlastného financovania obecnej terénnej služby.</p><a class="button" href="kalkulacky.html#ppo-impact">Otvoriť kalkulačku PPO →</a></section>' + '<div id="radar-monitor">'
+    content += legislative_calendar_html((BASE / "municipal-calendar.html").read_text(encoding="utf-8"), registry) + "<section class=\"card compact-card\" id=\"soza-impact\"><div class=\"section-label\"><h2>Finančné dopady SOZA</h2><span class=\"badge conditional\">2027 · návrh</span></div><p>Porovnanie odmien je v samostatnej sekcii Kalkulačky.</p><a class=\"button\" href=\"kalkulacky.html#soza-impact\">Otvoriť kalkulačku SOZA →</a></section>" + '<section class="card compact-card" id="ppo-impact"><div class="section-label"><h2>Finančné dopady reformy opatrovania</h2><span class="badge conditional">2027 · scenár</span></div><p>Porovnajte potrebu vlastného financovania obecnej terénnej služby.</p><a class="button" href="kalkulacky.html#ppo-impact">Otvoriť kalkulačku PPO →</a></section>' + '<div id="radar-monitor">'
     content += card("<p>Posledný pokus o zber (UTC): " + esc(snapshot.get("checked_at", "Zatiaľ bez výsledkov")) + "</p>" + table("Dostupnosť zdrojov", ["Zdroj", "Účel", "Stav", "Posledný úspech (UTC)", "Chyba"], [(source["name"], {"context":"Kontext", "targeted":"Špecializovaný", "legislative":"Legislatívny", "discovery":"Vyhľadávanie"}.get(source.get("scope"), "—"), labels.get(results.get(source["id"], {}).get("status", "pending"), "Neznámy"), results.get(source["id"], {}).get("last_success") or "—", results.get(source["id"], {}).get("error") or "—") for source in registry["sources"]]), "Stav automatického zberu")
     content += card("<ul>" + "".join(f'<li>{radar_link(source["url"], source["name"])}</li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
     content += '</div>'
@@ -421,7 +529,7 @@ def dashboard():
     alerts = radar_alerts(reg, snap)[:3]
     reviewed_links = '<ul class="dashboard-alerts">' + ''.join(f'<li><a href="legislativa.html#radar-case-{esc(c["id"])}">{esc(c["title"])}</a><span>Kontrola zdroja {esc(c["checked_on"])} · na odborné posúdenie</span></li>' for c in reg["review_cases"]) + '</ul>'
     alert_list = '<ul class="dashboard-alerts">' + ''.join(f'<li><a href="legislativa.html#{esc(a["id"])}">{esc(a["title"])}</a><span>{esc(a["at"][:10])} · signál monitorovania</span></li>' for a in alerts) + '</ul>' if alerts else '<p>Zatiaľ nie sú nové prioritizované signály.</p>'
-    radar = card(f'<p class="status-line"><strong>{ok}/{len(reg["sources"])}</strong> zdrojov úspešne skontrolovaných · {len(reg["review_cases"])} prípadov na posúdenie</p>' + reviewed_links + alert_list + '<p class="hint">Signály monitorovania nie sú potvrdené právne povinnosti.</p><a class="button secondary" href="legislativa.html">Otvoriť radar →</a><a class="button secondary" href="legislativa.html#kalendar">Kalendár povinností a dotácií →</a>', "Legislatívne upozornenia")
+    radar = card(f'<p class="status-line"><strong>{ok}/{len(reg["sources"])}</strong> zdrojov úspešne skontrolovaných · {len(reg["review_cases"])} prípadov na posúdenie</p>' + radar_health_banner(reg, snap) + reviewed_links + alert_list + '<p class="hint">Signály monitorovania nie sú potvrdené právne povinnosti.</p><a class="button secondary" href="legislativa.html">Otvoriť radar →</a><a class="button secondary" href="legislativa.html#kalendar">Kalendár povinností a dotácií →</a>', "Legislatívne upozornenia")
     original = overview()
     graph = original[original.index('<section class="card">'):original.index('<h2>Oblasti rozvoja</h2>')]
     budget = card(finance_chart(f) + '<a href="financie.html">Podrobnosti rozpočtu →</a>' + source("finance"), "Príjmy a výdavky · 2021–2025")
@@ -495,7 +603,7 @@ def build(out):
     for key in PAGES:
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
-    (out / "municipal-calendar.ics").write_bytes(grants.calendar_ics((BASE / "municipal-calendar.ics").read_text()))
+    (out / "municipal-calendar.ics").write_bytes(legislative_calendar_ics((BASE / "municipal-calendar.ics").read_text(), radar_data()[0]))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
     for path in ["build.py", "data/labour-snapshot.json", "collect_labour.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "grant_radar.py", "grant_itms.py", "assets/grant-radar.js", "collect_legislation.py", "legislative_relevance.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:
         dest = out / "source" / path

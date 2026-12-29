@@ -35,17 +35,17 @@
       unpaid:(r.bill-ppo-r.own)*personMonths,billed:r.bill*personMonths};
   }
   function annual(b,rows){
-    const keys=["cost26","fees26","np26","other26","cost27","other27"];
+    const keys=["cost26","fees26","np26","other26","cost27","other27","state27"];
     if(!keys.every(k=>valid(b[k],0,LIMIT)))return {error:"Doplňte všetky ročné rozpočtové vstupy; chýbajúca suma nie je nula."};
     if(!Array.isArray(rows)||rows.length>50)return {error:"Maximálne 50 skupín."};
     const details=rows.map(cohort);
     if(details.some(r=>r.error))return {details,error:"Doplňte alebo opravte všetky skupiny."};
     const sum=k=>details.reduce((s,r)=>s+r[k],0);
     const ppo=sum("ppo"),own=sum("own"),unpaid=sum("unpaid"),billed=sum("billed"),personMonths=sum("personMonths");
-    const revenue26=b.fees26+b.np26+b.other26,revenue27=ppo+own+b.other27;
+    const revenue26=b.fees26+b.np26+b.other26,revenue27=ppo+own+b.other27+b.state27;
     const gap26=b.cost26-revenue26,gap27=b.cost27-revenue27,delta=gap27-gap26;
     if(![ppo,own,unpaid,billed,revenue26,revenue27,gap26,gap27,delta].every(Number.isSafeInteger))return {details,error:"Prekročený bezpečný rozsah výpočtu."};
-    return {details,ppo,own,unpaid,billed,personMonths,revenue26,revenue27,gap26,gap27,delta};
+    return {details,ppo,own,unpaid,billed,personMonths,revenue26,revenue27,gap26,gap27,delta,state27:b.state27};
   }
   const api={caps,moneyInput,cohort,annual};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
@@ -59,7 +59,7 @@
   const val=(node,name)=>field(node,name).value;
   function update(){
     const nodes=[...rows.querySelectorAll("fieldset")];
-    const budget=Object.fromEntries(["cost26","fees26","np26","other26","cost27","other27"].map(k=>[k,moneyInput(val(root,k))]));
+    const budget=Object.fromEntries(["cost26","fees26","np26","other26","cost27","other27","state27"].map(k=>[k,moneyInput(val(root,k))]));
     const inputs=nodes.map(n=>({mode:val(n,"mode"),people:count(val(n,"people"),1,10000),months:count(val(n,"months"),1,12),
       bill:moneyInput(val(n,"bill"),monthlyLimit),allocation:moneyInput(val(n,"allocation"),monthlyLimit),own:moneyInput(val(n,"own"),monthlyLimit)}));
     const result=annual(budget,inputs);
@@ -69,7 +69,7 @@
       node.querySelector("[data-ppo-allocation-label]").textContent=r.mode==="manual"?"Očakávaná úhrada z PPO u obce (€/os./mes.)":"Nedostupná časť limitu PPO (€/os./mes.)";
       node.querySelector("[data-ppo-row-result]").textContent=d.error||("Modelová úhrada z PPO: "+euro(d.ppoMonthly)+" / os. / mes.; ročne "+euro(d.ppo)+".");
     });
-    for(const k of ["gap26","gap27","delta","ppo","own","unpaid","revenue26","revenue27"]){
+    for(const k of ["gap26","gap27","delta","ppo","own","unpaid","revenue26","revenue27","state27"]){
       root.querySelector('[data-ppo-total="'+k+'"]').textContent=result.error?"—":euro(result[k]);
     }
     root.querySelector("[data-ppo-person-months]").textContent=result.error?"—":String(result.personMonths);

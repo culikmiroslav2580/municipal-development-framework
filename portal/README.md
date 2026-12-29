@@ -215,3 +215,45 @@ existujúcim validátorom 52 obcí; týždenný workflow `labour-monitor.yml`
 kontroluje ďalšie ročníky a archivuje kandidátsky artefakt. Po schválení vlastníkom 20.12.2026 sa úspešne validovaný zber automaticky publikuje len do štyroch povolených súborov; pri chybe sa produkčný snapshot nemení a zlyhanie je zaznamenané vo workflow. Portál zobrazuje referenčné obdobie, dátum kontroly
 a odkazy na zdroje, nie tvrdenie o aktuálnom stave v reálnom čase.
 Podrobnosti a zostávajúce externé podmienky: [PILOT_READINESS](../docs/sk/PILOT_READINESS.md).
+
+### Pracovné filtre a export legislatívnych signálov
+
+V pracovnom prehľade možno hľadať viac slov v ľubovoľnom poradí, bez
+diakritiky, a kombinovať ich s oblasťou, prioritou a zdrojom. Tlačidlo
+**Zrušiť filtre** obnoví všetky signály. **Export výsledkov (CSV)** stiahne
+len zobrazené automatické signály do UTF-8 súboru (BOM, bodkočiarka pre
+lokálne tabuľkové procesory) vrátane zdroja, odkazov a dátumov záchytu.
+Texty z externých zdrojov sú ošetrené proti interpretácii ako vzorce.
+Každý riadok ostáva neovereným odkazom, nie potvrdenou povinnosťou.
+Nejde o export ručne posúdených prípadov, termínov účinnosti ani právnych
+záverov. Export je lokálny, bez internetu, odosielania či ukladania údajov
+na server. Bez JavaScriptu zostávajú pôvodný zoznam a jeho zdroje dostupné.
+
+### Kontrola pokrytia legislatívneho radaru (28.–29. 12. 2026)
+
+- Ručná kontrola primárnych zdrojov odhalila chýbajúce prípady 360/2026,
+  351/2026, UV-31767/2026 a UV-35923/2026 a doplnila oznámenie MPSVR
+  z 22. 12. k reforme opatrovania. Prípady nie sú nezávislou právnou recenziou.
+- Nové zdroje: kandidátsky RSS Slov-Lex, zoznam materiálov vlády a
+  prehľad predložených návrhov NR SR. Kým neprebehne úspešný živý zber,
+  zostávajú v stave čakajúci/neoverený. RSS podporuje RSS 2.0 a Atom;
+  prázdny, neplatný alebo neoficiálny obsah sa nepovažuje za úspech.
+  Pri zoznamoch vyžadujeme odkaz na detail, inak zber zlyhá bezpečne.
+  Pokrytie je obmedzené na obsah dostupnej strany/kanála; nejde o
+  úplné prehľadávanie parlamentu, legislatívnych procesov či Zbierky zákonov.
+- Pracovné signály zahŕňajú energetiku, vybrané čísla novelizovaných
+  predpisov a oznámenia financovania. Ide o záchyt podľa titulku,
+  nie parser úplného textu a právnej účinnosti.
+- Otvorený výpadok zobrazuje horné upozornenie a RSS položku so stabilným
+  ID za jeden incident; po obnovení zberu incident už nie je otvorený.
+  Posledné úspešné údaje zostávajú zachované. Nezamieňať s právnou zmenou.
+- Šesť potvrdených zákonných dátumov/míľnikov energetiky sa renderuje
+  z registra prípadov do HTML aj ICS. Dátumy navrhovaných zákonov sa
+  automaticky nepridávajú ako lehoty. Kalendár nezaručuje splnenie povinnosti.
+- PPO: samostatný povinný scenárový vstup štátnej podpory 2027, bez
+  predvyplnenej sumy; ostatné príjmy ju musia vylúčiť. Celoštátna suma
+  nie je alokácia mesta.
+- Diagnostika bez zápisu: `python3 portal/collect_legislation.py --probe
+  slovlex-rss gov-materials nrsr-bills` (jednorazová sieťová kontrola zdrojov).
+  PR CI ju spúšťa samostatne ako neblokujúcu kontrolu; prípadný výpadok
+  je explicitný výsledok diagnostiky, nie úspech zberu.

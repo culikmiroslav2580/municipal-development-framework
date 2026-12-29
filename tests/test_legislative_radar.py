@@ -27,6 +27,8 @@ class RadarTests(unittest.TestCase):
         self.assertNotIn("Životné prostredie", collector.classify("Návod na vyplnenie žiadosti", topics))
         self.assertIn("Životné prostredie", collector.classify("Vodné hospodárstvo", topics))
         self.assertIn("Sociálne služby", collector.classify("Nové opatrovateľské služby", topics))
+        self.assertIn("Financie", collector.classify("Zákon, ktorým sa mení zákon č. 583 / 2004 Z. z.",topics))
+        self.assertNotIn("Financie", collector.classify("Zákon č. 1583/2004 Z. z.",topics))
 
     def test_source_failure_keeps_history_and_leads(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -152,6 +154,104 @@ class RadarTests(unittest.TestCase):
                 with patch.object(collector, "collect", return_value=("b", [a, b, noise])):
                     collector.main()
                 self.assertEqual(len([e for e in json.loads(output.read_text())["history"] if e["status"] == "new_candidates"]), 1)
+
+    def test_official_rss_parsing_and_title_triage(self):
+        registry = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        source = next(s for s in registry["sources"] if s["id"] == "slovlex-rss")
+        def feed(items):
+            return ("<rss><channel>" + "".join(
+                f"<item><title>{title}</title><link>{url}</link></item>"
+                for title,url in items) + "</channel></rss>").encode()
+        pairs = [("Zákon o energetickej efektívnosti", "https://static.slov-lex.sk/law/360"),
+                 ("Novela zákona o sociálnych službách", "https://example.org/false"),
+                 ("Správa bez témy", "https://www.slov-lex.sk/other")]
+        fp, leads = collector.parse_feed(feed(pairs), source, registry["topics"])
+        self.assertEqual(fp, collector.parse_feed(feed(pairs[::-1]), source, registry["topics"])[0])
+        self.assertEqual(len(leads), 1)
+        self.assertEqual(leads[0]["categories"], ["Energetika"])
+        self.assertEqual(collector.triage(leads[0], source, "2026-12-28")[0], "review")
+        self.assertIsNone(leads[0]["deadline"])
+        for raw in (b"<html>not a feed</html>", b"<rss><channel/></rss>",
+                    feed([pairs[1]]), b"<!DOCTYPE rss><rss/>", b"<rss"):
+            with self.assertRaises(ValueError):
+                collector.parse_feed(raw, source, registry["topics"])
+        atom = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Energetika</title><link href="https://static.slov-lex.sk/act"/></entry></feed>'
+        self.assertEqual(len(collector.parse_feed(atom, source, registry["topics"])[1]), 1)
+
+    def test_targeted_register_must_contain_official_detail_links(self):
+        from io import BytesIO
+        from email.message import Message
+        class Response(BytesIO):
+            def geturl(self):
+                return "https://rokovania.gov.sk/RVL/Material"
+            headers = Message()
+        Response.headers["Content-Type"] = "text/html; charset=utf-8"
+        registry = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        source = next(s for s in registry["sources"] if s["id"] == "gov-materials")
+        html = '<a href="/RVL/Material/32381/1">Návrh zákona o hlavnom kontrolórovi územnej samosprávy</a>'
+        with patch.object(collector,"urlopen",return_value=Response(html.encode())):
+            _, found = collector.collect(source,registry["topics"])
+            self.assertEqual(len(found),1)
+            self.assertEqual(collector.triage(found[0],source,"2026-12-28")[0],"high")
+        for html in ('<a href="/other">Návrh zákona o samospráve</a>',
+                     '<a href="https://example.org/RVL/Material/123/1">Návrh zákona o samospráve</a>'):
+            with patch.object(collector,"urlopen",return_value=Response(html.encode())):
+                with self.assertRaises(ValueError):
+                    collector.collect(source,registry["topics"])
+
+    def test_funding_announcement_enters_queue(self):
+        registry = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        source = next(s for s in registry["sources"] if s["id"] == "mpsvr")
+        title = "Rezort práce zabezpečí na budúci rok financovanie domácej opatrovateľskej služby aj neverejných pobytových zariadení"
+        item = dict(title=title,url="https://www.employment.gov.sk/showdoc.do?docid=72774",
+                    categories=collector.classify(title, registry["topics"]))
+        self.assertEqual(collector.triage(item, source, "2026-12-28")[0], "review")
+
+    def test_read_only_probe_does_not_mutate_snapshot(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            registry, output = (Path(temporary)/name for name in ("registry.json","snapshot.json"))
+            registry.write_text(json.dumps({"sources":[{"id":"test","url":"https://example.org"}],"topics":[]}))
+            output.write_text("unchanged")
+            with patch.object(collector,"REGISTRY",registry),patch.object(collector,"OUTPUT",output):
+                with patch.object(collector,"collect",return_value=("fp",[])):
+                    self.assertEqual(collector.probe(["test"]),0)
+                with patch.object(collector,"collect",side_effect=OSError("test failure")):
+                    self.assertEqual(collector.probe(["test"]),1)
+                with self.assertRaises(ValueError):
+                    collector.probe(["unknown"])
+            self.assertEqual(output.read_text(),"unchanged")
+
+    def test_open_outages_have_stable_guid_and_clear_on_recovery(self):
+        registry = {"sources":[{"id":"test","name":"Test","url":"https://example.org"},
+                              {"id":"pending","name":"Nový","url":"https://example.org/new"}]}
+        history = [{"id":"test","at":"2026-12-21T00:00:00+00:00","status":"error"}]
+        source = dict(id="test", status="error", checked_at="2026-12-22T00:00:00+00:00", last_success=None)
+        snapshot = dict(sources=[source],history=history)
+        alerts = builder.radar_alerts(registry, snapshot)
+        self.assertEqual(len(alerts),1)
+        self.assertEqual(alerts[0]["kind"],"source_error")
+        source["checked_at"]="2026-12-23T00:00:00+00:00"
+        self.assertEqual(builder.radar_alerts(registry,snapshot),alerts)
+        self.assertIn("1 neúspešných, 1 čaká",builder.radar_health_banner(registry,snapshot))
+        source["status"]="unchanged"
+        self.assertEqual(builder.radar_alerts(registry,snapshot),[])
+        self.assertIn("0 neúspešných, 1 čaká",builder.radar_health_banner(registry,snapshot))
+
+    def test_reviewed_milestones_match_calendar_export(self):
+        registry = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        pairs = builder.legislative_milestones(registry)
+        self.assertEqual(len(pairs),6)
+        html = builder.legislative_calendar_html((PORTAL/"municipal-calendar.html").read_text(),registry)
+        ics = builder.legislative_calendar_ics((PORTAL/"municipal-calendar.ics").read_text(),registry).decode()
+        import re
+        days = re.findall(r'data-calendar-event data-date="([^"]+)"',html)
+        self.assertEqual(days,sorted(days))
+        for case,m in pairs:
+            self.assertEqual(html.count('id="event-'+m["id"]+'"'),1)
+            self.assertEqual(ics.count("UID:"+m["id"]+"@"),1)
+            self.assertIn("DTSTART;VALUE=DATE:"+m["date"].replace("-",""),ics)
+        self.assertNotIn("UID:controller-uv31767",ics)
+        self.assertTrue(all(len(line.encode()) <= 75 for line in ics.splitlines()))
 
     def test_registry_and_case_semantics(self):
         registry = json.loads((PORTAL / "data/legislative-sources.json").read_text())
