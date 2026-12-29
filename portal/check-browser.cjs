@@ -433,6 +433,22 @@ const compact=s=>s.replace(/\s/g,"");
     await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x-60,y,id:1},{x:x+60,y,id:2}]});
     await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     assert.notEqual(await mobile.locator("#boundary-map").getAttribute("viewBox"),"0 0 600 600");
+    // A one-finger vertical swipe across the map scrolls the page, without
+    // shifting the map itself before the UA cancels the pointer gesture.
+    await mobile.locator("#map-reset").click();
+    const touchMap=mobile.locator("#boundary-map");
+    await touchMap.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    const verticalBox=await touchMap.boundingBox();
+    const vx=verticalBox.x+verticalBox.width/2,vy=verticalBox.y+verticalBox.height*.7;
+    const beforeScroll=await mobile.evaluate(()=>scrollY);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:vx,y:vy,id:3}]});
+    for(let i=1;i<=8;i++){
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:vx,y:vy-i*18,id:3}]});
+      await mobile.waitForTimeout(25);
+    }
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await mobile.waitForFunction(before=>scrollY>before+40,beforeScroll);
+    assert.equal(await touchMap.getAttribute("viewBox"),"0 0 600 600");
     await touch.close();
     console.log("PASS: 33 responsive page renders, five-section navigation, resident shortcuts, larger text, skip link, dashboard and calculator interactions at 3 widths, mouse/keyboard/touch map, 11 offline no-JS pages, local links and no network/page errors.");
   }finally{await browser.close();}

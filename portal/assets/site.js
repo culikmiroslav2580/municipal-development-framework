@@ -106,11 +106,18 @@ if(map){
     if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pointers.size===2&&pinch){const [a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const p=pointAt((a.x+b.x)/2,(a.y+b.y)/2);
       if(d>0&&pinch.d>0)zoom(pinch.d/d,p.x,p.y);pinch.d=d;return;}
-    if(start){const dx=e.clientX-start.x,dy=e.clientY-start.y;const rect=map.getBoundingClientRect();
+    if(start){const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      // Preserve ordinary page scrolling over the map on touchscreens. A
+      // deliberate horizontal drag activates map panning; pinch remains separate.
+      if(e.pointerType==="touch"&&!start.touchPan){
+        if(Math.abs(dx)<8||Math.abs(dx)<=Math.abs(dy))return;
+        start.touchPan=true;
+      }
+      const rect=map.getBoundingClientRect();
       if(Math.abs(dx)+Math.abs(dy)>1)start.moved=true;
       const scale=view[2]/Math.min(rect.width,rect.height);view[0]-=dx*scale;view[1]-=dy*scale;draw();start.x=e.clientX;start.y=e.clientY;}
   });
-  function stop(e){pointers.delete(e.pointerId);if(start&&!start.moved&&e.target===path)select();start=null;pinch=null;map.classList.remove("dragging");}
+  function stop(e){pointers.delete(e.pointerId);if(e.type==="pointerup"&&start&&!start.moved&&e.target===path)select();start=null;pinch=null;map.classList.remove("dragging");}
   map.addEventListener("pointerup",stop);map.addEventListener("pointercancel",stop);
   path.addEventListener("click",()=>{if(toggle.checked)select();});
 }
