@@ -7,7 +7,7 @@ import re
 import unicodedata
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-POLICY_VERSION = 2
+POLICY_VERSION = 3
 PRIORITIES = {"high": "Prednostne preveriť", "review": "Na preverenie", "archive": "Mimo pracovného prehľadu"}
 
 
@@ -36,6 +36,12 @@ def triage(row, source, as_of):
     hosts = source.get("hosts", [])
     if hosts and urlsplit(url).hostname not in hosts:
         return "archive", "Odkaz mimo povolených domén"
+    if source.get("format") == "gazette" and row.get("act_id"):
+        if row.get("watched_relations"):
+            return "high", "Oficiálny vzťah k sledovanému predpisu; miestny dopad treba preveriť"
+        if row.get("categories"):
+            return "review", "Vyhlásené znenie v sledovanej oblasti alebo citácia predpisu; dopad neoverený"
+        return "archive", "Bez sledovanej témy"
     if re.search(r"karier|volne pracovne|hrobov|vyberov[eho ]+konan|isuf|cestovn\w* nahrad|rozpoct\w* kapitoly|statn\w* premi\w*|stavebn\w* sporen|rozpoct\w* eu|nezamestnanost|statnozamestnaneck|podvodn\w* strank|navod na vyplnenie|playlist|komunike|dovodov\w* sprav|agentur\w* docasneho zamestnavania|kolektivn\w* zmluv\w*.*stavebnictv", title):
         return "archive", "Rutinný, historický alebo nesúvisiaci obsah"
     guidance_year = re.search(r"(?:usmernen\w*|pokyn\w*)\s+(?:c\.\s*)?\d+/(20\d{2})", title)

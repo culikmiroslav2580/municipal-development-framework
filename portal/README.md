@@ -264,3 +264,27 @@ na server. Bez JavaScriptu zostávajú pôvodný zoznam a jeho zdroje dostupné.
   slovlex-rss gov-materials nrsr-bills` (jednorazová sieťová kontrola zdrojov).
   PR CI ju spúšťa samostatne ako neblokujúcu kontrolu; prípadný výpadok
   je explicitný výsledok diagnostiky, nie úspech zberu.
+
+### Nezávislý zber Zbierky zákonov (29. 12. 2026)
+
+Sekvenčný zber využíva informatívne statické vyhlásené znenia Slov-Lexu
+(`static.slov-lex.sk/static/SK/ZZ/{rok}/{číslo}/vyhlasene_znenie.html`),
+od čísla 351/2026. Každý dokument musí mať zodpovedajúce číslo a dátum
+vyhlásenia; nesprávny dokument, zlyhanie siete alebo chýbajúce číslo sa
+nepreskakuje. Kontrola opakuje poslednú overenú kotvu, pokračuje uloženým
+kurzorom, v januári sleduje oba ročníky. Limit je 14 požiadaviek na beh;
+HTTP 404 označuje hranicu alebo medzeru, nie úplnosť Zbierky zákonov.
+Pri neskoršom výpadku ostáva už overený úsek zachovaný.
+
+Záznam obsahuje číslo, dátum vyhlásenia, typ, LP identifikátor (ak je k
+dispozícii), začiatky časových verzií a SHA-256 zdrojového dokumentu.
+Explicitné tabuľky „Predpis mení/ruší“ sa odlišujú od obyčajných citácií
+sledovaných predpisov v texte. Citácia nie je dôkazom novelizácie.
+Automatické signály nevytvárajú zákonnú povinnosť ani nový termín v kalendári.
+Odkaz na záväzné PDF slúži na manuálne overenie. Pracovný prehľad a CSV
+uvádzajú identifikátor, publikáciu a relevantné odkazy; RSS ostáva signálom
+na odborné posúdenie.
+
+Read-only diagnostika: `python3 portal/collect_legislation.py --probe slovlex-gazette`.
+Nový zber je neoverený do úspešnej živej kontroly; nepokrýva návrhy, MPK ani
+historické obdobie pred začiatočným číslom. Ostatné zdroje zostávajú v radare.

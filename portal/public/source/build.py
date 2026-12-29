@@ -168,12 +168,84 @@ def housing():
     return heading("Bývanie","Historický fond a podmienené citlivosti pri rôznej obsadenosti.")+card(graph+table("Historické údaje",["Rok sčítania","Vykázaný počet bytov"],[[r[0],num(r[1])] for r in D["stock"]],(1,))+note("V roku 2021 ide o 6 032 obývaných bytov. Staršie definície nemusia byť porovnateľné; štatistika novej výstavby a použiteľný fond chýbajú.")+source("housing"),"Bytový fond")+card(projection_controls(True)+scenario_chart()+note("Výpočet zaokrúhľuje obyvateľov / predpokladanú obsadenosť nahor. Ide o ilustračný počet obývaných bytov, nie o počet nových potrebných bytov ani predpoveď domácností.")+table("Citlivosť obývaných bytov",["Rok","Scenár","2 osoby","2,5 osoby","3 osoby"],rows,(2,3,4))+source("housing","demography"),"Model obsadenosti")
 
 
+def historical_localities():
+    rows = [[r["name"], r["block"], r["residential_ha"], num(r["units"]), num(r["people"])]
+            for r in D["historical_localities"]]
+    return card(
+        table("Rozvojové lokality v plánovacom horizonte 2020",
+              ["Lokalita", "Funkčný blok", "Obytná plocha (ha)", "Plánované byty", "Osoby"],
+              rows, (2, 3, 4))
+        + note("Počty pochádzajú zo smernej tabuľky 1 pre horizont 2020. "
+               "Na určenie zostávajúcej kapacity treba overiť realizovanú výstavbu, "
+               "účinné regulatívy a dostupnosť sietí. Pre Pstruháre plán vyžaduje "
+               "nad 520 m n. m. riešiť zásobovanie vodou dotláčacou stanicou.")
+        + source("capacity"), "Lokality historického plánu")
+
+
+def proposed_localities():
+    draft = D["draft"]
+    rows = [[r["block"],
+             num(r["units_in_power_table"]) if r["units_in_power_table"] is not None else "Neznáme",
+             num(r["residents_in_water_table"]) if r["residents_in_water_table"] is not None else "Neznáme",
+             "Neurčená"] for r in draft["localities"]]
+    rows.append(["Spolu (15 blokov)", num(draft["units_in_network_table"]),
+                 num(draft["residents"]), "Neurčená"])
+    return card(
+        note("Návrh ZaD 4 – účinnosť nepotvrdená. "
+             "Bilancie na s. 21 a 23 uvádzajú spolu 196 bytov, 588 obyvateľov "
+             "a 646,8 kW návrhového súčasného zaťaženia (196 × 11 kW × 0,3). "
+             "Nejde o potvrdenú rezervu sietí ani počet realizovateľných bytov.", True)
+        + table("Navrhované FPB pre rodinné domy", ["FPB", "Byty – bilancia elektriny",
+              "Osoby – bilancia vody", "Disponibilná kapacita"], rows, (1, 2))
+        + note("S. 16 sprievodnej správy: 16 navrhovaných FPB; "
+               "15 je uvedených v bilanciách, 9-1-66 nie. "
+               "Zdrojové PDF a hodnoty oboch tabuliek boli overené 29. 12. 2026. "
+               "Mapové rámy 19 výkresov zasahujú približne 99,96 % plochy mesta, "
+               "čo nie je pokrytie účinnými regulatívmi.")
+        + source("capacity_localities", "capacity"), "Lokality návrhu ZaD 4")
+
+
+def capacity_requirements():
+    return card(table("Podklady potrebné na výpočet", ["Podklad", "Stav"],
+        [["Úplné účinné znenie a schvaľovací akt ZaD 4", "Nepotvrdené"],
+         ["Vektorové hranice FPB a záväzné regulatívy", "Neoverené"],
+         ["Povodne, pôda, ochrana prírody, pamiatky, geológia", "Pokrytie neoverené"],
+         ["Realizovaná výstavba, existujúce budovy", "Neoverené"],
+         ["Disponibilná kapacita vody, kanalizácie a elektriny", "Neoverená"]])
+        + note("Chýbajúci podklad neznamená nulové obmedzenie. "
+               "Aktuálny počet dostupných bytov zostáva neurčený (PARTIAL).", True)
+        + source("capacity"), "Čo ešte treba overiť")
+
+
+
+def geology_registry():
+    data = D["geology"]
+    rows = []
+    for layer in data["registry_screen"]:
+        area = layer["overlap_m2_cents"]
+        km2 = f"{area / 100_000_000:.2f}".replace(".", ",") if area is not None else "—"
+        rows.append([layer["name"], num(layer["envelope_records"]),
+                     num(layer["intersecting_records"]), km2])
+    return card(
+        table("Register – zosúladené dotazy", ["Vrstva ŠGÚDŠ", "Záznamy v obálke",
+              "Záznamy s prienikom do obce", "Plocha prieniku (km²)"], rows, (1, 2, 3))
+        + note("Overené 29. 12. 2026: 4 zo 4 dotazov. Nula pri líniách znamená "
+               "nulový počet záznamov v tomto dotaze, nie absenciu banských diel. "
+               "Plochy dvoch mierok zosuvov sa nesčítavajú. Nejde o výmeru "
+               "nebezpečných ani nezastavateľných pozemkov.", True)
+        + note("Geometrie nezverejňujeme. Úplnosť a aktuálnosť registra, aktivita "
+               "jednotlivých javov, prienik s účinnými FPB a odborné posúdenie "
+               "konkrétneho miesta ostávajú neoverené.")
+        + source("mining_recovery"), "Priestorový výrez geologického registra")
+
+
+
 def territory():
     layer=f'<svg id="boundary-map" class="map-svg" viewBox="{B["viewBox"]}" tabindex="0" role="img" aria-label="Zjednodušená administratívna hranica mesta Handlová. Šípky posúvajú mapu, plus a mínus približujú, Enter vyberie obec."><title>Administratívna hranica obce 513997</title><path id="boundary-path" d="{esc(B["path"])}"/></svg>'
     controls='<div class="map-tools js-only" data-enhance hidden><button id="map-plus" aria-label="Priblížiť">+</button><button id="map-minus" aria-label="Oddialiť">−</button><button id="map-reset" aria-label="Obnoviť rozsah">↺</button></div>'
     area = f'{B["area_m2"]/1e6:.2f}'.replace(".", ",")
-    info=f'<div class="map-details"><h3>Vrstvy mapy</h3><div data-enhance hidden><label><input id="boundary-toggle" type="checkbox" checked> Hranica obce 513997</label><form id="map-search"><label for="map-query">Vyhľadať obec</label><input id="map-query" type="search" placeholder="Handlová alebo 513997"><button class="button" type="submit">Hľadať</button></form></div><p id="map-result" aria-live="polite">Handlová · obec 513997</p><p>{badge("Dostupná","observed")} Hranica obce</p><p>{badge("Nedostupné","unavailable")} FPB, parcely, geologické vrstvy</p><p class="hint">Bez podkladovej mapy. Plocha pripnutej geometrie {area} km²; zjednodušenie 25 m. Nepoužívať na meranie, parcelné alebo právne posúdenie.</p><p class="source">{esc(B["attribution"])} · <a href="{esc(B["source"])}">ZBGIS WFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; upravená geometria.</p></div>'
-    return heading("Územie a geológia","Administratívna hranica Handlovej a stav dostupnosti plánovacích a geologických dát.")+card('<div class="map-layout"><div class="map-stage">'+layer+controls+'<div class="map-label">Handlová · administratívna hranica · orientačné zobrazenie</div></div>'+info+'</div>')+card(table("Územný plán – oddelené podklady",["Podklad","Počet bytov","Rozsah"],[["Historický horizont 2020",142,"Plánovaný súčet"],["Návrh ZaD 4, bilancia sietí",196,"15 zo 16 blokov, 588 obyvateľov"],["Aktuálna disponibilná kapacita","Neurčená","Neúplné a časovo nezhodné podklady"]],(1,))+note("Blok 9-1-66 chýba v oboch bilanciách sietí. Návrh nie je potvrdený ako účinný plán. Hodnoty 142 a 196 sa nesčítavajú.",True)+source("capacity"),"Územný plán a kapacita")+card(table("Geologický dokument a priestorové pokrytie",["Jav","Dokumentovaný stav"],[["Ložiská uhlia","26, 27"],["Evidované sanované záťaže","PD (004), PD (005)"],["Staré banské diela, zosuvy, radón","Uvedené v stanovisku"],["Import odborných vrstiev","0 zo 4 · HTTP 503"],["Počty objektov a územné prekryvy","Neurčené"]])+note("Chýbajúce vrstvy neznamenajú neprítomnosť javov. Z dokumentu ani z mapy nemožno odvodiť individuálne geologické riziko.",True)+source("mining"),"Geologické podmienky")
+    info=f'<div class="map-details"><h3>Vrstvy mapy</h3><div data-enhance hidden><label><input id="boundary-toggle" type="checkbox" checked> Hranica obce 513997</label><form id="map-search"><label for="map-query">Vyhľadať obec</label><input id="map-query" type="search" placeholder="Handlová alebo 513997"><button class="button" type="submit">Hľadať</button></form></div><p id="map-result" aria-live="polite">Handlová · obec 513997</p><p>{badge("Dostupná","observed")} Hranica obce</p><p>{badge("Nezobrazené","unavailable")} FPB, parcely, geologické geometrie</p><p class="hint">Bez podkladovej mapy. Plocha pripnutej geometrie {area} km²; zjednodušenie 25 m. Nepoužívať na meranie, parcelné alebo právne posúdenie.</p><p class="source">{esc(B["attribution"])} · <a href="{esc(B["source"])}">ZBGIS WFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; upravená geometria.</p></div>'
+    return heading("Územie a geológia","Administratívna hranica Handlovej a stav dostupnosti plánovacích a geologických dát.")+card('<div class="map-layout"><div class="map-stage">'+layer+controls+'<div class="map-label">Handlová · administratívna hranica · orientačné zobrazenie</div></div>'+info+'</div>')+card(table("Územný plán – oddelené podklady",["Podklad","Počet bytov","Rozsah"],[["Historický horizont 2020",D["historical_units"],"Plánovaný súčet"],["Návrh ZaD 4, bilancia sietí",D["draft"]["units_in_network_table"],f'{sum(r["design_table_entry"] for r in D["draft"]["localities"])} zo {D["draft"]["blocks"]} blokov, {D["draft"]["residents"]} obyvateľov'],["Aktuálna disponibilná kapacita","Neurčená","Neúplné a časovo nezhodné podklady"]],(1,))+note("Blok 9-1-66 chýba v oboch bilanciách sietí. Návrh nie je potvrdený ako účinný plán. Hodnoty 142 a 196 sa nesčítavajú.",True)+source("capacity"),"Územný plán a kapacita")+historical_localities()+proposed_localities()+capacity_requirements()+card(table("Geologický dokument a priestorové pokrytie",["Jav","Dokumentovaný stav"],[["Ložiská uhlia","26, 27"],["Evidované sanované záťaže","PD (004), PD (005)"],["Staré banské diela, zosuvy, radón","Uvedené v stanovisku"],["Register odborných vrstiev","4 zo 4 dotazov zosúladené 29. 12. 2026"],["Úplný rozsah rizík a vhodnosť výstavby","Neurčené"]])+note("Chýbajúce vrstvy neznamenajú neprítomnosť javov. Z dokumentu ani z mapy nemožno odvodiť individuálne geologické riziko.",True)+source("mining"),"Geologické podmienky")+geology_registry()
 
 
 def labour_snapshot():
@@ -220,7 +292,7 @@ def methodology():
         ("Fáza 4 · financie", "Rozlišujeme schválený rozpočet, upravený rozpočet a skutočnosť. Hodnoty portálu sú nominálne, bez CPI. Celkové saldo vrátane finančných operácií = príjmy − výdavky; bežné saldo je samostatné. Plnenie = 100 × skutočnosť / upravený rozpočet toho istého riadka, zaokrúhľovanie ROUND_HALF_UP na jedno desatinné miesto. Uchovávame pôvodné aj prepočítané čísla, vrátane −14 619 €, 95,6 % oproti 95,0 % a 100,9 % oproti 100,8 %. Pri DPFO nezamieňame prognózu so skutočnosťou; bez porovnateľných menovateľov a právnej rekonciliácie nehodnotíme zákonnosť dlhu. Rozpočtový simulátor P0.1 používa podklady MF SR pre DPFO 2026 a 2027. Pre ďalšie roky modeluje demografickú citlivosť s ročným posunom, tri zložky príjmov a oddelené nákladové indexy. Vzorce a zdroje sú priamo v simulátore."),
         ("Fáza 5 · bývanie a priestor", "Fond a tok výstavby sú odlišné. Ilustrácia obsadenosti = ceil(P / q), q = 2, 2,5 alebo 3 osoby na byt. Nie je to odhad dopytu, pretože chýba použiteľný fond a kompatibilné domácnosti. Mapový výrez tvorí hranica z pripnutého ZBGIS v EPSG:5514, zjednodušená o 25 m a transformovaná na zobrazovacie súradnice SVG. Katastrálne registre C a E sa nesčítavajú. Mapové metriky sa nepočítajú zo zjednodušeného obrázku."),
         ("Fáza 6 · kapacita", "Historický plánovací horizont 2020 a návrh ZaD 4 sú samostatné súbory. Číslo 196 je neúplná bilancia 15 blokov zo 16, nie disponibilná kapacita. Účinné regulatívy, vektorové FPB, obmedzenia, siete, budovy a vhodná ponuka bývania sú otvorené. Až po ich overení možno alokovať jedinečné stavby a rozlíšiť hrubú a čistú kapacitu."),
-        ("Fáza 7 · trh práce a geológia", "PDU = 100 × disponibilní registrovaní UoZ v produktívnom veku / obyvatelia produktívneho veku. Súhrn 52 obcí sa počíta zo súčtov čitateľov a menovateľov a zahŕňa Handlovú. PDU nie je VZPS. Geológia oddeľuje dokumentované javy od priestorového inventára: štyri dotazy na odborné vrstvy vrátili HTTP 503; počty objektov a pokrytie ostávajú null, nie nula. Nevyvodzujeme parcelné riziko."),
+        ("Fáza 7 · trh práce a geológia", "PDU = 100 × disponibilní registrovaní UoZ v produktívnom veku / obyvatelia produktívneho veku. Súhrn 52 obcí sa počíta zo súčtov čitateľov a menovateľov a zahŕňa Handlovú. PDU nie je VZPS. Geológia oddeľuje dokumentované javy od priestorového inventára: 29. 12. 2026 sa zosúladili štyri dotazy na odborné vrstvy. Prieniky sa počítajú so skutočnou pripnutou hranicou v EPSG:5514, polygóny sa zjednocujú samostatne pre každú mierku. Samotné null ID nie je nula; prázdny výsledok vyžaduje potvrdenie počtom. Úplné pokrytie a parcelné riziko ostávajú neurčené."),
         ("Fáza 8 · publikácia a overenie", "Statický portál je odvodený deterministicky z úzkych výrezov dôkazov. Rozlišuje pozorované, podmienené, dokumentované a nedostupné hodnoty. Tabuľky, zdroje a metodika fungujú bez JavaScriptu a sieťových požiadaviek, s interaktívnym výberom scenára, mapou a tlačou. ChatGPT/Codex pomáhal pri vývoji, extrakcii a overovaní implementácie na základe používateľského zadania. Nezávislá odborná recenzia výsledkov je samostatnou úlohou fázy 9. Automatické testy kontrolujú implementáciu a nenahrádzajú posúdenie zdrojov ani predpokladov. Portál nie je oficiálne stanovisko mesta."),
     ]
     content = heading("Metodika a zdroje","Ako vznikli analýzy Handlovej, aké údaje používame a ako interpretovať výsledky.")
@@ -373,6 +445,10 @@ def radar_alerts(registry, snapshot):
             alerts[ident] = dict(id=ident, at=event["at"], kind="new_candidates",
                                  title=item["title"], detail=f'{PRIORITIES[priority]}: {reason}. Automatický signál, právny dopad a termín neoverené.',
                                  source_url=item["url"])
+            if item.get("act_id"):
+                alerts[ident]["detail"] += " Číslo predpisu: " + item["act_id"] + "; vyhlásené: " + (item.get("publication_date") or "neoverené") + "."
+                if item.get("watched_relations"):
+                    alerts[ident]["detail"] += " Vzťahy k sledovaným predpisom: " + ", ".join(item["watched_relations"]) + "."
     return sorted(list(alerts.values()) + radar_health_alerts(registry, snapshot), key=lambda row: (row["at"], row["id"]), reverse=True)[:ALERT_LIMIT]
 
 
@@ -409,6 +485,44 @@ def alert_panel(registry, snapshot):
     body += '<p>Kontrola prebieha denne. RSS obsahuje konkrétne nové kandidátske odkazy a zmeny textu špecializovaných zdrojov po prvom zbere. RSS a panel obsahujú aj otvorené výpadky zdrojov; všeobecné zmeny odtlačkov sú v technickej histórii. Najviac 40 posledných signálov. Nejde o potvrdené právne povinnosti.</p>'
     body += ('<ul class="radar-leads">' + "".join(entries) + '</ul>') if entries else '<p>Zatiaľ nie sú nové prioritizované signály. Prvé odtlačky zdrojov nie sú upozornenia.</p>'
     return card(body, "Automatické upozornenia")
+
+
+def gazette_metadata(row):
+    """Display provenance and clearly separated amendment vs citation signals."""
+    if not row.get("act_id"):
+        return ""
+    fields = [f'<strong>Číslo predpisu:</strong> {esc(row["act_id"])}',
+              f'<strong>Vyhlásené podľa Slov-Lexu:</strong> {esc(row.get("publication_date") or "—")}']
+    if row.get("procedure_id"):
+        fields.append("Legislatívny proces: " + esc(row["procedure_id"]))
+    if row.get("effective_versions"):
+        fields.append("Začiatky časových verzií (nie lehoty): " + esc(", ".join(row["effective_versions"])))
+    if row.get("watched_relations"):
+        fields.append("Sledované predpisy vo vzťahoch mení/ruší: " + esc(", ".join(row["watched_relations"])))
+    if row.get("watched_mentions"):
+        fields.append("Ďalšie citácie na preverenie (nie potvrdené novely): " + esc(", ".join(row["watched_mentions"])))
+    if row.get("pdf_url"):
+        fields.append(radar_link(row["pdf_url"], "Právne záväzný PDF"))
+    return '<p class="hint">' + "<br>".join(fields) + '<br>Informatívne HTML; účinnosť jednotlivých ustanovení a miestny dopad vyžadujú kontrolu.</p>'
+
+
+def gazette_coverage(registry, snapshot):
+    source = next((s for s in registry["sources"] if s.get("format") == "gazette"), None)
+    if not source:
+        return ""
+    state = next((s.get("gazette", {}) for s in snapshot.get("sources", []) if s["id"] == source["id"]), {})
+    labels = {"missing_or_not_yet_published":"Číslo nedostupné / ešte nevyhlásené; medzera sa nepreskakuje",
+              "request_limit":"Dosiahnutý limit zberu; pokračovanie nabudúce",
+              "anchor_error":"Nepodarilo sa overiť predchádzajúci predpis",
+              "document_error":"Chyba dokumentu; bez posunu cez chybu"}
+    rows = [(year, f"{number}/{year}", labels.get(state.get("stop_by_year", {}).get(year), "Zatiaľ neoverené"))
+            for year, number in sorted(state.get("next_by_year", {}).items(), reverse=True)]
+    detail = table("Pokrytie po ročníkoch", ["Ročník", "Najbližšie číslo na kontrolu", "Hranica zberu"], rows) if rows else '<p>Čaká na prvú úspešnú kontrolu statických dokumentov.</p>'
+    return card('<p>Nezávislý zber informatívnych vyhlásených znení Slov-Lexu od čísla ' +
+                esc(str(source["start_number"])+"/"+str(source["start_year"])) +
+                '. Čísla spracúva postupne, bez preskočenia chýbajúceho predpisu. '
+                'Pokrýva len overený úsek; nejde o úplný register ani monitor návrhov zákonov.</p>' + detail,
+                "Sekvenčný zber Zbierky zákonov")
 
 
 def legislative_radar():
@@ -449,11 +563,12 @@ def legislative_radar():
     entries = []
     for row in leads:
         categories = row["categories"]
-        entries.append(f'<li data-radar-lead data-priority="{esc(row["priority"])}" data-topic="{esc("|".join(categories))}" data-source="{esc(row["source"])}" data-title="{esc(row["title"])}" data-source-name="{esc(names.get(row["source"], row["source"]))}" data-first-seen="{esc(row["first_seen"])}" data-last-seen="{esc(row["last_seen"])}"><strong>{badge(PRIORITIES[row["priority"]], "conditional")} {radar_link(row["url"], row["title"])}</strong><p>{esc(row["reason"])}<br>{esc(names.get(row["source"], row["source"]))} · {esc(", ".join(categories))} · Neoverený odkaz<br>Prvý záchyt: {esc(row["first_seen"])} · Posledný záchyt: {esc(row["last_seen"])}</p></li>')
+        entries.append(f'<li data-radar-lead data-priority="{esc(row["priority"])}" data-topic="{esc("|".join(categories))}" data-source="{esc(row["source"])}" data-title="{esc(row["title"])}" data-source-name="{esc(names.get(row["source"], row["source"]))}" data-first-seen="{esc(row["first_seen"])}" data-last-seen="{esc(row["last_seen"])}" data-act-id="{esc(row.get("act_id", ""))}" data-publication-date="{esc(row.get("publication_date", ""))}" data-law-relations="{esc(", ".join(row.get("watched_relations", [])))}" data-law-mentions="{esc(", ".join(row.get("watched_mentions", [])))}"><strong>{badge(PRIORITIES[row["priority"]], "conditional")} {radar_link(row["url"], row["title"])}</strong><p>{esc(row["reason"])}<br>{esc(names.get(row["source"], row["source"]))} · {esc(", ".join(categories))} · Neoverený odkaz<br>Prvý záchyt: {esc(row["first_seen"])} · Posledný záchyt: {esc(row["last_seen"])}</p>{gazette_metadata(row)}</li>')
     content += card('<p>Pracovný prehľad obsahuje len odkazy s konkrétnym signálom a tematickou väzbou. Výber je konzervatívny a môže vynechať relevantnú zmenu. Prvý záchyt nie je dátum zverejnenia. Úplná história vrátane vyradených odkazov zostáva v <a href="source/data/legislative-snapshot.json">surovom dátovom archíve (JSON)</a>.</p><details open><summary>Prehľad odkazov (' + str(len(leads)) + ')</summary>' + controls + f'<p id="radar-count" role="status">{len(leads)} záznamov</p><div class="controls radar-actions" data-enhance hidden><button type="button" class="button secondary" id="radar-reset">Zrušiť filtre</button><button type="button" class="button" id="radar-export">Export výsledkov (CSV)</button></div><p id="radar-empty" class="hint" hidden>Žiadny signál nezodpovedá vybraným filtrom.</p><ul class="radar-leads">' + "".join(entries) + '</ul></details>', "Pracovný prehľad automatických signálov")
     content += '</div>'
     content += legislative_calendar_html((BASE / "municipal-calendar.html").read_text(encoding="utf-8"), registry) + "<section class=\"card compact-card\" id=\"soza-impact\"><div class=\"section-label\"><h2>Finančné dopady SOZA</h2><span class=\"badge conditional\">2027 · návrh</span></div><p>Porovnanie odmien je v samostatnej sekcii Kalkulačky.</p><a class=\"button\" href=\"kalkulacky.html#soza-impact\">Otvoriť kalkulačku SOZA →</a></section>" + '<section class="card compact-card" id="ppo-impact"><div class="section-label"><h2>Finančné dopady reformy opatrovania</h2><span class="badge conditional">2027 · scenár</span></div><p>Porovnajte potrebu vlastného financovania obecnej terénnej služby.</p><a class="button" href="kalkulacky.html#ppo-impact">Otvoriť kalkulačku PPO →</a></section>' + '<div id="radar-monitor">'
     content += card("<p>Posledný pokus o zber (UTC): " + esc(snapshot.get("checked_at", "Zatiaľ bez výsledkov")) + "</p>" + table("Dostupnosť zdrojov", ["Zdroj", "Účel", "Stav", "Posledný úspech (UTC)", "Chyba"], [(source["name"], {"context":"Kontext", "targeted":"Špecializovaný", "legislative":"Legislatívny", "discovery":"Vyhľadávanie"}.get(source.get("scope"), "—"), labels.get(results.get(source["id"], {}).get("status", "pending"), "Neznámy"), results.get(source["id"], {}).get("last_success") or "—", results.get(source["id"], {}).get("error") or "—") for source in registry["sources"]]), "Stav automatického zberu")
+    content += gazette_coverage(registry, snapshot)
     content += card("<ul>" + "".join(f'<li>{radar_link(source["url"], source["name"])}</li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
     content += '</div>'
     content += '<div id="radar-history">'
@@ -605,7 +720,7 @@ def build(out):
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     (out / "municipal-calendar.ics").write_bytes(legislative_calendar_ics((BASE / "municipal-calendar.ics").read_text(), radar_data()[0]))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/labour-snapshot.json", "collect_labour.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "grant_radar.py", "grant_itms.py", "assets/grant-radar.js", "collect_legislation.py", "legislative_relevance.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:
+    for path in ["build.py", "data/labour-snapshot.json", "collect_labour.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "grant_radar.py", "grant_itms.py", "assets/grant-radar.js", "collect_legislation.py", "gazette_scan.py", "legislative_relevance.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)

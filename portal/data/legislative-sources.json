@@ -234,6 +234,21 @@
       ],
       "detail_pattern": "(?:sid=zakony(?:%2[fF]|/)zakon|CisloTlac[eí]=|MasterID=)",
       "automation_status": "not_verified"
+    },
+    {
+      "id": "slovlex-gazette",
+      "name": "Slov-Lex – sekvenčný zber vyhlásených znení",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/351/vyhlasene_znenie.html",
+      "type": "legislation",
+      "scope": "legislative",
+      "format": "gazette",
+      "hosts": [
+        "static.slov-lex.sk"
+      ],
+      "start_year": 2026,
+      "start_number": 351,
+      "max_requests": 14,
+      "automation_status": "not_verified"
     }
   ],
   "topics": [
@@ -303,6 +318,9 @@
       "name": "Verejné obstarávanie",
       "keywords": [
         "obstarávan"
+      ],
+      "law_ids": [
+        "343/2015"
       ]
     },
     {
@@ -373,7 +391,9 @@
         "360/2026",
         "657/2004",
         "321/2014",
-        "312/2022"
+        "312/2022",
+        "251/2012",
+        "250/2012"
       ]
     }
   ],
