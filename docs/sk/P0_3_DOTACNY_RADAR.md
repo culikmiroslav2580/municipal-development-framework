@@ -72,3 +72,33 @@ Dátum a pôvod archívu musí doložiť jeho správca. Replay nedokazuje pravos
 ani aktuálnosť. Pri dnešnom úplnom zbere 7/7 zdrojov replay reprodukoval
 450 záznamov, 23 strán a uvedený SHA-256. Pred publikovaním samostatným
 PR overiť zmeny verzií a uzávierok, regenerovať portál a spustiť testy.
+
+Pri porovnaní 13 aktualizovaných záznamov s ručnou kontrolou z 20. 12.
+sa zmenila verzia ITMS 3550. Ani čerstvá otvorená výzva preto nemôže
+preberať staré posúdenie spolufinancovania ako potvrdené. Radar oddeľuje
+aktuálny stav zoznamu API od dátumu a verzie ručného posúdenia. Pri
+neaktuálnom alebo nezhodnom detaile potláča aktuálne tvrdenia o alokácii,
+spolufinancovaní, podmienkach a väzbe na investíciu; pôvodné posúdenie
+ostáva jasne označené za historické. Záznamy zo zlyhaného zdroja majú
+stav neoverené, aj keď posledná snímka uvádzala ukončený stav.
+
+### Kandidát obnovy z 29. 12. 2026
+
+Prvý plánovaný beh po zlúčení PR #27 bol
+[21. 12. 2026, 13:34 UTC](https://github.com/culikmiroslav2580/municipal-development-framework/actions/runs/50812288227):
+6/7 zdrojov, 128 HTML odkazov, ITMS timeout, 450 zachovaných záznamov
+z 20. 12. (0 nových potvrdených z API). Snapshot commitu
+`01880e83d10b57b8ea95cd5a69fdcecbfcc5d8c4f335bd6ab16390e5216f080a`
+dokladá chybu. Produkcia z 28. 12. mala 18 rôznych kalendárových UID,
+bez neoverených ITMS uzávierok.
+
+Do review kandidáta je zahrnutá skutočná snímka z pracovného prostredia
+29. 12. (7/7 zdrojov, 450 ITMS a 132 unikátnych HTML odkazov podľa zdroja).
+Originálne odpovede sú v [auditnom archíve](../../audit/grants/2026-12-29.tar.gz)
+SHA-256 `76c43292850370f2903a2d5486f15f60fb69e84517cbf3f948b3ab252e7dabc1`.
+Offline replay všetkých 7 zdrojov z pôvodnej snímky 28. 12.
+reprodukoval presne totožný normalizovaný výsledok. Pri tomto dátume
+sa obnovila preskúmaná uzávierka ITMS 3842 (31. 12.) a zachovala FPU
+(11. 1. 2027). Nejde o potvrdenú oprávnenosť mesta. V nasledujúcom
+neúspešnom zbere sa ITMS termín opäť vyradí. Kandidát nie je nasadený
+a nepreukazuje budúcu dostupnosť GitHub runnera.

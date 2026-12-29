@@ -137,6 +137,38 @@ class GrantIntegrationTests(unittest.TestCase):
         with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, self.snap)):
             self.assertIn('<p id="grant-itms-health">', radar.render())
 
+    def test_changed_review_blocks_historical_claims_but_not_fresh_api_status(self):
+        record = next(r for r in self.snap["calls"] if r["api_id"] == 3550)
+        record["updated"] += 1
+        rows = radar.register(self.registry, self.reviews, self.snap)
+        changed = next(r for r in rows if r["id"] == "itms-3550")
+        self.assertEqual(changed["status"], "open")
+        self.assertTrue(changed["reviewed"])
+        self.assertFalse(changed["review_current"])
+        self.assertFalse(changed["conditions"])
+        self.assertFalse(changed["calendar"])
+        with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, self.snap)):
+            html = radar.render()
+            detail = html.split('id="grant-itms-3550"', 1)[1].split("</details>", 1)[0]
+            self.assertIn("Posúdenie z 2026-12-20 (vyžaduje novú kontrolu)", detail)
+            self.assertNotIn("Spolufinancovanie:", detail)
+            self.assertNotIn("Podmienky a prílohy identifikované", detail)
+
+    def test_outage_gates_all_current_review_claims(self):
+        self.snap["sources"][0]["status"] = "error"
+        rows = radar.register(self.registry, self.reviews, self.snap)
+        for row in rows:
+            if row["source"] == "program":
+                self.assertEqual(row["status"], "lead")
+                self.assertFalse(row["review_current"])
+                self.assertFalse(row["conditions"])
+                self.assertFalse(row["calendar"])
+        with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, self.snap)):
+            html = radar.render()
+            detail = html.split('id="grant-itms-3304"', 1)[1].split("</details>", 1)[0]
+            self.assertNotIn("Miestny investičný záznam", detail)
+            self.assertIn("z posledného úspešného zberu", detail)
+
     def test_partial_run_keeps_prior_complete_calls(self):
         def broken(**kwargs):
             raise ValueError("Missing second page")
