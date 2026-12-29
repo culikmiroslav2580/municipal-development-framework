@@ -3,6 +3,7 @@ import gzip
 import json
 import sys
 import tarfile
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -46,6 +47,50 @@ class GrantIntegrationTests(unittest.TestCase):
         self.assertEqual(record["deadline"], "2026-12-31")
         self.assertEqual(record["eu_eur"], 3727400)
         self.assertEqual(record["status"], "open")
+
+    def test_replay_validates_archive_and_never_uses_network(self):
+        with tempfile.TemporaryDirectory() as tmp, tarfile.open(
+            ROOT / "audit/grants/2026-12-20.tar.gz"
+        ) as archive:
+            root = Path(tmp)
+            for entry in archive.getmembers():
+                if "/vyzva-" in entry.name:
+                    (root / Path(entry.name).name).write_bytes(archive.extractfile(entry).read())
+            with patch.object(itms, "urlopen") as opener:
+                result = itms.replay(root, "2026-12-20")
+                opener.assert_not_called()
+            self.assertEqual(result["records"], 450)
+            self.assertEqual(result["pages"], 23)
+            self.assertEqual(len(result["fingerprint"]), 64)
+            extra = root / "vyzva-99999.json.gz"
+            extra.write_bytes(b"extra")
+            with self.assertRaisesRegex(ValueError, "extra"):
+                itms.replay(root, "2026-12-20")
+            extra.unlink()
+            file = root / "vyzva-00020.json.gz"
+            file.unlink()
+            with self.assertRaises(OSError):
+                itms.replay(root, "2026-12-20")
+
+    def test_require_all_preserves_snapshot_on_partial_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot = Path(tmp) / "snapshot.json"
+            original = b'{"calls": []}\n'
+            snapshot.write_bytes(original)
+            partial = {"leads": [], "sources": [
+                {"id": "program", "status": "error", "count": 0, "last_success": None},
+            ]}
+            argv = ["collector", "--snapshot", str(snapshot), "--require-all"]
+            with patch.object(sys, "argv", argv), patch.object(
+                collector, "update", return_value=partial
+            ):
+                self.assertEqual(collector.main(), 1)
+            self.assertEqual(snapshot.read_bytes(), original)
+            with patch.object(sys, "argv", argv[:-1]), patch.object(
+                collector, "update", return_value=partial
+            ):
+                self.assertEqual(collector.main(), 1)
+            self.assertEqual(json.loads(snapshot.read_bytes()), partial)
 
     def test_transient_timeout_retries_same_request(self):
         response = MagicMock()

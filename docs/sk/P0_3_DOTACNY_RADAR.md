@@ -46,3 +46,29 @@ Radar uvádza posledný úspech ITMS viditeľne aj bez JavaScriptu.
 Manuálnu obnovu možno pripraviť cez `--snapshot` a `--archive` v
 pracovnom súbore, overiť zmeny a úplnosť; pri integrácii treba vychádzať
 z najnovšieho main, aby sa neprepísali medzičasom zozbierané údaje.
+
+Diagnostika [GitHub runnera 29. 12.](https://github.com/culikmiroslav2580/municipal-development-framework/actions/runs/52513938541)
+sa skončila po približne 124 sekundách chybou
+`ITMS offset 0: URLError: <urlopen error timed out>` aj po retry.
+Nevyzerá to na chybu stránkovania; príčina sieťového rozdielu zostáva
+nepotvrdená. Trvalé riešenie vyžaduje preverenie dostupnosti s prevádzkovateľom
+ITMS alebo autorizovaný runner s funkčným prístupom k verejnému API.
+
+Pre kontrolovanú obnovu z prostredia s prístupom k zdrojom:
+
+```sh
+# Najnovší main, nový prázdny archív, pracovná kópia snímky.
+cp portal/data/grant-snapshot.json /tmp/grant-candidate.json
+python portal/collect_grants.py --snapshot /tmp/grant-candidate.json \
+  --archive /tmp/grant-raw --require-all
+# Dátum uviesť podľa skutočného zberu, nie podľa dňa replay.
+python portal/collect_grants.py --replay-itms /tmp/grant-raw --as-of 2026-12-29
+```
+
+`--require-all` zachová pôvodné bajty snímky pri akejkoľvek chybe zdroja.
+Offline replay overí kompletné a jedinečné ID, rozsah, všetky gzip stránky
+bez prebytočných strán, počet a normalizovaný SHA-256; neaktualizuje snímku.
+Dátum a pôvod archívu musí doložiť jeho správca. Replay nedokazuje pravosť
+ani aktuálnosť. Pri dnešnom úplnom zbere 7/7 zdrojov replay reprodukoval
+450 záznamov, 23 strán a uvedený SHA-256. Pred publikovaním samostatným
+PR overiť zmeny verzií a uzávierok, regenerovať portál a spustiť testy.

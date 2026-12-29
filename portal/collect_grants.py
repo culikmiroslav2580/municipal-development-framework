@@ -5,13 +5,13 @@ import hashlib
 import json
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from grant_itms import pages, extract
+from grant_itms import pages, extract, replay
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
@@ -164,9 +164,28 @@ def main():
     parser.add_argument("--registry", type=Path, default=BASE / "data/grant-sources.json")
     parser.add_argument("--snapshot", type=Path, default=BASE / "data/grant-snapshot.json")
     parser.add_argument("--archive", type=Path)
-    parser.add_argument("--probe-itms", action="store_true",
-                        help="Check all ITMS pages without writing the snapshot")
+    check = parser.add_mutually_exclusive_group()
+    check.add_argument("--probe-itms", action="store_true",
+                       help="Check all ITMS pages without writing the snapshot")
+    check.add_argument("--replay-itms", type=Path, metavar="ARCHIVE",
+                       help="Validate a complete raw ITMS archive offline")
+    parser.add_argument("--as-of", type=date.fromisoformat,
+                        help="Original collection date for archive replay")
+    parser.add_argument("--require-all", action="store_true",
+                        help="Do not write a snapshot unless all sources succeed")
     args = parser.parse_args()
+    if args.as_of and not args.replay_itms:
+        parser.error("--as-of requires --replay-itms")
+    if args.replay_itms:
+        if not args.as_of or args.as_of > datetime.now(timezone.utc).date():
+            parser.error("--replay-itms requires a non-future original --as-of date")
+        try:
+            result = replay(args.replay_itms, args.as_of.isoformat())
+        except (OSError, EOFError, ValueError, KeyError, TypeError) as exc:
+            print(f"ITMS replay failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(result, sort_keys=True))
+        return 0
     if args.probe_itms:
         try:
             count = sum(1 for _ in pages(archive=args.archive))
@@ -178,15 +197,19 @@ def main():
     registry = json.loads(args.registry.read_text(encoding="utf-8"))
     old = json.loads(args.snapshot.read_text(encoding="utf-8")) if args.snapshot.exists() else {}
     result = update(registry, old, datetime.now(timezone.utc).date().isoformat(), archive=args.archive)
-    tmp = args.snapshot.with_suffix(".tmp")
-    tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(args.snapshot)
+    failed = any(s["status"] == "error" for s in result["sources"])
+    if args.require_all and failed:
+        print("Snapshot left unchanged: one or more sources failed", file=sys.stderr)
+    else:
+        tmp = args.snapshot.with_suffix(".tmp")
+        tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(args.snapshot)
     print(f"{len(result['leads'])} links; {sum(s['status'] != 'error' for s in result['sources'])}/{len(result['sources'])} sources successful")
     for state in result["sources"]:
         print(f'{state["id"]}: {state["status"]}; {state["count"]} records; '
               f'last success {state["last_success"] or "none"}'
               + (f'; {state["error"]}' if state.get("error") else ""))
-    return int(any(s["status"] == "error" for s in result["sources"]))
+    return int(failed)
 
 
 if __name__ == "__main__":
