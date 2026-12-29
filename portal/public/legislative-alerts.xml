@@ -5,7 +5,15 @@
     <link>https://handlova-2040.vercel.app/legislativa.html</link>
     <description>Signály monitorovania zdrojov, nie overené právne povinnosti.</description>
     <language>sk</language>
-    <lastBuildDate>Tue, 29 Dec 2026 11:02:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 13:30:46 +0000</lastBuildDate>
+    <item>
+      <title>Výpadok zdroja: Štatistický úrad SR</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-efc007f71f669eef378f97fd</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: žiadny. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://slovak.statistics.sk/</description>
+      <pubDate>Tue, 29 Dec 2026 13:30:46 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-efc007f71f669eef378f97fd</guid>
+      <category>source_error</category>
+    </item>
     <item>
       <title>Výpadok zdroja: Slov-Lex – najnovšie vyhlásené predpisy (RSS, kandidát)</title>
       <link>https://handlova-2040.vercel.app/legislativa.html#alert-c3dc3015f3358770086e53b6</link>
@@ -36,14 +44,6 @@
       <description>Chýbajúci aktuálny zber; posledný úspech: žiadny. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://www.nrsr.sk/web//?sid=zakony%2Fprehlad%2Fpredlozene</description>
       <pubDate>Tue, 29 Dec 2026 11:02:00 +0000</pubDate>
       <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-60b0673793fe5cdb36fb94f7</guid>
-      <category>source_error</category>
-    </item>
-    <item>
-      <title>Výpadok zdroja: Štatistický úrad SR</title>
-      <link>https://handlova-2040.vercel.app/legislativa.html#alert-4f8065ccb36241ce9cb7986f</link>
-      <description>Chýbajúci aktuálny zber; posledný úspech: žiadny. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://slovak.statistics.sk/</description>
-      <pubDate>Tue, 29 Dec 2026 11:02:00 +0000</pubDate>
-      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-4f8065ccb36241ce9cb7986f</guid>
       <category>source_error</category>
     </item>
     <item>
