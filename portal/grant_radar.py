@@ -110,6 +110,15 @@ def link(url, label):
 def render():
     registry, reviews, snap = inputs()
     rows = register(registry, reviews, snap)
+    programme = next((state for state in snap["sources"] if state["id"] == "program"), {})
+    last_success = programme.get("last_success")
+    unavailable = programme.get("status") == "error" or not last_success
+    programme_status = '<p id="grant-itms-health"' + (' class="note warning"' if unavailable else '') + '>'
+    programme_status += 'ITMS21+: posledný úspešný zber ' + escape(last_success or "nezistený") + '.'
+    if unavailable:
+        programme_status += (' Aktuálny zber sa nepodaril; výzvy z poslednej snímky vyžadujú kontrolu. '
+                             'Uzávierky ITMS nie sú potvrdené v kalendári.')
+    programme_status += '</p>'
     options = lambda pairs: "".join(f'<option value="{escape(k)}">{escape(v)}</option>'
                                     for k, v in pairs)
     out = [f'<section class="card" id="dotacny-radar" data-checked="{snap["checked_on"]}">'
@@ -117,7 +126,7 @@ def render():
            'výzvy ITMS s indíciou pre obec, región a miestnu tému. Právna forma ani kraj '
            'samostatne nepotvrdzujú oprávnenosť konkrétneho projektu.</p>',
            f'<p>Kontrola zberu {snap["checked_on"]} · {len(snap.get("calls", []))} záznamov ITMS '
-           f'· {sum(r["reviewed"] for r in rows)} preskúmaných prípadov vrátane harmonogramu.</p>'
+           f'· {sum(r["reviewed"] for r in rows)} preskúmaných prípadov vrátane harmonogramu.</p>' + programme_status,
            '<p data-grant-stale hidden class="note warning">Denná snímka je staršia ako dva dni. '
            'Pred použitím skontrolujte stav na oficiálnom odkaze.</p>',
            '<div class="controls" data-grant-controls hidden><label>Hľadať<input id="grant-query" '

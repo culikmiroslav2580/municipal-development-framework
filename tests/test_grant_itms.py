@@ -5,7 +5,8 @@ import sys
 import tarfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +46,51 @@ class GrantIntegrationTests(unittest.TestCase):
         self.assertEqual(record["deadline"], "2026-12-31")
         self.assertEqual(record["eu_eur"], 3727400)
         self.assertEqual(record["status"], "open")
+
+    def test_transient_timeout_retries_same_request(self):
+        response = MagicMock()
+        response.geturl.return_value = itms.API
+        response.headers.get_content_type.return_value = "application/json"
+        response.read.return_value = b"{}"
+        context = MagicMock()
+        context.__enter__.return_value = response
+        with patch.object(itms, "urlopen", side_effect=[URLError(TimeoutError("wait")), context]) as opener:
+            with patch.object(itms.time, "sleep") as pause:
+                self.assertEqual(itms.read_page(itms.API), b"{}")
+        self.assertEqual(opener.call_count, 2)
+        self.assertEqual(opener.call_args_list[0].args[0].full_url, opener.call_args_list[1].args[0].full_url)
+        pause.assert_called_once_with(1)
+
+    def test_permanent_http_error_and_exhausted_budget(self):
+        for code in (403, 404, 429):
+            with patch.object(itms, "urlopen", side_effect=HTTPError(itms.API, code, "error", {}, None)) as opener:
+                with self.assertRaises(HTTPError):
+                    itms.read_page(itms.API)
+                self.assertEqual(opener.call_count, 1)
+        with patch.object(itms, "urlopen") as opener:
+            with self.assertRaises(TimeoutError):
+                itms.read_page(itms.API, deadline=0)
+            opener.assert_not_called()
+
+    def test_transport_error_reports_offset(self):
+        r = {"id": 1, "program": {"kod": "401000"}, "kod": "A", "nazovSk": "Title"}
+        with patch.object(itms, "read_page", side_effect=[
+            json.dumps(dict(offset=0, size=2, results=[r])).encode(),
+            URLError(TimeoutError("wait")),
+        ]):
+            with self.assertRaisesRegex(OSError, "ITMS offset 1"):
+                list(itms.pages(limit=1))
+
+    def test_failure_notice_is_visible_without_javascript(self):
+        result = dict(self.snap, sources=[dict(s) for s in self.snap["sources"]])
+        result["sources"][0]["status"] = "error"
+        with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, result)):
+            html = radar.render()
+            self.assertIn('id="grant-itms-health" class="note warning"', html)
+            self.assertIn("posledný úspešný zber 2026-12-20", html)
+            self.assertIn("Uzávierky ITMS nie sú potvrdené v kalendári.", html)
+        with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, self.snap)):
+            self.assertIn('<p id="grant-itms-health">', radar.render())
 
     def test_partial_run_keeps_prior_complete_calls(self):
         def broken(**kwargs):

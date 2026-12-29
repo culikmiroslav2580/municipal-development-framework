@@ -1,8 +1,11 @@
 """Public ITMS21+ list contract: /public/v1/openapi.json, GET /vyzva."""
 import gzip
 import json
+import socket
+import time
 from datetime import datetime
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -12,23 +15,53 @@ PROGRAM = "401000"
 LOCAL_ZONE = ZoneInfo("Europe/Bratislava")
 
 
-def read_page(url):
+def _transient(exc):
+    if isinstance(exc, HTTPError):
+        return exc.code in {408, 500, 502, 503, 504}
+    reason = exc.reason if isinstance(exc, URLError) else exc
+    return (isinstance(reason, (TimeoutError, ConnectionError))
+            or isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_AGAIN)
+
+
+def read_page(url, deadline=None):
+    """Retry temporary transport failures only, within a shared collection budget."""
+    if deadline is None:
+        deadline = time.monotonic() + 120
     req = Request(url, headers={"Accept": "application/json"})
-    with urlopen(req, timeout=40) as response:
-        if response.geturl() != url or response.headers.get_content_type() != "application/json":
-            raise ValueError("Unexpected ITMS response")
-        raw = response.read(12_000_001)
-    if len(raw) > 12_000_000:
-        raise ValueError("ITMS page too large")
-    return raw
+    for attempt in range(3):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("ITMS collection time budget exhausted")
+        try:
+            with urlopen(req, timeout=min(40, remaining)) as response:
+                if response.geturl() != url or response.headers.get_content_type() != "application/json":
+                    raise ValueError("Unexpected ITMS response")
+                raw = response.read(12_000_001)
+            if len(raw) > 12_000_000:
+                raise ValueError("ITMS page too large")
+            return raw
+        except OSError as exc:
+            if not _transient(exc) or attempt == 2:
+                raise
+            delay = 2 ** attempt
+            if time.monotonic() + delay >= deadline:
+                raise TimeoutError("ITMS collection time budget exhausted") from exc
+            time.sleep(delay)
 
 
-def pages(reader=read_page, archive=None, limit=20):
+def pages(reader=None, archive=None, limit=20):
+    if reader is None:
+        deadline = time.monotonic() + 480
+        def reader(url):
+            return read_page(url, deadline=deadline)
     offset, expected, seen = 0, None, set()
     while True:
         params = dict(program=PROGRAM, ajUkoncene="true", ascending="true",
                       expression="KOD", offset=offset, limit=limit)
-        raw = reader(API + "?" + urlencode(params))
+        try:
+            raw = reader(API + "?" + urlencode(params))
+        except OSError as exc:
+            raise OSError(f"ITMS offset {offset}: {type(exc).__name__}: {exc}") from exc
         if archive:
             Path(archive).mkdir(parents=True, exist_ok=True)
             (Path(archive) / f"vyzva-{offset:05}.json.gz").write_bytes(gzip.compress(raw, mtime=0))

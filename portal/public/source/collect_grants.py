@@ -164,7 +164,17 @@ def main():
     parser.add_argument("--registry", type=Path, default=BASE / "data/grant-sources.json")
     parser.add_argument("--snapshot", type=Path, default=BASE / "data/grant-snapshot.json")
     parser.add_argument("--archive", type=Path)
+    parser.add_argument("--probe-itms", action="store_true",
+                        help="Check all ITMS pages without writing the snapshot")
     args = parser.parse_args()
+    if args.probe_itms:
+        try:
+            count = sum(1 for _ in pages(archive=args.archive))
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"ITMS probe failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        print(f"ITMS probe: {count} unique records")
+        return int(count == 0)
     registry = json.loads(args.registry.read_text(encoding="utf-8"))
     old = json.loads(args.snapshot.read_text(encoding="utf-8")) if args.snapshot.exists() else {}
     result = update(registry, old, datetime.now(timezone.utc).date().isoformat(), archive=args.archive)
@@ -172,6 +182,10 @@ def main():
     tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(args.snapshot)
     print(f"{len(result['leads'])} links; {sum(s['status'] != 'error' for s in result['sources'])}/{len(result['sources'])} sources successful")
+    for state in result["sources"]:
+        print(f'{state["id"]}: {state["status"]}; {state["count"]} records; '
+              f'last success {state["last_success"] or "none"}'
+              + (f'; {state["error"]}' if state.get("error") else ""))
     return int(any(s["status"] == "error" for s in result["sources"]))
 
 

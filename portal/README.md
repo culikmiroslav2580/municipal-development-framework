@@ -197,9 +197,16 @@ automatické signály financovania. Register zdrojov a témy sú v
 `data/grant-sources.json`, ručne preskúmané dôkazy v `data/grant-reviewed.json`.
 Denný workflow `grant-monitor.yml` z hlavnej vetvy zbiera nové odkazy
 (`python3 portal/collect_grants.py`), zachováva prvý a posledný záchyt a predchádzajúce
-výsledky pri výpadku, potom regeneruje publikáciu. Zbierajú sa verejné HTML odkazy,
-nie kompletné databázy výziev či obsah PDF. Chybný alebo prázdny zdroj je označený
-ako neúspešný, nie ako zdroj bez výziev. Prvý zber prebehne až po nasadení workflow.
+výsledky pri výpadku, potom regeneruje publikáciu. ITMS21+ sa zbiera cez
+oficiálne stránkované API, ostatné zdroje poskytujú verejné HTML odkazy.
+Chybný alebo prázdny zdroj je označený ako neúspešný. Radar viditeľne
+uvádza dátum posledného úspešného zberu ITMS a pri výpadku nevkladá
+nepotvrdené termíny ITMS do kalendára. Nezávislá diagnostika bez úpravy
+snímky: `python3 portal/collect_grants.py --probe-itms --archive /tmp/itms-probe`.
+Pri úspešnom úplnom zbere možno pripraviť novú kandidátsku snímku mimo
+produkcie: skopírovať aktuálny JSON do pracovného súboru a použiť
+`--snapshot` s touto cestou a `--archive`; pred publikovaním skontrolovať
+stav všetkých zdrojov a zmeny oproti najnovšiemu main.
 Termíny, stav, oprávnenosť, alokácie a spolufinancovanie vyžadujú doloženú kontrolu;
 tematická zhoda s investíciou nie je potvrdená oprávnenosť ani financovanie.
 

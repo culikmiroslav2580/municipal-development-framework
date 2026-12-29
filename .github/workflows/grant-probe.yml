@@ -1,0 +1,36 @@
+name: ITMS21+ live probe
+on:
+  pull_request:
+    paths:
+      - 'portal/grant_itms.py'
+      - 'portal/collect_grants.py'
+      - '.github/workflows/grant-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Match repository object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.event.pull_request.head.ref) || github.ref }}
+      - name: Verify the tested revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Test archive, pagination and recovery offline
+        run: python3 -m unittest discover -s tests -p 'test_grant*.py'
+      - name: Probe all pages (read-only)
+        run: python3 portal/collect_grants.py --probe-itms --archive "$RUNNER_TEMP/grant-probe"
+      - name: Archive retrieved pages
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: itms-probe-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/grant-probe
+          retention-days: 7

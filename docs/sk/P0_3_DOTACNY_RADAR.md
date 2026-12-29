@@ -13,3 +13,36 @@ Pracovný prehľad spája totožné kódy, identifikátory a kanonické odkazy n
 Detailná kontrola zahŕňa nové prípady ITMS 2958, 3304, 3550 a 3842. Zdroje, verzie, odtlačky detailov a dôvody sú v registri grant-reviewed.json. Sadzba spolufinancovania pri 3550 závisí od režimu pomoci. Pri 3304 existuje vecná súvislosť medzi podporou dopravy a mestským monitorom elektrobusov. Pridelenie dotácie na uvedené vozidlá nebolo doložené.
 
 Kalendár HTML a ICS čítajú rovnaké preskúmané uzávierky. Pre ITMS vyžadujú zhodu termínu a verzie detailu s aktuálnym zberom. Pre FPU zachovávame pôvodný UID aj čas 15:00 v Bratislave. Neznámy čas vytvára celodenný termín. Dátum výzvy sám nepotvrdzuje oprávnenosť mesta. Testy sa spúšťajú cez python -m unittest discover -s tests -p 'test_grant*.py' a kompletný workflow portálu.
+
+## Kontrola dostupnosti 29. 12. 2026
+
+Plánované behy na GitHub Actions od 23. do 28. 12. končili chybou
+([posledný beh](https://github.com/culikmiroslav2580/municipal-development-framework/actions/runs/52319467791)).
+Snímka z 28. 12. uvádza posledný úspešný zber ITMS 20. 12. a timeout
+`URLError`. Šesť ostatných zdrojov prešlo bez zmeny.
+
+Dňa 29. 12. živá kontrola v samostatnom pracovnom prostredí získala
+450 unikátnych záznamov v 23 stranách za 79 sekúnd (pôvodný adaptér).
+Normalizovaný odtlačok výsledku SHA-256:
+`776f133ad2552dd51dc1825fbd8e1af574ba52b6e2215c049c17d8cd890934d7`.
+Oproti úplnej snímke z 20. 12. je množina ID rovnaká, 13 záznamov má
+zmenené polia alebo verziu. Opakovaná diagnostika upraveného adaptéra
+tiež získala 450 záznamov. Toto potvrdzuje prístupnosť API z pracovného
+prostredia v danom čase. Dostupnosť z GitHub Actions zostáva samostatnou
+otázkou.
+
+Adaptér skúsi najviac tri požiadavky na tú istú stranu pri dočasnej
+chybe pripojenia, timeoutoch, dočasnej DNS chybe alebo HTTP 408/500/502/503/504.
+Medzi pokusmi čaká jednu a dve sekundy v rámci rozpočtu zberu 480 sekúnd
+(kontrolovaný medzi požiadavkami; socket timeout najviac 40 sekúnd).
+HTTP 429 a trvalé chyby sa neopakujú. Chybná odpoveď alebo neúplná
+paginácia nemôže nahradiť poslednú úplnú snímku. Chyba prenosu obsahuje
+offset strany; denný log vypíše stav, počet a posledný úspech každého
+zdroja. Samostatný read-only workflow `grant-probe.yml` testuje
+dostupnosť z GitHub runnera, archivuje prijaté stránky a nepublikuje dáta.
+Kalendár naďalej vyžaduje čerstvý zber a zhodu preskúmanej verzie výzvy.
+Radar uvádza posledný úspech ITMS viditeľne aj bez JavaScriptu.
+
+Manuálnu obnovu možno pripraviť cez `--snapshot` a `--archive` v
+pracovnom súbore, overiť zmeny a úplnosť; pri integrácii treba vychádzať
+z najnovšieho main, aby sa neprepísali medzičasom zozbierané údaje.
