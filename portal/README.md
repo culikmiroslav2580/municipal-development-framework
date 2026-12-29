@@ -288,3 +288,13 @@ na odborné posúdenie.
 Read-only diagnostika: `python3 portal/collect_legislation.py --probe slovlex-gazette`.
 Nový zber je neoverený do úspešnej živej kontroly; nepokrýva návrhy, MPK ani
 historické obdobie pred začiatočným číslom. Ostatné zdroje zostávajú v radare.
+
+### Pracovný export finančných podkladov
+
+Legislatívny radar ponúka statický CSV (UTF-8 BOM, oddeľovač bodkočiarka)
+s jedným riadkom pre každý požadovaný lokálny údaj z registra prípadov.
+Zahŕňa navrhovaného gestora, stav legislatívy, dátum kontroly zdroja a
+odkazy na primárne zdroje. Polia hodnoty, jednotky/obdobia a dokladu sú
+zámerne prázdne. Export je deterministický, chráni textové bunky pred
+spustením vzorcov a nevyžaduje JavaScript. Nevypočítava finančný dopad,
+nepriraďuje povinnosti a neukladá vyplnený súbor.

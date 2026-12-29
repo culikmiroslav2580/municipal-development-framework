@@ -125,6 +125,13 @@ const compact=s=>s.replace(/\s/g,"");
       assert.equal(await page.locator("#radar-empty").isVisible(),false);
       assert.ok(await page.locator("#radar-reset").isDisabled());
       assert.ok(await page.locator('#radar-cases .review-detail').count()>=7);
+      assert.ok(await page.locator("#radar-inputs").isVisible());
+      const [inputDownload]=await Promise.all([
+        page.waitForEvent("download"),page.locator("#radar-inputs a[download]").click()]);
+      assert.equal(inputDownload.suggestedFilename(),"legislative-impact-inputs.csv");
+      assert.deepEqual(fs.readFileSync(await inputDownload.path()),
+        fs.readFileSync(path.resolve(__dirname,"public/legislative-impact-inputs.csv")));
+
       for(const id of ["energy-360","heat-351","controller-uv31767","pay-uv35923"]){
         assert.equal(await page.locator("#radar-case-"+id).count(),1);
       }

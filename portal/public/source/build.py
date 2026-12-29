@@ -1,6 +1,8 @@
 """Build the Slovak, offline-first Handlová publication from reviewed extracts."""
 # ruff: noqa: E501
 import argparse
+import csv
+import io
 import html
 import hashlib
 import json
@@ -30,6 +32,7 @@ GLYPHS = {"overview":"<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><
 
 RADAR_URL = "https://handlova-2040.vercel.app/legislativa.html"
 ALERT_FEED = "legislative-alerts.xml"
+IMPACT_INPUTS = "legislative-impact-inputs.csv"
 ALERT_LIMIT = 40
 COLORS = ["#237765", "#176d81", "#a45e20"]
 SCENARIOS = ["Nižší úbytok", "Referenčný", "Vyšší úbytok"]
@@ -525,6 +528,50 @@ def gazette_coverage(registry, snapshot):
                 "Sekvenčný zber Zbierky zákonov")
 
 
+def impact_input_rows(registry):
+    """One stable worksheet row per requested local input, not a financial estimate."""
+    for case in registry["review_cases"]:
+        for index, required in enumerate(case["required_inputs"], 1):
+            yield (f'{case["id"]}-{index:02d}', case["title"], case["status"],
+                   case["owner"], case["checked_on"], required,
+                   "Na overenie", "", "", "",
+                   " | ".join(ref["url"] for ref in case["references"]))
+
+
+def impact_inputs_csv(registry):
+    """Excel-compatible UTF-8/semicolon CSV with formula-injection guard."""
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, delimiter=";", lineterminator="\r\n")
+    writer.writerow(("ID podkladu", "Prípad", "Stav legislatívy", "Navrhovaný gestor",
+                     "Kontrola zdroja", "Potrebný lokálny údaj", "Stav podkladu",
+                     "Hodnota", "Jednotka a obdobie", "Lokálny zdroj/doklad",
+                     "Primárne legislatívne zdroje"))
+
+    def safe_cell(value):
+        return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) or value.startswith(("\t", "\r", "\n")) else value
+
+    writer.writerows(tuple(safe_cell(v) for v in row) for row in impact_input_rows(registry))
+    return output.getvalue().encode("utf-8-sig")
+
+
+def impact_input_panel(registry):
+    rows = list(impact_input_rows(registry))
+    cases = registry["review_cases"]
+    links = []
+    calculators = {"soza": ("#soza-impact", "SOZA"), "social": ("#ppo-impact", "PPO")}
+    for case in cases:
+        calc = calculators.get(case["id"])
+        action = f' · <a href="kalkulacky.html{calc[0]}">Kalkulačka {calc[1]}</a>' if calc else ""
+        links.append(f'<li><a href="#radar-case-{esc(case["id"])}">{esc(case["title"])}</a>'
+                     f' · {len(case["required_inputs"])} podkladov · {esc(case["owner"])}{action}</li>')
+    body = (f'<p><strong>{len(rows)} požiadaviek na lokálne údaje</strong> v {len(cases)} prípadoch. '
+            'Vyplňte hodnotu, jednotku, obdobie a zdroj v exporte. Gestor je navrhovaný, nie pridelený.</p>'
+            '<p>Prázdne hodnoty nie sú nuly. Údaje z vyplneného súboru portál neukladá ani automaticky nezapočítava do rozpočtu.</p>'
+            f'<p><a class="button secondary" href="{IMPACT_INPUTS}" download>Stiahnuť pracovný zoznam podkladov (CSV)</a></p>'
+            '<ul>' + "".join(links) + '</ul>')
+    return '<div id="radar-inputs">' + card(body, "Podklady na výpočet finančných dopadov") + '</div>'
+
+
 def legislative_radar():
     registry, snapshot = radar_data()
     names = {source["id"]: source["name"] for source in registry["sources"]}
@@ -539,7 +586,7 @@ def legislative_radar():
     content += note("Automatické nálezy sú iba odkazy na preverenie, nie potvrdené zmeny práva. Odtlačok stránky nezaručuje úplnosť. Právne povinnosti a miestne finančné dopady vyžadujú samostatnú odbornú kontrolu.")
     content += radar_health_banner(registry, snapshot)
     content += '<div class="grid three">' + metric("Signály na preverenie", num(len(leads)), f"Z {raw_count} surových odkazov; nie počet zákonov", True) + metric("Úspešný zber", f"{success}/{len(statuses)}", f"Nedostupné: {errors}; čakajú: {statuses.count('pending')}") + metric("Prípady na posúdenie", str(len(registry["review_cases"])), "Bez nezávislej odbornej recenzie") + '</div>'
-    content += "<div class=\"jump-nav\" aria-label=\"Obsah radaru\"><a href=\"#radar-cases\">Prioritné prípady</a><a href=\"#radar-alerts\">Upozornenia</a><a href=\"#kalendar\">Kalendár</a><a href=\"#radar-archive\">Pracovný prehľad</a><a href=\"#radar-monitor\">Stav zberu</a><a href=\"#radar-history\">História</a></div>"
+    content += "<div class=\"jump-nav\" aria-label=\"Obsah radaru\"><a href=\"#radar-cases\">Prioritné prípady</a><a href=\"#radar-inputs\">Finančné podklady</a><a href=\"#radar-alerts\">Upozornenia</a><a href=\"#kalendar\">Kalendár</a><a href=\"#radar-archive\">Pracovný prehľad</a><a href=\"#radar-monitor\">Stav zberu</a><a href=\"#radar-history\">História</a></div>"
     content += '<div id="radar-cases"><h2>Prioritné prípady na odborné posúdenie</h2>'
     for case in registry["review_cases"]:
         details = f'<p>{badge(PRIORITIES[case.get("priority", "review")], "conditional")} {badge(esc(case["status"]), "conditional")} {esc(case["kind"])}</p><p>{esc(case["summary"])}</p>'
@@ -556,7 +603,7 @@ def legislative_radar():
             details += '<p><strong>Termín konkrétnej povinnosti:</strong> Neoverený.</p>'
         details += f'<p>{esc(case["review_status"])}</p><p class="source">Primárne zdroje: ' + " · ".join(radar_link(ref["url"], ref["label"]) for ref in case["references"]) + '</p>'
         content += card('<details class="review-detail" id="radar-case-' + esc(case["id"]) + '"><summary>' + esc(case["title"]) + '</summary>' + details + '</details>')
-    content += '</div><div id="radar-alerts">' + alert_panel(registry, snapshot) + '</div>'
+    content += '</div>' + impact_input_panel(registry) + '<div id="radar-alerts">' + alert_panel(registry, snapshot) + '</div>'
     content += '<div id="radar-archive">'
     topics = [topic["name"] for topic in registry["topics"]]
     controls = '<div class="controls" data-enhance hidden><label>Hľadať<input id="radar-query" type="search" placeholder="Napr. novela obce" autocomplete="off"></label><label>Oblasť<select id="radar-topic"><option value="">Všetky</option>' + "".join(f'<option>{esc(topic)}</option>' for topic in topics) + '</select></label><label>Priorita<select id="radar-priority"><option value="">Všetky</option><option value="high">Prednostne preveriť</option><option value="review">Na preverenie</option></select></label><label>Zdroj<select id="radar-source"><option value="">Všetky</option>' + "".join(f'<option value="{esc(key)}">{esc(name)}</option>' for key, name in names.items()) + '</select></label></div>'
@@ -718,6 +765,7 @@ def build(out):
     for key in PAGES:
         (out / f"{key}.html").write_text(page(key), encoding="utf-8")
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
+    (out / IMPACT_INPUTS).write_bytes(impact_inputs_csv(radar_data()[0]))
     (out / "municipal-calendar.ics").write_bytes(legislative_calendar_ics((BASE / "municipal-calendar.ics").read_text(), radar_data()[0]))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
     for path in ["build.py", "data/labour-snapshot.json", "collect_labour.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "grant_radar.py", "grant_itms.py", "assets/grant-radar.js", "collect_legislation.py", "gazette_scan.py", "legislative_relevance.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:

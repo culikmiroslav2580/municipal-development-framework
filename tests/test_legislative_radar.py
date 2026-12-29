@@ -1,4 +1,6 @@
 """Offline regression checks for the legislative radar; no live requests."""
+import csv
+import io
 import importlib.util
 import json
 import tempfile
@@ -22,6 +24,34 @@ builder = load_module("build")
 
 
 class RadarTests(unittest.TestCase):
+    def test_impact_inputs_export_and_worksheet_panel(self):
+        registry = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        data = builder.impact_inputs_csv(registry)
+        self.assertEqual(data, builder.impact_inputs_csv(registry))
+        self.assertTrue(data.startswith(b"\xef\xbb\xbf"))
+        rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig")), delimiter=";"))
+        self.assertEqual(len(rows), sum(len(c["required_inputs"]) for c in registry["review_cases"]))
+        self.assertEqual(len({r["ID podkladu"] for r in rows}), len(rows))
+        self.assertTrue(all(r["Hodnota"] == r["Jednotka a obdobie"] == r["Lokálny zdroj/doklad"] == "" for r in rows))
+        self.assertTrue(all(r["Stav podkladu"] == "Na overenie" for r in rows))
+        page = builder.legislative_radar()
+        self.assertIn('href="#radar-inputs"', page)
+        self.assertIn('href="legislative-impact-inputs.csv" download', page)
+        self.assertIn('kalkulacky.html#soza-impact', page)
+        self.assertIn('kalkulacky.html#ppo-impact', page)
+
+    def test_impact_inputs_csv_formula_guard(self):
+        registry = {"review_cases": [{"id": "test", "title": "=cmd", "status": "návrh",
+                     "owner": " @formula", "checked_on": "2026-12-29",
+                     "required_inputs": ["+malicious", 'údaj; s "úvodzovkami"'],
+                     "references": [{"url": "https://example.org/a"}]}]}
+        data = builder.impact_inputs_csv(registry).decode("utf-8-sig")
+        rows = list(csv.DictReader(io.StringIO(data), delimiter=";"))
+        self.assertEqual(rows[0]["Prípad"], "'=cmd")
+        self.assertEqual(rows[0]["Navrhovaný gestor"], "' @formula")
+        self.assertEqual(rows[0]["Potrebný lokálny údaj"], "'+malicious")
+        self.assertEqual(rows[1]["Potrebný lokálny údaj"], 'údaj; s "úvodzovkami"')
+
     def test_classifier_word_start(self):
         topics = json.loads((PORTAL / "data/legislative-sources.json").read_text())["topics"]
         self.assertNotIn("Životné prostredie", collector.classify("Návod na vyplnenie žiadosti", topics))
