@@ -41,7 +41,8 @@ nároku na dotáciu alebo disponibilnej stavebnej kapacity. Ostáva PARTIAL.
 - Opakovateľný statický build a kompletná existujúca Python regresia.
 - Existujúce JS testy výpočtov, filtrov a interakcií.
 - Chromium: 33 renderov (11 URL × 390/768/1440 px), ďalšie testy
-  reflow pri 320 px a zväčšenom písme, lokálne odkazy/skratky, klávesnica,
+  reflow pri 320 px, 125 % a 200 % písme, vynútených systémových farbách
+  a otvorených kalkulačkách, lokálne odkazy/skratky, klávesnica,
   myš, dotyk, tlač A4 a offline bez JS. Zachované všetky pôvodné testy
   správania na radare, kalendári, mape a kalkulačkách.
 - axe-core (dev-only, bez runtime v portáli): smoke test pravidiel

@@ -378,6 +378,20 @@ const compact=s=>s.replace(/\s/g,"");
       assert.ok(await narrowPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" 320px enlarged text overflow");
       assert.equal(await narrowPage.locator(".nav [data-primary]:visible").count(),5);
     }
+    // Honor larger browser/OS text preferences, not just our optional 125% switch.
+    await narrowPage.emulateMedia({forcedColors:"active"});
+    for(const name of pages){
+      await narrowPage.goto(base+name+".html");
+      await narrowPage.evaluate(()=>document.documentElement.style.fontSize="200%");
+      assert.ok(await narrowPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" 320px 200% text/forced-colors overflow");
+      assert.equal(await narrowPage.locator(".nav [data-primary]:visible").count(),5);
+    }
+    for(const id of ["soza-impact","ppo-impact","budget-impact"]){
+      await narrowPage.goto(base+"kalkulacky.html#"+id);
+      await narrowPage.locator("#"+id).waitFor({state:"visible"});
+      await narrowPage.evaluate(()=>document.documentElement.style.fontSize="200%");
+      assert.ok(await narrowPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id+" 320px 200% text overflow");
+    }
     await narrow.close();
     const nojs=await browser.newContext({javaScriptEnabled:false,offline:true,viewport:{width:390,height:844}});
     const page=await nojs.newPage();
