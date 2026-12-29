@@ -383,7 +383,12 @@ const compact=s=>s.replace(/\s/g,"");
     for(const name of pages){
       await narrowPage.goto(base+name+".html");
       await narrowPage.evaluate(()=>document.documentElement.style.fontSize="200%");
-      assert.ok(await narrowPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" 320px 200% text/forced-colors overflow");
+      const widthCheck=await narrowPage.evaluate(()=>{
+        const width=document.documentElement.scrollWidth;
+        const overflow=[...document.querySelectorAll("body *")].filter(el=>el.getClientRects().length&&!el.closest(".chart-scroll,.table-scroll,svg,[hidden]")&&(el.getBoundingClientRect().right>innerWidth+1||el.scrollWidth>el.clientWidth+4)).slice(0,8).map(el=>[el.tagName,el.className,Math.round(el.scrollWidth)]);
+        return {width,viewport:innerWidth,overflow};
+      });
+      assert.ok(widthCheck.width<=widthCheck.viewport,name+" 320px 200% text/forced-colors overflow "+JSON.stringify(widthCheck));
       assert.equal(await narrowPage.locator(".nav [data-primary]:visible").count(),5);
     }
     for(const id of ["soza-impact","ppo-impact","budget-impact"]){

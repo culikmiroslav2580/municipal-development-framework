@@ -510,3 +510,17 @@ footer{max-width:none;padding:0;background:#e9ede4;border-color:#cdd5c9;color:va
   .button,.calc-back{display:none!important}
   footer{break-inside:avoid}
 }
+
+/* Wide system fonts at 200% text must be allowed to wrap inside flex/grid
+   children, including long Slovak compounds, rather than widen the page. */
+.civic-header .nav a,.civic-header .nav a span,.civic-header .brand,
+.header-tools>* , .section-nav a,.jump-nav a,.footer-links a{
+  min-width:0;max-width:100%;overflow-wrap:anywhere
+}
+.hero-copy,.resident-link>span:first-child,.hero-actions>*{
+  min-width:0;max-width:100%;overflow-wrap:anywhere
+}
+@media(max-width:340px){
+  .hero-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .hero-actions a{width:100%;justify-content:center;text-align:center}
+}
