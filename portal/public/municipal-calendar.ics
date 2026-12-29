@@ -173,6 +173,91 @@ DESCRIPTION:RIS.SAM – plnenie za 3. štvrťrok
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:energy-360-effective@handlova-2040.vercel.app
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:Energetická efektívnosť – účinnosť
+DESCRIPTION:Účinnosť čl. I až VI | 360/2026 čl. XIII\; preveriť pôs
+ obnosť a rozsah povinností.
+URL:https://static.slov-lex.sk/pdf/SK/ZZ/2026/360/ZZ_2026_360.pdf
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Energetická efektívnosť – účinnosť
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:heat-351-effective@handlova-2040.vercel.app
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:Cenová regulácia tepla – účinnosť
+DESCRIPTION:Účinnosť vyhlášky | 351/2026\; overiť prechodnú výnimku
+  a príslušné cenové rozhodnutie.
+URL:https://static.slov-lex.sk/pdf/SK/ZZ/2026/351/ZZ_2026_351.pdf
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cenová regulácia tepla – účinnosť
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:heat-351-coeff@handlova-2040.vercel.app
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270105
+SUMMARY:ÚRSO – korekčné koeficienty biomasy a peliet
+DESCRIPTION:Termín zverejnenia ÚRSO | § 4 ods. 27: termín úradu\, nie
+  povinnosť mesta\; po zverejnení overiť dopad.
+URL:https://static.slov-lex.sk/pdf/SK/ZZ/2026/351/ZZ_2026_351.pdf
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:ÚRSO – korekčné koeficienty biomasy a peliet
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:energy-360-buildings-initial@handlova-2040.vercel.app
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270630
+SUMMARY:Verejné budovy – prvotné údaje
+DESCRIPTION:Podmienená zákonná lehota | § 44 ods. 24: údaje podľa §
+  36\, názov\, adresa\, kategória\, certifikát alebo odhad plochy\, EIC/
+ POD.
+URL:https://static.slov-lex.sk/pdf/SK/ZZ/2026/360/ZZ_2026_360.pdf
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Verejné budovy – prvotné údaje
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:energy-360-target@handlova-2040.vercel.app
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20271012
+SUMMARY:Energetická spotreba verejného sektora – záväzný cieľ
+DESCRIPTION:Zákonný míľnik | § 44 ods. 1 a § 5 ods. 1 e): cieľ verej
+ ného sektora\, nie individuálna kvóta mesta.
+URL:https://static.slov-lex.sk/pdf/SK/ZZ/2026/360/ZZ_2026_360.pdf
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Energetická spotreba verejného sektora – záväzný cieľ
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:energy-360-buildings-full@handlova-2040.vercel.app
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20280630
+SUMMARY:Verejné budovy – ďalšie údaje
+DESCRIPTION:Podmienená zákonná lehota | § 44 ods. 25: doplnenie údajov
+  podľa § 45 ods. 1 r).
+URL:https://static.slov-lex.sk/pdf/SK/ZZ/2026/360/ZZ_2026_360.pdf
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Verejné budovy – ďalšie údaje
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:fpu-5-2027-20270111@handlova-2040.vercel.app
 DTSTAMP:20261220T000000Z
 DTSTART:20270111T140000Z

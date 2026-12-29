@@ -1,0 +1,75 @@
+{
+  "contract_version": "1.0.0",
+  "counts_by_publication_year": {
+    "2020": 15475,
+    "2021": 4020,
+    "2022": 3360,
+    "2023": 3090,
+    "2024": 3696,
+    "2025": 3701,
+    "2026": 1941
+  },
+  "counts_by_type": {
+    "amendment": 1150,
+    "contract": 3683,
+    "invoice": 22120,
+    "order": 8315,
+    "termination": 15
+  },
+  "coverage": "partial_or_unverified",
+  "distribution": "private_snapshot_only",
+  "documents": 35283,
+  "encoding": "cp1250",
+  "export_date": "2026-12-22",
+  "financial_interpretation": "not_validated_as_expenditure",
+  "first_publication_date": "2020-04-23",
+  "last_publication_date": "2026-12-22",
+  "members": {
+    "dodatky_vypovede": {
+      "name": "Handlova_dodatky_vypovede_20261222.csv",
+      "rows": 1165,
+      "sha256": "10117a526676dc87918d6f5041fd6b168a7c065d9a51cea67a0dfd3128a36ec1"
+    },
+    "faktury": {
+      "name": "Handlova_faktury_20261222.csv",
+      "rows": 22120,
+      "sha256": "c7f405d3b87364f70dec7592aab6c33beba68284f520c7aa659e16da9da3bcba"
+    },
+    "objednavky": {
+      "name": "Handlova_objednavky_20261222.csv",
+      "rows": 8315,
+      "sha256": "1f61ce46ff4c77159d5b018a5df5ff547e3f5c9fc9b3a2f4457e8da992941d6e"
+    },
+    "zmluvy": {
+      "name": "Handlova_zmluvy_20261222.csv",
+      "rows": 3683,
+      "sha256": "dfb5741a242df719beef7a935e7a881afbc644bb61cfd2087ba3bbbe6c546452"
+    }
+  },
+  "missing_amounts": {
+    "amendment": 0,
+    "contract": 0,
+    "invoice": 0,
+    "order": 9,
+    "termination": 15
+  },
+  "negative_amounts": {
+    "amendment": 0,
+    "contract": 0,
+    "invoice": 214,
+    "order": 0,
+    "termination": 0
+  },
+  "portal_count_observed": 35294,
+  "portal_minus_export": 11,
+  "source_archive_sha256": "2868b753936bbfa9595beb48f1c16e60e6568c885bfc1ad82009d25c776c2bee",
+  "source_url": "https://zmluvy.egov.sk/Egov/contracts/place:337",
+  "unique_source_ids": 35283,
+  "zero_amounts": {
+    "amendment": 225,
+    "contract": 543,
+    "invoice": 4,
+    "order": 622,
+    "termination": 0
+  }
+}

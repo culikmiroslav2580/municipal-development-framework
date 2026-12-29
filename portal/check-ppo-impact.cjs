@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict");
 const {caps,moneyInput,cohort,annual}=require("./assets/ppo-impact.js");
 const row={mode:"IV",people:10,months:12,bill:100000,allocation:0,own:10000};
-const b={cost26:20000000,fees26:2000000,np26:7000000,other26:1000000,cost27:21000000,other27:1000000};
+const b={cost26:20000000,fees26:2000000,np26:7000000,other26:1000000,cost27:21000000,other27:1000000,state27:0};
 assert.deepEqual(caps,{I:23650,II:47300,III:61700,IV:85850,V:103850,mixedIV:9000,mixedV:27000});
 for(const [mode,cap] of Object.entries(caps)){
   assert.equal(cohort({...row,mode,bill:200000,own:0}).ppoMonthly,cap);
@@ -22,6 +22,8 @@ for(const changes of [{people:0},{months:13},{bill:null},{own:null},{mode:"const
 const r=annual(b,[row]);
 assert.deepEqual([r.ppo,r.own,r.unpaid,r.revenue26,r.revenue27,r.gap26,r.gap27,r.delta],
   [10302000,1200000,498000,10000000,12502000,10000000,8498000,-1502000]);
+assert.equal(annual({...b,state27:400000},[row]).gap27,r.gap27-400000);
+assert.ok(annual({...b,state27:null},[row]).error);
 assert.equal(r.billed,r.ppo+r.own+r.unpaid);
 assert.equal(annual(b,[]).ppo,0);
 assert.equal(annual({...b,cost27:0},[]).gap27,-1000000);

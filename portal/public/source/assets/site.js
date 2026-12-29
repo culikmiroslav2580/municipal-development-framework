@@ -100,24 +100,66 @@ if (radarQuery) {
   const topic = document.getElementById("radar-topic");
   const source = document.getElementById("radar-source");
   const priority = document.getElementById("radar-priority");
+  const reset = document.getElementById("radar-reset");
+  const exportButton = document.getElementById("radar-export");
+  const empty = document.getElementById("radar-empty");
+  const filters = [radarQuery, topic, source, priority].filter(Boolean);
   const entries = [...document.querySelectorAll("[data-radar-lead]")];
   const normalize = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("sk");
+  const indexed = entries.map(entry => ({entry, text: normalize(entry.textContent)}));
   const update = () => {
-    const query = normalize(radarQuery.value.trim());
+    const terms = normalize(radarQuery.value.trim()).split(/\s+/).filter(Boolean);
     let count = 0;
-    for (const entry of entries) {
+    for (const {entry, text} of indexed) {
       const match = (!topic.value || entry.dataset.topic.split("|").includes(topic.value)) &&
         (!source.value || entry.dataset.source === source.value) &&
         (!priority || !priority.value || entry.dataset.priority === priority.value) &&
-        (!query || normalize(entry.textContent).includes(query));
+        terms.every(term => text.includes(term));
       entry.hidden = !match;
       if (match) count++;
     }
     set("radar-count", count + " z " + entries.length + " záznamov");
+    if (reset) reset.disabled = !filters.some(filter => filter.value);
+    if (exportButton) exportButton.disabled = count === 0;
+    if (empty) empty.hidden = count !== 0;
   };
   radarQuery.addEventListener("input", update);
   topic.addEventListener("change", update);
   source.addEventListener("change", update);
   if (priority) priority.addEventListener("change", update);
+  if (reset) reset.addEventListener("click", () => {
+    filters.forEach(filter => { filter.value = ""; });
+    update();
+    radarQuery.focus();
+  });
+  // Spreadsheet-safe, UTF-8 CSV using the currently visible, unreviewed signals.
+  // Quote delimiters/newlines and neutralize formula-like external text.
+  function csvCell(value) {
+    let text = String(value ?? "");
+    if (/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/u.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  if (exportButton) exportButton.addEventListener("click", () => {
+    const rows = entries.filter(entry => !entry.hidden);
+    if (!rows.length) return;
+    const records = [["Názov", "Zdroj", "Oblasti", "Priorita", "Prvý záchyt (UTC)",
+      "Posledný záchyt (UTC)", "Odkaz", "Stav"]];
+    for (const entry of rows) {
+      const d = entry.dataset;
+      const link = entry.querySelector("strong a[href]");
+      records.push([d.title, d.sourceName, d.topic.split("|").join(", "),
+        d.priority === "high" ? "Prednostne preveriť" : "Na preverenie",
+        d.firstSeen, d.lastSeen, link ? link.getAttribute("href") : "", "Neoverený odkaz"]);
+    }
+    const csv = "\uFEFF" + records.map(row => row.map(csvCell).join(";")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "handlova-2040-legislativne-signaly.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   update();
 }

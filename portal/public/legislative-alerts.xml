@@ -5,6 +5,102 @@
     <link>https://handlova-2040.vercel.app/legislativa.html</link>
     <description>Signály monitorovania zdrojov, nie overené právne povinnosti.</description>
     <language>sk</language>
-    <lastBuildDate>Sun, 20 Dec 2026 15:28:09 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 11:02:00 +0000</lastBuildDate>
+    <item>
+      <title>Výpadok zdroja: Slov-Lex – najnovšie vyhlásené predpisy (RSS, kandidát)</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-c3dc3015f3358770086e53b6</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: žiadny. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://redir.slov-lex.sk/rss/predpisZbierky</description>
+      <pubDate>Tue, 29 Dec 2026 11:02:00 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-c3dc3015f3358770086e53b6</guid>
+      <category>source_error</category>
+    </item>
+    <item>
+      <title>Zákon č. 406/2025 Z. Z. o príspevku na pomoc pri odkázanosti na pomoc inej osoby s účinnosťou od 31.12.2026</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-a4759b4de30b0c89125b5a61</link>
+      <description>Na preverenie: Konkrétny signál v sledovanej oblasti. Automatický signál, právny dopad a termín neoverené. Zdroj: https://www.employment.gov.sk/files/sk/rodina-socialna-pomoc/socialne-sluzby/koncepcia-reformy-financovania-socialnych-sluzieb/zakon-ppo_zmeny_nrsr_1026.pdf</description>
+      <pubDate>Tue, 29 Dec 2026 11:02:00 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-a4759b4de30b0c89125b5a61</guid>
+      <category>new_candidates</category>
+    </item>
+    <item>
+      <title>Výpadok zdroja: Úrad vlády SR – predložené materiály</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-82557bc10cc0eb11a8cb4210</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: žiadny. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://rokovania.gov.sk/RVL/Material?IsAccepted=true%2Cfalse&amp;SearchInDocuments=false&amp;page=1&amp;sort=EvidenceDate&amp;sortdirection=1</description>
+      <pubDate>Tue, 29 Dec 2026 11:02:00 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-82557bc10cc0eb11a8cb4210</guid>
+      <category>source_error</category>
+    </item>
+    <item>
+      <title>Výpadok zdroja: NR SR – vyhľadávanie v návrhoch zákonov</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-60b0673793fe5cdb36fb94f7</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: žiadny. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://www.nrsr.sk/web//?sid=zakony%2Fprehlad%2Fpredlozene</description>
+      <pubDate>Tue, 29 Dec 2026 11:02:00 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-60b0673793fe5cdb36fb94f7</guid>
+      <category>source_error</category>
+    </item>
+    <item>
+      <title>Výpadok zdroja: Štatistický úrad SR</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-4f8065ccb36241ce9cb7986f</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: žiadny. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://slovak.statistics.sk/</description>
+      <pubDate>Tue, 29 Dec 2026 11:02:00 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-4f8065ccb36241ce9cb7986f</guid>
+      <category>source_error</category>
+    </item>
+    <item>
+      <title>Zmena sledovaného zdroja: MPSVR – príspevok na pomoc pri odkázanosti</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-2a261a7bd13badf9948d1057</link>
+      <description>Zmenil sa text špecializovaného zdroja; obsah a právny význam treba overiť. Nejde o potvrdenú povinnosť. Zdroj: https://www.employment.gov.sk/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/</description>
+      <pubDate>Wed, 23 Dec 2026 12:18:01 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-2a261a7bd13badf9948d1057</guid>
+      <category>targeted_changed</category>
+    </item>
+    <item>
+      <title>Výpadok zdroja: MF SR – metodika individuálnej účtovnej závierky obcí</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-d4b671c1285b870044f6e946</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: 2026-12-21T12:57:47.844256+00:00. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://www.mfsr.sk/sk/financie/statne-vykaznictvo/uctovnictvo-statnej-spravy-uzemnej-samospravy/metodicke-usmernenia-k-iuz/kuz-ropo-obci-vuc-statnych-fondov/</description>
+      <pubDate>Tue, 22 Dec 2026 12:41:32 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-d4b671c1285b870044f6e946</guid>
+      <category>source_error</category>
+    </item>
+    <item>
+      <title>Výpadok zdroja: MF SR – metodické usmernenia pre obce</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-6fb5182ac557dcb4e820f33c</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: 2026-12-21T12:57:47.844256+00:00. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://www.mfsr.sk/sk/financie/statne-vykaznictvo/uctovnictvo-statnej-spravy-uzemnej-samospravy/metodicke-usmernenia-k-postupom-uctovania-uzemnu-samospravu/</description>
+      <pubDate>Tue, 22 Dec 2026 12:41:32 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-6fb5182ac557dcb4e820f33c</guid>
+      <category>source_error</category>
+    </item>
+    <item>
+      <title>Výpadok zdroja: Ministerstvo financií SR</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-27f1fb9fe7713fed0ba28cba</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: 2026-12-21T12:57:47.844256+00:00. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://www.mfsr.sk/</description>
+      <pubDate>Tue, 22 Dec 2026 12:41:32 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-27f1fb9fe7713fed0ba28cba</guid>
+      <category>source_error</category>
+    </item>
+    <item>
+      <title>Výpadok zdroja: Slov-Lex</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-f56f601f2d46d8d5a25de689</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: 2026-12-19T23:49:46.317466+00:00. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://www.slov-lex.sk/</description>
+      <pubDate>Sun, 20 Dec 2026 00:14:16 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-f56f601f2d46d8d5a25de689</guid>
+      <category>source_error</category>
+    </item>
+    <item>
+      <title>Výpadok zdroja: Slov-Lex – legislatívne procesy</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-b06880de7e691adfc8bc72ed</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: žiadny. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://www.slov-lex.sk/legislativne-procesy</description>
+      <pubDate>Sun, 20 Dec 2026 00:14:16 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-b06880de7e691adfc8bc72ed</guid>
+      <category>source_error</category>
+    </item>
+    <item>
+      <title>Výpadok zdroja: EUR-Lex</title>
+      <link>https://handlova-2040.vercel.app/legislativa.html#alert-221c27c95941fab06211fe45</link>
+      <description>Chýbajúci aktuálny zber; posledný úspech: 2026-12-19T23:49:46.317466+00:00. Overte zdroj ručne; neprítomnosť signálu neznamená neprítomnosť legislatívnej zmeny. Zdroj: https://eur-lex.europa.eu/</description>
+      <pubDate>Sun, 20 Dec 2026 00:14:16 +0000</pubDate>
+      <guid isPermaLink="false">https://handlova-2040.vercel.app/legislativa.html#alert-221c27c95941fab06211fe45</guid>
+      <category>source_error</category>
+    </item>
   </channel>
 </rss>

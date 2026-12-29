@@ -1,0 +1,38 @@
+{
+  "archive_comparison": "same pinned archive, not a new live export",
+  "candidate_documents": 35283,
+  "delta": {
+    "added": 0,
+    "changed": 0,
+    "changed_field_counts": {},
+    "missing_from_export": 0,
+    "unchanged": 35283
+  },
+  "live_filtered_export": "not_acquired",
+  "live_full_export": "not_acquired",
+  "observed_on": "2026-12-22",
+  "portal_count_observed_in_egov1": 35294,
+  "reasons": [
+    "candidate_count_unverified"
+  ],
+  "reference_archive_sha256": "2868b753936bbfa9595beb48f1c16e60e6568c885bfc1ad82009d25c776c2bee",
+  "reference_documents": 35283,
+  "release_status": "PARTIAL",
+  "rss": {
+    "browser_navigation": "timeout",
+    "curl_http_status": 403,
+    "feed_verified": false,
+    "source": "https://zmluvy.egov.sk/egov/rss/place:337",
+    "urllib_content_type": "text/html; charset=utf-8",
+    "urllib_http_status": 200
+  },
+  "snapshot_sha256": "14462093ddd4b434e44dc0b1f40fc4dee53a4592b66128d596927f81c3072664",
+  "status": "review_required",
+  "tests": {
+    "full_suite": "not_run",
+    "phase1_passed": 5,
+    "phase2_passed": 10,
+    "ruff": "not_run"
+  },
+  "unresolved_portal_minus_export": 11
+}

@@ -1,4 +1,5 @@
 """Collect official source fingerprints; changes are leads, not verified legal events."""
+import argparse
 import hashlib
 import json
 import re
@@ -6,6 +7,7 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
+import xml.etree.ElementTree as ET
 from urllib.request import Request, urlopen
 from urllib.parse import urljoin, urlsplit
 
@@ -49,8 +51,49 @@ class Page(HTMLParser):
 def classify(title, topics):
     # Match the beginning of a word, not arbitrary substrings (e.g. návod).
     return [topic["name"] for topic in topics
-            if any(re.search(r"(?<!\w)" + re.escape(word.casefold()), title.casefold())
-                   for word in topic["keywords"])]
+            if (any(re.search(r"(?<!\w)" + re.escape(word.casefold()), title.casefold())
+                    for word in topic["keywords"]) or
+                any(re.search(r"(?<![\d/])" + re.escape(law).replace("/", r"\s*/\s*") +
+                              r"(?![\d/])", title) for law in topic.get("law_ids", [])))]
+
+
+def parse_feed(raw, source, topics):
+    """RSS/Atom discovery only. Reject empty, malformed and off-domain feeds."""
+    if re.search(br"<!\s*(?:DOCTYPE|ENTITY)", raw, re.I):
+        raise ValueError("DTD/entity declarations not accepted")
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as exc:
+        raise ValueError("Invalid RSS/Atom document") from exc
+    if root.tag == "rss":
+        entries = root.findall("./channel/item")
+        pairs = [(item.findtext("title"), item.findtext("link")) for item in entries]
+    elif root.tag == "{http://www.w3.org/2005/Atom}feed":
+        ns = "{http://www.w3.org/2005/Atom}"
+        entries = root.findall(ns + "entry")
+        pairs = [(item.findtext(ns + "title"),
+                  next((a.get("href") for a in item.findall(ns + "link")
+                        if a.get("rel", "alternate") == "alternate"), None))
+                 for item in entries]
+    else:
+        raise ValueError("Expected RSS or Atom feed")
+    records = {}
+    for title, href in pairs:
+        title = re.sub(r"\s+", " ", title or "").strip()
+        url = canonical_url(urljoin(source["url"], href or "")) if href else None
+        if not title or not url or urlsplit(url).hostname not in source["hosts"]:
+            continue
+        records[url] = title
+    if not records:
+        raise ValueError("No usable official feed entries; coverage unknown")
+    leads = []
+    for url, title in sorted(records.items()):
+        categories = classify(title, topics)
+        if categories:
+            leads.append(dict(title=title[:350], url=url, categories=categories,
+                              status="neoverený odkaz", deadline=None))
+    fingerprint = hashlib.sha256(json.dumps(records, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    return fingerprint, leads
 
 
 def collect(source, topics):
@@ -58,11 +101,13 @@ def collect(source, topics):
     with urlopen(request, timeout=25) as response:
         if source.get("hosts") and urlsplit(response.geturl()).hostname not in source["hosts"]:
             raise ValueError("Unexpected final source domain")
-        if response.headers.get_content_type() != "text/html":
-            raise ValueError("Expected HTML source")
         raw = response.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
             raise ValueError("Source exceeds size limit")
+        if source.get("format") == "feed":
+            return parse_feed(raw, source, topics)
+        if response.headers.get_content_type() != "text/html":
+            raise ValueError("Expected HTML source")
         charset = response.headers.get_content_charset() or "utf-8"
         page = Page()
         page.feed(raw.decode(charset, errors="replace"))
@@ -72,6 +117,7 @@ def collect(source, topics):
         if not normalized:
             raise ValueError("No readable content")
         leads = {}
+        usable = 0
         for href, parts in page.links:
             title = re.sub(r"\s+", " ", " ".join(parts)).strip()
             if not href or len(title) < 12:
@@ -79,10 +125,18 @@ def collect(source, topics):
             url = urljoin(response.geturl(), href)
             if not canonical_url(url):
                 continue
+            # Targeted registers must actually contain detail links, not just
+            # a search form, nav, cookie wall or generic HTTP 200 response.
+            if source.get("detail_pattern"):
+                if urlsplit(url).hostname not in source["hosts"] or not re.search(source["detail_pattern"], url, re.I):
+                    continue
+                usable += 1
             categories = classify(title, topics)
             if categories:
                 leads[url] = dict(title=title[:350], url=url, categories=categories,
                                   status="neoverený odkaz", deadline=None)
+        if source.get("detail_pattern") and not usable:
+            raise ValueError("No usable legislative detail links; coverage unknown")
         return hashlib.sha256(normalized.encode()).hexdigest(), list(leads.values())
 
 
@@ -151,5 +205,27 @@ def main():
     return 0 if any(row["status"] != "error" for row in rows) else 1
 
 
+def probe(source_ids):
+    """Read-only diagnostic: never updates the published snapshot or history."""
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    by_id = {source["id"]: source for source in registry["sources"]}
+    unknown = set(source_ids) - by_id.keys()
+    if unknown:
+        raise ValueError("Unknown source IDs: " + ", ".join(sorted(unknown)))
+    failure = False
+    for ident in source_ids:
+        try:
+            fingerprint, leads = collect(by_id[ident], registry["topics"])
+            print(json.dumps(dict(id=ident, status="success", fingerprint=fingerprint,
+                                  thematic_leads=len(leads)), ensure_ascii=False))
+        except (OSError, ValueError, UnicodeError) as exc:
+            failure = True
+            print(json.dumps(dict(id=ident, status="error", error=str(exc)[:300]), ensure_ascii=False))
+    return int(failure)
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--probe", nargs="+", metavar="SOURCE_ID", help="Read-only live diagnostic")
+    args = parser.parse_args()
+    raise SystemExit(probe(args.probe) if args.probe else main())

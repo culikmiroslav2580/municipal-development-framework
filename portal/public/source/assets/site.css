@@ -281,3 +281,8 @@ summary{color:#245b86;min-height:42px;display:list-item;padding:9px 0}
 @media(max-width:550px){.calculator-catalog,.budget-fields{grid-template-columns:1fr}.calculator-choice{min-height:0;padding:16px;gap:9px}.calculator-choice strong{font-size:19px}}
 
 .calendar-events{display:grid;gap:10px;margin:12px 0 18px}.calendar-event{display:grid;grid-template-columns:125px minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff}.calendar-date time{display:block;font-weight:750;color:#244865}.calendar-date span{display:block;font-size:12px;color:var(--muted)}.calendar-date .calendar-soon{font-weight:700;color:#925419}.calendar-event h3{margin:0 0 6px}.calendar-event p{margin:8px 0 0}.calendar-event .source{overflow-wrap:anywhere}#kalendar input[type=month]{border:1px solid #aebdcb;padding:8px;min-height:44px;border-radius:7px;max-width:100%}#loan-options [data-legal-result]{font-weight:650;padding:12px;background:#edf3f7;border-radius:7px;overflow-wrap:anywhere}@media(max-width:550px){.calendar-event{grid-template-columns:1fr;gap:6px;padding:12px}.calendar-date{display:flex;align-items:center;gap:10px}}
+/* Radar workflow actions: keep readable controls on narrow screens. */
+.radar-actions{align-items:center;margin-top:8px}
+.radar-actions .button{cursor:pointer;min-height:44px}
+.radar-actions .button:disabled{opacity:.55;cursor:not-allowed;filter:none}
+@media(max-width:550px){.radar-actions .button{flex:1 1 100%}}

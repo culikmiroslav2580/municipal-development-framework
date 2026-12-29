@@ -102,6 +102,7 @@ const compact=s=>s.replace(/\s/g,"");
       assert.equal(await calendar.locator("[data-calendar-event]:visible").count(),await calendar.locator('[data-calendar-event][data-kind="Dotácie"]').count());
       assert.equal(await calendar.locator("#event-fpu-5-2027").count(),1);
       await calendar.locator("#calendar-kind").selectOption("");
+      assert.equal(await calendar.locator("#event-energy-360-buildings-initial").count(),1);
       assert.ok(fs.readFileSync(path.resolve(__dirname,"public/municipal-calendar.ics"),"utf8").includes("BEGIN:VALARM"));
       if(process.env.PORTAL_SCREENSHOTS)await calendar.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"kalendar-"+width+".png")});
       assert.notEqual(await page.locator("#radar-archive details").getAttribute("open"),null);
@@ -109,16 +110,37 @@ const compact=s=>s.replace(/\s/g,"");
       const total=await entries.count();
       await page.locator("#radar-query").fill("unlikely-no-result-123456");
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),0);
-      await page.locator("#radar-query").fill("");
+      assert.ok(await page.locator("#radar-empty").isVisible());
+      assert.ok(await page.locator("#radar-export").isDisabled());
+      await page.locator("#radar-reset").click();
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),total);
-      assert.equal(await page.locator('#radar-cases .review-detail').count(),3);
+      assert.equal(await page.locator("#radar-empty").isVisible(),false);
+      assert.ok(await page.locator("#radar-reset").isDisabled());
+      assert.ok(await page.locator('#radar-cases .review-detail').count()>=7);
+      for(const id of ["energy-360","heat-351","controller-uv31767","pay-uv35923"]){
+        assert.equal(await page.locator("#radar-case-"+id).count(),1);
+      }
       await page.selectOption("#radar-priority","high");
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),await page.locator('[data-radar-lead][data-priority="high"]').count());
-      await page.selectOption("#radar-priority","");
+      const highCount=await page.locator("[data-radar-lead]:visible").count();
+      if(highCount){
+        const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#radar-export").click()]);
+        assert.equal(download.suggestedFilename(),"handlova-2040-legislativne-signaly.csv");
+        const csv=fs.readFileSync(await download.path(),"utf8");
+        assert.ok(csv.startsWith('\uFEFF"Názov";"Zdroj"'));
+        assert.equal((csv.match(/;"Neoverený odkaz"\r\n/g)||[]).length,highCount);
+        assert.equal((csv.match(/;"Prednostne preveriť";/g)||[]).length,highCount);
+      }
+      await page.locator("#radar-reset").click();
+      assert.equal(await page.locator("[data-radar-lead]:visible").count(),total);
       await page.selectOption("#radar-topic","Kultúra");
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),await page.locator('[data-topic*="Kultúra"]').count());
       await page.selectOption("#radar-source","soza");
       assert.equal(await page.locator("[data-radar-lead]:visible").count(),await page.locator('[data-topic*="Kultúra"][data-source="soza"]').count());
+      await page.locator("#radar-reset").click();
+      assert.equal(await page.locator("[data-radar-lead]:visible").count(),total);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"radar overflow "+width);
+      if(process.env.PORTAL_SCREENSHOTS)await page.locator("#radar-archive .card").screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"radar-pracovny-prehlad-"+width+".png")});
       // SOZA calculator: blank state, tariff scenario, multiple groups and missing inputs.
       await page.locator("#soza-impact a").click();
       assert.ok(page.url().endsWith("kalkulacky.html#soza-impact"));
@@ -164,7 +186,7 @@ const compact=s=>s.replace(/\s/g,"");
       assert.ok(await ppo.locator("table").isVisible());
       await ppo.locator(".calc-reference summary").click();
       assert.equal(await ppo.locator('[data-ppo-total="delta"]').innerText(),"—");
-      for(const [k,v] of Object.entries({cost26:200000,fees26:20000,np26:70000,other26:10000,cost27:210000,other27:10000})){
+      for(const [k,v] of Object.entries({cost26:200000,fees26:20000,np26:70000,other26:10000,cost27:210000,other27:10000,state27:0})){
         await ppo.locator('[data-ppo-field="'+k+'"]').fill(String(v));
       }
       const group=ppo.locator("fieldset").first();
@@ -175,6 +197,9 @@ const compact=s=>s.replace(/\s/g,"");
       assert.equal(compact(await ppo.locator('[data-ppo-total="gap26"]').innerText()),"100000,00€");
       assert.equal(compact(await ppo.locator('[data-ppo-total="gap27"]').innerText()),"84980,00€");
       assert.equal(compact(await ppo.locator('[data-ppo-total="ppo"]').innerText()),"103020,00€");
+      await ppo.locator('[data-ppo-field="state27"]').fill("4000");
+      assert.equal(compact(await ppo.locator('[data-ppo-total="gap27"]').innerText()),"80980,00€");
+      await ppo.locator('[data-ppo-field="state27"]').fill("0");
       assert.ok(compact(await ppo.locator('[data-ppo-total="delta"]').innerText()).includes("15020,00€"));
       if(process.env.PORTAL_SCREENSHOTS) await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"ppo-filled-"+width+".png"),fullPage:true});
       await ppo.locator("[data-ppo-add]").click();
