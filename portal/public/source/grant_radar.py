@@ -135,11 +135,12 @@ def render():
            '<p data-grant-stale hidden class="note warning">Denná snímka je staršia ako dva dni. '
            'Pred použitím skontrolujte stav na oficiálnom odkaze.</p>',
            '<div class="controls" data-grant-controls hidden><label>Hľadať<input id="grant-query" '
-           'type="search"></label><label>Stav<select id="grant-status"><option value="">Všetky'
+           'type="search" placeholder="Názov alebo oblasť"></label><label>Stav<select id="grant-status"><option value="">Všetky'
            '</option>'+options(STATUSES.items())+'</select></label><label>Oblasť<select '
            'id="grant-topic"><option value="">Všetky</option>'
-           +options((k,k) for k in registry["topics"])+'</select></label></div>',
-           f'<p id="grant-count" role="status">{len(rows)} záznamov</p>']
+           +options((k,k) for k in registry["topics"])+'</select></label><button class="button secondary" type="button" id="grant-reset">Zrušiť filtre</button></div>',
+           f'<p id="grant-count" role="status">{len(rows)} záznamov</p>',
+           '<p id="grant-empty" class="note" hidden>Žiadna výzva nezodpovedá vybraným filtrom. Skúste iný názov alebo zrušte filtre.</p>']
     for r in rows:
         a = r["api"]
         fields = []

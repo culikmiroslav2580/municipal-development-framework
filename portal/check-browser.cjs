@@ -45,7 +45,44 @@ const compact=s=>s.replace(/\s/g,"");
       assert.equal(await page.locator(".dashboard-kpis .metric").count(),4);
       assert.equal(await page.locator("#overview-chart").count(),1);
       assert.equal(await page.locator("#finance-chart").count(),1);
-      assert.equal(await page.locator(".sidebar").evaluate(el=>getComputedStyle(el).position),width===1440?"sticky":"static");
+      assert.equal(await page.locator("header.civic-header").count(),1);
+      const primaries=await page.locator(".nav [data-primary]").all();
+      for(const link of primaries){
+        assert.ok(await link.isVisible());
+        const bounds=await link.boundingBox();
+        assert.ok(bounds.height>=44 && bounds.width>=44,"primary link target "+width);
+      }
+      assert.equal(await page.locator(".resident-link").count(),9);
+      assert.ok(await page.locator(".hero-photo img").evaluate(img=>img.complete && img.naturalWidth===1152));
+      await page.locator(".hero-action").click();
+      assert.equal(new URL(page.url()).hash,"#co-vas-zaujima");
+      for(const shortcut of await page.locator(".resident-link").all()){
+        const link=await shortcut.getAttribute("href");
+        const bounds=await shortcut.boundingBox();
+        assert.ok(bounds.height>=44 && bounds.width>=44);
+        await page.goto(base+link);
+        const fragment=new URL(page.url()).hash;
+        if(fragment)assert.equal(await page.locator(fragment).count(),1,link);
+        await page.goto(base+"index.html");
+      }
+      const textSize=page.locator(".text-size");
+      const fontSize=await page.locator("html").evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+      await textSize.click();
+      assert.equal(await textSize.getAttribute("aria-pressed"),"true");
+      assert.ok(await page.locator("html").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>fontSize);
+      for(const name of pages){
+        await page.goto(base+name+".html");
+        assert.equal(await textSize.getAttribute("aria-pressed"),"true",name+" text size persistence");
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" larger text overflow "+width);
+      }
+      await textSize.click();
+      assert.equal(await textSize.getAttribute("aria-pressed"),"false");
+      await page.goto(base+"index.html");
+      assert.equal(await textSize.getAttribute("aria-pressed"),"false");
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(()=>document.activeElement.getAttribute("href")),"#obsah");
+      await page.keyboard.press("Enter");
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"obsah");
       await page.locator('.nav a[href="analytika.html"]').click();
       assert.equal(await page.locator(".module-grid .topic-card").count(),5);
       await page.locator('.section-nav a[href="demografia.html"]').click();
@@ -63,8 +100,12 @@ const compact=s=>s.replace(/\s/g,"");
       assert.ok((await page.locator("#project-pool").innerText()).includes("Neoverený"));
       await page.locator("#project-query").fill("xyz-no-project");
       assert.equal(await page.locator("[data-project]:visible").count(),0);
-      await page.locator("#project-query").fill("");
-      await page.locator("#project-signal").selectOption("");
+      assert.ok(await page.locator("#project-empty").isVisible());
+      await page.locator("#project-reset").click();
+      assert.equal(await page.locator("[data-project]:visible").count(),projectTotal);
+      assert.ok(await page.locator("#project-empty").isHidden());
+      assert.ok(await page.locator("#project-reset").isDisabled());
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"project-query");
       await page.locator("#project-area").selectOption("Doprava");
       assert.equal(await page.locator("[data-project]:visible").count(),2);
       await page.locator("#project-area").selectOption("");
@@ -76,7 +117,11 @@ const compact=s=>s.replace(/\s/g,"");
       assert.ok(await page.locator("#grant-solar-fst").isVisible());
       await page.locator("#grant-query").fill("unlikely-no-grant-1234");
       assert.equal(await page.locator("[data-grant]:visible").count(),0);
-      await page.locator("#grant-query").fill("");
+      assert.ok(await page.locator("#grant-empty").isVisible());
+      await page.locator("#grant-reset").click();
+      assert.equal(await page.locator("[data-grant]:visible").count(),grantTotal);
+      assert.ok(await page.locator("#grant-empty").isHidden());
+      assert.ok(await page.locator("#grant-reset").isDisabled());
       await page.locator("#grant-status").selectOption("planned");
       assert.ok(await page.locator("#grant-sport-2027").isVisible());
       assert.equal(await page.locator("#grant-solar-fst").isVisible(),false);
@@ -109,7 +154,13 @@ const compact=s=>s.replace(/\s/g,"");
       await calendar.locator("#calendar-kind").selectOption("Dotácie");
       assert.equal(await calendar.locator("[data-calendar-event]:visible").count(),await calendar.locator('[data-calendar-event][data-kind="Dotácie"]').count());
       assert.equal(await calendar.locator("#event-fpu-5-2027").count(),1);
-      await calendar.locator("#calendar-kind").selectOption("");
+      await calendar.locator("#calendar-month").fill("1900-01");
+      assert.ok(await calendar.locator("#calendar-empty").isVisible());
+      assert.equal(await calendar.locator("[data-calendar-event]:visible").count(),0);
+      await calendar.locator("#calendar-reset").click();
+      assert.equal(await calendar.locator("[data-calendar-event]:visible").count(),await calendar.locator("[data-calendar-event]").count());
+      assert.ok(await calendar.locator("#calendar-empty").isHidden());
+      assert.ok(await calendar.locator("#calendar-reset").isDisabled());
       assert.equal(await calendar.locator("#event-energy-360-buildings-initial").count(),1);
       assert.ok(fs.readFileSync(path.resolve(__dirname,"public/municipal-calendar.ics"),"utf8").includes("BEGIN:VALARM"));
       if(process.env.PORTAL_SCREENSHOTS)await calendar.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"kalendar-"+width+".png")});
@@ -227,6 +278,10 @@ const compact=s=>s.replace(/\s/g,"");
       await budget.waitFor({state:"visible"});
       assert.equal(await page.locator("[data-calc-panel]:visible").count(),1);
       assert.equal(compact(await budget.locator('[data-budget-total="balance"]').innerText()),"-382853,04€");
+      assert.ok(await budget.locator(".budget-quick").isVisible());
+      await budget.locator('.budget-quick a[href="#budget-results"]').click();
+      assert.equal(new URL(page.url()).hash,"#budget-results");
+      assert.ok(await budget.isVisible(),"result shortcut must keep the calculator open");
       for(const scenario of ["optimistic","pessimistic","stress","reference"]){
         await budget.locator("[data-budget-preset]").selectOption(scenario);
         assert.equal(await budget.locator("[data-budget-years] tr").count(),15);
@@ -290,6 +345,13 @@ const compact=s=>s.replace(/\s/g,"");
       const map=page.locator("#boundary-map");
       assert.ok((await map.boundingBox()).height>=300);
       assert.equal(await map.getAttribute("viewBox"),"0 0 600 600");
+      // A normal page scroll over the map must not zoom it without focus.
+      await map.scrollIntoViewIfNeeded();
+      const before=await map.boundingBox();
+      await page.mouse.move(before.x+before.width/2,before.y+before.height/2);
+      await page.mouse.wheel(0,120);
+      await page.waitForTimeout(140);
+      assert.equal(await map.getAttribute("viewBox"),"0 0 600 600");
       await page.locator("#map-plus").click();
       assert.notEqual(await map.getAttribute("viewBox"),"0 0 600 600");
       await page.locator("#map-reset").click();
@@ -307,6 +369,16 @@ const compact=s=>s.replace(/\s/g,"");
       assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
       await context.close();
     }
+    const narrow=await browser.newContext({viewport:{width:320,height:800},offline:true});
+    const narrowPage=await narrow.newPage();
+    await narrowPage.goto(base+"index.html");
+    await narrowPage.locator(".text-size").click();
+    for(const name of pages){
+      await narrowPage.goto(base+name+".html");
+      assert.ok(await narrowPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" 320px enlarged text overflow");
+      assert.equal(await narrowPage.locator(".nav [data-primary]:visible").count(),5);
+    }
+    await narrow.close();
     const nojs=await browser.newContext({javaScriptEnabled:false,offline:true,viewport:{width:390,height:844}});
     const page=await nojs.newPage();
     for(const name of pages){
@@ -314,6 +386,9 @@ const compact=s=>s.replace(/\s/g,"");
       assert.equal(await page.locator("h1").count(),1);
       if(!["metodika","index","analytika"].includes(name))assert.ok(await page.locator("table").count()>0);
       assert.equal(await page.locator("[data-enhance]:visible").count(),0);
+      assert.equal(await page.locator(".nav [data-primary]:visible").count(),5);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" no-JS overflow");
+      if(name==="index")assert.equal(await page.locator(".resident-link:visible").count(),9);
     }
     await page.goto(base+"kalkulacky.html");
     assert.equal(await page.locator("#soza-impact [data-soza-controls]").isVisible(),false);
@@ -345,6 +420,6 @@ const compact=s=>s.replace(/\s/g,"");
     await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     assert.notEqual(await mobile.locator("#boundary-map").getAttribute("viewBox"),"0 0 600 600");
     await touch.close();
-    console.log("PASS: 33 responsive page renders, five-section navigation, dashboard and calculator interactions at 3 widths, mouse/keyboard/touch map, 11 offline no-JS pages, local links and no network/page errors.");
+    console.log("PASS: 33 responsive page renders, five-section navigation, resident shortcuts, larger text, skip link, dashboard and calculator interactions at 3 widths, mouse/keyboard/touch map, 11 offline no-JS pages, local links and no network/page errors.");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

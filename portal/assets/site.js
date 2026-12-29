@@ -1,5 +1,24 @@
 "use strict";
 document.querySelectorAll("[data-enhance]").forEach(el => { el.hidden = false; });
+// Optional text enlargement. The site still supports native browser zoom and
+// remains readable when storage is disabled or JavaScript is unavailable.
+const textSizeButton = document.querySelector(".text-size");
+if (textSizeButton) {
+  const sizeKey = "handlova-text-size";
+  let large = false;
+  try { large = localStorage.getItem(sizeKey) === "large"; } catch (_) { /* file/offline/private context */ }
+  function applyTextSize() {
+    document.documentElement.dataset.textSize = large ? "large" : "normal";
+    textSizeButton.setAttribute("aria-pressed", String(large));
+  }
+  applyTextSize();
+  textSizeButton.addEventListener("click", () => {
+    large = !large;
+    applyTextSize();
+    try { localStorage.setItem(sizeKey, large ? "large" : "normal"); } catch (_) { /* keep current page preference */ }
+  });
+}
+
 const dataElement = document.getElementById("page-data");
 const data = dataElement ? JSON.parse(dataElement.textContent) : null;
 const fmt = new Intl.NumberFormat("sk-SK");
@@ -66,7 +85,7 @@ if(map){
     else set("map-result","Bez výsledku. Index obsahuje iba hranicu obce Handlová.");
   });
   let wheel=null, raf=0;
-  map.addEventListener("wheel",e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?map.clientHeight:1);
+  map.addEventListener("wheel",e=>{if(document.activeElement!==map)return;e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?map.clientHeight:1);
     wheel={delta:(wheel?wheel.delta:0)+delta,x:e.clientX,y:e.clientY};
     if(!raf)raf=requestAnimationFrame(()=>{const w=wheel;wheel=null;raf=0;const p=pointAt(w.x,w.y);zoom(Math.exp(Math.max(-.35,Math.min(.35,w.delta*.002))),p.x,p.y);});
   },{passive:false});
@@ -78,6 +97,7 @@ if(map){
       view[0]+=({ArrowLeft:-1,ArrowRight:1}[e.key]||0)*view[2]*.08;
       view[1]+=({ArrowUp:-1,ArrowDown:1}[e.key]||0)*view[3]*.08;draw();}});
   map.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse")map.focus({preventScroll:true});
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     map.setPointerCapture(e.pointerId);if(pointers.size===1){start={x:e.clientX,y:e.clientY,moved:false};map.classList.add("dragging");}
     if(pointers.size===2){start=null;const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};}
