@@ -12475,6 +12475,21 @@
       "source": "enviro-current",
       "on": "2026-12-29",
       "status": "changed"
+    },
+    {
+      "source": "program",
+      "on": "2026-12-29",
+      "status": "error"
+    },
+    {
+      "source": "schedule",
+      "on": "2026-12-29",
+      "status": "error"
+    },
+    {
+      "source": "euro-news",
+      "on": "2026-12-29",
+      "status": "error"
     }
   ],
   "checked_on": "2026-12-29",
@@ -12484,35 +12499,38 @@
       "last_success": "2026-12-29",
       "fingerprint": "776f133ad2552dd51dc1825fbd8e1af574ba52b6e2215c049c17d8cd890934d7",
       "count": 450,
-      "status": "changed"
+      "status": "error",
+      "error": "OSError: ITMS offset 0: URLError: <urlopen error timed out>"
     },
     {
       "id": "schedule",
       "last_success": "2026-12-29",
       "fingerprint": "e78125d7b9d33c58376178207f33a07de771e5e39e190c05b188f91a2c976b7a",
       "count": 4,
-      "status": "unchanged"
+      "status": "error",
+      "error": "URLError: <urlopen error timed out>"
     },
     {
       "id": "enviro",
       "last_success": "2026-12-29",
       "fingerprint": "4ab984aa226df26d9f2dc53f9be45d3975c761dc061c93cccadae592376b1985",
       "count": 13,
-      "status": "changed"
+      "status": "unchanged"
     },
     {
       "id": "enviro-current",
       "last_success": "2026-12-29",
       "fingerprint": "8154f3476103c7bc32874158676c182c563588d9d54e1a4f081dea1ef75d30a4",
       "count": 14,
-      "status": "changed"
+      "status": "unchanged"
     },
     {
       "id": "euro-news",
       "last_success": "2026-12-29",
       "fingerprint": "c55fc32e38535e67ab1beb5992f2e9d3418f262a3d722aa63834dedd9cfc9d36",
       "count": 13,
-      "status": "unchanged"
+      "status": "error",
+      "error": "URLError: <urlopen error timed out>"
     },
     {
       "id": "fpu",
