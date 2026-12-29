@@ -22,6 +22,8 @@ potvrdenie neúplných údajov.
 - V dotačnom radare, investíciách a kalendári: nápoveda pri nulovom
   výsledku a spoločné zrušenie filtrov. Kalendár po zrušení filtrov
   ukáže všetky evidované termíny, nielen nadchádzajúce.
+- Tlač A4: bezpečné okraje, identita nezávislého portálu a delenie
+  tabuliek a sekcií; finančný prehľad bol vizuálne skontrolovaný ako 2 strany.
 - Mapa: bežné rolovanie nezoomuje nefokusovanú mapu, tlačidlá a
   klávesnica ostávajú funkčné; zvislé potiahnutie na dotykovej obrazovke
   umožňuje rolovať obsah. Pinch a posun sú súčasťou browser testu.
