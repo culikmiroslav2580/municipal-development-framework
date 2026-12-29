@@ -66,26 +66,31 @@ def register(registry, reviewed, snap):
         stamp = state.get("last_success") if api else reviewed_at
         stale = (state.get("status") == "error" or not stamp
                  or (today-date.fromisoformat(stamp)).days > (2 if api else 30))
-        revision = (not review or "review_version" not in review
-                    or review["review_version"] == api.get("updated"))
+        # A previous review is evidence of what was examined, not proof it
+        # still matches the current official detail. ITMS reviews need a pin.
+        revision = (not review or (review.get("source") != "program" and not api)
+                    or (review.get("review_version") is not None
+                        and review["review_version"] == api.get("updated")))
         if review and row["source"] == "program" and not api:
             stale = True
         status = api.get("status", row["status"])
         deadline = api.get("deadline", row.get("deadline"))
         if deadline and deadline < today.isoformat():
             status = "closed"
-        if stale and status != "closed":
+        if stale:
             status = "lead"
         municipal = bool(MUNICIPAL.intersection(api.get("applicants", [])))
         local = bool(LOCAL.intersection(api.get("regions", [])))
         if not review and not (api.get("status") == "open" and municipal and local and row["topics"]
                                and api.get("targeting") in {"DOPYT_21", "IUI_21"}):
             continue
+        review_current = bool(review and not stale and revision)
         row.update(status=status if status in STATUSES else "lead", deadline=deadline,
                    municipal=municipal, local=local, reviewed=bool(review), checked=stamp,
-                   stale=stale, revision=revision, api=api,
-                   conditions=bool(review and review.get("conditions") and revision))
-        row["calendar"] = bool(review and not stale and revision and row["status"] == "open"
+                   stale=stale, revision=revision, api=api, reviewed_at=reviewed_at if review else None,
+                   review_current=review_current,
+                   conditions=bool(review_current and review.get("conditions")))
+        row["calendar"] = bool(review_current and row["status"] == "open"
                                and deadline and deadline == review.get("deadline"))
         due = (date.fromisoformat(deadline)-today).days if deadline else None
         row["rank"] = (row["status"] in {"open","planned"}, not stale, municipal, local,
@@ -110,6 +115,15 @@ def link(url, label):
 def render():
     registry, reviews, snap = inputs()
     rows = register(registry, reviews, snap)
+    programme = next((state for state in snap["sources"] if state["id"] == "program"), {})
+    last_success = programme.get("last_success")
+    unavailable = programme.get("status") == "error" or not last_success
+    programme_status = '<p id="grant-itms-health"' + (' class="note warning"' if unavailable else '') + '>'
+    programme_status += 'ITMS21+: posledný úspešný zber ' + escape(last_success or "nezistený") + '.'
+    if unavailable:
+        programme_status += (' Aktuálny zber sa nepodaril; výzvy z poslednej snímky vyžadujú kontrolu. '
+                             'Uzávierky ITMS nie sú potvrdené v kalendári.')
+    programme_status += '</p>'
     options = lambda pairs: "".join(f'<option value="{escape(k)}">{escape(v)}</option>'
                                     for k, v in pairs)
     out = [f'<section class="card" id="dotacny-radar" data-checked="{snap["checked_on"]}">'
@@ -117,7 +131,7 @@ def render():
            'výzvy ITMS s indíciou pre obec, región a miestnu tému. Právna forma ani kraj '
            'samostatne nepotvrdzujú oprávnenosť konkrétneho projektu.</p>',
            f'<p>Kontrola zberu {snap["checked_on"]} · {len(snap.get("calls", []))} záznamov ITMS '
-           f'· {sum(r["reviewed"] for r in rows)} preskúmaných prípadov vrátane harmonogramu.</p>'
+           f'· {sum(r["reviewed"] for r in rows)} preskúmaných prípadov vrátane harmonogramu.</p>' + programme_status,
            '<p data-grant-stale hidden class="note warning">Denná snímka je staršia ako dva dni. '
            'Pred použitím skontrolujte stav na oficiálnom odkaze.</p>',
            '<div class="controls" data-grant-controls hidden><label>Hľadať<input id="grant-query" '
@@ -130,6 +144,8 @@ def render():
         a = r["api"]
         fields = []
         if a:
+            if r["stale"]:
+                fields.append("Nasledujúce údaje ITMS sú z posledného úspešného zberu, nie aktuálne potvrdenie.")
             fields += ["Obec v zozname právnych foriem: " + ("áno" if r["municipal"] else "neuvedená"),
                        "Územie podľa zoznamu: " + (", ".join(a["regions"]) or "neurčené")]
             for k, label in [("eu_eur","Zdroje EÚ"), ("sr_eur","Zdroje štátneho rozpočtu")]:
@@ -137,17 +153,21 @@ def render():
                     fields.append(f'{label}: {a[k]:,.2f} €'.replace(",", " ").replace(".", ","))
         if r["deadline"]:
             fields.append("Evidovaný termín: " + r["deadline"])
-        if r.get("allocation_eur") is not None:
+        if r.get("allocation_eur") is not None and r["review_current"]:
             fields.append(f'Alokácia celej výzvy: {r["allocation_eur"]:,} €'.replace(",", " "))
-        if r.get("cofinance_pct") is not None:
+        if r.get("cofinance_pct") is not None and r["review_current"]:
             fields.append(f'Spolufinancovanie žiadateľa: {r["cofinance_pct"]} %')
         if r["stale"] or not r["revision"]:
             fields.append("Starší podklad – podmienky vyžadujú novú kontrolu.")
-        if r.get("cofinance_terms") and r["revision"] and not r["stale"]:
+        if r.get("cofinance_terms") and r["review_current"]:
             fields.append("Spolufinancovanie: " + r["cofinance_terms"])
         if r["conditions"]:
             fields.append("Podmienky a prílohy identifikované pri kontrole detailu.")
         note = r.get("relevance", "Automatický výber. Preverte územné obmedzenia, účel a prílohy.")
+        if r["reviewed"]:
+            # The actual review date is not the latest list collection date.
+            note = ("Posúdenie z " + r["reviewed_at"] +
+                    (" (vyžaduje novú kontrolu): " if not r["review_current"] else ": ") + note)
         out.append(f'<details class="project-record" data-grant data-status="{r["status"]}" '
                    f'data-topics="{escape("|".join(r["topics"]))}" id="grant-{escape(r["id"])}">'
                    f'<summary>{escape(r["title"])} <span class="badge conditional">'
@@ -155,7 +175,7 @@ def render():
                    f'{escape(r["checked"] or "bez overenia")}</p><p>{escape(note)}</p><ul>'
                    + "".join("<li>"+escape(v)+"</li>" for v in fields) + '</ul>'
                    + (f'<p><a href="#project-{escape(r["project_id"])}">Miestny investičný záznam</a> · '
-                      + escape(r["project_reason"]) + '</p>' if r.get("project_id") and r["revision"] else "")
+                      + escape(r["project_reason"]) + '</p>' if r.get("project_id") and r["review_current"] else "")
                    + link(r["url"], "Oficiálny zdroj") + (' · '+link(r["evidence_url"], "Dôkaz kontroly")
                    if r.get("evidence_url") else "") + '</details>')
     out.append('<details><summary>Stav zdrojov a auditný archív</summary><ul>')

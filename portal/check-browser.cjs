@@ -84,7 +84,15 @@ const compact=s=>s.replace(/\s/g,"");
       assert.ok(await page.locator("#grant-sport-2027").isVisible());
       await page.locator("#grant-sport-2027 summary").click();
       assert.equal(await page.locator('#grant-sport-2027 a[href="#project-pool"]').count(),0);
-      assert.equal(await page.locator("#grant-itms-3304 a[href='#project-bus']").count(),1);
+      const grantSnapshot=JSON.parse(fs.readFileSync(path.join(__dirname,"data/grant-snapshot.json"),"utf8"));
+      const reviewRegister=JSON.parse(fs.readFileSync(path.join(__dirname,"data/grant-reviewed.json"),"utf8"));
+      const programme=grantSnapshot.sources.find(s=>s.id==="program");
+      const apiRecord=grantSnapshot.calls.find(r=>r.api_id===3304);
+      const review=reviewRegister.entries.find(r=>r.id==="itms-3304");
+      const isFresh=programme.status!=="error" && programme.last_success &&
+        Date.parse(grantSnapshot.checked_on)-Date.parse(programme.last_success)<=2*86400000;
+      const matchingReview=isFresh && apiRecord && apiRecord.updated===review.review_version;
+      assert.equal(await page.locator("#grant-itms-3304 a[href='#project-bus']").count(),Number(Boolean(matchingReview)));
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"grant radar overflow "+width);
       await page.locator("#grant-status").selectOption("");
       await page.locator("#grant-topic").selectOption("");

@@ -3,9 +3,11 @@ import gzip
 import json
 import sys
 import tarfile
+import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +47,127 @@ class GrantIntegrationTests(unittest.TestCase):
         self.assertEqual(record["deadline"], "2026-12-31")
         self.assertEqual(record["eu_eur"], 3727400)
         self.assertEqual(record["status"], "open")
+
+    def test_replay_validates_archive_and_never_uses_network(self):
+        with tempfile.TemporaryDirectory() as tmp, tarfile.open(
+            ROOT / "audit/grants/2026-12-20.tar.gz"
+        ) as archive:
+            root = Path(tmp)
+            for entry in archive.getmembers():
+                if "/vyzva-" in entry.name:
+                    (root / Path(entry.name).name).write_bytes(archive.extractfile(entry).read())
+            with patch.object(itms, "urlopen") as opener:
+                result = itms.replay(root, "2026-12-20")
+                opener.assert_not_called()
+            self.assertEqual(result["records"], 450)
+            self.assertEqual(result["pages"], 23)
+            self.assertEqual(len(result["fingerprint"]), 64)
+            extra = root / "vyzva-99999.json.gz"
+            extra.write_bytes(b"extra")
+            with self.assertRaisesRegex(ValueError, "extra"):
+                itms.replay(root, "2026-12-20")
+            extra.unlink()
+            file = root / "vyzva-00020.json.gz"
+            file.unlink()
+            with self.assertRaises(OSError):
+                itms.replay(root, "2026-12-20")
+
+    def test_require_all_preserves_snapshot_on_partial_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot = Path(tmp) / "snapshot.json"
+            original = b'{"calls": []}\n'
+            snapshot.write_bytes(original)
+            partial = {"leads": [], "sources": [
+                {"id": "program", "status": "error", "count": 0, "last_success": None},
+            ]}
+            argv = ["collector", "--snapshot", str(snapshot), "--require-all"]
+            with patch.object(sys, "argv", argv), patch.object(
+                collector, "update", return_value=partial
+            ):
+                self.assertEqual(collector.main(), 1)
+            self.assertEqual(snapshot.read_bytes(), original)
+            with patch.object(sys, "argv", argv[:-1]), patch.object(
+                collector, "update", return_value=partial
+            ):
+                self.assertEqual(collector.main(), 1)
+            self.assertEqual(json.loads(snapshot.read_bytes()), partial)
+
+    def test_transient_timeout_retries_same_request(self):
+        response = MagicMock()
+        response.geturl.return_value = itms.API
+        response.headers.get_content_type.return_value = "application/json"
+        response.read.return_value = b"{}"
+        context = MagicMock()
+        context.__enter__.return_value = response
+        with patch.object(itms, "urlopen", side_effect=[URLError(TimeoutError("wait")), context]) as opener:
+            with patch.object(itms.time, "sleep") as pause:
+                self.assertEqual(itms.read_page(itms.API), b"{}")
+        self.assertEqual(opener.call_count, 2)
+        self.assertEqual(opener.call_args_list[0].args[0].full_url, opener.call_args_list[1].args[0].full_url)
+        pause.assert_called_once_with(1)
+
+    def test_permanent_http_error_and_exhausted_budget(self):
+        for code in (403, 404, 429):
+            with patch.object(itms, "urlopen", side_effect=HTTPError(itms.API, code, "error", {}, None)) as opener:
+                with self.assertRaises(HTTPError):
+                    itms.read_page(itms.API)
+                self.assertEqual(opener.call_count, 1)
+        with patch.object(itms, "urlopen") as opener:
+            with self.assertRaises(TimeoutError):
+                itms.read_page(itms.API, deadline=0)
+            opener.assert_not_called()
+
+    def test_transport_error_reports_offset(self):
+        r = {"id": 1, "program": {"kod": "401000"}, "kod": "A", "nazovSk": "Title"}
+        with patch.object(itms, "read_page", side_effect=[
+            json.dumps(dict(offset=0, size=2, results=[r])).encode(),
+            URLError(TimeoutError("wait")),
+        ]):
+            with self.assertRaisesRegex(OSError, "ITMS offset 1"):
+                list(itms.pages(limit=1))
+
+    def test_failure_notice_is_visible_without_javascript(self):
+        result = dict(self.snap, sources=[dict(s) for s in self.snap["sources"]])
+        result["sources"][0]["status"] = "error"
+        with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, result)):
+            html = radar.render()
+            self.assertIn('id="grant-itms-health" class="note warning"', html)
+            self.assertIn("posledný úspešný zber 2026-12-20", html)
+            self.assertIn("Uzávierky ITMS nie sú potvrdené v kalendári.", html)
+        with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, self.snap)):
+            self.assertIn('<p id="grant-itms-health">', radar.render())
+
+    def test_changed_review_blocks_historical_claims_but_not_fresh_api_status(self):
+        record = next(r for r in self.snap["calls"] if r["api_id"] == 3550)
+        record["updated"] += 1
+        rows = radar.register(self.registry, self.reviews, self.snap)
+        changed = next(r for r in rows if r["id"] == "itms-3550")
+        self.assertEqual(changed["status"], "open")
+        self.assertTrue(changed["reviewed"])
+        self.assertFalse(changed["review_current"])
+        self.assertFalse(changed["conditions"])
+        self.assertFalse(changed["calendar"])
+        with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, self.snap)):
+            html = radar.render()
+            detail = html.split('id="grant-itms-3550"', 1)[1].split("</details>", 1)[0]
+            self.assertIn("Posúdenie z 2026-12-20 (vyžaduje novú kontrolu)", detail)
+            self.assertNotIn("Spolufinancovanie:", detail)
+            self.assertNotIn("Podmienky a prílohy identifikované", detail)
+
+    def test_outage_gates_all_current_review_claims(self):
+        self.snap["sources"][0]["status"] = "error"
+        rows = radar.register(self.registry, self.reviews, self.snap)
+        for row in rows:
+            if row["source"] == "program":
+                self.assertEqual(row["status"], "lead")
+                self.assertFalse(row["review_current"])
+                self.assertFalse(row["conditions"])
+                self.assertFalse(row["calendar"])
+        with patch.object(radar, "inputs", return_value=(self.registry, self.reviews, self.snap)):
+            html = radar.render()
+            detail = html.split('id="grant-itms-3304"', 1)[1].split("</details>", 1)[0]
+            self.assertNotIn("Miestny investičný záznam", detail)
+            self.assertIn("z posledného úspešného zberu", detail)
 
     def test_partial_run_keeps_prior_complete_calls(self):
         def broken(**kwargs):

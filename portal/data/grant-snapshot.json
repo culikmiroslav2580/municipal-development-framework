@@ -1378,8 +1378,8 @@
       "title": "Financovanie projektov TP oprávneného prijímateľa SIEA (SO)",
       "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=2981",
       "status": "closed",
-      "deadline": "2025-11-19",
-      "eu_eur": 3999747.45,
+      "deadline": "2026-12-22",
+      "eu_eur": 3904513.42,
       "sr_eur": null,
       "targeting": "TA_21",
       "applicants": [
@@ -1395,7 +1395,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1764592284509
+      "updated": 1797948562368
     },
     {
       "api_id": 2982,
@@ -1874,8 +1874,8 @@
       "title": "Financovanie projektov TP oprávneného prijímateľa MD SR (SO)",
       "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=3057",
       "status": "closed",
-      "deadline": "2025-11-19",
-      "eu_eur": 4713573.5,
+      "deadline": "2026-12-22",
+      "eu_eur": 4115565.47,
       "sr_eur": null,
       "targeting": "TA_21",
       "applicants": [
@@ -1891,7 +1891,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1764593308645
+      "updated": 1797948423227
     },
     {
       "api_id": 3064,
@@ -2260,8 +2260,8 @@
       "title": "Financovanie projektov TP oprávneného prijímateľa MŽP SR (SO)",
       "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=3101",
       "status": "closed",
-      "deadline": "2025-12-01",
-      "eu_eur": 3654540.0,
+      "deadline": "2026-12-22",
+      "eu_eur": 3536717.09,
       "sr_eur": null,
       "targeting": "TA_21",
       "applicants": [
@@ -2277,7 +2277,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1768291286919
+      "updated": 1797948376017
     },
     {
       "api_id": 3103,
@@ -3278,6 +3278,8 @@
         "Akciová spoločnosť",
         "Rozpočtová organizácia",
         "Príspevková organizácia",
+        "Združenie (zväz, spolok, spoločnosť, klub ai.)",
+        "Záujmové združenie právnických osôb",
         "Obec (obecný úrad), mesto (mestský úrad)",
         "Samosprávny kraj (úrad samosprávneho kraja)"
       ],
@@ -3291,7 +3293,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1797237653323
+      "updated": 1798445262514
     },
     {
       "api_id": 3328,
@@ -4450,7 +4452,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1795774130562
+      "updated": 1798530246701
     },
     {
       "api_id": 3536,
@@ -4672,7 +4674,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1796630239966
+      "updated": 1798446350756
     },
     {
       "api_id": 3545,
@@ -4815,7 +4817,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1797237847678
+      "updated": 1797837967800
     },
     {
       "api_id": 3551,
@@ -5530,7 +5532,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1796380187311
+      "updated": 1798530137327
     },
     {
       "api_id": 3578,
@@ -6946,7 +6948,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1794225737670
+      "updated": 1798446570914
     },
     {
       "api_id": 3632,
@@ -10550,7 +10552,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1781170197722
+      "updated": 1797931781080
     },
     {
       "api_id": 3787,
@@ -11450,7 +11452,7 @@
       "url": "https://portal.itms21.sk/vyhlasena-vyzva/?id=3826",
       "status": "open",
       "deadline": null,
-      "eu_eur": 14400000.0,
+      "eu_eur": 20393183.0,
       "sr_eur": null,
       "targeting": "DOPYT_21",
       "applicants": [
@@ -11465,7 +11467,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1790684544214
+      "updated": 1797945722316
     },
     {
       "api_id": 3827,
@@ -11617,7 +11619,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1791706054578
+      "updated": 1797931651009
     },
     {
       "api_id": 3835,
@@ -12343,7 +12345,7 @@
         "Prešovský kraj",
         "Košický kraj"
       ],
-      "updated": 1797256713599
+      "updated": 1797850344330
     }
   ],
   "history": [
@@ -12461,7 +12463,8 @@
     {
       "source": "program",
       "on": "2026-12-29",
-      "status": "error"
+      "status": "changed",
+      "fingerprint": "776f133ad2552dd51dc1825fbd8e1af574ba52b6e2215c049c17d8cd890934d7"
     },
     {
       "source": "enviro",
@@ -12478,11 +12481,10 @@
   "sources": [
     {
       "id": "program",
-      "last_success": "2026-12-20",
-      "fingerprint": "63a69bc21c173a371168c1c7c0bb9bbcf8d6f325434b5da060aaf4d0aea80c71",
+      "last_success": "2026-12-29",
+      "fingerprint": "776f133ad2552dd51dc1825fbd8e1af574ba52b6e2215c049c17d8cd890934d7",
       "count": 450,
-      "status": "error",
-      "error": "URLError: <urlopen error timed out>"
+      "status": "changed"
     },
     {
       "id": "schedule",
