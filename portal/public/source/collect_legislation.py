@@ -15,6 +15,7 @@ BASE = Path(__file__).resolve().parent
 if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 from legislative_relevance import POLICY_VERSION, canonical_url, triage
+import gazette_scan
 REGISTRY = BASE / "data/legislative-sources.json"
 OUTPUT = BASE / "data/legislative-snapshot.json"
 MAX_BYTES = 5_000_000
@@ -158,7 +159,13 @@ def main():
                    fingerprint=prior.get("fingerprint"), last_success=prior.get("last_success"),
                    policy_version=prior.get("policy_version"))
         try:
-            fingerprint, found = collect(source, registry['topics'])
+            scan_error = None
+            if source.get("format") == "gazette":
+                fingerprint, found, scan_state, scan_error = gazette_scan.scan(
+                    source, registry["topics"], classify, prior.get("gazette"), now)
+                row["gazette"] = scan_state
+            else:
+                fingerprint, found = collect(source, registry['topics'])
             new_items = []
             candidates = []
             for item in found:
@@ -168,14 +175,19 @@ def main():
                     identity = canonical_url(item["url"])
                     priority, reason = triage(item, source, now)
                     if identity and identity not in previously_seen and priority != "archive":
-                        candidates.append(dict(title=item["title"], url=item["url"], priority=priority, reason=reason, categories=item["categories"]))
+                        candidates.append(dict(title=item["title"], url=item["url"], priority=priority, reason=reason, categories=item["categories"],
+                                               **{k: item[k] for k in ("act_id", "publication_date", "watched_relations", "watched_mentions") if k in item}))
                         previously_seen.add(identity)
                 first = leads.get(key, {}).get('first_seen', now)
                 leads[key] = dict(item, source=source['id'], first_seen=first, last_seen=now)
             changed = row["fingerprint"] != fingerprint
             state = "baseline" if not row["fingerprint"] else ("changed" if changed else "unchanged")
-            row.update(fingerprint=fingerprint, last_success=now, status=state, policy_version=POLICY_VERSION)
-            if changed:
+            row.update(fingerprint=fingerprint, policy_version=POLICY_VERSION)
+            if not scan_error:
+                row.update(last_success=now, status=state)
+            else:
+                row.update(status="error", error=scan_error)
+            if changed and not scan_error:
                 history.append(dict(id=source["id"], at=now, status=state, fingerprint=fingerprint))
             # First successful collection is an inventory, not a notification.
             if state != "baseline" and new_items:
@@ -190,7 +202,9 @@ def main():
                     and prior.get("policy_version") == POLICY_VERSION):
                 history.append(dict(id=source["id"], at=now, status="targeted_changed",
                                     policy_version=POLICY_VERSION))
-            if prior.get("status") == "error":
+            if scan_error and prior.get("status") != "error":
+                history.append(dict(id=source["id"], at=now, status="error"))
+            if not scan_error and prior.get("status") == "error":
                 history.append(dict(id=source["id"], at=now, status="recovered"))
         except (OSError, ValueError, UnicodeError) as exc:
             row.update(status="error", error=str(exc)[:300])
@@ -215,9 +229,19 @@ def probe(source_ids):
     failure = False
     for ident in source_ids:
         try:
-            fingerprint, leads = collect(by_id[ident], registry["topics"])
-            print(json.dumps(dict(id=ident, status="success", fingerprint=fingerprint,
-                                  thematic_leads=len(leads)), ensure_ascii=False))
+            source = by_id[ident]
+            if source.get("format") == "gazette":
+                fingerprint, leads, state, error = gazette_scan.scan(
+                    source, registry["topics"], classify, None, datetime.now(timezone.utc).isoformat())
+                failure |= bool(error)
+                print(json.dumps(dict(id=ident, status="error" if error else "success",
+                                      error=error, gazette=state, thematic_leads=len(leads),
+                                      documents=[{k: row[k] for k in ("act_id", "publication_date", "watched_relations", "watched_mentions", "effective_versions")} for row in leads]),
+                                 ensure_ascii=False))
+            else:
+                fingerprint, leads = collect(source, registry["topics"])
+                print(json.dumps(dict(id=ident, status="success", fingerprint=fingerprint,
+                                      thematic_leads=len(leads)), ensure_ascii=False))
         except (OSError, ValueError, UnicodeError) as exc:
             failure = True
             print(json.dumps(dict(id=ident, status="error", error=str(exc)[:300]), ensure_ascii=False))

@@ -47,6 +47,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: python3 portal/collect_legislation.py --probe slovlex-rss gov-materials nrsr-bills
+      - name: Probe static gazette (read-only, diagnostic)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 portal/collect_legislation.py --probe slovlex-gazette
       - name: Install complete regression suite dependencies
         run: python3 -m pip install '.[dev,audit,spatial]'
       - name: Run complete Python regression suite
