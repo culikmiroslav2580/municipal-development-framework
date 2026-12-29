@@ -58,6 +58,7 @@ jobs:
           node portal/check-budget-impact.cjs
           node portal/check-interactions.cjs
           mkdir -p "$RUNNER_TEMP/portal-screens"
+          NODE_PATH="$RUNNER_TEMP/portal-browser/node_modules" PORTAL_SCREENSHOTS="$RUNNER_TEMP/portal-screens" node portal/check-banik.cjs
           NODE_PATH="$RUNNER_TEMP/portal-browser/node_modules" PORTAL_SCREENSHOTS="$RUNNER_TEMP/portal-screens" node portal/check-browser.cjs
       - name: Save responsive screenshots
         if: always()

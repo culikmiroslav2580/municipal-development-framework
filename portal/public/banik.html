@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Baník – praktický sprievodca Handlovou.">
+  <title>Baník AI | Handlová 2040</title>
+  <link rel="stylesheet" href="assets/banik.css">
+  <script src="assets/banik.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#question">Preskočiť na otázku</a>
+  <header class="header">
+    <a href="index.html" class="home">← Handlová 2040</a>
+    <div class="wordmark"><span class="banik-avatar avatar-small" aria-hidden="true"><span class="miner-face"></span><span class="miner-helmet"></span><span class="miner-lamp"></span></span><span>Baník<span class="brand-dot">.</span></span><span class="ai">AI</span></div>
+    <span id="connection" role="status">Pripájam testovací režim…</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="hero-copy">
+        <p class="eyebrow">Umelá inteligencia pre Handlovú</p>
+        <h1>Ahoj, som Baník<span class="brand-dot">.</span></h1>
+        <p>Od úradov cez spoje až po dobré jedlo. Čo dnes potrebuješ nájsť?</p>
+      </div>
+      <div class="hero-mascot" aria-hidden="true">
+        <span class="banik-avatar avatar-large"><span class="miner-face"></span><span class="miner-helmet"></span><span class="miner-lamp"></span></span>
+      </div>
+      <div class="prompts" aria-label="Príklady otázok">
+        <button type="button" class="prompt">Kde je mestský úrad?</button>
+        <button type="button" class="prompt">Mám chuť na pizzu</button>
+        <button type="button" class="prompt">Aké sú najnovšie oznamy mesta?</button>
+        <button type="button" class="prompt">Kde kúpim chlieb?</button>
+        <button type="button" class="prompt">Kedy ide vlak z Handlovej do Prievidze?</button>
+      </div>
+    </section>
+    <section class="chat" aria-label="Rozhovor s Baníkom">
+      <div class="chat-head"><h2>Rozhovor s Baníkom</h2><button type="button" id="reset" class="quiet">Nový rozhovor</button></div>
+      <div id="thread" role="log" aria-live="polite" aria-relevant="additions" aria-label="Správy" tabindex="0">
+        <div class="message assistant"><span class="sender">Baník</span><p>Opýtaj sa ma. Pri odpovediach ti ukážem zdroj a upozorním, keď údaje nemám overené.</p></div>
+      </div>
+      <form id="composer">
+        <label for="question">Tvoja otázka</label>
+        <div class="input-row">
+          <textarea id="question" name="question" rows="2" maxlength="1000" required placeholder="Napríklad: Dokedy je dnes otvorený Kaufland?"></textarea>
+          <button type="submit" class="send" id="send" disabled>Odoslať <span aria-hidden="true">↑</span></button>
+        </div>
+        <details id="filter-panel">
+          <summary>Upresni cestu, dátum alebo prevádzku</summary>
+          <div class="filters">
+            <label>Dátum <input type="date" name="day" min="2000-01-01" max="2100-12-31"></label>
+            <label>Čas <input type="time" name="after"></label>
+            <label>Odkiaľ (zastávka) <input name="origin" maxlength="160" placeholder="Handlová"></label>
+            <label>Kam (zastávka) <input name="destination" maxlength="160" placeholder="Prievidza"></label>
+            <label>Názov prevádzky <input name="place" maxlength="160"></label>
+            <label>Druh tovaru/jedla <input name="need" maxlength="160"></label>
+            <label>Lokalita <select name="locality"><option value="">Neurčená</option><option>Handlová</option><option>Nová Lehota</option><option>Morovno</option></select></label>
+            <label class="check"><input type="checkbox" name="arrive_by"> Čas je požadovaný príchod</label>
+          </div>
+        </details>
+        <label id="model-control" class="check" hidden><input type="checkbox" id="use-model"> Povoliť jednorazové spracovanie tejto otázky cez OpenAI</label>
+        <p id="model-note" class="hint" hidden>Otázka sa odošle externému poskytovateľovi. Nevkladaj osobné ani citlivé údaje.</p>
+        <p id="error" class="hint" role="status"></p>
+        <p class="hint">Testovací režim · bez uloženia rozhovoru po obnovovaní stránky. Aktuálne výluky, skladové zásoby a súkromné eGov údaje nie sú dostupné.</p>
+      </form>
+    </section>
+    <aside class="resources">
+      <h2>Priamo k zdroju</h2>
+      <a href="https://www.handlova.sk/">Mesto Handlová ↗</a>
+      <a href="https://cp.sk/">Cestovné poriadky ↗</a>
+      <a href="https://zmluvy.egov.sk/Egov/contracts/place:337">Oficiálny register eGov ↗</a>
+      <a href="metodika.html">Metodika portálu →</a>
+    </aside>
+    <noscript><p>Konverzácia vyžaduje JavaScript. Odkazy na oficiálne zdroje fungujú aj bez neho.</p></noscript>
+  </main>
+  <footer>Baník AI · Handlová 2040 · Nezávislý pilot, nie oficiálny mestský asistent.</footer>
+</body>
+</html>

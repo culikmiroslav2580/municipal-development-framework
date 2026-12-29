@@ -578,6 +578,226 @@
         ]
       ],
       "note": "Rozpis kaviarne a kuchyne je odlišný; dnešné menu a zásoby nie sú overené."
+    },
+    {
+      "id": "doner",
+      "name": "Doner Kebab Handlová",
+      "address": "Námestie baníkov 13",
+      "locality": "Handlová",
+      "kind": "food",
+      "tags": [
+        "kebab",
+        "burger",
+        "delivery"
+      ],
+      "aliases": [
+        "doner",
+        "doner kebab"
+      ],
+      "source_url": "https://www.donerkebabhandlova.sk/kontakt",
+      "checked_on": "2026-12-23",
+      "weekly": [
+        [
+          [
+            "10:30",
+            "21:30"
+          ]
+        ],
+        [
+          [
+            "10:30",
+            "21:30"
+          ]
+        ],
+        [
+          [
+            "10:30",
+            "21:30"
+          ]
+        ],
+        [
+          [
+            "10:30",
+            "21:30"
+          ]
+        ],
+        [
+          [
+            "10:30",
+            "23:30"
+          ]
+        ],
+        [
+          [
+            "10:30",
+            "23:30"
+          ]
+        ],
+        [
+          [
+            "15:00",
+            "21:30"
+          ]
+        ]
+      ],
+      "source_kind": "operator",
+      "note": "Rozpis prevádzky; doručenie má samostatné hodiny. Ponuku over v menu.",
+      "note_url": "https://www.donerkebabhandlova.sk/restauracja/doner-kebab-handlova"
+    },
+    {
+      "id": "story",
+      "name": "STORY Restaurant & Pub",
+      "address": "Poštová 4",
+      "locality": "Handlová",
+      "kind": "food",
+      "tags": [
+        "restaurant",
+        "asian"
+      ],
+      "aliases": [
+        "story",
+        "story restaurant"
+      ],
+      "source_url": "https://storyrestaurant.eatbu.com/?lang=en",
+      "checked_on": "2026-12-23",
+      "weekly": null,
+      "source_kind": "operator",
+      "note": "Prevádzkovateľ uvádza viaceré kuchyne, presný aktuálny rozpis a menu nie sú overené."
+    },
+    {
+      "id": "posta",
+      "name": "Slovenská pošta – Handlová",
+      "address": "Námestie baníkov 22",
+      "locality": "Handlová",
+      "kind": "services",
+      "tags": [
+        "postal"
+      ],
+      "aliases": [
+        "slovenska posta",
+        "posta handlova",
+        "posta"
+      ],
+      "source_url": "https://www.handlova.sk/novinka/120673/trvala-zmena-otvaracich-hodin-na-poste-v-handlovej",
+      "checked_on": "2026-12-23",
+      "weekly": null,
+      "source_kind": "official",
+      "note": "Mesto zverejnilo zmenu od 1.11.2025; aktuálny rozpis over u Slovenskej pošty.",
+      "note_url": "https://www.posta.sk/"
+    },
+    {
+      "id": "barbora",
+      "name": "Lekáreň BARBORA",
+      "address": "SNP 44/2",
+      "locality": "Handlová",
+      "kind": "services",
+      "tags": [
+        "pharmacy"
+      ],
+      "aliases": [
+        "barbora",
+        "lekaren barbora"
+      ],
+      "source_url": "https://www.e-vuc.sk/tsk/zdravotnictvo/lekarne-a-vydajne-zdravotnickych-pomocok/prievidza/lekaren-barbora.html?page_id=310",
+      "checked_on": "2026-12-23",
+      "weekly": [
+        [
+          [
+            "07:30",
+            "16:00"
+          ]
+        ],
+        [
+          [
+            "07:30",
+            "16:00"
+          ]
+        ],
+        [
+          [
+            "07:30",
+            "16:00"
+          ]
+        ],
+        [
+          [
+            "07:30",
+            "16:00"
+          ]
+        ],
+        [
+          [
+            "07:30",
+            "16:00"
+          ]
+        ],
+        [
+          [
+            "08:00",
+            "11:00"
+          ]
+        ],
+        []
+      ],
+      "source_kind": "official_registry"
+    },
+    {
+      "id": "katarina",
+      "name": "Lekáreň sv. Kataríny",
+      "address": "Partizánska 109/2",
+      "locality": "Handlová",
+      "kind": "services",
+      "tags": [
+        "pharmacy"
+      ],
+      "aliases": [
+        "lekaren sv katariny",
+        "sv katariny",
+        "katarina"
+      ],
+      "source_url": "https://www.e-vuc.sk/buxus/generate_page.php?page_id=337",
+      "checked_on": "2026-12-23",
+      "weekly": null,
+      "source_kind": "official_registry",
+      "note": "Rozpis vrátane možných dočasných prekážok over v e-VÚC."
+    },
+    {
+      "id": "billa",
+      "name": "BILLA Handlová",
+      "address": "Námestie baníkov 19/A",
+      "locality": "Handlová",
+      "kind": "shops",
+      "tags": [
+        "groceries"
+      ],
+      "aliases": [
+        "billa"
+      ],
+      "source_url": "https://www.lifezone.sk/otvaracie-hodiny/predajna/billa-handlova-namestie-banikov-19-a-84-231/",
+      "checked_on": "2026-12-23",
+      "weekly": null,
+      "source_kind": "directory",
+      "note": "Adresa z verejného katalógu; rozpis nezaradený pre rozdielne zdroje.",
+      "note_url": "https://www.billa.sk/vianocne-otvaracie-hodiny"
+    },
+    {
+      "id": "teta",
+      "name": "Teta drogéria",
+      "address": "Námestie baníkov 12",
+      "locality": "Handlová",
+      "kind": "shops",
+      "tags": [
+        "drugstore"
+      ],
+      "aliases": [
+        "teta",
+        "teta drogeria"
+      ],
+      "source_url": "https://www.lifezone.sk/otvaracie-hodiny/predajna/teta-handlova-namestie-banikov-12-166/",
+      "checked_on": "2026-12-23",
+      "weekly": null,
+      "source_kind": "directory",
+      "note": "Adresa z verejného katalógu; aktuálne hodiny neoverené."
     }
   ]
 }

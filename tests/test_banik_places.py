@@ -15,7 +15,7 @@ class PlacesTests(unittest.TestCase):
         return answer(query, **kwargs)
 
     def test_seed(self):
-        self.assertEqual(len(load_catalog()), 9)
+        self.assertEqual(len(load_catalog()), 16)
 
     def test_pizza(self):
         r = self.result("Mám chuť na pizzu")
@@ -25,7 +25,7 @@ class PlacesTests(unittest.TestCase):
 
     def test_groceries(self):
         r = self.result("Kde kúpim chlieb?")
-        self.assertEqual(len(r["details"]["places"]), 5)
+        self.assertEqual(len(r["details"]["places"]), 6)
         self.assertTrue(all(not p["stock_verified"] for p in r["details"]["places"]))
 
     def test_named_branch(self):
@@ -66,7 +66,7 @@ class PlacesTests(unittest.TestCase):
     def test_pharmacy_product_route(self):
         r = self.result("Kde kúpim lieky?")
         self.assertEqual(r["intent"], "services")
-        self.assertEqual(len(r["details"]["places"]), 2)
+        self.assertEqual(len(r["details"]["places"]), 4)
 
     def test_kitchen_separate(self):
         r = self.result("Kde si dám kávu?", day=date(2026, 12, 27), after=time(18))
