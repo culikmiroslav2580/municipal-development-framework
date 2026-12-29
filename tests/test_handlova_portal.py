@@ -42,7 +42,7 @@ def test_evidence_no_fabricated_missing_values():
     assert checks["approved_reported_cents"] - checks["approved_sum_cents"] == -1461900
     assert checks["published_pct_tenths"] - checks["calculated_pct_tenths"] == 6
     assert d["draft"]["missing_block"] == "9-1-66"
-    assert d["geology"]["spatial_layers_available"] == 0
+    assert d["geology"]["spatial_layers_available"] == 4
 
 
 def test_release_record_and_boundary():
@@ -110,3 +110,78 @@ def test_redesign_navigation_and_legacy_urls():
     assert 'id="zdroje"' in builder.page("metodika")
     assert 'id="overview-chart"' in builder.page("index")
     assert 'id="finance-chart"' in builder.page("index")
+
+
+def test_plan_localities_separate_draft_and_historical_capacity():
+    d = json.loads((PORTAL / "data/evidence.json").read_text())
+    historic = d["historical_localities"]
+    assert [(r["block"], r["units"], r["people"]) for r in historic] == [
+        ("3-2-1", 14, 54), ("5-2-5", 128, 514),
+    ]
+    assert sum(r["units"] for r in historic) == d["historical_units"] == 142
+    assert sum(r["people"] for r in historic) == 568
+    draft = d["draft"]
+    ids = {r["block"] for r in draft["localities"]}
+    assert ids == {"6-2-24"} | {f"9-1-{i}" for i in range(52, 68) if i != 60}
+    assert len(draft["localities"]) == draft["blocks"] == len(ids) == 16
+    assert [r["block"] for r in draft["localities"] if not r["design_table_entry"]] == ["9-1-66"]
+    assert draft["adoption"] == "unverified"
+    assert draft["available_units"] is draft["verified_zone_coverage"] is None
+    assert d["capacity_available"] is None
+    assert all(r["available_units"] is None for r in draft["localities"])
+    rows = {r["block"]: r for r in draft["localities"]}
+    assert rows["9-1-66"]["units_in_power_table"] is None
+    assert rows["9-1-66"]["residents_in_water_table"] is None
+    assert (rows["9-1-57"]["units_in_power_table"],
+            rows["9-1-57"]["residents_in_water_table"]) == (27, 81)
+    assert sum(r["units_in_power_table"] for r in rows.values()
+               if r["design_table_entry"]) == 196
+    assert sum(r["residents_in_water_table"] for r in rows.values()
+               if r["design_table_entry"]) == 588
+    assert draft["units_in_network_table"] * 3 == draft["residents"] == 588
+    assert draft["units_in_network_table"] * 33 == draft["power_demand_kw_tenths"] == 6468
+    html = (PORTAL / "public/uzemie.html").read_text()
+    for block in ids:
+        assert block in html
+    assert "9-1-60" not in html
+    assert "Aktuálny počet dostupných bytov zostáva neurčený" in html
+    assert "Čo ešte treba overiť" in html
+
+
+def test_plan_locality_review_is_pinned(tmp_path):
+    from zipfile import ZipFile
+
+    import pytest
+
+    verify = module("verify_locality", ROOT / "tools/verify_handlova_localities.py")
+    d = json.loads((PORTAL / "data/evidence.json").read_text())
+    path = tmp_path / "source.zip"
+    with ZipFile(path, "w") as archive:
+        archive.writestr("not-the-source.pdf", b"unreviewed")
+    with pytest.raises(ValueError, match="Missing or repeated source PDF"):
+        verify.verify(path, d)
+    pins = json.loads((ROOT / "src/municipal_framework/assets/sk-zad4.json").read_text())
+    name = next(name for name in pins["members"] if "sprievodna" in name)
+    with ZipFile(path, "w") as archive:
+        archive.writestr(name, b"wrong bytes")
+    with pytest.raises(ValueError, match="Source PDF changed"):
+        verify.verify(path, d)
+
+
+def test_geology_registry_overlap_is_not_hazard_or_capacity():
+    d = json.loads((PORTAL / "data/evidence.json").read_text())
+    layers = {row["id"]: row for row in d["geology"]["registry_screen"]}
+    assert d["geology"]["registry_checked_on"] == "2026-12-29"
+    assert [(r["envelope_records"], r["intersecting_records"]) for r in layers.values()] == [
+        (4, 3), (0, 0), (103, 84), (353, 182),
+    ]
+    assert layers["mining_points"]["overlap_m2_cents"] is None
+    assert layers["mining_lines"]["overlap_m2_cents"] is None
+    assert layers["slope_10000"]["overlap_m2_cents"] == 1296223375
+    assert layers["slope_general"]["overlap_m2_cents"] == 4180746731
+    assert d["verified_geology_coverage"] is d["geology_counts"] is None
+    assert d["capacity_available"] is None
+    html = (PORTAL / "public/uzemie.html").read_text()
+    assert "Priestorový výrez geologického registra" in html
+    assert "Plochy dvoch mierok zosuvov sa nesčítavajú" in html
+    assert "Nejde o výmeru nebezpečných ani nezastavateľných pozemkov" in html
