@@ -7,7 +7,7 @@ import re
 import unicodedata
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-POLICY_VERSION = 1
+POLICY_VERSION = 2
 PRIORITIES = {"high": "Prednostne preveriť", "review": "Na preverenie", "archive": "Mimo pracovného prehľadu"}
 
 
@@ -46,8 +46,14 @@ def triage(row, source, as_of):
     years = [int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", stripped)]
     if years and max(years) < int(as_of[:4]) - 1:
         return "archive", "Staršie obdobie v názve; aktuálnosť nepreukázaná"
-    change = re.search(r"\b(?:novel\w*|reform\w*|ucinnost\w*|pripomienk\w*|navrh\w* zakona|schval\w*|nov\w* (?:pravn\w*|povinnost\w*|pravidl\w*|sadzb\w*)|zmen\w* (?:zakon\w*|pravidl\w*|sadzb\w*|financov\w*)|metodick\w* usmernen\w*|sadzobnik\w*|informac\w* material\w*|usmernen\w*)", title)
-    if not change:
+    change = re.search(r"\b(?:novel\w*|reform\w*|ucinnost\w*|pripomienk\w*|navrh\w* zakona|ktor\w* sa men\w*|schval\w*|nov\w* (?:pravn\w*|povinnost\w*|pravidl\w*|sadzb\w*)|zmen\w* (?:zakon\w*|pravidl\w*|sadzb\w*|financov\w*)|metodick\w* usmernen\w*|sadzobnik\w*|informac\w* material\w*|usmernen\w*)", title)
+    # Official register entries may be titled simply "Zákon o ...".
+    # A title and detail link remain a candidate, not a verified status.
+    formal = source.get("format") == "feed" or (
+        source.get("detail_pattern") and re.search(source["detail_pattern"], url, re.I))
+    funding = re.search(r"\bfinancov\w*\b", title) and re.search(
+        r"\b(?:zabezpec\w*|podpor\w*|prispe\w*|pomo\w*)", title)
+    if not change and not (formal and row.get("categories")) and not funding:
         return "archive", "Chýba konkrétny signál zmeny alebo usmernenia"
     direct = re.search(r"\b(?:obec|obci|obce|obciam|obcou|obciach|mest[ao]|miest|mestam|mestach|samosprav\w*|vzn|uzemn\w* celk\w*|podielov\w* dan\w*|miestn\w* (?:dan\w*|poplatk\w*)|komunaln\w* odpad\w*)\b", title)
     specific = re.search(r"\b(?:socialn\w* sluz(?:b|ieb)\w*|opatrov\w*|odkazan\w*|autorsk\w* odm(?:en|ien)\w*|verejn\w* obstarav\w*|stavebn\w* zakon\w*|skolsk\w* zakon\w*)", title)

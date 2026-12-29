@@ -195,6 +195,45 @@
         "mfsr.sk"
       ],
       "automation_status": "not_verified"
+    },
+    {
+      "id": "slovlex-rss",
+      "name": "Slov-Lex – najnovšie vyhlásené predpisy (RSS, kandidát)",
+      "url": "https://redir.slov-lex.sk/rss/predpisZbierky",
+      "type": "legislation",
+      "scope": "legislative",
+      "format": "feed",
+      "hosts": [
+        "redir.slov-lex.sk",
+        "www.slov-lex.sk",
+        "static.slov-lex.sk",
+        "slov-lex.sk"
+      ],
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "gov-materials",
+      "name": "Úrad vlády SR – predložené materiály",
+      "url": "https://rokovania.gov.sk/RVL/Material?IsAccepted=true%2Cfalse&SearchInDocuments=false&page=1&sort=EvidenceDate&sortdirection=1",
+      "type": "legislation",
+      "scope": "legislative",
+      "hosts": [
+        "rokovania.gov.sk"
+      ],
+      "detail_pattern": "/RVL/Material/[0-9]+(?:/|$|\\?)",
+      "automation_status": "not_verified"
+    },
+    {
+      "id": "nrsr-bills",
+      "name": "NR SR – vyhľadávanie v návrhoch zákonov",
+      "url": "https://www.nrsr.sk/web//?sid=zakony%2Fprehlad%2Fpredlozene",
+      "type": "parliament",
+      "scope": "legislative",
+      "hosts": [
+        "www.nrsr.sk"
+      ],
+      "detail_pattern": "(?:sid=zakony(?:%2[fF]|/)zakon|CisloTlac[eí]=|MasterID=)",
+      "automation_status": "not_verified"
     }
   ],
   "topics": [
@@ -207,6 +246,12 @@
         "dane",
         "poplatok",
         "dlh"
+      ],
+      "law_ids": [
+        "583/2004",
+        "582/2004",
+        "564/2004",
+        "523/2004"
       ]
     },
     {
@@ -216,6 +261,10 @@
         "opatrov",
         "odkázanosť",
         "starostlivosť"
+      ],
+      "law_ids": [
+        "448/2008",
+        "406/2025"
       ]
     },
     {
@@ -224,6 +273,10 @@
         "škol",
         "vzdeláv",
         "pedagog"
+      ],
+      "law_ids": [
+        "245/2008",
+        "596/2003"
       ]
     },
     {
@@ -259,6 +312,10 @@
         "mzda",
         "odmeň",
         "pracovn"
+      ],
+      "law_ids": [
+        "553/2003",
+        "552/2003"
       ]
     },
     {
@@ -292,7 +349,31 @@
         "obcí",
         "samospráv",
         "mesto",
-        "mestá"
+        "mestá",
+        "kontrolór",
+        "kontrolórk"
+      ],
+      "law_ids": [
+        "369/1990"
+      ]
+    },
+    {
+      "name": "Energetika",
+      "keywords": [
+        "energetick",
+        "energetik",
+        "teplár",
+        "tepeln",
+        "biomas",
+        "dendromas",
+        "pelety",
+        "vykurov"
+      ],
+      "law_ids": [
+        "360/2026",
+        "657/2004",
+        "321/2014",
+        "312/2022"
       ]
     }
   ],
@@ -339,14 +420,15 @@
       "kind": "Zákon č. 406/2025 Z. z.",
       "date": "2027-01-01",
       "date_label": "Dátum citovanej časovej verzie, nie univerzálny termín povinností",
-      "checked_on": "2026-12-19",
-      "summary": "Zákon upravuje nový príspevok na úhradu neformálnej alebo formálnej starostlivosti. Pri existujúcich poberateľoch treba zohľadniť prechodné ustanovenia a usmernenia ministerstva.",
+      "checked_on": "2026-12-28",
+      "summary": "Zákon upravuje nový príspevok na úhradu neformálnej alebo formálnej starostlivosti. Pri existujúcich poberateľoch treba zohľadniť prechodné ustanovenia a usmernenia ministerstva. MPSVR 22. 12. 2026 oznámilo 40 mil. EUR celoštátne na domácu opatrovateľskú službu v roku 2027 a 20 mil. EUR na dodatočné náklady neverejných pobytových zariadení v kompetencii VÚC. Alokácia Handlovej ani spôsob financovania zatiaľ nie sú potvrdené; nejde o nový zákon.",
       "impact": "Možné zmeny v financovaní a organizácii sociálnych služieb; bez lokálnych údajov nie je možné vyčísliť dopad.",
       "owner": "Sociálne oddelenie / poskytovatelia služieb / financie",
       "actions": [
         "Overiť záväzné znenie, prechodné ustanovenia a povinnosti konkrétneho poskytovateľa.",
         "Zmapovať kapacity a agregované počty prijímateľov a opatrovateliek.",
-        "Porovnať zdroje financovania pred a po reforme a pripraviť komunikáciu pre občanov."
+        "Porovnať zdroje financovania pred a po reforme a pripraviť komunikáciu pre občanov.",
+        "Overiť podmienky a alokáciu štátnej podpory; oddeliť ju od úhrad z PPO a ostatných príjmov, aby sa nezapočítala dvakrát."
       ],
       "required_inputs": [
         "Agregované počty prijímateľov podľa typu služby",
@@ -364,6 +446,10 @@
         {
           "label": "Ministerstvo práce – informácie a usmernenia PPO",
           "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/"
+        },
+        {
+          "label": "MPSVR – oznámenie o financovaní z 22. 12. 2026",
+          "url": "https://www.employment.gov.sk/showdoc.do?docid=72774"
         }
       ],
       "priority": "high",
@@ -400,7 +486,196 @@
       ],
       "priority": "review",
       "priority_reason": "Relevantný metodický podklad pre ekonomické oddelenie, nie potvrdená nová povinnosť."
+    },
+    {
+      "id": "energy-360",
+      "title": "Energetická efektívnosť – 360/2026 Z. z.",
+      "source": "slovlex",
+      "status": "Vyhlásený zákon (23. 12. 2026)",
+      "kind": "Zákon č. 360/2026 Z. z.",
+      "date": "2027-01-01",
+      "date_label": "Účinnosť čl. I až VI; ostatné podľa čl. XIII",
+      "checked_on": "2026-12-28",
+      "summary": "§ 35–36: energetický manažment, manažér a databáza verejných budov nad 250 m². § 44 ods. 24–25: prvotné údaje do 30. 6. 2027, ďalšie do 30. 6. 2028. § 44 ods. 3: do konca roka 2029 sa povinnosť podľa § 35 ods. 7 vzťahuje na verejné subjekty s prevádzkou v miestnej územnej jednotke nad 5 000 obyvateľov. Posúdiť konkrétnu pôsobnosť.",
+      "impact": "Správa majetku, kapacity a investície. Čl. VI mení § 17 ods. 7 zákona 583/2004: záväzky zo zmlúv o energetickej efektívnosti, ktoré majú vplyv na dlh verejnej správy podľa metodiky EÚ, patria do celkovej sumy dlhu. Nejde o nový limit dlhu.",
+      "owner": "Správa majetku / energetika / financie",
+      "actions": [
+        "Zmapovať budovy a odberné miesta podľa § 36 a § 44.",
+        "Overiť postavenie verejného subjektu a spoločné zabezpečenie manažéra (§ 35).",
+        "Pri obnove verejnej budovy nad 750 m² posúdiť realizovateľnosť energetickej zmluvy (§ 34 ods. 2).",
+        "Overiť účtovné a dlhové posúdenie plánovaných energetických zmlúv."
+      ],
+      "required_inputs": [
+        "Inventár budov a plochy",
+        "Energetické certifikáty, EIC/POD, spotreba",
+        "Zmluvy a investičný plán"
+      ],
+      "annual_impact_eur": null,
+      "review_status": "Predbežná kontrola primárneho zdroja; nezávislá odborná recenzia neuskutočnená.",
+      "deadline": null,
+      "references": [
+        {
+          "label": "Slov-Lex – záväzné PDF, § 34–36, § 44, čl. VI a XIII",
+          "url": "https://static.slov-lex.sk/pdf/SK/ZZ/2026/360/ZZ_2026_360.pdf"
+        }
+      ],
+      "priority": "high",
+      "priority_reason": "Priama alebo potenciálna väzba na rozpočet a povinnosti samosprávy.",
+      "milestones": [
+        {
+          "id": "energy-360-effective",
+          "date": "2027-01-01",
+          "title": "Energetická efektívnosť – účinnosť",
+          "status": "Účinnosť čl. I až VI",
+          "detail": "360/2026 čl. XIII; preveriť pôsobnosť a rozsah povinností."
+        },
+        {
+          "id": "energy-360-buildings-initial",
+          "date": "2027-06-30",
+          "title": "Verejné budovy – prvotné údaje",
+          "status": "Podmienená zákonná lehota",
+          "detail": "§ 44 ods. 24: údaje podľa § 36, názov, adresa, kategória, certifikát alebo odhad plochy, EIC/POD."
+        },
+        {
+          "id": "energy-360-target",
+          "date": "2027-10-12",
+          "title": "Energetická spotreba verejného sektora – záväzný cieľ",
+          "status": "Zákonný míľnik",
+          "detail": "§ 44 ods. 1 a § 5 ods. 1 e): cieľ verejného sektora, nie individuálna kvóta mesta."
+        },
+        {
+          "id": "energy-360-buildings-full",
+          "date": "2028-06-30",
+          "title": "Verejné budovy – ďalšie údaje",
+          "status": "Podmienená zákonná lehota",
+          "detail": "§ 44 ods. 25: doplnenie údajov podľa § 45 ods. 1 r)."
+        }
+      ]
+    },
+    {
+      "id": "heat-351",
+      "title": "Cenová regulácia tepla – 351/2026 Z. z.",
+      "source": "slovlex",
+      "status": "Vyhlásená vyhláška (22. 12. 2026)",
+      "kind": "Vyhláška ÚRSO č. 351/2026 Z. z.",
+      "date": "2027-01-01",
+      "date_label": "Účinnosť vyhlášky",
+      "checked_on": "2026-12-28",
+      "summary": "Maximálna cena dendromasy a peliet na výrobu tepla podľa referenčných cien 0,037 a 0,074 EUR/kWh a korekčného koeficientu 1,10–1,25. Koeficienty ÚRSO zverejní do 5. januára; § 9b obsahuje prechodnú výnimku pre písomne dohodnuté nákupy pred účinnosťou.",
+      "impact": "Možný dopad na výrobcu tepla využívajúceho biomasu a projekty KMET; nejde o automatickú zmenu koncovej tarify.",
+      "owner": "Energetika / financie",
+      "actions": [
+        "Overiť koeficienty a príslušné cenové rozhodnutia ÚRSO.",
+        "Overiť skutočne využité palivá, zmluvy a náklady; nepredpokladať zmenu koncovej ceny."
+      ],
+      "required_inputs": [
+        "Palivový mix a kontrakty",
+        "Cenové rozhodnutia a spotreba"
+      ],
+      "annual_impact_eur": null,
+      "review_status": "Predbežná kontrola primárneho zdroja; nezávislá odborná recenzia neuskutočnená.",
+      "deadline": null,
+      "references": [
+        {
+          "label": "Slov-Lex – záväzné PDF, § 4 ods. 26–27 a § 9b",
+          "url": "https://static.slov-lex.sk/pdf/SK/ZZ/2026/351/ZZ_2026_351.pdf"
+        },
+        {
+          "label": "Enviroportál – dokumentácia projektu KMET",
+          "url": "https://www.enviroportal.sk/eia/detail/vystavba-rekonstrukcia-modernizacia-vyroby-tepla-rozvodov-tepla-v-mest"
+        }
+      ],
+      "priority": "review",
+      "priority_reason": "Priama alebo potenciálna väzba na rozpočet a povinnosti samosprávy.",
+      "milestones": [
+        {
+          "id": "heat-351-effective",
+          "date": "2027-01-01",
+          "title": "Cenová regulácia tepla – účinnosť",
+          "status": "Účinnosť vyhlášky",
+          "detail": "351/2026; overiť prechodnú výnimku a príslušné cenové rozhodnutie."
+        },
+        {
+          "id": "heat-351-coeff",
+          "date": "2027-01-05",
+          "title": "ÚRSO – korekčné koeficienty biomasy a peliet",
+          "status": "Termín zverejnenia ÚRSO",
+          "detail": "§ 4 ods. 27: termín úradu, nie povinnosť mesta; po zverejnení overiť dopad."
+        }
+      ]
+    },
+    {
+      "id": "controller-uv31767",
+      "title": "Hlavný kontrolór územnej samosprávy – UV-31767/2026",
+      "source": "gov-materials",
+      "status": "Návrh prerokovaný vládou; stav NR SR neoverený",
+      "kind": "Vládny návrh zákona",
+      "date": "2027-03-01",
+      "date_label": "Navrhovaná účinnosť väčšiny ustanovení (nie schválený dátum)",
+      "checked_on": "2026-12-28",
+      "summary": "Návrh prerokovaný 17. 11. 2026 (uznesenie 480/2026). Navrhuje samostatný zákon, plný úväzok v mestách, odbornú spôsobilosť a vzdelávanie; časť ustanovení od 1. 10. 2027 a 1. 3. 2028.",
+      "impact": "Potenciálne personálne a organizačné dopady na mesto; platná povinnosť ani výška nákladov z návrhu nevyplýva.",
+      "owner": "Hlavný kontrolór / personálne oddelenie",
+      "actions": [
+        "Sledovať parlamentnú tlač, pozmeňujúce návrhy a prechodné ustanovenia.",
+        "Porovnať aktuálny úväzok a kvalifikačné požiadavky až s konečným znením."
+      ],
+      "required_inputs": [
+        "Súčasný úväzok a náklady",
+        "Termín skončenia výkonu funkcie"
+      ],
+      "annual_impact_eur": null,
+      "review_status": "Predbežná kontrola primárneho zdroja; nezávislá odborná recenzia neuskutočnená.",
+      "deadline": null,
+      "references": [
+        {
+          "label": "Úrad vlády – materiál UV-31767/2026",
+          "url": "https://rokovania.gov.sk/RVL/Material/32381/1"
+        },
+        {
+          "label": "Uznesenie 480/2026",
+          "url": "https://rokovania.gov.sk/RVL/Resolution/23350/1"
+        },
+        {
+          "label": "Vládny návrh – text a čl. VI",
+          "url": "https://rokovania.gov.sk/download.dat?id=1142263CB88B41089451774E7854EF4C-E3D2F320669D37413902B0C49C2C2A24"
+        }
+      ],
+      "priority": "high",
+      "priority_reason": "Priama alebo potenciálna väzba na rozpočet a povinnosti samosprávy."
+    },
+    {
+      "id": "pay-uv35923",
+      "title": "Odmeňovanie vo verejnom záujme – UV-35923/2026",
+      "source": "gov-materials",
+      "status": "Zaradený materiál na rokovanie vlády",
+      "kind": "Návrh novely 553/2003 Z. z.",
+      "date": "2026-12-18",
+      "date_label": "Dátum zaevidovania; účinnosť neoverená",
+      "checked_on": "2026-12-28",
+      "summary": "Nové znenie predložilo ministerstvo školstva. Rozsah a konečný stav návrhu treba sledovať; účinnosť nebola potvrdená.",
+      "impact": "Potenciálne mzdové náklady školských zariadení v zriaďovateľskej pôsobnosti samosprávy.",
+      "owner": "Školstvo / personálne / financie",
+      "actions": [
+        "Overiť návrh, doložku vplyvov a prípadnú parlamentnú tlač.",
+        "Modelovať náklady až po identifikácii dotknutých pracovných miest a zdrojov krytia."
+      ],
+      "required_inputs": [
+        "Agregované pracovné miesta a tarify",
+        "Zdroje financovania školstva"
+      ],
+      "annual_impact_eur": null,
+      "review_status": "Predbežná kontrola primárneho zdroja; nezávislá odborná recenzia neuskutočnená.",
+      "deadline": null,
+      "references": [
+        {
+          "label": "Úrad vlády – materiál UV-35923/2026",
+          "url": "https://rokovania.gov.sk/RVL/Material/32541/1"
+        }
+      ],
+      "priority": "review",
+      "priority_reason": "Priama alebo potenciálna väzba na rozpočet a povinnosti samosprávy."
     }
   ],
-  "policy_checked_on": "2026-12-20"
+  "policy_checked_on": "2026-12-28"
 }
