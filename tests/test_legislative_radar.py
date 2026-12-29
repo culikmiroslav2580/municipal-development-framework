@@ -253,6 +253,126 @@ class RadarTests(unittest.TestCase):
         self.assertNotIn("UID:controller-uv31767",ics)
         self.assertTrue(all(len(line.encode()) <= 75 for line in ics.splitlines()))
 
+    def test_static_gazette_metadata_and_relation_not_citation(self):
+        import gazette_scan as g
+        reg = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        raw = self.gazette_fixture(360)
+        doc = g.parse_document(raw, 2026, 360, reg["topics"], collector.classify)
+        self.assertEqual(doc["publication_date"], "2026-12-23")
+        self.assertEqual(doc["approved_date"], "2026-12-08")
+        self.assertEqual(doc["effective_versions"], ["2026-12-23", "2027-01-01", "2028-01-01"])
+        self.assertEqual(doc["watched_relations"], ["583/2004"])
+        self.assertIn("369/1990", doc["watched_mentions"])
+        self.assertNotIn("369/1990", doc["amends"])
+        self.assertIn("Financie", doc["categories"])
+        self.assertIsNone(doc["deadline"])
+        src = next(s for s in reg["sources"] if s["id"]=="slovlex-gazette")
+        self.assertEqual(collector.triage(doc, src, "2026-12-29")[0], "high")
+        self.assertIn("nie lehoty", builder.gazette_metadata(doc))
+        self.assertIn("583/2004", builder.gazette_metadata(doc))
+        with self.assertRaises(ValueError):
+            g.parse_document(raw, 2026, 361, reg["topics"], collector.classify)
+        with self.assertRaises(ValueError):
+            g.parse_document("<html>Vyhlásené znenie</html>".encode(), 2026, 360, reg["topics"], collector.classify)
+
+    @staticmethod
+    def gazette_fixture(number, year=2026):
+        return f"""<html><h1>{number}/{year} Z. z.</h1><h4>Vyhlásené znenie</h4>
+        <table><tr><th>Dátum účinnosti</th><th>Novela</th></tr>
+        <tr><td>23.12.{year} - 31.12.{year}</td></tr>
+        <tr><td>01.01.{year+1} - 31.12.{year+1}</td></tr>
+        <tr><td>01.01.{year+2} -</td></tr></table><h2>Obsah</h2>
+        <table><tr><td>Číslo predpisu:</td><td>{number}/{year} Z. z.</td></tr>
+        <tr><td>Názov:</td><td>Zákon o energetickej efektívnosti</td></tr>
+        <tr><td>Typ:</td><td>Zákon</td></tr>
+        <tr><td>Dátum schválenia:</td><td>08.12.{year}</td></tr>
+        <tr><td>Dátum vyhlásenia:</td><td>23.12.{year}</td></tr>
+        <tr><td>Legislatívny proces:</td><td>LP/{year}/131</td></tr></table>
+        <button>Predpis mení</button><table><tr><td><a>583/2004 Z. z.</a></td><td>Rozpočty</td></tr></table>
+        <button>Predpis vykonáva</button><table><tr><td>369/1990 Zb.</td><td>Samospráva</td></tr></table>
+        <p>Citácia 369/1990 Zb. nie je novela.</p></html>""".encode()
+
+    def test_gazette_scan_never_crosses_gap_and_resumes(self):
+        import gazette_scan as g
+        reg = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        src = dict(start_year=2026, start_number=360, max_requests=5)
+        calls = []
+        available = {360, 362}
+        def fetch(year, number):
+            calls.append(number)
+            return self.gazette_fixture(number, year) if number in available else None
+        fp, docs, state, err = g.scan(src, reg["topics"], collector.classify, None, "2026-12-29", fetch)
+        self.assertIsNone(err)
+        self.assertEqual(calls, [360,361])
+        self.assertEqual(state["next_by_year"], {"2026":361})
+        self.assertEqual([x["act_id"] for x in docs], ["360/2026"])
+        self.assertEqual(state["stop_by_year"]["2026"], "missing_or_not_yet_published")
+        available.add(361)
+        calls.clear()
+        fp2, docs2, state2, err = g.scan(src, reg["topics"], collector.classify, state, "2026-12-30", fetch)
+        self.assertIsNone(err)
+        self.assertEqual(calls, [360,361,362,363])
+        self.assertEqual(state2["next_by_year"], {"2026":363})
+        self.assertNotEqual(fp, fp2)
+        self.assertEqual(len(docs2),3)
+
+    def test_gazette_partial_failure_keeps_verified_prefix_and_retry(self):
+        import gazette_scan as g
+        reg = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        src = dict(start_year=2026, start_number=360, max_requests=5)
+        def fetch(year, number):
+            if number==360:
+                return self.gazette_fixture(number)
+            raise OSError("timeout")
+        _, docs, state, err = g.scan(src, reg["topics"], collector.classify,None,"2026-12-29",fetch)
+        self.assertIn("timeout",err)
+        self.assertEqual(state["next_by_year"],{"2026":361})
+        self.assertEqual(len(docs),1)
+        _, _, state2, err2 = g.scan(src, reg["topics"], collector.classify,state,"2026-12-30",lambda *_:None)
+        self.assertIn("anchor",err2)
+        self.assertEqual(state2["next_by_year"],state["next_by_year"])
+
+    def test_gazette_year_rollover_and_request_limit(self):
+        import gazette_scan as g
+        reg = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        src = dict(start_year=2026, start_number=360, max_requests=6)
+        _, _, state, _ = g.scan(src, reg["topics"], collector.classify,None,"2026-12-29",lambda y,n:self.gazette_fixture(n,y) if n==360 else None)
+        calls=[]
+        def fetch(year,number):
+            calls.append((year,number))
+            return self.gazette_fixture(number,year) if year==2026 and number==360 else None
+        _, _, updated, err = g.scan(src,reg["topics"],collector.classify,state,"2027-01-02",fetch)
+        self.assertIsNone(err)
+        self.assertIn((2027,1),calls)
+        self.assertIn((2026,361),calls)
+        self.assertLessEqual(len(calls),6)
+        self.assertEqual(updated["next_by_year"]["2027"],1)
+
+
+    def test_gazette_partial_persistence_in_collector(self):
+        import gazette_scan as g
+        reg = json.loads((PORTAL / "data/legislative-sources.json").read_text())
+        src = next(s for s in reg["sources"] if s["id"]=="slovlex-gazette")
+        doc = g.parse_document(self.gazette_fixture(360), 2026,360,reg["topics"],collector.classify)
+        with tempfile.TemporaryDirectory() as temporary:
+            registry, output = (Path(temporary)/name for name in ("registry.json","snapshot.json"))
+            registry.write_text(json.dumps({"sources":[src],"topics":reg["topics"]}))
+            state=dict(next_by_year={"2026":361},anchor_hashes={"2026":"hash"},stop_by_year={"2026":"document_error"},requests=2)
+            with patch.object(collector,"REGISTRY",registry),patch.object(collector,"OUTPUT",output):
+                with patch.object(g,"scan",return_value=("fp",[doc],state,"timeout")):
+                    self.assertEqual(collector.main(),1)
+                partial=json.loads(output.read_text())
+                self.assertEqual(partial["sources"][0]["status"],"error")
+                self.assertEqual(partial["sources"][0]["gazette"],state)
+                self.assertEqual(partial["leads"][0]["act_id"],"360/2026")
+                with patch.object(g,"scan",return_value=("fp",[doc],state,None)) as scan:
+                    self.assertEqual(collector.main(),0)
+                    self.assertEqual(scan.call_args.args[3],state)
+                fresh=json.loads(output.read_text())
+                self.assertEqual(fresh["sources"][0]["status"],"unchanged")
+                self.assertEqual(len(fresh["leads"]),1)
+                self.assertIn("recovered",[e["status"] for e in fresh["history"]])
+
     def test_registry_and_case_semantics(self):
         registry = json.loads((PORTAL / "data/legislative-sources.json").read_text())
         sources = {source["id"] for source in registry["sources"]}

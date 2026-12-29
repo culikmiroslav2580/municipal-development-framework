@@ -143,13 +143,13 @@ if (radarQuery) {
     const rows = entries.filter(entry => !entry.hidden);
     if (!rows.length) return;
     const records = [["Názov", "Zdroj", "Oblasti", "Priorita", "Prvý záchyt (UTC)",
-      "Posledný záchyt (UTC)", "Odkaz", "Stav"]];
+      "Posledný záchyt (UTC)", "Číslo predpisu", "Vyhlásené", "Sledované vzťahy", "Ďalšie citácie", "Odkaz", "Stav"]];
     for (const entry of rows) {
       const d = entry.dataset;
       const link = entry.querySelector("strong a[href]");
       records.push([d.title, d.sourceName, d.topic.split("|").join(", "),
         d.priority === "high" ? "Prednostne preveriť" : "Na preverenie",
-        d.firstSeen, d.lastSeen, link ? link.getAttribute("href") : "", "Neoverený odkaz"]);
+        d.firstSeen, d.lastSeen, d.actId, d.publicationDate, d.lawRelations, d.lawMentions, link ? link.getAttribute("href") : "", "Neoverený odkaz"]);
     }
     const csv = "\uFEFF" + records.map(row => row.map(csvCell).join(";")).join("\r\n") + "\r\n";
     const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));

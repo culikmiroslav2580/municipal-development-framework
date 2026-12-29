@@ -373,6 +373,10 @@ def radar_alerts(registry, snapshot):
             alerts[ident] = dict(id=ident, at=event["at"], kind="new_candidates",
                                  title=item["title"], detail=f'{PRIORITIES[priority]}: {reason}. Automatický signál, právny dopad a termín neoverené.',
                                  source_url=item["url"])
+            if item.get("act_id"):
+                alerts[ident]["detail"] += " Číslo predpisu: " + item["act_id"] + "; vyhlásené: " + (item.get("publication_date") or "neoverené") + "."
+                if item.get("watched_relations"):
+                    alerts[ident]["detail"] += " Vzťahy k sledovaným predpisom: " + ", ".join(item["watched_relations"]) + "."
     return sorted(list(alerts.values()) + radar_health_alerts(registry, snapshot), key=lambda row: (row["at"], row["id"]), reverse=True)[:ALERT_LIMIT]
 
 
@@ -409,6 +413,44 @@ def alert_panel(registry, snapshot):
     body += '<p>Kontrola prebieha denne. RSS obsahuje konkrétne nové kandidátske odkazy a zmeny textu špecializovaných zdrojov po prvom zbere. RSS a panel obsahujú aj otvorené výpadky zdrojov; všeobecné zmeny odtlačkov sú v technickej histórii. Najviac 40 posledných signálov. Nejde o potvrdené právne povinnosti.</p>'
     body += ('<ul class="radar-leads">' + "".join(entries) + '</ul>') if entries else '<p>Zatiaľ nie sú nové prioritizované signály. Prvé odtlačky zdrojov nie sú upozornenia.</p>'
     return card(body, "Automatické upozornenia")
+
+
+def gazette_metadata(row):
+    """Display provenance and clearly separated amendment vs citation signals."""
+    if not row.get("act_id"):
+        return ""
+    fields = [f'<strong>Číslo predpisu:</strong> {esc(row["act_id"])}',
+              f'<strong>Vyhlásené podľa Slov-Lexu:</strong> {esc(row.get("publication_date") or "—")}']
+    if row.get("procedure_id"):
+        fields.append("Legislatívny proces: " + esc(row["procedure_id"]))
+    if row.get("effective_versions"):
+        fields.append("Začiatky časových verzií (nie lehoty): " + esc(", ".join(row["effective_versions"])))
+    if row.get("watched_relations"):
+        fields.append("Sledované predpisy vo vzťahoch mení/ruší: " + esc(", ".join(row["watched_relations"])))
+    if row.get("watched_mentions"):
+        fields.append("Ďalšie citácie na preverenie (nie potvrdené novely): " + esc(", ".join(row["watched_mentions"])))
+    if row.get("pdf_url"):
+        fields.append(radar_link(row["pdf_url"], "Právne záväzný PDF"))
+    return '<p class="hint">' + "<br>".join(fields) + '<br>Informatívne HTML; účinnosť jednotlivých ustanovení a miestny dopad vyžadujú kontrolu.</p>'
+
+
+def gazette_coverage(registry, snapshot):
+    source = next((s for s in registry["sources"] if s.get("format") == "gazette"), None)
+    if not source:
+        return ""
+    state = next((s.get("gazette", {}) for s in snapshot.get("sources", []) if s["id"] == source["id"]), {})
+    labels = {"missing_or_not_yet_published":"Číslo nedostupné / ešte nevyhlásené; medzera sa nepreskakuje",
+              "request_limit":"Dosiahnutý limit zberu; pokračovanie nabudúce",
+              "anchor_error":"Nepodarilo sa overiť predchádzajúci predpis",
+              "document_error":"Chyba dokumentu; bez posunu cez chybu"}
+    rows = [(year, f"{number}/{year}", labels.get(state.get("stop_by_year", {}).get(year), "Zatiaľ neoverené"))
+            for year, number in sorted(state.get("next_by_year", {}).items(), reverse=True)]
+    detail = table("Pokrytie po ročníkoch", ["Ročník", "Najbližšie číslo na kontrolu", "Hranica zberu"], rows) if rows else '<p>Čaká na prvú úspešnú kontrolu statických dokumentov.</p>'
+    return card('<p>Nezávislý zber informatívnych vyhlásených znení Slov-Lexu od čísla ' +
+                esc(str(source["start_number"])+"/"+str(source["start_year"])) +
+                '. Čísla spracúva postupne, bez preskočenia chýbajúceho predpisu. '
+                'Pokrýva len overený úsek; nejde o úplný register ani monitor návrhov zákonov.</p>' + detail,
+                "Sekvenčný zber Zbierky zákonov")
 
 
 def legislative_radar():
@@ -449,11 +491,12 @@ def legislative_radar():
     entries = []
     for row in leads:
         categories = row["categories"]
-        entries.append(f'<li data-radar-lead data-priority="{esc(row["priority"])}" data-topic="{esc("|".join(categories))}" data-source="{esc(row["source"])}" data-title="{esc(row["title"])}" data-source-name="{esc(names.get(row["source"], row["source"]))}" data-first-seen="{esc(row["first_seen"])}" data-last-seen="{esc(row["last_seen"])}"><strong>{badge(PRIORITIES[row["priority"]], "conditional")} {radar_link(row["url"], row["title"])}</strong><p>{esc(row["reason"])}<br>{esc(names.get(row["source"], row["source"]))} · {esc(", ".join(categories))} · Neoverený odkaz<br>Prvý záchyt: {esc(row["first_seen"])} · Posledný záchyt: {esc(row["last_seen"])}</p></li>')
+        entries.append(f'<li data-radar-lead data-priority="{esc(row["priority"])}" data-topic="{esc("|".join(categories))}" data-source="{esc(row["source"])}" data-title="{esc(row["title"])}" data-source-name="{esc(names.get(row["source"], row["source"]))}" data-first-seen="{esc(row["first_seen"])}" data-last-seen="{esc(row["last_seen"])}" data-act-id="{esc(row.get("act_id", ""))}" data-publication-date="{esc(row.get("publication_date", ""))}" data-law-relations="{esc(", ".join(row.get("watched_relations", [])))}" data-law-mentions="{esc(", ".join(row.get("watched_mentions", [])))}"><strong>{badge(PRIORITIES[row["priority"]], "conditional")} {radar_link(row["url"], row["title"])}</strong><p>{esc(row["reason"])}<br>{esc(names.get(row["source"], row["source"]))} · {esc(", ".join(categories))} · Neoverený odkaz<br>Prvý záchyt: {esc(row["first_seen"])} · Posledný záchyt: {esc(row["last_seen"])}</p>{gazette_metadata(row)}</li>')
     content += card('<p>Pracovný prehľad obsahuje len odkazy s konkrétnym signálom a tematickou väzbou. Výber je konzervatívny a môže vynechať relevantnú zmenu. Prvý záchyt nie je dátum zverejnenia. Úplná história vrátane vyradených odkazov zostáva v <a href="source/data/legislative-snapshot.json">surovom dátovom archíve (JSON)</a>.</p><details open><summary>Prehľad odkazov (' + str(len(leads)) + ')</summary>' + controls + f'<p id="radar-count" role="status">{len(leads)} záznamov</p><div class="controls radar-actions" data-enhance hidden><button type="button" class="button secondary" id="radar-reset">Zrušiť filtre</button><button type="button" class="button" id="radar-export">Export výsledkov (CSV)</button></div><p id="radar-empty" class="hint" hidden>Žiadny signál nezodpovedá vybraným filtrom.</p><ul class="radar-leads">' + "".join(entries) + '</ul></details>', "Pracovný prehľad automatických signálov")
     content += '</div>'
     content += legislative_calendar_html((BASE / "municipal-calendar.html").read_text(encoding="utf-8"), registry) + "<section class=\"card compact-card\" id=\"soza-impact\"><div class=\"section-label\"><h2>Finančné dopady SOZA</h2><span class=\"badge conditional\">2027 · návrh</span></div><p>Porovnanie odmien je v samostatnej sekcii Kalkulačky.</p><a class=\"button\" href=\"kalkulacky.html#soza-impact\">Otvoriť kalkulačku SOZA →</a></section>" + '<section class="card compact-card" id="ppo-impact"><div class="section-label"><h2>Finančné dopady reformy opatrovania</h2><span class="badge conditional">2027 · scenár</span></div><p>Porovnajte potrebu vlastného financovania obecnej terénnej služby.</p><a class="button" href="kalkulacky.html#ppo-impact">Otvoriť kalkulačku PPO →</a></section>' + '<div id="radar-monitor">'
     content += card("<p>Posledný pokus o zber (UTC): " + esc(snapshot.get("checked_at", "Zatiaľ bez výsledkov")) + "</p>" + table("Dostupnosť zdrojov", ["Zdroj", "Účel", "Stav", "Posledný úspech (UTC)", "Chyba"], [(source["name"], {"context":"Kontext", "targeted":"Špecializovaný", "legislative":"Legislatívny", "discovery":"Vyhľadávanie"}.get(source.get("scope"), "—"), labels.get(results.get(source["id"], {}).get("status", "pending"), "Neznámy"), results.get(source["id"], {}).get("last_success") or "—", results.get(source["id"], {}).get("error") or "—") for source in registry["sources"]]), "Stav automatického zberu")
+    content += gazette_coverage(registry, snapshot)
     content += card("<ul>" + "".join(f'<li>{radar_link(source["url"], source["name"])}</li>' for source in registry["sources"]) + "</ul>", "Oficiálne zdroje")
     content += '</div>'
     content += '<div id="radar-history">'
@@ -605,7 +648,7 @@ def build(out):
     (out / ALERT_FEED).write_bytes(alert_feed(*radar_data()))
     (out / "municipal-calendar.ics").write_bytes(legislative_calendar_ics((BASE / "municipal-calendar.ics").read_text(), radar_data()[0]))
     shutil.copytree(BASE / "assets", out / "assets", dirs_exist_ok=True)
-    for path in ["build.py", "data/labour-snapshot.json", "collect_labour.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "grant_radar.py", "grant_itms.py", "assets/grant-radar.js", "collect_legislation.py", "legislative_relevance.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:
+    for path in ["build.py", "data/labour-snapshot.json", "collect_labour.py", "data/evidence.json", "data/boundary.json", "data/report-pins.json", "data/legislative-sources.json", "data/investment-monitor.json", "data/grant-sources.json", "data/grant-snapshot.json", "data/grant-reviewed.json", "collect_grants.py", "grant_radar.py", "grant_itms.py", "assets/grant-radar.js", "collect_legislation.py", "gazette_scan.py", "legislative_relevance.py", "assets/site.js", "assets/site.css", "assets/soza-impact.js", "assets/investment-monitor.js", "soza-impact.html", "assets/ppo-impact.js", "ppo-impact.html", "calculator-catalog.html", "budget-impact.html", "assets/budget-impact.js", "assets/calculator-hub.js", "municipal-calendar.html", "municipal-calendar.ics", "assets/municipal-calendar.js", "release.json"]:
         dest = out / "source" / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(BASE / path, dest)
