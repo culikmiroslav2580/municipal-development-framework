@@ -334,3 +334,10 @@ summary{color:#245b86;min-height:42px;display:list-item;padding:9px 0}
 .health-link{display:inline-flex;align-items:center;min-height:44px;font-weight:650;overflow-wrap:anywhere}
 @media(max-width:680px){.health-grid{grid-template-columns:1fr;gap:10px}.health-record{padding:14px}.search-results-heading{align-items:flex-start}.search-results-heading .button{width:auto}}
 @media print{#search-edit{display:none!important}.health-record{break-inside:avoid}}
+
+/* Narrow screens: labels and footer links must reflow even with wider OS fonts. */
+@media(max-width:550px){
+  .sidebar,.sidebar .nav,.sidebar .nav a,.sidebar .nav a span,.workspace-header>*{min-width:0}
+  .sidebar .nav a span,.sidebar .brand,.workspace-header,.workspace footer{overflow-wrap:anywhere}
+  .search-results-section,.search-panel,.search-results-heading{max-width:100%;overflow-wrap:anywhere}
+}

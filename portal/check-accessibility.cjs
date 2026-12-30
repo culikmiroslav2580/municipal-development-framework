@@ -11,7 +11,13 @@ const rules=["wcag2a","wcag2aa","wcag21a","wcag21aa"];
     for(const width of [320,390,1440]){
       const context=await browser.newContext({viewport:{width,height:844},offline:true});
       const page=await context.newPage();
-      const reflow=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+" horizontal overflow");
+      const reflow=async label=>{
+        const dimensions=await page.evaluate(()=>({
+          width:innerWidth, scroll:document.documentElement.scrollWidth,
+          overflowing:[...document.querySelectorAll("body *")].filter(el=>el.getBoundingClientRect().right>innerWidth+1&&el.getBoundingClientRect().width>0).slice(0,8).map(el=>el.tagName+"."+String(el.className))
+        }));
+        assert.ok(dimensions.scroll<=dimensions.width,label+" horizontal overflow "+JSON.stringify(dimensions));
+      };
       const audit=async label=>{
         const violations=await page.evaluate(async rules=>(await axe.run({runOnly:{type:"tag",values:rules}})).violations.map(v=>({
           id:v.id,nodes:v.nodes.map(n=>n.target.join(" "))
