@@ -163,3 +163,18 @@ if (radarQuery) {
   });
   update();
 }
+
+// Search results, bookmarks and existing dashboard links may target a closed
+// evidence record. Reveal the record before scrolling; don't change its status.
+function revealEvidenceFragment() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target || !target.matches('details[data-project],details[data-grant],details.review-detail,details#loan-options')) return;
+  target.open = true;
+  requestAnimationFrame(() => {
+    if (location.hash.slice(1) === target.id) target.scrollIntoView({block: 'start'});
+  });
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', revealEvidenceFragment);
+  revealEvidenceFragment();
+}

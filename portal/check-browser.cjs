@@ -5,7 +5,7 @@ const path=require("node:path");
 const fs=require("node:fs");
 const {pathToFileURL}=require("node:url");
 const base=pathToFileURL(path.resolve(__dirname,"public")+"/").href;
-const pages=["index","analytika","demografia","financie","byvanie","uzemie","praca","strategia","legislativa","kalkulacky","metodika"];
+const pages=["index","analytika","demografia","financie","byvanie","uzemie","praca","strategia","legislativa","kalkulacky","metodika","vyhladavanie"];
 const compact=s=>s.replace(/\s/g,"");
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined,args:["--no-sandbox"]});
@@ -21,7 +21,7 @@ const compact=s=>s.replace(/\s/g,"");
         assert.equal(await page.locator("h1").count(),1);
         assert.equal(await page.locator("nav a[aria-current=page]").count(),1);
         assert.equal(await page.locator(".nav [data-primary]").count(),5);
-        assert.equal(await page.locator(".nav .nav-active").count(),1);
+        assert.equal(await page.locator(".nav .nav-active").count(),name==="vyhladavanie"?0:1);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" overflow "+width);
         assert.ok(await page.evaluate(()=>[...document.querySelectorAll("nav a")].every(a=>a.getBoundingClientRect().right<=innerWidth)),name+" navigation overflow "+width);
         if(process.env.PORTAL_SCREENSHOTS){
@@ -40,7 +40,89 @@ const compact=s=>s.replace(/\s/g,"");
         }
 
       }
+      // Search is local, works with Slovak natural terms, and opens an exact record.
+      await page.goto(base+"index.html");
+      await page.locator(".portal-search-nav a").click();
+      assert.equal(new URL(page.url()).pathname.split("/").at(-1),"vyhladavanie.html");
+      const searchQuery=page.locator("#search-query"), searchCategory=page.locator("#search-category");
+      const find=async q=>{await searchQuery.fill(q);await searchQuery.press("Enter");};
+      const results=page.locator("[data-search-result]:visible");
+      const totalSearch=await page.locator("[data-search-result]").count();
+      assert.ok(totalSearch>45);
+      assert.equal(await results.count(),15);
+      assert.equal(await page.locator("#search-more").isVisible(),true);
+      await page.locator("#search-more").click();
+      assert.equal(await results.count(),30);
+      await find("Koľko ľudí bude žiť v Handlovej v roku 2040?");
+      assert.equal(await results.first().locator("a").getAttribute("href"),"demografia.html#scenario-chart");
+      assert.equal(await page.locator("#search-results-title").evaluate(el=>document.activeElement===el),true);
+      await page.locator("#search-edit").click();
+      assert.equal(await searchQuery.evaluate(el=>document.activeElement===el),true);
+      assert.ok(new URL(page.url()).hash.startsWith("#q="));
+      assert.equal(new URL(page.url()).search,"");
+      await find("plavaren");
+      assert.equal(await results.count(),1);
+      await results.first().locator("a").click();
+      assert.equal(await page.locator("#project-pool").evaluate(el=>el.open),true);
+      await page.goBack();
+      assert.equal(await searchQuery.inputValue(),"plavaren");
+      assert.equal(await results.count(),1);
+      await page.locator("#search-clear").click();
+      await searchCategory.selectOption("dotacie");
+      assert.ok(await results.count()>0);
+      assert.ok(await results.evaluateAll(els=>els.every(el=>el.dataset.category==="dotacie")));
+      await find("ITMS21");
+      assert.ok(await results.count()>0);
+      assert.ok(await results.evaluateAll(els=>els.every(el=>el.dataset.category==="dotacie")));
+      await page.locator("#search-clear").click();
+      await page.locator('[data-search-query="dotácie"]').click();
+      assert.equal(await results.first().locator("a").getAttribute("href"),"strategia.html#dotacny-radar");
+      await find("aktualizacia udajov");
+      assert.equal(await results.first().locator("a").getAttribute("href"),"metodika.html#stav-udajov");
+      await results.first().locator("a").click();
+      assert.equal(await page.locator("#stav-udajov").isVisible(),true);
+      assert.equal(await page.locator("#stav-udajov .health-record").count(),4);
+      await page.goBack();
+      await find("SOZA 2027");
+      await results.first().locator("a").click();
+      assert.equal(await page.locator("#radar-case-soza").evaluate(el=>el.open),true);
+      await page.goto(base+"vyhladavanie.html#q=rozpoctovy+simulator&oblast=nastroje");
+      assert.equal(await searchCategory.inputValue(),"nastroje");
+      await results.first().locator("a").click();
+      assert.equal(await page.locator("#budget-impact").isVisible(),true);
+      await page.goto(base+"kalkulacky.html#loan-options");
+      assert.equal(await page.locator("#loan-options").evaluate(el=>el.open),true);
+      assert.equal(await page.locator("#loan-options").isVisible(),true);
+      await page.goto(base+"vyhladavanie.html#q=neexistujuci-vyraz&oblast=invalid");
+      assert.equal(await searchCategory.inputValue(),"");
+      assert.equal(await results.count(),0);
+      assert.equal(await page.locator("#search-empty").isVisible(),true);
+      await find("<img src=x onerror=alert(1)>");
+      assert.equal(await page.locator("#search-results img").count(),0);
+      await page.locator("#search-clear").click();
+      assert.equal(await page.locator("#search-query").evaluate(el=>document.activeElement===el),true);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      if(process.env.PORTAL_SCREENSHOTS){
+        await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"search-results-"+width+".png")});
+        await find("rozpocet");
+        await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"search-query-"+width+".png")});
+      }
+      // A bookmarked past calendar record stays visible even though future dates are the default.
+      const past=await context.newPage();
+      await past.clock.setFixedTime(new Date("2035-01-01T12:00:00Z"));
+      await past.goto(base+"legislativa.html#event-ef-close");
+      assert.equal(await past.locator("#event-ef-close").isVisible(),true);
+      assert.equal(await past.locator("#calendar-period").inputValue(),"all");
+      assert.ok((await past.locator("#event-ef-close [data-calendar-days]").innerText()).includes("uplynul"));
+      await past.close();
       // Navigate through the grouped shell and confirm the legacy routes remain reachable.
+      await page.goto(base+"index.html");
+      await page.locator(".dashboard-data-link a").click();
+      assert.equal(await page.locator("#stav-udajov").isVisible(),true);
+      if(process.env.PORTAL_SCREENSHOTS){
+        await page.locator("#stav-udajov").scrollIntoViewIfNeeded();
+        await page.screenshot({path:path.join(process.env.PORTAL_SCREENSHOTS,"data-health-"+width+".png")});
+      }
       await page.goto(base+"index.html");
       assert.equal(await page.locator(".dashboard-kpis .metric").count(),4);
       assert.equal(await page.locator("#overview-chart").count(),1);
@@ -312,9 +394,14 @@ const compact=s=>s.replace(/\s/g,"");
     for(const name of pages){
       await page.goto(base+name+".html");
       assert.equal(await page.locator("h1").count(),1);
-      if(!["metodika","index","analytika"].includes(name))assert.ok(await page.locator("table").count()>0);
+      if(!["metodika","index","analytika","vyhladavanie"].includes(name))assert.ok(await page.locator("table").count()>0);
       assert.equal(await page.locator("[data-enhance]:visible").count(),0);
     }
+    await page.goto(base+"vyhladavanie.html");
+    assert.equal(await page.locator("#portal-search").isVisible(),false);
+    assert.ok(await page.locator("[data-search-result]:visible").count()>45);
+    await page.locator('a[href="strategia.html#project-pool"]').click();
+    assert.equal(await page.locator("#project-pool").isVisible(),true);
     await page.goto(base+"kalkulacky.html");
     assert.equal(await page.locator("#soza-impact [data-soza-controls]").isVisible(),false);
     assert.ok(await page.locator("#soza-impact table").isVisible());
@@ -345,6 +432,6 @@ const compact=s=>s.replace(/\s/g,"");
     await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     assert.notEqual(await mobile.locator("#boundary-map").getAttribute("viewBox"),"0 0 600 600");
     await touch.close();
-    console.log("PASS: 33 responsive page renders, five-section navigation, dashboard and calculator interactions at 3 widths, mouse/keyboard/touch map, 11 offline no-JS pages, local links and no network/page errors.");
+    console.log("PASS: 36 responsive page renders, five-section navigation, search, dashboard and calculator interactions at 3 widths, mouse/keyboard/touch map, 12 offline no-JS pages, local links and no network/page errors.");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

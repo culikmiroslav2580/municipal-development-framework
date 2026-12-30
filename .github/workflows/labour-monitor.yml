@@ -105,13 +105,14 @@ jobs:
               "portal/public/source/data/labour-snapshot.json",
               "portal/public/index.html",
               "portal/public/praca.html",
+              "portal/public/metodika.html",
           }
           changed = set(subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines())
           untracked = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"], text=True)
           assert changed <= expected, changed - expected
           assert not untracked, untracked
           PY
-          git add portal/data/labour-snapshot.json portal/public/source/data/labour-snapshot.json portal/public/index.html portal/public/praca.html
+          git add portal/data/labour-snapshot.json portal/public/source/data/labour-snapshot.json portal/public/index.html portal/public/praca.html portal/public/metodika.html
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

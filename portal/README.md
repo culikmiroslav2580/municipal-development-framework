@@ -26,6 +26,7 @@ Originály zdrojov nie sú v portáli. Licenčný a dátový register je v
 ruff check .
 python -m pytest -q
 node portal/check-interactions.cjs
+node portal/check-portal-search.cjs
 # Po nainštalovaní Playwright a jeho Chromium (v prostredí s povoleným prehliadačom):
 node portal/check-browser.cjs
 ```
@@ -34,6 +35,16 @@ Browser test overuje 390/768/1440 px, voľby scenárov, klávesnicu, dotyk,
 zoom mapy, no-JS offline, lokálne odkazy a sieťové požiadavky. Voliteľne
 `PORTAL_SCREENSHOTS` označuje existujúci adresár pre snímky. Vizuálna
 kontrola a kontrola tlačového výstupu v prehliadači sú súčasťou akceptácie.
+
+## Vyhľadávanie a dátová aktuálnosť
+
+`vyhladavanie.html` je lokálny adresár tém a zverejnených pracovných
+záznamov. Podporuje vyhľadávanie bez diakritiky, frázy, oblasti a priame
+odkazy na konkrétne položky. Bez JavaScriptu zobrazí úplný adresár.
+Metodika (`metodika.html#stav-udajov`) zobrazuje stav jednotlivých
+zberov, posledné úspechy a referenčné obdobia. Nie je to živá kontrola
+ani nové odborné posúdenie. Podrobnosti, obmedzenia a skúšky sú v
+[metodike vyhľadávania a aktuálnosti](../docs/sk/PORTAL_SEARCH_AND_DATA_STATUS.md).
 
 ## Vercel
 
