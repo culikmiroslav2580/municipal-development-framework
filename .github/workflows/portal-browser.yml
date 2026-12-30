@@ -57,7 +57,7 @@ jobs:
         run: python3 -m pytest -q
       - name: Install browser test dependencies
         run: |
-          npm install --prefix "$RUNNER_TEMP/portal-browser" --no-audit --no-fund --save-exact playwright@1.58.2
+          npm install --prefix "$RUNNER_TEMP/portal-browser" --no-audit --no-fund --save-exact playwright@1.58.2 axe-core@4.14.1
           "$RUNNER_TEMP/portal-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Test interactions and responsive layouts offline
         run: |
@@ -68,6 +68,8 @@ jobs:
           node portal/check-portal-search.cjs
           mkdir -p "$RUNNER_TEMP/portal-screens"
           NODE_PATH="$RUNNER_TEMP/portal-browser/node_modules" PORTAL_SCREENSHOTS="$RUNNER_TEMP/portal-screens" node portal/check-browser.cjs
+      - name: Test automated accessibility and 200% text reflow
+        run: NODE_PATH="$RUNNER_TEMP/portal-browser/node_modules" node portal/check-accessibility.cjs
       - name: Save responsive screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

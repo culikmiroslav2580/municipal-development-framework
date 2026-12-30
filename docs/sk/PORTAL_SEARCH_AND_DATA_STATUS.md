@@ -103,6 +103,7 @@ python -m pytest -q
 node portal/check-portal-search.cjs
 node portal/check-interactions.cjs
 NODE_PATH=/cesta/k/node_modules node portal/check-browser.cjs
+NODE_PATH=/cesta/k/node_modules node portal/check-accessibility.cjs
 ```
 
 Regresia overuje bezpečné odkazy, verejný rozsah indexu, stavy výziev,
@@ -111,6 +112,10 @@ reprodukovateľnosť, rozsah obnovy snímky trhu práce a bezpečnosť dopytu.
 Chromium: 12 stránok × 390/768/1440 px, prirodzená otázka, diakritika,
 filtre, návrat históriou, URL, prázdny výsledok, klávesnica, otvorenie
 konkrétneho záznamu a staršieho kalendárneho termínu, offline a bez JS.
+Doplnková CI kontrola používa pripnutý axe-core na automaticky
+zistiteľné pravidlá WCAG 2.0/2.1 A/AA a overuje horizontálny pretek
+pri 200 % koreňovej veľkosti písma na vyhľadávaní a metodike pri
+320/390/1440 px, vrátane vyhľadaných výsledkov.
 Naďalej je potrebný používateľský test s obyvateľmi a manuálny audit
 asistenčnými technológiami; technické testy nie sú takým testom.
 
