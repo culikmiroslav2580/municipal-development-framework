@@ -19,3 +19,13 @@ Native wheels may convey further upstream components (for example GEOS, PROJ and
 GDAL). This repository only declares dependencies. Preserve each distribution's bundled
 notices when redistributing a dependency or environment. Local package metadata and
 licence texts were inspected for the dependency families used in the verification run.
+
+## Portal photograph
+
+`portal/assets/handlova-view.webp` (and its published copy) is a resized and
+WebP-encoded version of [Handlová – panoramio.jpg](https://commons.wikimedia.org/wiki/File:Handlov%C3%A1_-_panoramio.jpg)
+by **Branik P**, taken on 20 August 2010, licensed under
+[Creative Commons Attribution-ShareAlike 3.0 Unported](https://creativecommons.org/licenses/by-sa/3.0/).
+The photo is not part of the AGPL software or the project's own CC BY-SA 4.0
+methodology. It is an archival image, not evidence of present-day land use.
+See `portal/release.json` for hashes and the source-specific rights record.

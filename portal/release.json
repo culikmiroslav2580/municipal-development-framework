@@ -31,6 +31,17 @@
     {
       "representation": "FPB, parcels, third-party maps, geological vectors",
       "disposition": "excluded; verified coverage or distribution clearance unavailable"
+    },
+    {
+      "representation": "archival photograph of Handlová (2010), resized WebP for the home page",
+      "license": "CC-BY-SA-3.0",
+      "attribution": "Branik P",
+      "source": "https://commons.wikimedia.org/wiki/File:Handlov%C3%A1_-_panoramio.jpg",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "original_date": "2010-08-20",
+      "original_sha256": "fd7cb268851e994e42da3c923137977e14449c8605330db5666a61b091d1a5ea",
+      "asset_sha256": "cb1d62f95f52d2cc2f32d5f31d61ff1d75d0280cec3370c1febade129c96b10c",
+      "disposition": "included with attribution; resized and converted to WebP; separate from software and methodology licences"
     }
   ],
   "claims": {

@@ -1,7 +1,7 @@
 # Handlová 2040 · portál fázy 8
 
 Statický slovenský analytický portál nad pripnutými výrezmi fáz 1–7.
-Osem stránok, lokálne aktíva, bez API kľúčov, analytiky, externých fontov,
+Jedenásť stránok, lokálne aktíva, bez API kľúčov, analytiky, externých fontov,
 mapových dlaždíc a runtime závislostí.
 
 ## Lokálny náhľad a reprodukcia
@@ -29,10 +29,16 @@ node portal/check-interactions.cjs
 node portal/check-portal-search.cjs
 # Po nainštalovaní Playwright a jeho Chromium (v prostredí s povoleným prehliadačom):
 node portal/check-browser.cjs
+# S dev-only axe-core@4.14.1 v NODE_PATH/app node_modules:
+node portal/check-accessibility.cjs
 ```
 
 Browser test overuje 390/768/1440 px, voľby scenárov, klávesnicu, dotyk,
-zoom mapy, no-JS offline, lokálne odkazy a sieťové požiadavky. Voliteľne
+zoom mapy, no-JS offline, lokálne odkazy a sieťové požiadavky.
+Kontroluje aj 9 občianskych skratiek, 44 px hlavné ovládacie prvky, zväčšené
+písmo, skok na hlavný obsah, 320 px reflow a obnovu filtrov. Samostatný
+axe-core smoke test kontroluje dostupné pravidlá WCAG 2.1 A/AA;
+nenahrádza manuálne overenie s používateľmi a asistenčnými technológiami. Voliteľne
 `PORTAL_SCREENSHOTS` označuje existujúci adresár pre snímky. Vizuálna
 kontrola a kontrola tlačového výstupu v prehliadači sú súčasťou akceptácie.
 
@@ -299,3 +305,16 @@ na odborné posúdenie.
 Read-only diagnostika: `python3 portal/collect_legislation.py --probe slovlex-gazette`.
 Nový zber je neoverený do úspešnej živej kontroly; nepokrýva návrhy, MPK ani
 historické obdobie pred začiatočným číslom. Ostatné zdroje zostávajú v radare.
+
+
+## Verejné rozhranie pre obyvateľov
+
+Prezentácia používa jasné názvy v navigácii a priamy vstup podľa bežných
+otázok. Ovládanie je viditeľné bez skrytého hamburger menu. Nastavenie
+„Väčšie písmo“ sa ukladá iba lokálne v prehliadači, ak je úložisko dostupné.
+Ovládanie filtrov a kalkulačiek vyžaduje JS; obsah, zdroje, tabuľky a odkazy
+sú dostupné aj bez JS.
+
+Úvodná fotografia je archívna Handlová (Branik P, 20. 8. 2010,
+CC BY-SA 3.0, zmenšená do WebP), nie zobrazenie aktuálneho stavu.
+Viac o zmenách a akceptácii v [UX zápise](../docs/sk/UX_RESIDENT_PORTAL.md).

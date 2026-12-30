@@ -117,6 +117,49 @@ def test_redesign_navigation_and_legacy_urls():
     assert 'id="finance-chart"' in builder.page("index")
 
 
+
+def test_resident_navigation_and_photo_rights():
+    import hashlib
+    from html.parser import HTMLParser
+    from urllib.parse import urlsplit
+
+    class Links(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.ids = set()
+            self.shortcuts = []
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if "id" in attrs:
+                self.ids.add(attrs["id"])
+            if tag == "a" and attrs.get("class") == "resident-link":
+                self.shortcuts.append(attrs["href"])
+
+    builder = module("portal_resident", PORTAL / "build.py")
+    index = builder.page("index")
+    parsed = Links()
+    parsed.feed(index)
+    assert len(parsed.shortcuts) == 9
+    for target in parsed.shortcuts:
+        url = urlsplit(target)
+        destination = Links()
+        destination.feed(builder.page(Path(url.path).stem))
+        if url.fragment:
+            assert url.fragment in destination.ids
+    assert 'id="co-vas-zaujima"' in index
+    assert 'id="mesto-v-cislach"' in index
+    assert "Nie je oficiálne stanovisko mesta." in index
+    assert "archívna fotografia z roku 2010" in index
+    assert "Branik P" in index and "CC BY-SA 3.0" in index
+    assert 'id="ako-citat"' in builder.page("metodika")
+    photo = PORTAL / "assets/handlova-view.webp"
+    manifest = json.loads((PORTAL / "release.json").read_text())
+    record = next(row for row in manifest["rights"] if row.get("attribution") == "Branik P")
+    assert record["license"] == "CC-BY-SA-3.0"
+    assert record["asset_sha256"] == hashlib.sha256(photo.read_bytes()).hexdigest()
+    assert photo.read_bytes() == (PORTAL / "public/assets/handlova-view.webp").read_bytes()
+
 def test_plan_localities_separate_draft_and_historical_capacity():
     d = json.loads((PORTAL / "data/evidence.json").read_text())
     historic = d["historical_localities"]

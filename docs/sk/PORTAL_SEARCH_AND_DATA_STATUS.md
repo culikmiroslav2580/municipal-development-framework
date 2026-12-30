@@ -119,6 +119,7 @@ pri 200 % koreňovej veľkosti písma na vyhľadávaní a metodike pri
 Naďalej je potrebný používateľský test s obyvateľmi a manuálny audit
 asistenčnými technológiami; technické testy nie sú takým testom.
 
-Samostatný PR vychádza z aktuálneho `main`. PR #43 s alternatívnym
-civic vzhľadom ostáva samostatné rozhodnutie; pri kombinácii treba
-zachovať nový odkaz na vyhľadávanie, dátovú sekciu, testy a regeneráciu.
+Táto integračná vetva kombinuje občiansky vzhľad PR #43 s funkciami
+PR #44. Oba pull requesty ostávajú samostatné; integračná vetva je
+voliteľná na kontrolu, nie nasadenie do produkcie. Kombinácia zachováva
+obe automatizované kontroly prístupnosti.
