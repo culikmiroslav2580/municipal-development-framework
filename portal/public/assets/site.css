@@ -286,3 +286,51 @@ summary{color:#245b86;min-height:42px;display:list-item;padding:9px 0}
 .radar-actions .button{cursor:pointer;min-height:44px}
 .radar-actions .button:disabled{opacity:.55;cursor:not-allowed;filter:none}
 @media(max-width:550px){.radar-actions .button{flex:1 1 100%}}
+
+/* Resident information search: one dedicated, keyboard-accessible directory. */
+.portal-search-nav{margin:12px 0 16px;min-width:0}
+.portal-search-nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;border:1px solid #6a839a;border-radius:7px;color:#fff;text-decoration:none;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.portal-search-nav svg{width:20px;height:20px;flex:none}
+.portal-search-nav a:hover,.portal-search-nav a[aria-current=page]{background:#294866;border-color:#a2c2d0}
+.search-panel,.search-results-section{max-width:980px;min-width:0}
+.search-panel{padding:24px}
+.search-input-row,.search-filter-row{display:flex;align-items:end;gap:12px;margin:12px 0;min-width:0}
+.search-input-row>div,.search-filter-row>div{flex:1;min-width:0}
+.search-panel label{display:block;font-weight:700;margin-bottom:6px}
+.search-panel input,.search-panel select{width:100%;min-width:0;min-height:48px;font-size:1rem}
+.search-panel .button,.search-results-section .button{min-height:48px;font-size:1rem;white-space:normal}
+.search-panel .button:disabled{opacity:.55;cursor:not-allowed;filter:none}
+.search-panel .hint{font-size:.875rem;line-height:1.55;max-width:76ch}
+.search-examples-label{margin:18px 0 5px;font-weight:650}
+.search-examples{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+.search-example{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;background:transparent;border:0;padding:0;color:#245b86;font:inherit;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.search-results{list-style:none;padding:0;margin:0 0 18px}
+.search-result{border-top:1px solid var(--line);padding:16px 0;min-width:0;overflow-wrap:anywhere}
+.search-result:last-child{border-bottom:1px solid var(--line)}
+.search-result .search-meta{font-size:.875rem;color:var(--muted);margin:0 0 4px;line-height:1.5}
+.search-result h3{margin:0;font-size:1.125rem;line-height:1.45}
+.search-result h3 a{display:inline-flex;align-items:center;min-height:44px;color:#245b86;overflow-wrap:anywhere}
+.search-description{margin:0;max-width:80ch;font-size:1rem}
+#search-count{color:var(--muted);margin:0 0 8px}
+@media(max-width:1000px){.portal-search-nav{margin:6px 0 2px}.portal-search-nav a{justify-content:center}}
+@media(max-width:550px){.search-panel{padding:15px}.search-input-row,.search-filter-row{flex-direction:column;align-items:stretch;gap:7px}.search-examples{gap:0 12px}.search-result{padding:12px 0}.search-result h3 a{display:flex}.search-panel .button,.search-results-section .button{width:100%}}
+@media print{.portal-search-nav,#portal-search,#search-more{display:none!important}.search-panel{break-inside:avoid}.search-result{break-inside:avoid}}
+
+/* Search feedback and a shared view of data availability, not a live health claim. */
+.search-results-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.search-results-heading h2{margin:0;scroll-margin-top:12px;overflow-wrap:anywhere;min-width:0}
+.search-results-heading h2:focus{outline:2px solid #d27b28;outline-offset:3px}
+.search-results-heading .button{min-height:44px}
+.dashboard-data-link a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;font-weight:650}
+.data-health{margin:18px 0 24px}
+.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.health-record{padding:18px;border:1px solid var(--line);border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.health-record h3{margin:0 0 8px}
+.health-state{font-weight:750;margin:0 0 12px}.health-state.observed{color:#165b46}.health-state.unavailable{color:#884028}.health-state.context{color:#385963}
+.health-record dl{margin:0 0 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.health-record dt{font-weight:650;font-size:.875rem;color:var(--muted)}
+.health-record dd{font-weight:650;margin:0 0 8px}
+.health-record p:last-of-type{margin:0 0 8px}
+.health-link{display:inline-flex;align-items:center;min-height:44px;font-weight:650;overflow-wrap:anywhere}
+@media(max-width:680px){.health-grid{grid-template-columns:1fr;gap:10px}.health-record{padding:14px}.search-results-heading{align-items:flex-start}.search-results-heading .button{width:auto}}
+@media print{#search-edit{display:none!important}.health-record{break-inside:avoid}}
