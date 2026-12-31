@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-30T12:50:08.713965+00:00",
+  "checked_at": "2026-12-31T13:06:02.820545+00:00",
   "sources": [
     {
       "id": "slovlex",
       "url": "https://www.slov-lex.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "00d2d45be81fad1ffa80a97904e9c320786d6e7396fb109dff82240e6e3a0ecd",
       "last_success": "2026-12-19T23:49:46.317466+00:00",
       "policy_version": null,
@@ -15,16 +15,16 @@
     {
       "id": "nrsr",
       "url": "https://www.nrsr.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "630be30637e30b5c504e9f99c559b640c0223986bf366adc0f902ea495c9a662",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "status": "unchanged"
     },
     {
       "id": "eurlex",
       "url": "https://eur-lex.europa.eu/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "c380c9113b8b7d33bfcf1e1bdcca8357267d2c48981d5b84721f58cfba07c34a",
       "last_success": "2026-12-19T23:49:46.317466+00:00",
       "policy_version": null,
@@ -34,25 +34,25 @@
     {
       "id": "soza",
       "url": "https://www.soza.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "2924f9f00a266ea36bc3bdc9bf91035cee11b5ef85045b3a681674c8b4030dfb",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "status": "unchanged"
     },
     {
       "id": "mpsvr",
       "url": "https://www.employment.gov.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
-      "fingerprint": "98659732c0a79d86bc85f270e4509a7e82613b8146f89ee567ecd7b41a8dd150",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
+      "fingerprint": "bd649fc58d6752a3241e9d1d9a370aae532d61dcb9347373c0f4d719cb1ae688",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
-      "status": "unchanged"
+      "status": "changed"
     },
     {
       "id": "statistics",
       "url": "https://slovak.statistics.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": null,
       "last_success": null,
       "policy_version": null,
@@ -62,7 +62,7 @@
     {
       "id": "finance",
       "url": "https://www.mfsr.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "92d81d4b61d4ce7da22e01d0330a0863d8a6c382c9a82794e5332fe3f61168ac",
       "last_success": "2026-12-21T12:57:47.844256+00:00",
       "policy_version": 1,
@@ -72,70 +72,70 @@
     {
       "id": "upsvr",
       "url": "https://www.upsvr.gov.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "c42f267c2bdc8b2e56081e382aa0932816597c8891f31f3984d85fb60d68d24a",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "status": "unchanged"
     },
     {
       "id": "crz",
       "url": "https://www.crz.gov.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
-      "fingerprint": "f13a4c93a2ac058a8187f3978c318f212f957b3318db3780dd8ecae30ac1c124",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
+      "fingerprint": "1954d8aad493b11d93dd90b287775a0c5e6ab65a0fef318a6b47194d7dea81b3",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "status": "changed"
     },
     {
       "id": "zmos",
       "url": "https://www.zmos.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "d1df5fa9acfa1ac12596036336311e811a53740c8baebbc0ef5455d7bade72de",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "status": "unchanged"
     },
     {
       "id": "handlova",
       "url": "https://www.handlova.sk/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
-      "fingerprint": "3d7fca6dd73235a09dd7864fe6c0dca8a85f4e43eee764d52562448bfb46efbc",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
+      "fingerprint": "ba2b3e23ec412717fb75ff1ccdd0f66782fa0489db06a23bbfe3ab25227141c0",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "status": "changed"
     },
     {
       "id": "soza-events",
       "url": "https://www.soza.sk/pouzivatelia-hudby/sadzobniky-a-tlaciva-organizujem-podujatie",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "7622d2f584475572615f346782c1ba7c803af94a85c5a37e36a83deb82ffe5e1",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "status": "unchanged"
     },
     {
       "id": "slovlex-406",
       "url": "https://static.slov-lex.sk/static/SK/ZZ/2025/406/20270101.print.html",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "34ee3b37ec5932c7e8de3f076df1ad13789a356692c5018e569ccebd35a5bad1",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "status": "unchanged"
     },
     {
       "id": "mpsvr-ppo",
       "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/prispevok-pomoc-pri-odkazanosti/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "a34ac8caa0441fdde3cee746d4e0436c641dcc0a34a409b636640fe36f74e14d",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "status": "unchanged"
     },
     {
       "id": "slovlex-process",
       "url": "https://www.slov-lex.sk/legislativne-procesy",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": null,
       "last_success": null,
       "policy_version": null,
@@ -145,7 +145,7 @@
     {
       "id": "finance-municipal",
       "url": "https://www.mfsr.sk/sk/financie/statne-vykaznictvo/uctovnictvo-statnej-spravy-uzemnej-samospravy/metodicke-usmernenia-k-postupom-uctovania-uzemnu-samospravu/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "2263f4820b91d52821d46c138569d0725506924aefd745b4a2704b6ca732572d",
       "last_success": "2026-12-21T12:57:47.844256+00:00",
       "policy_version": 1,
@@ -155,7 +155,7 @@
     {
       "id": "finance-iuz",
       "url": "https://www.mfsr.sk/sk/financie/statne-vykaznictvo/uctovnictvo-statnej-spravy-uzemnej-samospravy/metodicke-usmernenia-k-iuz/kuz-ropo-obci-vuc-statnych-fondov/",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": "163baaec09a9e4986f8adef4a7f1cc16c6c8d6c97c6d6f556bec34c5eff516ee",
       "last_success": "2026-12-21T12:57:47.844256+00:00",
       "policy_version": 1,
@@ -165,7 +165,7 @@
     {
       "id": "slovlex-rss",
       "url": "https://redir.slov-lex.sk/rss/predpisZbierky",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": null,
       "last_success": null,
       "policy_version": null,
@@ -175,7 +175,7 @@
     {
       "id": "gov-materials",
       "url": "https://rokovania.gov.sk/RVL/Material?IsAccepted=true%2Cfalse&SearchInDocuments=false&page=1&sort=EvidenceDate&sortdirection=1",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": null,
       "last_success": null,
       "policy_version": null,
@@ -185,7 +185,7 @@
     {
       "id": "nrsr-bills",
       "url": "https://www.nrsr.sk/web//?sid=zakony%2Fprehlad%2Fpredlozene",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
       "fingerprint": null,
       "last_success": null,
       "policy_version": null,
@@ -195,23 +195,23 @@
     {
       "id": "slovlex-gazette",
       "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/351/vyhlasene_znenie.html",
-      "checked_at": "2026-12-30T12:50:08.713965+00:00",
-      "fingerprint": "c91b66e54a64c07b4ebfb641f5a3b5d9c1b0cc27c4061cb4799536548f5d125f",
-      "last_success": "2026-12-30T12:50:08.713965+00:00",
+      "checked_at": "2026-12-31T13:06:02.820545+00:00",
+      "fingerprint": "9adb6b57ec2b0896036216bb455992499a5b3c00aaf26245b0f2ce75bed8f599",
+      "last_success": "2026-12-31T13:06:02.820545+00:00",
       "policy_version": 3,
       "gazette": {
         "next_by_year": {
-          "2026": 365
+          "2026": 378
         },
         "anchor_hashes": {
-          "2026": "50ff0e54f1e54f4fbc5faae26ead27b285d64c5b4dfc6cc79f4f96fc07266d33"
+          "2026": "276cc27a75177355198abec0b8fe03707c1e19fb76b4e9910d40d420989ef076"
         },
         "stop_by_year": {
           "2026": "request_limit"
         },
         "requests": 14
       },
-      "status": "baseline"
+      "status": "changed"
     }
   ],
   "history": [
@@ -966,6 +966,195 @@
       "at": "2026-12-30T12:50:08.713965+00:00",
       "status": "baseline",
       "fingerprint": "c91b66e54a64c07b4ebfb641f5a3b5d9c1b0cc27c4061cb4799536548f5d125f"
+    },
+    {
+      "id": "mpsvr",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "changed",
+      "fingerprint": "bd649fc58d6752a3241e9d1d9a370aae532d61dcb9347373c0f4d719cb1ae688"
+    },
+    {
+      "id": "mpsvr",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "new_leads",
+      "count": 1,
+      "categories": [
+        "Sociálne služby"
+      ]
+    },
+    {
+      "id": "mpsvr",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "new_candidates",
+      "policy_version": 3,
+      "items": [
+        {
+          "title": "Od 1. januára posilní reforma financovania sociálnych služieb dostupnosť starostlivosti o odkázané osoby",
+          "url": "https://www.employment.gov.sk/sk/uvodna-stranka/informacie-media/aktuality/od-1-januara-posilni-reforma-financovania-socialnych-sluzieb-dostupnost-starostlivosti-odkazane-osoby.html",
+          "priority": "review",
+          "reason": "Konkrétny signál v sledovanej oblasti",
+          "categories": [
+            "Sociálne služby"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crz",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "changed",
+      "fingerprint": "1954d8aad493b11d93dd90b287775a0c5e6ab65a0fef318a6b47194d7dea81b3"
+    },
+    {
+      "id": "crz",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "new_leads",
+      "count": 2,
+      "categories": [
+        "Financie",
+        "Majetok"
+      ]
+    },
+    {
+      "id": "handlova",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "changed",
+      "fingerprint": "ba2b3e23ec412717fb75ff1ccdd0f66782fa0489db06a23bbfe3ab25227141c0"
+    },
+    {
+      "id": "handlova",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "new_leads",
+      "count": 1,
+      "categories": [
+        "Územie a výstavba"
+      ]
+    },
+    {
+      "id": "slovlex-gazette",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "changed",
+      "fingerprint": "9adb6b57ec2b0896036216bb455992499a5b3c00aaf26245b0f2ce75bed8f599"
+    },
+    {
+      "id": "slovlex-gazette",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "new_leads",
+      "count": 7,
+      "categories": [
+        "Energetika",
+        "Samospráva",
+        "Sociálne služby",
+        "Územie a výstavba"
+      ]
+    },
+    {
+      "id": "slovlex-gazette",
+      "at": "2026-12-31T13:06:02.820545+00:00",
+      "status": "new_candidates",
+      "policy_version": 3,
+      "items": [
+        {
+          "title": "Vyhláška Ministerstva dopravy Slovenskej republiky, ktorou sa mení a dopĺňa vyhláška Ministerstva dopravy a výstavby Slovenskej republiky č. 135/2018 Z. z., ktorou sa ustanovujú podrobnosti o cestnej technickej kontrole v znení neskorších predpisov",
+          "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/365/vyhlasene_znenie.html",
+          "priority": "review",
+          "reason": "Vyhlásené znenie v sledovanej oblasti alebo citácia predpisu; dopad neoverený",
+          "categories": [
+            "Územie a výstavba"
+          ],
+          "act_id": "365/2026",
+          "publication_date": "2026-12-23",
+          "watched_relations": [],
+          "watched_mentions": []
+        },
+        {
+          "title": "Vyhláška Ministerstva práce, sociálnych vecí a rodiny, ktorou sa mení a dopĺňa vyhláška Ministerstva práce, sociálnych vecí a rodiny Slovenskej republiky č. 51/2025 Z. z., ktorou sa vykonávajú niektoré ustanovenia zákona č. 376/2024 Z. z. o integrovanej posudkovej činnosti a o zmene a doplnení niektorých zákonov a zákona č. 447/2008 Z. z. o peňažný",
+          "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/366/vyhlasene_znenie.html",
+          "priority": "review",
+          "reason": "Vyhlásené znenie v sledovanej oblasti alebo citácia predpisu; dopad neoverený",
+          "categories": [
+            "Sociálne služby"
+          ],
+          "act_id": "366/2026",
+          "publication_date": "2026-12-23",
+          "watched_relations": [],
+          "watched_mentions": []
+        },
+        {
+          "title": "Vyhláška Ministerstva dopravy Slovenskej republiky, ktorou sa mení a dopĺňa vyhláška Ministerstva dopravy a výstavby Slovenskej republiky č. 137/2018 Z. z., ktorou sa ustanovujú podrobnosti v oblasti technickej kontroly v znení neskorších predpisov",
+          "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/367/vyhlasene_znenie.html",
+          "priority": "review",
+          "reason": "Vyhlásené znenie v sledovanej oblasti alebo citácia predpisu; dopad neoverený",
+          "categories": [
+            "Územie a výstavba"
+          ],
+          "act_id": "367/2026",
+          "publication_date": "2026-12-23",
+          "watched_relations": [],
+          "watched_mentions": []
+        },
+        {
+          "title": "Zákon, ktorým sa mení a dopĺňa zákon Národnej rady Slovenskej republiky č. 171/1993 Z. z. o Policajnom zbore v znení neskorších predpisov a ktorým sa menia a dopĺňajú niektoré zákony",
+          "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/369/vyhlasene_znenie.html",
+          "priority": "review",
+          "reason": "Vyhlásené znenie v sledovanej oblasti alebo citácia predpisu; dopad neoverený",
+          "categories": [
+            "Energetika"
+          ],
+          "act_id": "369/2026",
+          "publication_date": "2026-12-28",
+          "watched_relations": [],
+          "watched_mentions": [
+            "360/2026"
+          ]
+        },
+        {
+          "title": "Zákon o Slovenskej lesníckej komore a o zmene a doplnení niektorých zákonov",
+          "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/372/vyhlasene_znenie.html",
+          "priority": "review",
+          "reason": "Vyhlásené znenie v sledovanej oblasti alebo citácia predpisu; dopad neoverený",
+          "categories": [
+            "Sociálne služby",
+            "Energetika"
+          ],
+          "act_id": "372/2026",
+          "publication_date": "2026-12-28",
+          "watched_relations": [],
+          "watched_mentions": [
+            "251/2012",
+            "321/2014",
+            "360/2026",
+            "448/2008"
+          ]
+        },
+        {
+          "title": "Vyhláška Ministerstva dopravy Slovenskej republiky, ktorou sa mení a dopĺňa vyhláška Ministerstva dopravy a výstavby Slovenskej republiky č. 138/2018 Z. z., ktorou sa ustanovujú podrobnosti v oblasti emisnej kontroly v znení neskorších predpisov",
+          "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/373/vyhlasene_znenie.html",
+          "priority": "review",
+          "reason": "Vyhlásené znenie v sledovanej oblasti alebo citácia predpisu; dopad neoverený",
+          "categories": [
+            "Územie a výstavba"
+          ],
+          "act_id": "373/2026",
+          "publication_date": "2026-12-28",
+          "watched_relations": [],
+          "watched_mentions": []
+        },
+        {
+          "title": "Vyhláška Ministerstva zdravotníctva Slovenskej republiky, ktorou sa ustanovuje minimálny počet lôžok na účely poskytovania ošetrovateľskej starostlivosti v zariadeniach sociálnych služieb uhrádzanej z verejného zdravotného poistenia na rok 2027 a výpočet minimálneho počtu lôžok pre príslušnú zdravotnú poisťovňu podľa podielu jej poistencov na celko",
+          "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/374/vyhlasene_znenie.html",
+          "priority": "review",
+          "reason": "Vyhlásené znenie v sledovanej oblasti alebo citácia predpisu; dopad neoverený",
+          "categories": [
+            "Sociálne služby",
+            "Samospráva"
+          ],
+          "act_id": "374/2026",
+          "publication_date": "2026-12-28",
+          "watched_relations": [],
+          "watched_mentions": []
+        }
+      ]
     }
   ],
   "leads": [
@@ -1015,7 +1204,7 @@
       "deadline": null,
       "source": "soza",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálny a kultúrny fond SOZA",
@@ -1028,7 +1217,7 @@
       "deadline": null,
       "source": "soza",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "03.12.2026 Vianoce bez hudby? Nepredstaviteľné. Nezabudnime však na jej autorov Za každou piesňou stojí autor, ktorý má právo na autorskú odmenu. Čítať viac",
@@ -1040,7 +1229,7 @@
       "deadline": null,
       "source": "soza",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "30.11.2026 We Are Domi vydali singel „World’s Best Liar Zo SOZA Songwriting Campu k poslucháčom. Čítať viac",
@@ -1052,7 +1241,7 @@
       "deadline": null,
       "source": "soza",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "19.11.2026 SOZA s hlbokým zármutkom spomína na Adama Hudeca Vo veku 77 rokov nás opustil skladateľ, dirigent, spevák, hobojista a člen Dozornej rady SOZA, Adam Hudec. Čítať viac",
@@ -1064,7 +1253,7 @@
       "deadline": null,
       "source": "soza",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "18.12.2026 Komuniké zo zasadnutia DR SOZA zo dňa 9.12.2026",
@@ -1076,7 +1265,7 @@
       "deadline": null,
       "source": "soza",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "09.11.2026 Komuniké zo zasadnutia DR SOZA zo dňa 4. 11. 2026",
@@ -1088,7 +1277,7 @@
       "deadline": null,
       "source": "soza",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "20.10.2026 Komuniké zo zasadnutia DR SOZA zo dňa 14. 10. 2026",
@@ -1100,7 +1289,7 @@
       "deadline": null,
       "source": "soza",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "návod na vyplnenie žiadosti",
@@ -1136,7 +1325,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Podpora zamestnanosti",
@@ -1148,7 +1337,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zamestnanec a zamestnávateľ",
@@ -1160,7 +1349,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Ústredie práce sociálnych vecí a rodiny",
@@ -1172,7 +1361,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálna ekonomika, sociálne podniky, rodinné podniky",
@@ -1184,7 +1373,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálna a rodinná politika",
@@ -1196,7 +1385,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne služby",
@@ -1208,7 +1397,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálnoprávna ochrana detí a sociálna kuratela",
@@ -1220,7 +1409,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne poistenie a dôchodkový systém",
@@ -1232,7 +1421,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Poistenie v nezamestnanosti",
@@ -1256,7 +1445,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Voľné pracovné miesta",
@@ -1268,7 +1457,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Rozpočet ministerstva",
@@ -1280,7 +1469,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Verejné obstarávanie",
@@ -1292,7 +1481,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Prezident dal zelenú zákonu Bez školy nebudú dávky",
@@ -1304,7 +1493,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Mgr. Erik Tomáš minister práce, sociálnych vecí a rodiny SR",
@@ -1316,7 +1505,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Rezort práce spustil informačnú kampaň k reforme financovania sociálnych služieb",
@@ -1328,7 +1517,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "V roku 2027 pôjde na starostlivosť o odkázaných ľudí 1,7 miliardy eur",
@@ -1364,7 +1553,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Vzdelávanie zamestnancov rezortu",
@@ -1377,7 +1566,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Národné kompetenčné centrum pre sociálne inovácie",
@@ -1389,7 +1578,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Metodika k rovnakému odmeňovaniu mužov a žien za rovnakú prácu alebo za prácu rovnakej hodnoty",
@@ -1401,7 +1590,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Uzatvorená reprezentatívna kolektívna zmluva vyššieho stupňa v znení dodatku č. 1 až 13 v stavebníctve. Účinnosť 1. novembra 2026",
@@ -1413,7 +1602,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Poskytovatelia sociálnych služieb - Informačný systém sociálnych služieb",
@@ -1425,7 +1614,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "MAPA SOCIÁLNYCH SLUŽIEB",
@@ -1437,7 +1626,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Akreditácie pre SPOD a SK a sociálne služby",
@@ -1449,7 +1638,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Podpora zamestnanosti",
@@ -1461,7 +1650,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Koronavírus - pracovná a sociálna oblasť",
@@ -1474,7 +1663,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne poistenie a dôchodkové sporenie",
@@ -1486,7 +1675,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne poistenie",
@@ -1498,7 +1687,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Náhrada príjmu pri pracovnej neschopnosti",
@@ -1510,7 +1699,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Hľadám informácie o sociálnych dávkach",
@@ -1522,7 +1711,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Občan Evidencia na úrade (ako, kde a kedy sa zaevidovať), aké informácie poskytuje úrad uchádzačovi o zamestnanie.",
@@ -1534,7 +1723,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zamestnávateľ Nahlasovanie voľných pracovných miest, zamestnávanie občanov so ZP, hromadné prepúšťanie.",
@@ -1546,7 +1735,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne veci a rodina",
@@ -1558,7 +1747,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Služby zamestnanosti",
@@ -1570,7 +1759,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Voľné pracovné miesta",
@@ -1582,7 +1771,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zariadenia sociálnoprávnej ochrany detí a sociálnej kurately",
@@ -1594,7 +1783,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Európsky sociálny fond",
@@ -1606,7 +1795,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Správa majetku",
@@ -1618,7 +1807,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sprostredkovatelia zamestnania za úhradu",
@@ -1630,7 +1819,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne podniky",
@@ -1642,7 +1831,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Hľadám informácie o voľných pracovných miestach",
@@ -1654,7 +1843,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Upozornenie pre agentúry dočasného zamestnávania (ADZ): novela zákona o službách zamestnanosti priniesla nové povinnosti a stanovila nové lehoty pre ADZ",
@@ -1666,7 +1855,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Informácia pre ABSOLVENTOV o zaevidovaní sa na úrade práce, sociálnych vecí a rodiny",
@@ -1678,7 +1867,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Nezamestnanosť sa v novembri udržala pod 4 percentami",
@@ -1714,7 +1903,7 @@
       "deadline": null,
       "source": "upsvr",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Nezamestnanosť v septembri mierne klesla a na trhu práce sa uplatnilo viac ako 18-tisíc ľudí",
@@ -2146,7 +2335,7 @@
       "deadline": null,
       "source": "handlova",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Najnovšie správy 14.12.2026 Mesto po odstávke opäť spúšťa vysielanie mestského rozhlasu",
@@ -2194,7 +2383,7 @@
       "deadline": null,
       "source": "handlova",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Franzov ­kamenný ­dom Franzov dom ako národná kultúrna pamiatka V roku 2022 získala táto budova regionálne ocenenie PRO PATRIA za záchranu a obnovu tradičnej architektúry regiónu Horná Nitra.",
@@ -2206,7 +2395,7 @@
       "deadline": null,
       "source": "handlova",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Kino ­Baník Nachádza sa v budove Domu kultúry a knižnice mesta Handlová",
@@ -2218,7 +2407,7 @@
       "deadline": null,
       "source": "handlova",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Hvezdáreň Hvezdáreň je otvorená každému kto prejaví záujem ju navštíviť, čí sú to školy, škôlky, rodinky s deťmi alebo jednotlivci.",
@@ -2230,7 +2419,7 @@
       "deadline": null,
       "source": "handlova",
       "first_seen": "2026-12-19T21:29:02.511432+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Vzdelávacie a doškoľovacie zariadenie VS - Financie Tatranská Lomnica",
@@ -5531,7 +5720,7 @@
       "deadline": null,
       "source": "soza-events",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Návrh sadzobníka autorských odmien v rámci hudobných produkcií, podujatí a vystúpení s účinnosťou od 1.1.2027 673.5 KB",
@@ -5543,7 +5732,7 @@
       "deadline": null,
       "source": "soza-events",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zoznam živo predvedených hudobných diel - Playlist (Príloha A3) – dlhšia verzia (100 diel) 399.7 KB",
@@ -5555,7 +5744,7 @@
       "deadline": null,
       "source": "soza-events",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Kariéra v SOZA",
@@ -5579,7 +5768,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "§ 3 Formálna starostlivosť",
@@ -5591,7 +5780,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "príloha č. 8 vyhlášky Ministerstva práce, sociálnych vecí a rodiny Slovenskej republiky č. 51/2025 Z. z.,",
@@ -5603,7 +5792,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "príloha č. 5 vyhlášky Ministerstva práce, sociálnych vecí a rodiny Slovenskej republiky č. 51/2025 Z. z.",
@@ -5615,7 +5804,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "príloha č. 4 vyhlášky Ministerstva práce, sociálnych vecí a rodiny Slovenskej republiky č. 51/2025 Z. z.",
@@ -5627,7 +5816,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "§ 5 až 9 vyhlášky Ministerstva práce, sociálnych vecí a rodiny Slovenskej republiky č. 51/2025 Z. z.",
@@ -5639,7 +5828,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Ministerstvo práce, sociálnych vecí a rodiny Slovenskej republiky",
@@ -5651,7 +5840,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Práca a zamestnanosť",
@@ -5663,7 +5852,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Podpora zamestnanosti",
@@ -5675,7 +5864,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zamestnanec a zamestnávateľ",
@@ -5687,7 +5876,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Ústredie práce sociálnych vecí a rodiny",
@@ -5699,7 +5888,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálna ekonomika, sociálne podniky, rodinné podniky",
@@ -5711,7 +5900,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálna a rodinná politika",
@@ -5723,7 +5912,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne služby",
@@ -5735,7 +5924,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálnoprávna ochrana detí a sociálna kuratela",
@@ -5747,7 +5936,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne poistenie a dôchodkový systém",
@@ -5759,7 +5948,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "KALKULAČKA príspevku na opatrovanie",
@@ -5771,7 +5960,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Voľné pracovné miesta",
@@ -5783,7 +5972,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Rozpočet ministerstva",
@@ -5795,7 +5984,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Verejné obstarávanie",
@@ -5807,7 +5996,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Neformálna starostlivosť",
@@ -5819,7 +6008,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Formálna starostlivosť",
@@ -5831,7 +6020,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Vyhláška Ministerstva práce, sociálnych vecí a rodiny Slovenskej republiky č. 51/2025 Z. z. ktorou sa vykonávajú niektoré ustanovenia zákona č. 376/2024 Z. z. o integrovanej posudkovej činnosti a o zmene a doplnení niektorých zákonov a zákona č. 447/2008 Z. z. o peňažných príspevkoch na kompenzáciu ťažkého zdravotného postihnutia a o zmene a doplne",
@@ -5843,7 +6032,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zákona č. 448/ 2008 Z. z. o sociálnych službách a o zmene a doplnení zákona č. 455/1991 Zb. o živnostenskom podnikaní (živnostenský zákon) v znení neskorších predpisov",
@@ -5855,7 +6044,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Informácia pre obce (mestá) ohľadom nových právnych skutočností v oblasti sociálnych služieb vo vzťahu k všeobecne záväzným nariadeniam, cenníkom a zmluvám súvisiacich s touto oblasťou",
@@ -5868,7 +6057,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Informačný materiál pre poskytovateľov sociálnych služieb v súvislosti so zavedením príspevku na pomoc pri odkázanosti fyzickej osoby na pomoc inej fyzickej osoby",
@@ -5880,7 +6069,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Novela zákona o sociálnych službách s účinnosťou od 31.12.2026",
@@ -5892,7 +6081,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Koronavírus - pracovná a sociálna oblasť",
@@ -5905,7 +6094,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Metodika k rovnakému odmeňovaniu mužov a žien za rovnakú prácu alebo za prácu rovnakej hodnoty",
@@ -5917,7 +6106,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Uzatvorená reprezentatívna kolektívna zmluva vyššieho stupňa v znení dodatku č. 1 až 13 v stavebníctve. Účinnosť 1. novembra 2026",
@@ -5929,7 +6118,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Poskytovatelia sociálnych služieb - Informačný systém sociálnych služieb",
@@ -5941,7 +6130,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "MAPA SOCIÁLNYCH SLUŽIEB",
@@ -5953,7 +6142,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Akreditácie pre SPOD a SK a sociálne služby",
@@ -5965,7 +6154,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Podpora zamestnanosti",
@@ -5977,7 +6166,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Koronavírus - pracovná a sociálna oblasť",
@@ -5990,7 +6179,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne poistenie a dôchodkové sporenie",
@@ -6002,7 +6191,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Sociálne poistenie",
@@ -6014,7 +6203,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Náhrada príjmu pri pracovnej neschopnosti",
@@ -6026,7 +6215,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-19T21:44:59.809851+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "PPA - školský program ovocie zelenina mlieko - metodika pre školy samospráva (134kB)",
@@ -7231,7 +7420,7 @@
       "deadline": null,
       "source": "handlova",
       "first_seen": "2026-12-21T12:57:47.844256+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "PPA - školský program ovocie zelenina mlieko - metodika pre školy samospráva (134kB)",
@@ -7572,7 +7761,7 @@
       "deadline": null,
       "source": "mpsvr",
       "first_seen": "2026-12-23T12:18:01.048269+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zmluva o správe zamestnaneckých výhod múza 185_2026",
@@ -7937,7 +8126,7 @@
       "deadline": null,
       "source": "handlova",
       "first_seen": "2026-12-28T14:15:59.213033+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "28.12.2026 o 12:05 Mesto Handlová vyhlásilo výberové konanie na príslušníkov/čky mestskej polície Písomné žiadosti o účasť na výberovom konaní s požadovanými dokladmi zasielajte do 22. 01 . 2027 do 14.00 hod.",
@@ -7949,7 +8138,7 @@
       "deadline": null,
       "source": "handlova",
       "first_seen": "2026-12-28T14:15:59.213033+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zmluva o poskytovaní a využívaní informácií z monitorovania médií a sociálnych sietí",
@@ -8133,7 +8322,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "564/2004 Z. z.",
@@ -8145,7 +8334,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "448/2008 Z. z.",
@@ -8157,7 +8346,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "553/2003 Z. z.",
@@ -8169,7 +8358,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "564/2004 Z. z.",
@@ -8181,7 +8370,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "448/2008 Z. z.",
@@ -8193,7 +8382,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Prevziať prílohu - Príloha č. 1 k zákonu č. 406/2025 Z. z.",
@@ -8205,7 +8394,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Prevziať prílohu - Príloha č. 2 k zákonu č. 406/2025 Z. z.",
@@ -8217,7 +8406,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "§ 54 zákona č. 448/2008 Z. z.",
@@ -8229,7 +8418,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Piata hlava druhej časti zákona č. 448/2008 Z. z.",
@@ -8241,7 +8430,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "§ 16 ods. 3 zákona č. 448/2008 Z. z.",
@@ -8253,7 +8442,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "§ 34 až 40 zákona č. 448/2008 Z. z.",
@@ -8265,7 +8454,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "§ 41 zákona č. 448/2008 Z. z.",
@@ -8277,7 +8466,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "406/2025 Z. z.",
@@ -8289,7 +8478,7 @@
       "deadline": null,
       "source": "slovlex-406",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zákon č. 406/2025 Z. z. o príspevku na pomoc pri odkázanosti na pomoc inej fyzickej osoby a o zmene a doplnení niektorých zákonov v znení neskorších predpisov",
@@ -8301,7 +8490,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Zákon č. 406/2025 Z. Z. o príspevku na pomoc pri odkázanosti na pomoc inej osoby s účinnosťou od 31.12.2026",
@@ -8313,7 +8502,7 @@
       "deadline": null,
       "source": "mpsvr-ppo",
       "first_seen": "2026-12-29T11:02:00.812934+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     },
     {
       "title": "Rámcová zmluva o poskytovaní služieb v odpadovom hospodárstve",
@@ -8848,7 +9037,276 @@
       "deadline": null,
       "source": "slovlex-gazette",
       "first_seen": "2026-12-30T12:50:08.713965+00:00",
-      "last_seen": "2026-12-30T12:50:08.713965+00:00"
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "title": "Od 1. januára posilní reforma financovania sociálnych služieb dostupnosť starostlivosti o odkázané osoby",
+      "url": "https://www.employment.gov.sk/sk/uvodna-stranka/informacie-media/aktuality/od-1-januara-posilni-reforma-financovania-socialnych-sluzieb-dostupnost-starostlivosti-odkazane-osoby.html",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "mpsvr",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "title": "Uznanie dlhu a dohoda o splátkach",
+      "url": "https://www.crz.gov.sk/zmluva/13301295/",
+      "categories": [
+        "Financie"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "title": "Nájomná zmluva č. 001/2027",
+      "url": "https://www.crz.gov.sk/zmluva/13301270/",
+      "categories": [
+        "Majetok"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "crz",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "title": "31.12.2026 o 10:22 Oznámenie o strategickom dokumente Územný plán obce Podhradie",
+      "url": "https://www.handlova.sk/novinka/147209/oznamenie-o-strategickom-dokumente",
+      "categories": [
+        "Územie a výstavba"
+      ],
+      "status": "neoverený odkaz",
+      "deadline": null,
+      "source": "handlova",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "act_id": "365/2026",
+      "title": "Vyhláška Ministerstva dopravy Slovenskej republiky, ktorou sa mení a dopĺňa vyhláška Ministerstva dopravy a výstavby Slovenskej republiky č. 135/2018 Z. z., ktorou sa ustanovujú podrobnosti o cestnej technickej kontrole v znení neskorších predpisov",
+      "law_kind": "Vyhláška",
+      "publication_date": "2026-12-23",
+      "approved_date": "2026-12-17",
+      "procedure_id": "LP/2026/528",
+      "effective_versions": [
+        "2027-01-01"
+      ],
+      "amends": [
+        "135/2018"
+      ],
+      "repeals": [],
+      "watched_relations": [],
+      "watched_mentions": [],
+      "pdf_url": "https://static.slov-lex.sk/pdf/SK/ZZ/2026/365/ZZ_2026_365.pdf",
+      "document_sha256": "1f02be084ee0de5e81474418245de2044b06aa7d2d7b4e13027e23e7549ca680",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/365/vyhlasene_znenie.html",
+      "categories": [
+        "Územie a výstavba"
+      ],
+      "status": "neoverený právny dopad",
+      "deadline": null,
+      "source": "slovlex-gazette",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "act_id": "366/2026",
+      "title": "Vyhláška Ministerstva práce, sociálnych vecí a rodiny, ktorou sa mení a dopĺňa vyhláška Ministerstva práce, sociálnych vecí a rodiny Slovenskej republiky č. 51/2025 Z. z., ktorou sa vykonávajú niektoré ustanovenia zákona č. 376/2024 Z. z. o integrovanej posudkovej činnosti a o zmene a doplnení niektorých zákonov a zákona č. 447/2008 Z. z. o peňažný",
+      "law_kind": "Vyhláška",
+      "publication_date": "2026-12-23",
+      "approved_date": "2026-12-17",
+      "procedure_id": "LP/2026/656",
+      "effective_versions": [
+        "2026-12-31"
+      ],
+      "amends": [
+        "51/2025"
+      ],
+      "repeals": [],
+      "watched_relations": [],
+      "watched_mentions": [],
+      "pdf_url": "https://static.slov-lex.sk/pdf/SK/ZZ/2026/366/ZZ_2026_366.pdf",
+      "document_sha256": "0969431da059d8766b732324c40daa9622d1c28374a6cb092e8e3c79439c3f92",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/366/vyhlasene_znenie.html",
+      "categories": [
+        "Sociálne služby"
+      ],
+      "status": "neoverený právny dopad",
+      "deadline": null,
+      "source": "slovlex-gazette",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "act_id": "367/2026",
+      "title": "Vyhláška Ministerstva dopravy Slovenskej republiky, ktorou sa mení a dopĺňa vyhláška Ministerstva dopravy a výstavby Slovenskej republiky č. 137/2018 Z. z., ktorou sa ustanovujú podrobnosti v oblasti technickej kontroly v znení neskorších predpisov",
+      "law_kind": "Vyhláška",
+      "publication_date": "2026-12-23",
+      "approved_date": "2026-12-17",
+      "procedure_id": null,
+      "effective_versions": [
+        "2027-01-01"
+      ],
+      "amends": [
+        "137/2018"
+      ],
+      "repeals": [],
+      "watched_relations": [],
+      "watched_mentions": [],
+      "pdf_url": "https://static.slov-lex.sk/pdf/SK/ZZ/2026/367/ZZ_2026_367.pdf",
+      "document_sha256": "0d03d3423ca9ef9e790210768ac11306f09b72ca2d27c9b166d2c7493dc69568",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/367/vyhlasene_znenie.html",
+      "categories": [
+        "Územie a výstavba"
+      ],
+      "status": "neoverený právny dopad",
+      "deadline": null,
+      "source": "slovlex-gazette",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "act_id": "369/2026",
+      "title": "Zákon, ktorým sa mení a dopĺňa zákon Národnej rady Slovenskej republiky č. 171/1993 Z. z. o Policajnom zbore v znení neskorších predpisov a ktorým sa menia a dopĺňajú niektoré zákony",
+      "law_kind": "Zákon",
+      "publication_date": "2026-12-28",
+      "approved_date": "2026-12-08",
+      "procedure_id": "LP/2025/691",
+      "effective_versions": [
+        "2026-12-31",
+        "2027-01-01",
+        "2027-02-01",
+        "2029-01-01",
+        "2030-01-01"
+      ],
+      "amends": [
+        "171/1993",
+        "215/2004",
+        "219/1996",
+        "281/2015",
+        "452/2021",
+        "483/2001",
+        "647/2007",
+        "73/1998"
+      ],
+      "repeals": [],
+      "watched_relations": [],
+      "watched_mentions": [
+        "360/2026"
+      ],
+      "pdf_url": "https://static.slov-lex.sk/pdf/SK/ZZ/2026/369/ZZ_2026_369.pdf",
+      "document_sha256": "5a6afdbc5661567541502260cda6a65d97a205a199c3b9de408b2831e74d17f7",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/369/vyhlasene_znenie.html",
+      "categories": [
+        "Energetika"
+      ],
+      "status": "neoverený právny dopad",
+      "deadline": null,
+      "source": "slovlex-gazette",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "act_id": "372/2026",
+      "title": "Zákon o Slovenskej lesníckej komore a o zmene a doplnení niektorých zákonov",
+      "law_kind": "Zákon",
+      "publication_date": "2026-12-28",
+      "approved_date": "2026-12-08",
+      "procedure_id": "LP/2026/326",
+      "effective_versions": [
+        "2027-01-01"
+      ],
+      "amends": [
+        "138/2010",
+        "145/1995",
+        "326/2005",
+        "455/1991"
+      ],
+      "repeals": [
+        "259/1993"
+      ],
+      "watched_relations": [],
+      "watched_mentions": [
+        "251/2012",
+        "321/2014",
+        "360/2026",
+        "448/2008"
+      ],
+      "pdf_url": "https://static.slov-lex.sk/pdf/SK/ZZ/2026/372/ZZ_2026_372.pdf",
+      "document_sha256": "136db8000a003210af64779a8035e1d2014c85710ad29c5d2f44248694fd70a3",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/372/vyhlasene_znenie.html",
+      "categories": [
+        "Sociálne služby",
+        "Energetika"
+      ],
+      "status": "neoverený právny dopad",
+      "deadline": null,
+      "source": "slovlex-gazette",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "act_id": "373/2026",
+      "title": "Vyhláška Ministerstva dopravy Slovenskej republiky, ktorou sa mení a dopĺňa vyhláška Ministerstva dopravy a výstavby Slovenskej republiky č. 138/2018 Z. z., ktorou sa ustanovujú podrobnosti v oblasti emisnej kontroly v znení neskorších predpisov",
+      "law_kind": "Vyhláška",
+      "publication_date": "2026-12-28",
+      "approved_date": "2026-12-17",
+      "procedure_id": "LP/2026/565",
+      "effective_versions": [
+        "2027-01-01"
+      ],
+      "amends": [
+        "138/2018"
+      ],
+      "repeals": [],
+      "watched_relations": [],
+      "watched_mentions": [],
+      "pdf_url": "https://static.slov-lex.sk/pdf/SK/ZZ/2026/373/ZZ_2026_373.pdf",
+      "document_sha256": "1bb791e1ba896a664def525068f54159b6c8a25f32eb10ef5fe1593f69d88a9f",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/373/vyhlasene_znenie.html",
+      "categories": [
+        "Územie a výstavba"
+      ],
+      "status": "neoverený právny dopad",
+      "deadline": null,
+      "source": "slovlex-gazette",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
+    },
+    {
+      "act_id": "374/2026",
+      "title": "Vyhláška Ministerstva zdravotníctva Slovenskej republiky, ktorou sa ustanovuje minimálny počet lôžok na účely poskytovania ošetrovateľskej starostlivosti v zariadeniach sociálnych služieb uhrádzanej z verejného zdravotného poistenia na rok 2027 a výpočet minimálneho počtu lôžok pre príslušnú zdravotnú poisťovňu podľa podielu jej poistencov na celko",
+      "law_kind": "Vyhláška",
+      "publication_date": "2026-12-28",
+      "approved_date": "2026-12-17",
+      "procedure_id": null,
+      "effective_versions": [
+        "2027-01-01"
+      ],
+      "amends": [],
+      "repeals": [
+        "20/2018"
+      ],
+      "watched_relations": [],
+      "watched_mentions": [],
+      "pdf_url": "https://static.slov-lex.sk/pdf/SK/ZZ/2026/374/ZZ_2026_374.pdf",
+      "document_sha256": "cc27c39805dd53c878222bc6a087ffa0a78c40860e709e2d0beb5400f335199a",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2026/374/vyhlasene_znenie.html",
+      "categories": [
+        "Sociálne služby",
+        "Samospráva"
+      ],
+      "status": "neoverený právny dopad",
+      "deadline": null,
+      "source": "slovlex-gazette",
+      "first_seen": "2026-12-31T13:06:02.820545+00:00",
+      "last_seen": "2026-12-31T13:06:02.820545+00:00"
     }
   ]
 }
